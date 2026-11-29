@@ -152,6 +152,10 @@ check with fdroidserver:
    with `./gradlew -p <copy>`)
 3. `scan_binary`
 
+Tags: a session here cannot push tags (403 from the proxy). The owner
+creates the tag in GitHub's release form, with the target set to the release
+commit, not main's tip.
+
 Both scans are scripted in `scripts/fdroid/` (run with fdroidserver from PyPI
 in a venv, `python -I`). `fdroid lint` needs fdroiddata's
 `config/categories.yml`; strip it to the names (the icons it points to are
@@ -165,8 +169,8 @@ Store text and screenshots are in `fastlane/metadata/android/en-US/`.
 owner's Play-installed Sony Xperia), GitHub v1.0.6 (tag on 3a108b2), F-Droid
 from the tag.
 
-**1.0.7 is ready on main, to release Sunday 29 November** (Szept 486; plan in
-ROADMAP, *Next release: 1.0.7*). Every change is tested on the owner's Pixel:
+**1.0.7 released 29 November** (GitHub v1.0.7 on 0ad9174; Play in review;
+F-Droid from the tag). What follows describes what went into it. Every change is tested on the owner's Pixel:
 In-app tab, one source out of full articles (database 32), category buttons
 one at a time (GitHub #3), the launcher-page return and scroll sync, and the
 fixes (Fade, [IMG], feed after Settings, Back to top in Mosaic, previous

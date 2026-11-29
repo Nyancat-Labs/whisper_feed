@@ -74,10 +74,13 @@ layout; the four layouts are what the user chooses between. Both exist now.
 
 ---
 
-## Next release: 1.0.7 (Sunday 29 November 2026)
+## Released: 1.0.7 (29 November 2026)
 
-**Built 29 November:** release commit 0ad9174, signed AAB and APK checked,
-F-Droid checks clean on it. Waiting on the owner's upload (Szept 491).
+**Out:** Play in review from about 17:15 (live on approval); GitHub v1.0.7
+published 17:23 by the owner, tag on 0ad9174, `Whisper_1.0.7.apk` with
+GitHub's digest matching; F-Droid follows the tag (metadata on 0ad9174, all
+checks clean). Still to do: the Play update on the owner's Xperia once
+approved (Szept 491).
 
 **Decided 25 November (owner, Szept 486):** a bug-fix release from main, a
 week after 1.0.6, carrying everything under *Unreleased* in the CHANGELOG
@@ -102,7 +105,7 @@ Translations move to 1.0.8; they wait on Weblate (Szept 215) either way.
   the tag. Then the Play update on the owner's Sony Xperia (Play-installed)
   shows it installs over 1.0.6 with data kept, database 31 → 32 included.
 
-## Released: 1.0.6 (22 November 2026)
+## Released earlier: 1.0.6 (22 November 2026)
 
 **Out:** Play live (confirmed 25 November: the owner's Play-installed Sony Xperia
 updated to it), GitHub v1.0.6 at 18:42 on 22 November, F-Droid follows the tag.

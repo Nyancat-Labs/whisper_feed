@@ -22,8 +22,12 @@ clean, `rewritemeta` no changes; `remove_signing_keys` and `scan_source` on a
 fresh clone, 0 problems; keyless `assembleRelease` builds (unsigned, 1.0.7 /
 8); `scan_binary`, 0 problems. (A fresh clone needs `local.properties` copied
 in to find the SDK here; F-Droid's servers set their own.) No testing issues
-reported by the owner between Wednesday and the freeze. Still the owner's:
-Play upload and the GitHub release (Szept 491); then the tag.
+reported by the owner between Wednesday and the freeze.
+Play: uploaded and sent for review by the owner (release "8 (1.0.7)"; 1.0.6
+replaced, as expected). GitHub: v1.0.7 published 17:23 by the owner; the tag
+was created in the release form on 0ad9174, because this environment cannot
+push tags (403). APK attached; GitHub's digest matches. F-Droid follows the
+tag. Left: the Xperia's Play update once approved (Szept 491).
 
 ## 26 November 2026 — GitHub #21 and #22 answered
 
