@@ -3,7 +3,7 @@
  * (board 66, Szept 177). Not part of the app; F-Droid's build never runs it.
  *
  * Record (phone on USB, USB debugging on):
- *     ./gradlew :app:generateReleaseBaselineProfile
+ *     ./gradlew :app:generateBaselineProfile
  * Measure, with and without the profile:
  *     ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest
  *

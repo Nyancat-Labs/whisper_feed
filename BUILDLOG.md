@@ -8,6 +8,31 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — Startup profile recorded (Szept 451, 177)
+
+Recorded on the owner's Pixel 10 Pro (API 37) by the laptop's Claude, after
+three script fixes below: `baseline-prof.txt` and `startup-prof.txt`, 45,619
+rules each, in `app/src/main/generated/baselineProfiles/` (merged into main
+for every build; the preview APK now carries `assets/dexopt/baseline.prof`).
+Pushed by the laptop to the branch startup-profile-29nov (dfc378c), checked
+here (only those two files, LF endings) and fast-forwarded onto main after the
+full suite, picture tests, lint and a preview build passed.
+
+| | Without profile | With profile |
+|---|---|---|
+| Start, time to first display (median of 10) | 243.2 ms | **199.0 ms** (-18%) |
+| Slowest start | 296.9 ms | 216.0 ms |
+| Scroll, frame CPU P50 / P95 / P99 (5 runs) | 4.4 / 8.1 / 11.5 ms | 4.4 / 7.6 / 10.6 ms |
+
+Scrolling was already inside its frame budget (overruns negative); the gain
+is start-up. Re-record before a big release. The suite failed on the laptop
+(50 source-text tests) only because that clone checks out with CRLF
+(`core.autocrlf=true`); a stray `"` in the PC's PATH broke a first run
+(Szept 546, owner's). The recording command is `:app:generateBaselineProfile`
+(with `mergeIntoMain` there is no Release variant of it); the comments in
+`app/build.gradle.kts` and `baselineprofile/build.gradle.kts` said otherwise
+and are fixed.
+
 ## 29 November 2026 — Startup profile script: through the welcome panes
 
 First run of the recording on the owner's Pixel (Szept 451, from the laptop's

@@ -371,7 +371,7 @@ kotlin {
 baselineProfile {
     // One profile for every build (release, preview, F-Droid's), kept in
     // src/main/generated/baselineProfiles and committed. Recording is by
-    // hand, on a phone: ./gradlew :app:generateReleaseBaselineProfile
+    // hand, on a phone: ./gradlew :app:generateBaselineProfile
     mergeIntoMain = true
     automaticGenerationDuringBuild = false
 }
