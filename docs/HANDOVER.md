@@ -169,8 +169,17 @@ Store text and screenshots are in `fastlane/metadata/android/en-US/`.
 owner's Play-installed Sony Xperia), GitHub v1.0.6 (tag on 3a108b2), F-Droid
 from the tag.
 
-**1.0.7 released 29 November** (GitHub v1.0.7 on 0ad9174; Play in review;
-F-Droid from the tag). What follows describes what went into it. Every change is tested on the owner's Pixel:
+**1.0.7 released 29 November** (GitHub v1.0.7 on 0ad9174; Play approved and
+rolling out the same evening; F-Droid from the tag). Left: the owner's Xperia
+update check (Szept 491).
+
+**On main for 1.0.8:** the startup profile (dfc378c; start-up 243 → 199 ms
+median on the Pixel 10 Pro, Szept 451/177). Re-record it before a big
+release: `./gradlew :app:generateBaselineProfile` on a phone, which only the
+owner's laptop has; run by a Claude session there, which pushes a branch for
+this side to check and fast-forward. 1.0.8's main item is the translations,
+blocked on Weblate's Libre approval (Szept 215, urgent: trial removal 7
+December). What follows describes what went into 1.0.7. Every change is tested on the owner's Pixel:
 In-app tab, one source out of full articles (database 32), category buttons
 one at a time (GitHub #3), the launcher-page return and scroll sync, and the
 fixes (Fade, [IMG], feed after Settings, Back to top in Mosaic, previous

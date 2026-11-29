@@ -9,6 +9,9 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- Whisper opens faster: about a fifth quicker to its first screen, from a
+  start-up profile recorded on a real phone.
+
 1.0.7 — 29 November 2026
 ------------------------
 
