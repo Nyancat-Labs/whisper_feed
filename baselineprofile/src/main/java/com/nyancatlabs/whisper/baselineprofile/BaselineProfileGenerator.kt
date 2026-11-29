@@ -30,9 +30,9 @@ class BaselineProfileGenerator {
         pressHome()
         startActivityAndWait()
         getThroughFirstRun()
-        val list = waitForFeed() ?: return@collect
-        scrollFeed(list)
-        openAnArticle(list)
+        waitForFeed() ?: return@collect
+        scrollFeed()
+        openAnArticle()
         openFilters()
     }
 }

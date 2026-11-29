@@ -63,6 +63,6 @@ class StartupBenchmark {
             getThroughFirstRun()
         },
     ) {
-        waitForFeed()?.let { scrollFeed(it) }
+        waitForFeed()?.let { scrollFeed() }
     }
 }

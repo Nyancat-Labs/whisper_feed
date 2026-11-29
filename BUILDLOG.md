@@ -17,6 +17,15 @@ found nothing on the first pane, and its later Skip then skipped the starter
 feeds too, so every run sat on an empty feed waiting a minute. It now taps
 Next until Get started shows. Compiles; only the phone can prove the journey.
 
+Second run: the feeds went in, then `openAnArticle` died with a
+StaleObjectException at the fling (the laptop's Claude found it in the
+device log). The reader draws twice, headline then full text, and the page
+grabbed before the second draw was gone by the fling. Every view is now
+looked up again where it is used (`scrollable()`, `flingOnce`, up to 3
+tries), and a stale one is skipped rather than fatal (`settled`); the feed
+wait counts children the same way. `scrollFeed` and `openAnArticle` no
+longer take a list held from earlier.
+
 ## 29 November 2026 — 1.0.7 built for release
 
 Release commit 0ad9174 (version 1.0.7, build 8): the CHANGELOG section dated
