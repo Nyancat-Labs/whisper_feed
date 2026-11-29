@@ -179,7 +179,7 @@ class DesignPassTest {
     @Test
     fun `the README points GitHub installs at Obtainium`() {
         val readme = File("../README.md").readText()
-        val download = readme.substring(readme.indexOf("## Download"), readme.indexOf("## What it does"))
+        val download = readme.substring(readme.indexOf("## Download"), readme.indexOf("## Privacy and terms"))
         assertTrue(download.contains("https://github.com/Nyancat-Labs/whisper_feed/releases"))
         assertTrue(download.contains("[Obtainium](https://github.com/ImranR98/Obtainium)"))
         // Why a store switch needs an uninstall; said once since 29 November.

@@ -137,7 +137,10 @@ Put the `.p12` somewhere in the new container and set `storeFile` in
 The GitHub README is kept in line with each release, in the release commit
 itself: the version badge, the Status line ("Version X, released <date>"), a
 short "What's new in X" list, and the tests badge with the current count;
-anything the release changed in "What it does". `ReadmeInStepTest` fails
+anything the release changed in the README's Highlights and in
+`docs/FEATURES.md` (the full list). The README is kept short (owner, 29
+November): detail goes in `docs/FEATURES.md`, `docs/LAUNCHER.md`,
+`docs/BUILDING.md` and the other linked pages, not back into it. `ReadmeInStepTest` fails
 when `versionName` is bumped until the README and a CHANGELOG section match,
 so it cannot be forgotten; the tests badge and the feature list are by hand.
 

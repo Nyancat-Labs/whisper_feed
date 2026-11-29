@@ -8,6 +8,20 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — README made short; detail moved to docs/
+
+Owner: clean, concise, to the point, with links for depth; and the line under
+the last screenshot didn't match the picture above it. README 402 → 157
+lines: intro, status and What's new, six phone screenshots and one tablet
+with the "Why is this here?" line now under them, Highlights, Download (the
+stores, the update check and the one-source rule), Privacy with a note on
+Google Play's "may collect personal info" wording, Translations, a table of
+links, Licence, Support. Moved word for word: the full feature list,
+Principles and non-goals to `docs/FEATURES.md`; the Lawnchair page, its
+setup and the overlay permission to `docs/LAUNCHER.md`; building, build
+types, scripts, the start-up profile and how it is tested to
+`docs/BUILDING.md`. `#privacy-and-terms` kept (the issue template links it).
+
 ## 29 November 2026 — README tidied, and kept with each release
 
 Owner: the GitHub README must match each release. It still said 1.0.5
