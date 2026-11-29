@@ -139,7 +139,9 @@ Play's installed audience (daily, all time; and by country) and send it to
 Claude, who adds the GitHub download counts and compares with the previous
 export (`archive/files/*play-installed-audience*`; the first is 29 November,
 56 phones). Also a "claude" item for the same day: check F-Droid has the new
-version (its API, `f-droid.org/api/v1/packages/com.nyancatlabs.whisper`).
+version (its API, `f-droid.org/api/v1/packages/com.nyancatlabs.whisper`),
+and run `python3 -I scripts/fdroid/fdroid_metrics.py` for F-Droid's weekly
+download figures (only weeks with 100+ requests per server show).
 
 ## GitHub replies (owner, 26 November 2026)
 

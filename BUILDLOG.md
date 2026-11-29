@@ -17,7 +17,14 @@ by early November, 56 on 27 Nov. By country: US 12, France 5, India 4,
 Ireland 4 (two are the owner's), Germany 3, Nigeria 3, UAE, Iran, Russia,
 UK 2 each, others 17. GitHub APK downloads, all releases: 384 (1.0.5: 237,
 1.0.6: 60 in its week; counts every download, updates and Obtainium
-included). F-Droid gives no figures, by design.
+included). F-Droid gives no figures to developers, but publishes anonymised weekly
+server metrics (fdroid.gitlab.io/metrics; paths with 100+ hits per server per
+week only). Whisper's APK requests, summed over http02-04: week of 12 Oct
+432 (1.0.4), 19 Oct 762 (1.0.4 224, 1.0.5 538), 26 Oct 403, 9 Nov 209;
+other weeks under the threshold. Screenshot views up to ~550 per server per
+week in October, ~110-160 in November. Requests, not people (updates,
+retries, mirrors all count), but F-Droid looks like Whisper's largest
+channel. `scripts/fdroid/fdroid_metrics.py` prints the table.
 
 ## 29 November 2026 — Startup profile recorded (Szept 451, 177)
 
