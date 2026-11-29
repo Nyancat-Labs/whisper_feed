@@ -2,6 +2,7 @@ package com.nyancatlabs.whisper.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
@@ -32,16 +33,36 @@ fun MacrobenchmarkScope.getThroughFirstRun() {
     // run waited out its minute for articles (29 November, Szept 451).
     repeat(WELCOME_PANES) {
         if (device.hasObject(By.text("Get started"))) return@repeat
-        device.wait(Until.findObject(By.text("Next")), SHORT)?.click() ?: return@repeat
-        device.waitForIdle()
+        if (!tap(By.text("Next"))) return@repeat
     }
-    device.wait(Until.findObject(By.text("Get started")), SHORT)?.click()
+    tap(By.text("Get started"))
     // "Add 12 feeds": take the starter feeds, whatever their number.
-    device.wait(Until.findObject(By.text(Pattern.compile("Add \\d+ feeds?"))), SHORT)?.click()
-    repeat(2) { device.wait(Until.findObject(By.text("Skip")), SHORT)?.click() }
+    tap(By.text(Pattern.compile("Add \\d+ feeds?")))
+    repeat(2) { tap(By.text("Skip")) }
     // Android's notification question, if it comes.
-    device.wait(Until.findObject(By.text(Pattern.compile("Don.t allow"))), SHORT)?.click()
+    tap(By.text(Pattern.compile("Don.t allow")))
 }
+
+/**
+ * Finds what [find] returns and taps it, finding it again if it was
+ * replaced in between (a pane sliding in, a screen filling in): every tap in
+ * this file goes through here, after the third run on the Pixel died on the
+ * tour's Skip the same way the second died in the reader (29 November).
+ * False when there is nothing to tap.
+ */
+private fun MacrobenchmarkScope.tapFound(find: () -> UiObject2?): Boolean {
+    repeat(TRIES) {
+        val view = settled(find) ?: return false
+        if (settled { view.click() } != null) {
+            device.waitForIdle()
+            return true
+        }
+    }
+    return false
+}
+
+private fun MacrobenchmarkScope.tap(selector: BySelector): Boolean =
+    tapFound { device.wait(Until.findObject(selector), SHORT) }
 
 /** The feed list, once it has a few articles in it (a first sync can take a while). */
 fun MacrobenchmarkScope.waitForFeed(): UiObject2? {
@@ -93,9 +114,7 @@ fun MacrobenchmarkScope.scrollFeed() {
  * again for the fling rather than held from before.
  */
 fun MacrobenchmarkScope.openAnArticle() {
-    val card = settled { scrollable()?.children?.getOrNull(1) } ?: return
-    settled { card.click() } ?: return
-    device.waitForIdle()
+    if (!tapFound { scrollable()?.children?.getOrNull(1) }) return
     flingOnce(Direction.DOWN)
     device.pressBack()
     device.waitForIdle()
@@ -103,8 +122,7 @@ fun MacrobenchmarkScope.openAnArticle() {
 
 /** The Filters sheet (sliders icon at the top of the feed), opened and closed. */
 fun MacrobenchmarkScope.openFilters() {
-    device.wait(Until.findObject(By.desc("Filters")), SHORT)?.click() ?: return
-    device.waitForIdle()
+    if (!tap(By.desc("Filters"))) return
     device.pressBack()
     device.waitForIdle()
 }

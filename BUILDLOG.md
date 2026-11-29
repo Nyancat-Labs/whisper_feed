@@ -26,6 +26,12 @@ tries), and a stale one is skipped rather than fatal (`settled`); the feed
 wait counts children the same way. `scrollFeed` and `openAnArticle` no
 longer take a list held from earlier.
 
+Third run: past the starter feeds, then stale on the tour's Skip (the pane
+sliding in replaced the button between find and tap). Rather than one line
+at a time, every tap now goes through `tapFound` / `tap`: find, tap, and if
+the view went stale find it again, up to 3 tries. No `click()` is left
+outside it.
+
 ## 29 November 2026 — 1.0.7 built for release
 
 Release commit 0ad9174 (version 1.0.7, build 8): the CHANGELOG section dated
