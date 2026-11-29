@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — README: live CI badge, donations at the end
+
+The hand-kept "1441 tests passing" badge is now GitHub's live badge for the
+Whisper CI workflow (unit tests and lint on every push to main; the last runs
+were green). The Ko-fi and Sponsors buttons moved from the top to Support, so
+a first visit sees the app before a request for money, and the version block
+has its own "What's new" heading.
+
 ## 29 November 2026 — README made short; detail moved to docs/
 
 Owner: clean, concise, to the point, with links for depth; and the line under

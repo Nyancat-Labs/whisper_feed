@@ -13,15 +13,12 @@ disagree.
 [![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 ![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-informational)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-brightgreen)
-![Tests](https://img.shields.io/badge/tests-1441%20passing-success)
+[![Tests](https://github.com/Nyancat-Labs/whisper_feed/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Nyancat-Labs/whisper_feed/actions/workflows/android.yml)
 ![No trackers](https://img.shields.io/badge/trackers-none-success)
 
 <a href="https://play.google.com/store/apps/details?id=com.nyancatlabs.whisper"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
 <a href="https://f-droid.org/packages/com.nyancatlabs.whisper/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Nyancat-Labs/whisper_feed"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
-
-<a href="https://ko-fi.com/nyancatlabs"><img src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support Whisper on Ko-fi" height="36"></a>
-<a href="https://github.com/sponsors/Nyancat-Labs"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Nyancat%20Labs-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Nyancat Labs on GitHub" height="36"></a>
 
 </div>
 
@@ -36,6 +33,8 @@ chronological by default, but can give more room to stories from the sources
 you actually read, or that several of your sources are covering, and every
 card can tell you why it got the size it did. Disagree per source, and reset
 it whenever you like.
+
+## What's new
 
 **Version 1.0.7, released 29 November 2026**, on Google Play, F-Droid and
 GitHub.
@@ -152,6 +151,8 @@ integration it keeps. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 ## Support
 
 Whisper is free, carries no adverts and collects nothing, and that won't
-change. If it has earned it, there is [Ko-fi](https://ko-fi.com/nyancatlabs)
-or [GitHub Sponsors](https://github.com/sponsors/Nyancat-Labs). Nothing in the
+change. If it has earned it, there is Ko-fi or GitHub Sponsors. Nothing in the
 app is held back from anyone who doesn't.
+
+<a href="https://ko-fi.com/nyancatlabs"><img src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support Whisper on Ko-fi" height="36"></a>
+<a href="https://github.com/sponsors/Nyancat-Labs"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Nyancat%20Labs-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Nyancat Labs on GitHub" height="36"></a>

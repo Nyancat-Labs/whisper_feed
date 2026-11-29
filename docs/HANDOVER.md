@@ -136,7 +136,8 @@ Put the `.p12` somewhere in the new container and set `storeFile` in
 
 The GitHub README is kept in line with each release, in the release commit
 itself: the version badge, the Status line ("Version X, released <date>"), a
-short "What's new in X" list, and the tests badge with the current count;
+short "What's new in X" list (the tests badge is GitHub's live CI badge, so
+no count to keep);
 anything the release changed in the README's Highlights and in
 `docs/FEATURES.md` (the full list). The README is kept short (owner, 29
 November): detail goes in `docs/FEATURES.md`, `docs/LAUNCHER.md`,
