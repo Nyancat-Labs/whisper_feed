@@ -9,32 +9,35 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
-- **One category at a time.** The category buttons now work like tabs: tap
-  one to see only that category, tap it again for All. A chosen category is
-  scrolled into view. Asked for on GitHub (#3).
-- **Fade stays Fade.** Reset in the filter sheet used to put "Articles
-  you've read" back to Keep. It now only undoes a Hide set in the sheet and
-  leaves Keep or Fade from Settings alone. Reported by a reader.
-- Articles whose feed sends only a picture (GSMArena's reviews) no longer
-  show "[IMG]" as their summary.
-- Coming back from Settings no longer jumps the feed to an article you once
-  opened a source from; it stays where you left it.
-- The Back to top arrow now appears in the Mosaic layout too. Reported by a
-  reader.
-- Back from an article opened on the launcher page now goes to Whisper's
-  feed instead of dropping you on the home screen.
-- Opening an article no longer flashes the one you read before it.
-- From the launcher page, closing an In-app tab or the browser now returns
-  to Whisper's feed too.
-- Whisper's feed and the launcher page keep the same place: scroll one, or
-  open an article from the launcher page, and the other opens where you were.
-- **Leave one source out of full articles.** With "Fetch full articles for
-  every feed" on, a source's own switch is no longer greyed out: switch it
-  off to skip that source.
+1.0.7 — 29 November 2026
+------------------------
+
 - **Open articles with: In-app.** A third choice beside Reader and Browser:
   the page opens in a browser tab inside Whisper, with your browser's
   logins, and the close button brings you straight back. Also for single
   sources. Asked for by a reader.
+- **One category at a time.** The category buttons now work like tabs: tap
+  one to see only that category, tap it again for All. A chosen category is
+  scrolled into view. Asked for on GitHub (#3).
+- **Leave one source out of full articles.** With "Fetch full articles for
+  every feed" on, a source's own switch is no longer greyed out: switch it
+  off to skip that source.
+- Whisper's feed and the launcher page keep the same place: scroll one, or
+  open an article from the launcher page, and the other opens where you were.
+- Back from an article opened on the launcher page now goes to Whisper's
+  feed instead of dropping you on the home screen.
+- From the launcher page, closing an In-app tab or the browser now returns
+  to Whisper's feed too.
+- **Fade stays Fade.** Reset in the filter sheet used to put "Articles
+  you've read" back to Keep. It now only undoes a Hide set in the sheet and
+  leaves Keep or Fade from Settings alone. Reported by a reader.
+- The Back to top arrow now appears in the Mosaic layout too. Reported by a
+  reader.
+- Articles whose feed sends only a picture (GSMArena's reviews) no longer
+  show "[IMG]" as their summary.
+- Coming back from Settings no longer jumps the feed to an article you once
+  opened a source from; it stays where you left it.
+- Opening an article no longer flashes the one you read before it.
 
 1.0.6 — 22 November 2026
 ------------------------
