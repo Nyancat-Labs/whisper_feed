@@ -8,6 +8,23 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — 1.0.7 built for release
+
+Release commit 0ad9174 (version 1.0.7, build 8): the CHANGELOG section dated
+(new things first, then fixes), Play notes `changelogs/8.txt` (457 of 500
+characters). Full suite, picture tests and lint: 1,439 passing. Signed AAB and
+APK built from that clean commit; both carry the release key (D4:54…B1:64),
+versionCode 8, versionName 1.0.7 with no suffix.
+SHA-256: `Whisper_1.0.7.apk` ad33b27a04920870963da9cb84bf0c41cb0c1583e6bb763f0669b62785965e7b;
+`Whisper_1.0.7_release.aab` 47cc59a712bd454bd0df08e95c016d15ce793060734d4a886796f67489e38394.
+F-Droid on 0ad9174: metadata updated to 1.0.7 / 8 / 0ad9174, `fdroid lint`
+clean, `rewritemeta` no changes; `remove_signing_keys` and `scan_source` on a
+fresh clone, 0 problems; keyless `assembleRelease` builds (unsigned, 1.0.7 /
+8); `scan_binary`, 0 problems. (A fresh clone needs `local.properties` copied
+in to find the SDK here; F-Droid's servers set their own.) No testing issues
+reported by the owner between Wednesday and the freeze. Still the owner's:
+Play upload and the GitHub release (Szept 491); then the tag.
+
 ## 26 November 2026 — GitHub #21 and #22 answered
 
 Two feature requests from one FreshRSS user, both about breaking news: a

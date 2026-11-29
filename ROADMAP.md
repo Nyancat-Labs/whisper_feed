@@ -76,6 +76,9 @@ layout; the four layouts are what the user chooses between. Both exist now.
 
 ## Next release: 1.0.7 (Sunday 29 November 2026)
 
+**Built 29 November:** release commit 0ad9174, signed AAB and APK checked,
+F-Droid checks clean on it. Waiting on the owner's upload (Szept 491).
+
 **Decided 25 November (owner, Szept 486):** a bug-fix release from main, a
 week after 1.0.6, carrying everything under *Unreleased* in the CHANGELOG
 (In-app tab, leaving one source out of full articles, the launcher-page
