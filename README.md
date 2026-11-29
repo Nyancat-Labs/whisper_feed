@@ -11,9 +11,9 @@ An RSS reader that tells you why it put an article where it did — and lets you
 disagree.
 
 [![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
-![Version 1.0.5](https://img.shields.io/badge/version-1.0.5-informational)
+![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-informational)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-brightgreen)
-![Tests](https://img.shields.io/badge/tests-1398%20passing-success)
+![Tests](https://img.shields.io/badge/tests-1439%20passing-success)
 ![No trackers](https://img.shields.io/badge/trackers-none-success)
 
 <a href="https://play.google.com/store/apps/details?id=com.nyancatlabs.whisper"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
@@ -43,7 +43,7 @@ That is a bonus rather than the point — see
 
 ## Status
 
-**Version 1.0.5, released 18 October 2026**, on Google Play, F-Droid and
+**Version 1.0.7, released 29 November 2026**, on Google Play, F-Droid and
 GitHub.
 
 The app has been through a full security, correctness and performance
@@ -56,10 +56,12 @@ Two things are worth knowing:
   FreshRSS server, now with 128 feeds, since September 2026, on more than one
   device at once. Miniflux and the other Google Reader services speak the
   same protocol and may work, but are not tested or supported.
-- **There are no instrumentation or screenshot tests.** 1245 unit tests cover
-  the logic, some under Robolectric (every database upgrade from version 3,
-  the download queue, the account store); every on-device check has been
-  done by hand.
+- **Testing is mostly off the phone.** 1439 unit tests cover the logic, many
+  under Robolectric (every database upgrade from version 3, the download
+  queue, the account store, scrolling and navigation), with Roborazzi
+  picture tests for parts of the interface. There are no instrumentation
+  tests: every on-device check is done by hand on real phones before each
+  release, and start-up is measured on one with Macrobenchmark.
 
 [`ROADMAP.md`](ROADMAP.md) has the position section by section, including what
 was deliberately left undone and why.
