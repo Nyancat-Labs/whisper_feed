@@ -179,7 +179,8 @@ release: `./gradlew :app:generateBaselineProfile` on a phone, which only the
 owner's laptop has; run by a Claude session there, which pushes a branch for
 this side to check and fast-forward. 1.0.8's main item is the translations,
 blocked on Weblate's Libre approval (Szept 215, urgent: trial removal 7
-December). What follows describes what went into 1.0.7. Every change is tested on the owner's Pixel:
+December; repository updated and approval asked again 29 November, check
+3 December). What follows describes what went into 1.0.7. Every change is tested on the owner's Pixel:
 In-app tab, one source out of full articles (database 32), category buttons
 one at a time (GitHub #3), the launcher-page return and scroll sync, and the
 fixes (Fade, [IMG], feed after Settings, Back to top in Mosaic, previous
