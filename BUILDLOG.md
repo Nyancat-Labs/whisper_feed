@@ -8,6 +8,15 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — Startup profile script: through the welcome panes
+
+First run of the recording on the owner's Pixel (Szept 451, from the laptop's
+Claude): it struggled to add the starter feeds. The welcome is three panes
+(Next, Next, Get started); `getThroughFirstRun` only looked for Get started,
+found nothing on the first pane, and its later Skip then skipped the starter
+feeds too, so every run sat on an empty feed waiting a minute. It now taps
+Next until Get started shows. Compiles; only the phone can prove the journey.
+
 ## 29 November 2026 — 1.0.7 built for release
 
 Release commit 0ad9174 (version 1.0.7, build 8): the CHANGELOG section dated
