@@ -8,6 +8,17 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — Users, a first look
+
+Play Console export (archive/files/2026-11-29-play-installed-audience-*.csv):
+installed audience 0 until 15 Oct, 11 at 1.0.5 (18 Oct), a jump from 16 to
+26 on 25-26 Oct (just after Lawnchair accepted Whisper on 24 Oct), about 40
+by early November, 56 on 27 Nov. By country: US 12, France 5, India 4,
+Ireland 4 (two are the owner's), Germany 3, Nigeria 3, UAE, Iran, Russia,
+UK 2 each, others 17. GitHub APK downloads, all releases: 384 (1.0.5: 237,
+1.0.6: 60 in its week; counts every download, updates and Obtainium
+included). F-Droid gives no figures, by design.
+
 ## 29 November 2026 — Startup profile recorded (Szept 451, 177)
 
 Recorded on the owner's Pixel 10 Pro (API 37) by the laptop's Claude, after
