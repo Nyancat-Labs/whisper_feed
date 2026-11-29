@@ -132,6 +132,15 @@ Put the `.p12` somewhere in the new container and set `storeFile` in
 - Tests: `./gradlew :app:testDebugUnitTest`. 1439 tests passing on 25 November 2026 (with lint and the
   Roborazzi picture tests: `:app:verifyRoborazziDebug :app:lintDebug`).
 
+## After each release (owner, 29 November 2026)
+
+When a release goes out, add a Szept "mine" item for one week later: export
+Play's installed audience (daily, all time; and by country) and send it to
+Claude, who adds the GitHub download counts and compares with the previous
+export (`archive/files/*play-installed-audience*`; the first is 29 November,
+56 phones). Also a "claude" item for the same day: check F-Droid has the new
+version (its API, `f-droid.org/api/v1/packages/com.nyancatlabs.whisper`).
+
 ## GitHub replies (owner, 26 November 2026)
 
 Draft replies to issues and comments, in the chat or in the Szept item, for
