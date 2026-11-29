@@ -13,7 +13,7 @@ disagree.
 [![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 ![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-informational)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-brightgreen)
-![Tests](https://img.shields.io/badge/tests-1439%20passing-success)
+![Tests](https://img.shields.io/badge/tests-1441%20passing-success)
 ![No trackers](https://img.shields.io/badge/trackers-none-success)
 
 <a href="https://play.google.com/store/apps/details?id=com.nyancatlabs.whisper"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
@@ -46,6 +46,19 @@ That is a bonus rather than the point — see
 **Version 1.0.7, released 29 November 2026**, on Google Play, F-Droid and
 GitHub.
 
+**What's new in 1.0.7:**
+- **Open articles with: In-app** — a browser tab inside Whisper, beside Reader
+  and Browser, for all sources or one at a time
+- **One category at a time** — the category buttons work like tabs
+- **Leave one source out** of full-article downloads, even when every feed
+  gets them
+- **On Lawnchair**, closing an article returns to Whisper's feed, and the feed
+  and the launcher page keep the same place
+- Fixes for "Fade" resetting to "Keep", Back to top in Mosaic, "[IMG]"
+  summaries and the feed jumping after Settings
+
+Every release is in [`CHANGELOG.md`](CHANGELOG.md).
+
 The app has been through a full security, correctness and performance
 audit — see [`docs/AUDIT_2026-09.md`](docs/AUDIT_2026-09.md) — and is in
 daily use on phones and a tablet.
@@ -56,7 +69,7 @@ Two things are worth knowing:
   FreshRSS server, now with 128 feeds, since September 2026, on more than one
   device at once. Miniflux and the other Google Reader services speak the
   same protocol and may work, but are not tested or supported.
-- **Testing is mostly off the phone.** 1439 unit tests cover the logic, many
+- **Testing is mostly off the phone.** 1441 unit tests cover the logic, many
   under Robolectric (every database upgrade from version 3, the download
   queue, the account store, scrolling and navigation), with Roborazzi
   picture tests for parts of the interface. There are no instrumentation
@@ -98,8 +111,10 @@ Nothing there is inferred and none of it leaves the phone.
 - **GitHub:** the signed APK is on the
   [Releases page](https://github.com/Nyancat-Labs/whisper_feed/releases).
 
-**Staying up to date from GitHub.** Whisper does not check for updates by
-itself. [Obtainium](https://github.com/ImranR98/Obtainium) does it for you:
+**Staying up to date from GitHub.** Turn on **About → Updates → Check GitHub
+for new versions** and Whisper tells you, once a day, when a new release is
+out (nothing about you is sent; GitHub sees your IP address, as with any
+download). Or let [Obtainium](https://github.com/ImranR98/Obtainium) do it:
 add `https://github.com/Nyancat-Labs/whisper_feed` as an app, and it tells you
 when a new release is out and installs it.
 
@@ -110,11 +125,6 @@ as the copy on your phone, so moving between them means uninstalling first.
 Make a copy in Settings → Backup and Restore before you do, and restore it
 afterwards: your subscriptions, settings and saved articles all come across
 (saved articles from 1.0.6).
-
-Updates have to come from the place you installed from. GitHub, Play and
-F-Droid sign the app with three different keys, and Android will not update
-an app with a copy signed by a different key. To switch, uninstall first
-(back up your sources first, in Settings → Backup and Restore).
 
 Test builds are handed out privately and are signed with the repository's
 public test key, so they are not upgradeable to a real release and are not
@@ -154,7 +164,8 @@ for distribution.
 - Mark as read from the filter sheet — everything, or only what is older than
   1, 24 or 48 hours — with Undo straight away
 - Breaking stories: several sources on one story become one lead card, and it
-  can stay at the top until you scroll past it
+  can stay at the top until you scroll past it; optionally, a notification
+  when one breaks (a few a day at most)
 - **Read later**: save an article and the whole of it, pictures included, is
   downloaded at once and kept, readable offline, until you remove it
 - Pinning, and full article text fetched per-feed or globally (with any
@@ -200,9 +211,9 @@ for distribution.
 - Feeds that stop working are flagged, with their last five fetches and the
   error from each
 - A notification only when sync is actually stuck, not for every hiccup
-- **Settings → Export diagnostics** writes a report to Downloads that you can
-  read or share. It holds counts and settings, never what you searched for or the
-  addresses you typed
+- **About → Report a problem** sends a report by email or saves it to
+  Downloads, to read or share. It holds counts and settings, never what you
+  searched for or the addresses you typed
 
 ## On your launcher's home screen (optional)
 
@@ -224,7 +235,8 @@ Whisper is one whether or not a launcher ever asks it for a page. The setup
 lives on its own screen in Settings and is written as an offer rather than a
 step you have missed.
 
-It works with Lawnchair and, very probably, its forks — they inherit the same
+Lawnchair has listed Whisper as a feed provider since October 2026. It works
+with Lawnchair and, very probably, its forks — they inherit the same
 `FeedBridge`, though nobody has tested one. The Pixel Launcher cannot do this
 and never will: it is hardwired to Google's own app, with no public API and no
 setting. [`ROADMAP.md`](ROADMAP.md) has the launcher-by-launcher position under
@@ -287,13 +299,22 @@ Three build types:
 
 The APK lands in `app/build/outputs/apk/<type>/`.
 
-Helpers in `scripts/` (20 November 2026):
+Helpers in `scripts/`:
 
 | Script | What it does |
 |---|---|
 | `scripts/preview.sh` | Tests, picture tests and lint, then the signed preview, a check that it's signed with the release key, and a copy in `out/preview/` |
 | `scripts/diag-summary.py <report> [earlier]` | What matters in a diagnostics report: failing and empty feeds, slow or stopped syncs, what changed since an earlier report |
 | `scripts/icon-index.py` | Rewrites `docs/ICONS.md`, every icon and image and where each is used |
+| `scripts/check_migrations.py` | Replays the database migrations and checks each lands on the exported schema |
+| `scripts/real-feed-check.py` | Fetches real feeds and runs the app's reader over them, flagging anything that looks wrong |
+| `scripts/fdroid/` | F-Droid's own checks (source and APK scans) as F-Droid runs them, and Whisper's figures from F-Droid's public download metrics |
+
+**Start-up profile.** `app/src/main/generated/baselineProfiles/` holds a
+profile recorded on a real phone, which makes Whisper open about a fifth
+faster. Re-record it before a big release, with a phone on USB:
+`./gradlew :app:generateBaselineProfile`; measure with
+`./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest`.
 
 Picture tests (Roborazzi) keep reference images in `app/src/test/screenshots`:
 `./gradlew verifyRoborazziDebug` fails when one changes;
@@ -322,8 +343,8 @@ unlock Lawnchair's debug menu and turn the check off:
 4. In **Home screen settings → Feed provider**, select **Whisper**
 
 No root, LSPosed or Shizuku required. The mechanism is documented in
-[`UPSTREAM_NOTES.md`](UPSTREAM_NOTES.md) §3, and the whitelist request is
-drafted in [`docs/LAWNCHAIR_WHITELIST.md`](docs/LAWNCHAIR_WHITELIST.md).
+[`UPSTREAM_NOTES.md`](UPSTREAM_NOTES.md) §3, and the whitelist request that
+Lawnchair accepted is in [`docs/LAWNCHAIR_WHITELIST.md`](docs/LAWNCHAIR_WHITELIST.md).
 
 ### Granting "Display over other apps"
 
@@ -340,11 +361,10 @@ grant it.
 
 ## Translations
 
-Whisper is translated on [Hosted Weblate](https://hosted.weblate.org/projects/whisper/).
-French, Spanish, Italian, German, Polish and Portuguese (Brazil and
-Portugal) are being drafted for the next release; the project opens to
-volunteers once they are in, so native speakers can correct them and add
-more languages.
+Whisper is English only for now. French, Spanish, Italian, German, Polish and
+Portuguese (Brazil and Portugal) are planned for **1.0.8**, then the project
+opens to volunteers on [Hosted Weblate](https://hosted.weblate.org/projects/whisper/),
+so native speakers can correct them and add more languages.
 
 ## Documentation
 

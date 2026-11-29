@@ -182,7 +182,8 @@ class DesignPassTest {
         val download = readme.substring(readme.indexOf("## Download"), readme.indexOf("## What it does"))
         assertTrue(download.contains("https://github.com/Nyancat-Labs/whisper_feed/releases"))
         assertTrue(download.contains("[Obtainium](https://github.com/ImranR98/Obtainium)"))
-        assertTrue(download.contains("three different keys"))
+        // Why a store switch needs an uninstall; said once since 29 November.
+        assertTrue(download.contains("Each one signs Whisper with a different\nkey"))
         assertFalse(download.contains("No public release yet"))
     }
 }

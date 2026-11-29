@@ -132,6 +132,15 @@ Put the `.p12` somewhere in the new container and set `storeFile` in
 - Tests: `./gradlew :app:testDebugUnitTest`. 1439 tests passing on 25 November 2026 (with lint and the
   Roborazzi picture tests: `:app:verifyRoborazziDebug :app:lintDebug`).
 
+## README with every release (owner, 29 November 2026)
+
+The GitHub README is kept in line with each release, in the release commit
+itself: the version badge, the Status line ("Version X, released <date>"), a
+short "What's new in X" list, and the tests badge with the current count;
+anything the release changed in "What it does". `ReadmeInStepTest` fails
+when `versionName` is bumped until the README and a CHANGELOG section match,
+so it cannot be forgotten; the tests badge and the feature list are by hand.
+
 ## After each release (owner, 29 November 2026)
 
 When a release goes out, add a Szept "mine" item for one week later: export

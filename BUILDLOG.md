@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 November 2026 — README tidied, and kept with each release
+
+Owner: the GitHub README must match each release. It still said 1.0.5
+(version, status, test count, "no screenshot tests"). Now: Status at 1.0.7
+with a "What's new in 1.0.7" list; the GitHub update check described (it
+said Whisper could not check for updates); a repeated paragraph on store
+keys removed; "Report a problem" where Export diagnostics now lives;
+breaking-news notifications listed; Lawnchair's listing stated as done; the
+scripts table complete (migrations, real-feed check, F-Droid tools) and the
+start-up profile explained; Translations said plainly (English now, seven
+languages planned for 1.0.8). `ReadmeInStepTest` fails on a version bump
+until the README and CHANGELOG match; HANDOVER has the routine.
+
 ## 29 November 2026 — Users, a first look
 
 Play Console export (archive/files/2026-11-29-play-installed-audience-*.csv):
