@@ -228,9 +228,8 @@ median on the Pixel 10 Pro, Szept 451/177). Re-record it before a big
 release: `./gradlew :app:generateBaselineProfile` on a phone, which only the
 owner's laptop has; run by a Claude session there, which pushes a branch for
 this side to check and fast-forward. 1.0.8's main item is the translations,
-blocked on Weblate's Libre approval (Szept 215, urgent: trial removal 7
-December; repository updated and approval asked again 29 November, check
-3 December). What follows describes what went into 1.0.7. Every change is tested on the owner's Pixel:
+French in on 30 November (Szept 176); Weblate's Libre plan approved the same
+day, to be connected later for review (Szept 215). What follows describes what went into 1.0.7. Every change is tested on the owner's Pixel:
 In-app tab, one source out of full articles (database 32), category buttons
 one at a time (GitHub #3), the launcher-page return and scroll sync, and the
 fixes (Fade, [IMG], feed after Settings, Back to top in Mosaic, previous
@@ -282,7 +281,7 @@ ships, so his corrections go into the release.
 hosted.weblate.org/projects/whisper — one component, App (strings.xml, all
 plurals included; the Plurals component and plurals.xml went on 16 November),
 base file read-only there, French added 16 November, project **locked** until
-Claude's translations land; Libre hosting requested (pending; trial ends 22 November). Weblate cannot push to
+Claude's translations land; Libre hosting **approved 30 November 2026** (Szept 215 has the steps to connect it; reset its 2 old French commits first). Weblate cannot push to
 GitHub yet (no push URL), on purpose. See ROADMAP *Translations* for what to
 do when unlocking. A string a person corrects on Weblate is never
 overwritten by Claude.

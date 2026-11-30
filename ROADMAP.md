@@ -3464,7 +3464,7 @@ commits kept on top, unpushed), and **locked again**: it had been found
 unlocked. Next check Saturday 28 November; email Weblate support if still
 pending.
 
-- [ ] **After Libre approval (removal date 7 December):** set up push to
+- [ ] **Libre approved 30 November 2026.** Still to do, after a few languages: set up push to
   GitHub and repository hooks, then unlock for translators with the steps
   above (Szept #215).
 

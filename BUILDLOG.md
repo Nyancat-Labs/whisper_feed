@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Weblate Libre approved
+
+Alice (Weblate Care) approved the Libre plan at 16:22 (screenshot in
+archive/screenshots). The trial deadline no longer matters; connecting it to
+GitHub waits until a few languages are in (Szept 215). Polish moves to second:
+the owner checks it himself, informal "ty" (Szept 568).
+
 ## 30 November 2026 — French, and the translation safeguards
 
 Owner: translations next, French first, not waiting for Weblate (Szept 176
