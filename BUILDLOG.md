@@ -8,6 +8,23 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Dependabot #24-#28, applied by hand
+
+Five Dependabot PRs this morning; taken here in one commit, as on 23 November,
+after the full suite, picture tests and lint passed (1441, no picture changed):
+- #26 AGP 9.5.2 → 9.5.3, #27 OkHttp 5.5.0 → 5.5.1: patch releases, as proposed.
+- #25 MaterialKolor 2.1.1 → 5.0.1: compiles unchanged (`dynamicColorScheme`);
+  wallpaper colours to be seen on the phone (Szept 558).
+- #28 koin-ksp 1.3.1 → 2.3.1 failed (generated `KoinMeta` refers to a
+  missing `meta`). Not taken: the annotations and the KSP compiler turned out
+  to be unused (nothing is annotated; `KoinExperimentalAPI` is koin-core's), so
+  both are removed instead. One code generator fewer per build.
+- #24, the Compose BOM 2026.11.01 with Material 3 1.6.0-alpha01: not taken.
+  The alpha is no release material, and the new BOM (Compose 1.13) needs
+  compileSdk 37.1, which also has to exist on F-Droid's build servers; a task
+  of its own (Szept 559). Material 3 itself moves from 1.5.0-rc01 to the
+  stable **1.5.0**, still pinned ahead of the BOM.
+
 ## 30 November 2026 — Preview d9b965c: 1.0.7 with the start-up profile
 
 The profile went onto main on 29 November but no preview had been sent.

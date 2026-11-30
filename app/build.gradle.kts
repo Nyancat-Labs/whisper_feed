@@ -455,8 +455,6 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.compose)
     implementation(libs.koin.startup)
-    implementation(libs.koin.annotations)
-    ksp(libs.koin.compiler)
     testImplementation(libs.koin.test)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.robolectric)
