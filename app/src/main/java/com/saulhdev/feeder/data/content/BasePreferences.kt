@@ -56,7 +56,12 @@ class StringSelectionPref(
     val key: Preferences.Key<String>,
     val dataStore: DataStore<Preferences>,
     val defaultValue: String = "",
-    val entries: Map<String, String>,
+    /**
+     * The choices and their labels, looked up each time they are shown. Read
+     * once when the settings were built, they stayed in the language the app
+     * started in after the reader switched Whisper to French (30 November).
+     */
+    private val entriesOf: () -> Map<String, String>,
     /**
      * Short labels, by value, when the choice is drawn as a row of buttons
      * rather than a dialog (Expressive's connected button group, stage 2).
@@ -65,7 +70,9 @@ class StringSelectionPref(
     val buttons: Map<String, Int>? = null,
     /** A line under each choice in the dialog, by value, where the names alone say too little. */
     val descriptions: Map<String, Int>? = null,
-) : PrefDelegate<String>(titleId, summaryId, dataStore, key, defaultValue)
+) : PrefDelegate<String>(titleId, summaryId, dataStore, key, defaultValue) {
+    val entries: Map<String, String> get() = entriesOf()
+}
 
 class StringSetPref(
     @StringRes titleId: Int,

@@ -305,10 +305,10 @@
     <string name="pref_show_summaries_summary">Le texte sous chaque titre. Désactivez pour ne garder que l’image et le titre.</string>
     <string name="pref_time_format">Heure des articles</string>
     <string name="pref_reader_text_size">Taille du texte des articles</string>
-    <string name="reader_text_small">Petite</string>
-    <string name="reader_text_default">Par défaut</string>
-    <string name="reader_text_large">Grande</string>
-    <string name="reader_text_larger">Très grande</string>
+    <string name="reader_text_small">Petit</string>
+    <string name="reader_text_default">Moyen</string>
+    <string name="reader_text_large">Grand</string>
+    <string name="reader_text_larger">Énorme</string>
     <string name="time_format_relative">Il y a combien de temps (2 h)</string>
     <string name="time_format_clock">Heure de publication (14:32)</string>
     <string name="time_format_both">Les deux (2 h · 14:32)</string>

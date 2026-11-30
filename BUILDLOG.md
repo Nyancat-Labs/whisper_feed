@@ -8,6 +8,20 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — French: test results (Szept 567)
+
+All 7 steps passed on the Pixel; screenshots showed three faults. (1) The
+layout names in the dialog and "Title" in the sort sheet stayed English:
+FeedPreferences is built once, and StringSelectionPref read its labels then,
+so a language switch while Whisper ran left them in the old language. Now
+`entriesOf`, a lookup run each time (LanguageSwitchLabelsTest switches
+en → fr mid-test). (2) The four text-size buttons cut off "Par défaut" and
+"Très grande": now Petit / Moyen / Grand / Énorme, tested to 7 characters.
+(3) A repeated block on the Licence page is a scrolling-screenshot stitch,
+not the page (built once in LicensePage). The owner circled the space before
+« ; » and « : »: correct French typography, kept. Library pack names are
+still English (Szept item).
+
 ## 30 November 2026 — Weblate Libre approved
 
 Alice (Weblate Care) approved the Libre plan at 16:22 (screenshot in

@@ -153,7 +153,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = OVERLAY_THEME,
         dataStore = dataStore,
         defaultValue = "auto_system",
-        entries = getThemes(context),
+        entriesOf = { getThemes(context) },
         buttons = mapOf(THEME_FOLLOW_SYSTEM to R.string.choice_theme_system, THEME_LIGHT to R.string.choice_theme_light, THEME_DARK to R.string.choice_theme_dark),
     )
 
@@ -202,7 +202,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = APP_FONT,
         dataStore = dataStore,
         defaultValue = "inter",
-        entries = getFonts(context),
+        entriesOf = { getFonts(context) },
         buttons = mapOf("inter" to R.string.choice_font_inter, "system" to R.string.choice_font_system),
     )
 
@@ -212,7 +212,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = FEED_LAYOUT,
         dataStore = dataStore,
         defaultValue = LAYOUT_CARDS,
-        entries = getFeedLayouts(context),
+        entriesOf = { getFeedLayouts(context) },
         // What each one looks like, since "Magazine" and "Mosaic" say little
         // on their own (owner, 6 November).
         descriptions = mapOf(
@@ -253,7 +253,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = TIME_FORMAT,
         dataStore = dataStore,
         defaultValue = TIME_RELATIVE,
-        entries = getTimeFormats(context),
+        entriesOf = { getTimeFormats(context) },
         buttons = mapOf(TIME_RELATIVE to R.string.choice_time_relative, TIME_CLOCK to R.string.choice_time_clock, TIME_BOTH to R.string.choice_time_both),
     )
 
@@ -272,7 +272,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = READER_TEXT_SIZE,
         dataStore = dataStore,
         defaultValue = READER_TEXT_DEFAULT,
-        entries = getReaderTextSizes(context),
+        entriesOf = { getReaderTextSizes(context) },
         buttons = mapOf(
             READER_TEXT_SMALL to R.string.reader_text_small,
             READER_TEXT_DEFAULT to R.string.reader_text_default,
@@ -345,11 +345,13 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = ARTICLE_OPEN_MODE,
         dataStore = dataStore,
         defaultValue = OPEN_MODE_READER,
-        entries = mapOf(
-            OPEN_MODE_READER to context.getString(R.string.article_open_reader),
-            OPEN_MODE_TAB to context.getString(R.string.article_open_tab),
-            OPEN_MODE_BROWSER to context.getString(R.string.article_open_browser),
-        ),
+        entriesOf = {
+            mapOf(
+                OPEN_MODE_READER to context.getString(R.string.article_open_reader),
+                OPEN_MODE_TAB to context.getString(R.string.article_open_tab),
+                OPEN_MODE_BROWSER to context.getString(R.string.article_open_browser),
+            )
+        },
         buttons = mapOf(
             OPEN_MODE_READER to R.string.choice_open_reader,
             OPEN_MODE_TAB to R.string.choice_open_tab,
@@ -814,7 +816,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = READ_VISIBILITY,
         dataStore = dataStore,
         defaultValue = READ_KEEP,
-        entries = getReadVisibility(context),
+        entriesOf = { getReadVisibility(context) },
         buttons = mapOf(READ_KEEP to R.string.choice_read_keep, READ_DIM to R.string.choice_read_fade, READ_HIDE to R.string.choice_read_hide),
     )
 
@@ -900,7 +902,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = SYNC_FREQUENCY,
         dataStore = dataStore,
         defaultValue = "1",
-        entries = getSyncFrequency(context)
+        entriesOf = { getSyncFrequency(context) }
     )
 
     var syncRange = StringSelectionPref(
@@ -909,7 +911,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = SYNC_RANGE,
         dataStore = dataStore,
         defaultValue = "1w",
-        entries = getSyncRange(context)
+        entriesOf = { getSyncRange(context) }
     )
 
     var itemsPerFeed = StringSelectionPref(
@@ -918,7 +920,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = ITEMS_PER_FEED,
         dataStore = dataStore,
         defaultValue = "25",
-        entries = getItemsPerFeed()
+        entriesOf = { getItemsPerFeed() }
     )
 
     var blockedWords = StringSetPref(
@@ -1295,7 +1297,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         key = FILTER_SORT,
         dataStore = dataStore,
         defaultValue = SORT_CHRONOLOGICAL,
-        entries = getSortingOptions(context),
+        entriesOf = { getSortingOptions(context) },
     )
 
     var sortingAsc = BooleanPref(
