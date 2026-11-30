@@ -4,52 +4,30 @@ For a new Claude Code session picking up from the first one (late September to
 17 October 2026). The repository is the record; this note covers what isn't
 obvious from it.
 
-## Where we are (22 November 2026)
+## Where we are (30 November 2026)
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-- **1.0.6 (build 7) released 22 November:** live on Play since 23
-  November, GitHub v1.0.6 on 3a108b2, F-Droid follows the tag. No
-  preview is out for testing.
+- **1.0.7 released 29 November** (GitHub v1.0.7 on 0ad9174, Play rolling
+  out, F-Droid from the tag). Main is heading for 1.0.8: start-up profile,
+  sort-order fix, French.
 - **Signing key** is in this container at `/root/whisper-signing/` (owner
-  asked to keep it, 18 November), `keystore.properties` points at it. A new
-  container needs both files uploaded again.
-- **Szept** is the one list since 22 November (see *Work tracking* below).
-  At the start of a session: `list_questions`, then
-  `project_summary("Whisper")`. The old review sheet is frozen history.
-- **Next for Claude:** the startup profile (66, Szept 177) is set up
-  (24 November): `:baselineprofile` module, plugin, profileinstaller. It
-  waits for the owner to record it on the Pixel from the laptop (commands
-  in `baselineprofile/build.gradle.kts` and the Szept item); then commit
-  `app/src/main/generated/baselineProfiles/` and compare the numbers. The
-  Fade bug (Szept 447) waits on the reader's answer and Test build
-  7254a64. Translations (56, Szept 176) wait for Weblate's approval.
-- **Preview 9d14297** (no "[IMG]" summaries, Szept 452) passed on the
-  Pixel, 24 November (Szept 456). **Preview da08e45** sent 24 November,
-  test item Szept 463: the feed no longer jumps back to a source's article
-  after Settings (457), Back to top in Mosaic, and Open articles with:
-  In-app, a Custom Tab (461). 437 needed no change (library calls only);
-  414 waits on the reporter (draft reply in its notes). The reply to
-  Swetha's second email (462) waits on 463.
-- **Build setup in a new container:** the "076" environment's setup script
-  does all of this since 24 November. Android SDK in `/opt/android-sdk`
-  (cmdline-tools, platform-tools, build-tools 37; `local.properties` has
-  `sdk.dir`). Maven Central answers 429 for big files from this network:
-  `~/.gradle/init.d/central-mirror.gradle.kts` reads it through Google's
-  mirror (`maven-central.storage-download.googleapis.com`) and sets
-  `robolectric.dependency.repo.url` to the same. Without it, Robolectric's
-  15 test classes fail. Neither lives in the repo; see BUILDLOG 22 November.
-- **GitHub:** all nine issues answered 22 November; weekly check is
-  Szept 418. Issue templates still say Neo Feed (Szept 411).
-- **Weblate:** Libre approval still pending; trial extended to 7 December.
-  Licence GPL-3.0-or-later on both components, App updated from GitHub and
-  locked (22 November). After approval: push to GitHub, hooks, then unlock
-  once Claude's translations are in (Szept 215, check 28 November).
-- **Lawnchair** merged the whitelist (their PR 7399) into 16-dev on 24
-  October: nightlies have it, no named release yet. Help → Launcher page
-  shows both ways since batch 4.
-- **archive/** (gitignored, this container only) holds the owner's
-  screenshots and the board export.
+  asked to keep it), `keystore.properties` points at it. A new container
+  needs both files uploaded again.
+- **Szept** is the one list. At the start of a session: `list_questions`,
+  then `project_summary("Whisper")`.
+- **Preview out:** 6492a38 (French, plus the sort-order fix), test item
+  Szept 567; it also covers 564. Only that APK is kept in out/preview.
+- **Translations (Szept 176):** French done. Next Polish (the owner checks
+  it, informal "ty", Szept 568), then Spanish, Italian, German, Portuguese
+  (BR), Portuguese (PT), each after the previous passes on the phone. Rules
+  in *Translations* below. Weblate's Libre plan approved 30 November; it is
+  connected later for review only (Szept 215; reset its 2 old French commits
+  first), then the About link (570).
+- **Feed library:** `scripts/library-check.py`; 24 feeds to replace before
+  1.0.8 (Szept 565), monthly check (566).
+- **Also for 1.0.8:** Dismissed list in Settings → Your feed (569), What's
+  new card (404), FreshRSS removals (417). After 1.0.8: launch post (553).
 
 ## The app
 
