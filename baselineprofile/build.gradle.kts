@@ -17,7 +17,11 @@ plugins {
 
 android {
     namespace = "com.nyancatlabs.whisper.baselineprofile"
-    compileSdk = 37
+    // 37.1: the Compose BOM 2026.11.01 (Compose 1.13, Material 3 1.5.0) asks
+    // for it (Szept 559). Needs "platforms;android-37.1" in the SDK.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         // Baseline profiles are recorded on Android 9 or later.

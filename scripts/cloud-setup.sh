@@ -33,7 +33,7 @@ if [ ! -x "$TOOLS/sdkmanager" ]; then
   rm /tmp/clt.zip
 fi
 yes | "$TOOLS/sdkmanager" --licenses >/dev/null || true
-"$TOOLS/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" >/dev/null
+"$TOOLS/sdkmanager" "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0" "platform-tools" >/dev/null
 
 # Gradle finds the SDK through ANDROID_HOME.
 echo "export ANDROID_HOME=$SDK" > /etc/profile.d/android-sdk.sh

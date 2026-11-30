@@ -4,7 +4,7 @@ For people working on the code. The [README](../README.md) is for everyone else.
 
 ## Requirements
 
-Requires JDK 21 and an Android SDK with platform 37 and build-tools 36.
+Requires JDK 21 and an Android SDK with platform 37.1 and build-tools 36.
 
 ```bash
 echo "sdk.dir=/path/to/android-sdk" > local.properties

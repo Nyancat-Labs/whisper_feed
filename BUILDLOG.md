@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Compose BOM 2026.11.01 and compileSdk 37.1 (Szept 559)
+
+The rest of Dependabot #24, without its Material 3 alpha. SDK platform 37.1
+installed here (and added to `scripts/cloud-setup.sh`); `compileSdk` is now
+37 with minor API level 1 in the app and the baseline-profile module (AGP's
+`compileSdk { version = release(37) { minorApiLevel = 1 } }`). The BOM moves
+to 2026.11.01 (Compose 1.13), which carries Material 3 1.5.0 stable, so the
+pin ahead of the BOM is gone, as the old note said it would be. 1441 tests,
+lint, and the picture tests with no change. F-Droid's build servers must find
+platform 37.1: AGP downloads missing platforms where the SDK licences are
+accepted, as on F-Droid's servers, and the F-Droid checks run on the release
+commit before 1.0.8 as usual. `docs/BUILDING.md` asks for platform 37.1.
+
 ## 30 November 2026 — Dependabot #24-#28, applied by hand
 
 Five Dependabot PRs this morning; taken here in one commit, as on 23 November,
