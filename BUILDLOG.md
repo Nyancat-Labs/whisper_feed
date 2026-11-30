@@ -19,6 +19,7 @@ newest first, Title and Source A–Z); it can still be flipped. Applied with
 Apply, like the rest of the sheet. `SortDefaultDirectionTest`, 2 tests.
 The diagnostics with it (archive/files/2026-11-30-1354-*) show 65 of 1,888
 pictures failing, 47 as "BitmapFactory returned a null bitmap": Szept 563.
+Preview 218f47b sent (Szept 564). 1443 tests, lint and picture tests pass.
 
 ## 30 November 2026 — Compose BOM 2026.11.01 and compileSdk 37.1 (Szept 559)
 
