@@ -285,3 +285,26 @@ date, description and link, with no full text, images or derived features).
   request. Copies already installed keep the entry until they update, and
   readers keep subscriptions they made.
 - Added only once the feed address exists and is checked like every other.
+
+## Keeping it current
+
+Feeds move and die, and a dead one in a pack is what a new reader meets first.
+`scripts/library-check.py` fetches every address in the library as the app
+does (its User-Agent and Accept, redirects followed, gzip undone, podcast-sized
+feeds read whole) and writes `out/library-check/report.md`, pack by pack:
+**dead** (404, 410, DNS, certificate), **moved** (a web page where the feed
+was), **http** (ends on plain http, which the app refuses), **empty**,
+**quiet** (no post in 90 days), **undated**, and **unknown** (403, 429, a bot
+check, a timeout, or this machine's network: never grounds for removal on its
+own). It changes nothing.
+
+Run it roughly monthly (a Szept reminder, every fourth Sunday) and before each
+release. Dead, moved, http and empty entries are replaced by hand by a feed on
+the same subject that passes the original check (https after redirects, a real
+feed with items, a post within 45 days), so every pack keeps its size; quiet
+ones are looked at.
+
+First run, 30 November 2026: 911 addresses; 708 ok, 90 quiet, 80 unknown,
+9 undated, and 24 to replace (11 dead, 6 moved, 2 http, 5 empty). Report in
+`archive/files/2026-11-30-library-check-report.md` (local), list in Szept.
+

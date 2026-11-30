@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Feed library check (script and first run)
+
+Owner: how often should the built-in list be checked? About monthly and
+before each release. `scripts/library-check.py` fetches all 911 library
+addresses as the app does and reports by pack (`out/library-check/`). Three
+fixes after the first pass, each a false alarm it had raised: podcast feeds
+over 4 MB read whole (48 MB cap), gzip undone when a server compresses
+unasked (The Independent), bot-check pages and connection resets counted as
+unknown, not moved or dead. Checked by hand: NYT Sports really empty, Top
+Gear really 404. Result: 708 ok, 90 quiet, 80 unknown, 9 undated, 24 to
+replace (11 dead, 6 moved, 2 http, 5 empty), Szept 565, before 1.0.8.
+Monthly reminder Szept 566.
+
 ## 30 November 2026 — Sort order: each type starts its natural way round
 
 Owner's note on test build a897dcb (Szept 561, 5 of 5 passed), screenshot

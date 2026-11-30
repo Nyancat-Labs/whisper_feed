@@ -145,6 +145,13 @@ November): detail goes in `docs/FEATURES.md`, `docs/LAUNCHER.md`,
 when `versionName` is bumped until the README and a CHANGELOG section match,
 so it cannot be forgotten; the tests badge and the feature list are by hand.
 
+## The feed library (owner, 30 November 2026)
+
+Check it about monthly (Szept reminder, every fourth Sunday) and before each
+release: `python3 -I scripts/library-check.py`. Replace dead, moved, http and
+empty entries by hand, same subject, same check as the original
+(docs/FEED_LIBRARY.md, "Keeping it current").
+
 ## After each release (owner, 29 November 2026)
 
 When a release goes out, add a Szept "mine" item for one week later: export
