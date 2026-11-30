@@ -2,7 +2,7 @@
 agp = "9.5.2"
 appcompat = "1.8.0"
 browser = "1.10.0"
-materialkolor = "2.1.1"
+materialkolor = "5.0.1"
 coil = "2.7.0"
 compose-bom = "2026.09.00"
 # Material 3 ahead of the BOM, for Expressive: 1.5.0 is in beta (features
