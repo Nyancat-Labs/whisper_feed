@@ -20,6 +20,7 @@ lint, and the picture tests with no change. F-Droid's build servers must find
 platform 37.1: AGP downloads missing platforms where the SDK licences are
 accepted, as on F-Droid's servers, and the F-Droid checks run on the release
 commit before 1.0.8 as usual. `docs/BUILDING.md` asks for platform 37.1.
+Preview a897dcb sent (Szept 561). 9043b80 (Szept 558) passed 5 of 5 first.
 
 ## 30 November 2026 — Dependabot #24-#28, applied by hand
 
