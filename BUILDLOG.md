@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Preview d9b965c: 1.0.7 with the start-up profile
+
+The profile went onto main on 29 November but no preview had been sent.
+Preview d9b965c (version 1.0.7 plus the profile, which the APK carries as
+`assets/dexopt/baseline.prof`) sent; Szept 557. On a sideloaded install
+Android compiles the profile in idle maintenance, so the speed-up shows
+after a night on charge. 1441 tests, lint and picture tests pass.
+
 ## 29 November 2026 — README: live CI badge, donations at the end
 
 The hand-kept "1441 tests passing" badge is now GitHub's live badge for the
