@@ -25,6 +25,9 @@ after the full suite, picture tests and lint passed (1441, no picture changed):
   of its own (Szept 559). Material 3 itself moves from 1.5.0-rc01 to the
   stable **1.5.0**, still pinned ahead of the BOM.
 
+Preview 9043b80 sent (Szept 558, replacing the untested d9b965c, Szept 557):
+the start-up profile and these updates. 1441 tests, lint and picture tests pass.
+
 ## 30 November 2026 — Preview d9b965c: 1.0.7 with the start-up profile
 
 The profile went onto main on 29 November but no preview had been sent.
