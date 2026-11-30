@@ -809,8 +809,8 @@
         <item quantity="one">Add the one chosen</item>
         <item quantity="other">Add the %1$d chosen</item>
     </plurals>
+    <string name="library_added_none">Nothing added \u2014 you already follow all of those</string>
     <plurals name="library_added">
-        <item quantity="zero">Nothing added \u2014 you already follow all of those</item>
         <item quantity="one">Added one source</item>
         <item quantity="other">Added %1$d sources</item>
     </plurals>

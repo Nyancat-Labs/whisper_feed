@@ -9,6 +9,11 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- **Whisper in French.** The whole app, on a phone set to French, or for
+  Whisper alone in Android's per-app language setting (Android 13 and
+  later). More languages follow.
+- Adding library feeds you already follow says "Nothing added" instead of
+  "Added 0 sources".
 - Sorting by date starts with the newest first, and by title or source with
   A–Z, instead of keeping whichever way round the last sort was.
 - Whisper opens faster: about a fifth quicker to its first screen, from a

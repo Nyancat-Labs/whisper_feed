@@ -145,6 +145,25 @@ November): detail goes in `docs/FEATURES.md`, `docs/LAUNCHER.md`,
 when `versionName` is bumped until the README and a CHANGELOG section match,
 so it cannot be forgotten; the tests badge and the feature list are by hand.
 
+## Translations (owner, 30 November 2026)
+
+French is in (values-fr, 30 November); Spanish, Italian, German, Portuguese
+(Brazil), Portuguese (Portugal) and Polish follow, Claude writing each
+directly. Rules:
+
+- **Every English change updates every language in the same commit.** A new
+  or changed string in values/strings.xml gets its translations straight
+  away; TranslationCoverageTest fails a language under 90%.
+- Terms come from `docs/translations/<lang>.csv` (Weblate's glossary
+  format); add a term there before using a new one.
+- TranslationFormatTest checks placeholders, plural "other", and labels of
+  up to 20 characters growing past twice the English. Lint checks plural
+  categories (French "one" also covers 0, so it must show the number).
+- A new language goes in `localeFilters` in app/build.gradle.kts; the
+  per-app language list is generated from it (`generateLocaleConfig`).
+- Weblate is for later review by people only. A string a person corrected
+  there is never overwritten by Claude.
+
 ## The feed library (owner, 30 November 2026)
 
 Check it about monthly (Szept reminder, every fourth Sunday) and before each

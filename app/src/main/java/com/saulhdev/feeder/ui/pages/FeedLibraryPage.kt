@@ -164,9 +164,9 @@ fun FeedLibraryPage() {
                                 val added = FeedLibrary.subscribe(sources, picked)
                                 open = null
                                 snackbarHostState.showSnackbar(
-                                    resources.getQuantityString(
-                                        R.plurals.library_added, added, added
-                                    ),
+                                    // English plurals never pick "zero", so it is a string of its own.
+                                    if (added == 0) resources.getString(R.string.library_added_none)
+                                    else resources.getQuantityString(R.plurals.library_added, added, added),
                                     withDismissAction = true,
                                 )
                             }

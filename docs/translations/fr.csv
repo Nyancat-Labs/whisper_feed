@@ -1,0 +1,45 @@
+source,target,explanation
+Whisper,Whisper,The app's name. Never translated.
+feed (the app's main screen),fil,"Your feed, the list of articles: ""votre fil""."
+feed (RSS/Atom),flux,"A source's address publishes a flux. ""Feed library"" = bibliothèque de flux."
+source,source,A site or feed you follow.
+article,article,"Also for ""story""."
+category,catégorie,
+All,Tout,The category chip that shows everything.
+Read later,À lire plus tard,The saved articles page.
+save / saved,enregistrer / enregistré,"Saving an article for later. ""Saved articles"" = articles enregistrés."
+pin / unpin,épingler / désépingler,
+Cards,Cartes,Layout.
+Magazine,Magazine,Layout.
+List,Liste,Layout.
+List with pictures,Liste avec images,Layout.
+Mosaic,Mosaïque,Layout.
+Reader,Lecteur,Open articles with: built-in reader.
+Browser,Navigateur,Open articles with.
+In-app,Dans l’app,Open articles with: a browser tab inside Whisper.
+Keep / Fade / Hide,Garder / Estomper / Masquer,What happens to read articles.
+More like this / Less like this,Plus de ce genre / Moins de ce genre,Article menu.
+Not interested,Pas intéressé,
+launcher page,page du lanceur,The page left of the home screen (Lawnchair).
+sync,synchroniser / synchronisation,
+pull down to update,tirez vers le bas pour actualiser,
+full article,article complet,"Fetch full articles = Télécharger les articles complets."
+summary,résumé,The text under a headline.
+headline,titre,
+breaking news,info de dernière minute,
+glance row,coup d’œil,Weather and sunset above the feed.
+backup / restore,sauvegarde / restaurer,
+diagnostics,diagnostic,
+Settings,Paramètres,
+What Whisper has learned,Ce que Whisper a appris,
+subscription,abonnement,"Subscribe = s’abonner, unsubscribe = se désabonner."
+server,serveur,Sync account.
+sign in / sign out,se connecter / se déconnecter,
+application password,mot de passe d’application,
+OPML,OPML,Never translated.
+https / http,https / http,Never translated.
+Wi-Fi,Wi-Fi,
+mobile data,données mobiles,
+Material You,Material You,Never translated.
+Lawnchair,Lawnchair,Never translated.
+Ko-fi,Ko-fi,Never translated.

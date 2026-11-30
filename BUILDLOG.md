@@ -8,6 +8,21 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — French, and the translation safeguards
+
+Owner: translations next, French first, not waiting for Weblate (Szept 176
+unblocked from 215). Written by Claude to a glossary
+(`docs/translations/fr.csv`): fil for the app's feed, flux for an RSS feed,
+"vous", typographic apostrophes, non-breaking spaces before : ; ? ! and inside
+« ». All 734 strings and plurals; French plurals have one/many/other, and
+lint caught two "one" lines without the number (French "one" covers 0 too).
+New TranslationFormatTest: placeholders kept (checked by breaking one on
+purpose), plural "other" present, short labels not over twice the English.
+`localeFilters` en + fr, and `generateLocaleConfig` so Android 13+ offers
+French in Whisper's own language setting. Found on the way: the English
+"zero" plural of library_added never applies in English, so adding feeds
+already followed said "Added 0 sources"; now its own string.
+
 ## 30 November 2026 — Feed library check (script and first run)
 
 Owner: how often should the built-in list be checked? About monthly and
