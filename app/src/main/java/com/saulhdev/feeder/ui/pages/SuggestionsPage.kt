@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.saulhdev.feeder.manager.discovery.DiscoveryWorker
 import com.saulhdev.feeder.ui.icons.phosphor.ArrowCounterClockwise
 import com.saulhdev.feeder.R
+import com.saulhdev.feeder.data.LibraryNames
 import com.saulhdev.feeder.data.db.models.FROM_LIBRARY
 import com.saulhdev.feeder.data.db.models.Suggestion
 import com.saulhdev.feeder.ui.components.ActionButton
@@ -168,7 +169,8 @@ private fun SuggestionRow(
                 text = if (suggestion.kind == FROM_LIBRARY) pluralStringResource(
                     R.plurals.suggestion_reason_library,
                     suggestion.mentions,
-                    suggestion.context,
+                    // A slug since 30 November; older rows hold the English name.
+                    LibraryNames.of(LocalContext.current, suggestion.context, suggestion.context),
                     suggestion.mentions,
                 ) else pluralStringResource(
                     R.plurals.suggestion_reason,

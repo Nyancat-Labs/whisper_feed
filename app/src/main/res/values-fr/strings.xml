@@ -2,7 +2,8 @@
 <!--
   French. Written by Claude (30 November 2026) to docs/translations/fr.csv;
   a string a person has corrected is never overwritten (docs/HANDOVER.md).
-  Typography: non-breaking space ( ) before : ; ? ! and inside « ».
+  Typography: narrow no-break space (U+202F) before ; ? !, no-break space
+  (U+00A0) before : and inside « », as in France.
 -->
 <resources>
     <string name="app_tagline">Vos flux, votre attention.</string>
@@ -48,7 +49,7 @@
     <string name="layout_list_pictures">Liste avec images</string>
     <string name="layout_mosaic">Mosaïque</string>
     <string name="layout_cards_summary">Grandes images et résumés, un article sous l’autre, les plus importants en plus grand.</string>
-    <string name="layout_magazine_summary">Chaque article avec une image a sa carte entière ; ceux sans image sont des lignes courtes.</string>
+    <string name="layout_magazine_summary">Chaque article avec une image a sa carte entière ; ceux sans image sont des lignes courtes.</string>
     <string name="layout_list_summary">Les titres seuls, en liste serrée. Le plus d’articles à l’écran.</string>
     <string name="layout_list_pictures_summary">Une liste serrée de titres, chacun avec une petite image à côté.</string>
     <string name="layout_mosaic_summary">Des tuiles sur deux colonnes, comme la une d’un journal, les principaux articles sur toute la largeur.</string>
@@ -299,7 +300,7 @@
     <string name="sources_find_to_add">Trouver « %1$s » à ajouter</string>
     <string name="go_back">Retour</string>
     <string name="remove_title">Supprimer la source</string>
-    <string name="remove_desc">Supprimer %s des sources ?</string>
+    <string name="remove_desc">Supprimer %s des sources ?</string>
     <string name="theme_auto_system">Suivre le système</string>
     <string name="pref_show_summaries">Afficher les résumés</string>
     <string name="pref_show_summaries_summary">Le texte sous chaque titre. Désactivez pour ne garder que l’image et le titre.</string>
@@ -333,7 +334,7 @@
     <string name="pin_article">Épingler en haut</string>
     <string name="unpin_article">Désépingler</string>
     <string name="pinned_label">Épinglé</string>
-    <string name="why_this_size">Pourquoi est-il ici ?</string>
+    <string name="why_this_size">Pourquoi est-il ici ?</string>
     <string name="action_preview_article">Aperçu de l’article</string>
     <string name="preview_open">Ouvrir</string>
     <string name="why_explanation">Whisper dimensionne et classe les articles à partir de ces seuls signaux. Rien ici ne vient d’ailleurs que de votre téléphone.</string>
@@ -421,7 +422,7 @@
     <string name="backup_restored_none">Tout ce qui est dans cette sauvegarde est déjà ici</string>
     <string name="backup_lost">Whisper ne peut plus écrire dans ce dossier. Choisissez-le à nouveau.</string>
     <string name="backup_failed">Cela n’a pas fonctionné</string>
-    <string name="backup_what">Une sauvegarde, ce sont trois fichiers. Vos sources et leurs catégories vont dans un fichier OPML, que tout autre lecteur peut ouvrir ; vos paramètres et vos articles enregistrés vont dans deux fichiers JSON à côté. Les articles enregistrés sont gardés tels que le flux les a donnés, et leur texte complet et leurs images sont récupérés à nouveau après une restauration. Rien n’enregistre ce que vous avez lu.</string>
+    <string name="backup_what">Une sauvegarde, ce sont trois fichiers. Vos sources et leurs catégories vont dans un fichier OPML, que tout autre lecteur peut ouvrir ; vos paramètres et vos articles enregistrés vont dans deux fichiers JSON à côté. Les articles enregistrés sont gardés tels que le flux les a donnés, et leur texte complet et leurs images sont récupérés à nouveau après une restauration. Rien n’enregistre ce que vous avez lu.</string>
     <string name="pref_account">Compte</string>
     <string name="pref_account_summary">Facultatif. Garder vos abonnements et l’état de lecture synchronisés entre appareils.</string>
     <string name="account_explanation">Whisper fonctionne entièrement sans compte : tout reste sur ce téléphone. En connecter un garde vos abonnements et ce que vous avez lu synchronisés avec un autre appareil, via un service que vous choisissez ou hébergez vous-même.</string>
@@ -645,7 +646,7 @@
     <string name="launcher_connected">Connecté. Votre lanceur utilise Whisper pour sa page la plus à gauche.</string>
     <string name="launcher_none_installed">Aucun lanceur compatible n’a été trouvé sur ce téléphone. Lawnchair est celui avec lequel cela a été testé.</string>
     <string name="launcher_step_debug">Ouvrez le tiroir d’applications, touchez le champ de recherche et tapez <b>/lawnchairdebug</b>. Rien ne semble se passer : c’est normal.</string>
-    <string name="launcher_step_menu">Ouvrez les paramètres de Lawnchair. Une icône de construction est apparue dans le menu à trois points ; touchez-la pour accéder au <b>Debug menu</b>.</string>
+    <string name="launcher_step_menu">Ouvrez les paramètres de Lawnchair. Une icône de construction est apparue dans le menu à trois points ; touchez-la pour accéder au <b>Debug menu</b>.</string>
     <string name="launcher_step_whitelist">Activez <b>Ignore feed whitelist</b>. Lawnchair garde une liste fixe d’apps autorisées à fournir le flux, et Whisper n’y figure qu’à partir de Lawnchair 16.</string>
     <string name="launcher_new_heading">Sur Lawnchair 16, ou une nightly du 24 octobre 2026 ou plus récente</string>
     <string name="launcher_old_heading">Sur un Lawnchair plus ancien</string>
@@ -723,7 +724,7 @@
     <string name="import_explanation">Exportez vos favoris depuis n’importe quel navigateur et choisissez le fichier ici. Whisper le lit sur ce téléphone et cherche lui-même les flux : rien n’est envoyé nulle part.</string>
     <string name="import_nothing_found">Aucun favori n’a pu être lu dans ce fichier. Les navigateurs exportent un fichier .html : c’est celui-là qu’il faut choisir.</string>
     <string name="import_choose_file">Choisir un fichier de favoris</string>
-    <string name="import_choose_folders">Choisissez les dossiers que vous lisez vraiment. Un dossier que vous avez nommé est une liste de lecture ; un fichier de favoris entier est un fourre-tout, et la plupart ne publie rien. Le nom du dossier devient la catégorie.</string>
+    <string name="import_choose_folders">Choisissez les dossiers que vous lisez vraiment. Un dossier que vous avez nommé est une liste de lecture ; un fichier de favoris entier est un fourre-tout, et la plupart ne publie rien. Le nom du dossier devient la catégorie.</string>
     <string name="import_scan">Chercher des flux</string>
     <string name="import_preparing">Choix des sites à examiner…</string>
     <string name="import_scanning">Examen du site %1$d sur %2$d</string>
@@ -817,6 +818,47 @@
         <item quantity="many">%1$d flux</item>
         <item quantity="other">%1$d flux</item>
     </plurals>
+    <!-- Feed library packs: topics. Countries are named by Android, by ISO code (LibraryNames). -->
+    <string name="library_topic_android">Android</string>
+    <string name="library_topic_android_development">Développement Android</string>
+    <string name="library_topic_apple">Apple</string>
+    <string name="library_topic_architecture">Architecture</string>
+    <string name="library_topic_beauty">Beauté</string>
+    <string name="library_topic_books">Livres</string>
+    <string name="library_topic_business_economy">Affaires et économie</string>
+    <string name="library_topic_cars">Automobile</string>
+    <string name="library_topic_cricket">Cricket</string>
+    <string name="library_topic_crypto">Crypto</string>
+    <string name="library_topic_diy">Bricolage</string>
+    <string name="library_topic_fashion">Mode</string>
+    <string name="library_topic_food">Cuisine</string>
+    <string name="library_topic_football">Football</string>
+    <string name="library_topic_forex">Forex</string>
+    <string name="library_topic_motorsport">Formule 1 et sport automobile</string>
+    <string name="library_topic_funny">Humour</string>
+    <string name="library_topic_gaming">Jeux vidéo</string>
+    <string name="library_topic_golf">Golf</string>
+    <string name="library_topic_history">Histoire</string>
+    <string name="library_topic_interior_design">Décoration d’intérieur</string>
+    <string name="library_topic_movies">Cinéma</string>
+    <string name="library_topic_music">Musique</string>
+    <string name="library_topic_news">Actualités</string>
+    <string name="library_topic_personal_finance">Finances personnelles</string>
+    <string name="library_topic_photography">Photographie</string>
+    <string name="library_topic_programming">Programmation</string>
+    <string name="library_topic_rugby">Rugby</string>
+    <string name="library_topic_science">Science</string>
+    <string name="library_topic_space">Espace</string>
+    <string name="library_topic_sports">Sport</string>
+    <string name="library_topic_startups">Start-up</string>
+    <string name="library_topic_tech">Tech</string>
+    <string name="library_topic_television">Télévision</string>
+    <string name="library_topic_tennis">Tennis</string>
+    <string name="library_topic_travel">Voyage</string>
+    <string name="library_topic_ui_ux">UI / UX</string>
+    <string name="library_topic_web_development">Développement web</string>
+    <string name="library_topic_ios_development">Développement iOS</string>
+    <string name="library_region_gulf">Pays du Golfe</string>
     <string name="library_add_none">Cochez les flux voulus</string>
     <plurals name="library_add">
         <item quantity="one">Ajouter %1$d flux choisi</item>
@@ -860,7 +902,7 @@
     <string name="backup_part_settings_note">Remplace les paramètres de ce téléphone</string>
     <string name="backup_restore_choose">Choisir le dossier</string>
     <string name="backup_heading_other_apps">Autres apps</string>
-    <string name="backup_other_apps_body">Vous venez d’un autre lecteur ou y partez ? Vos sources voyagent sous forme de fichier OPML, que tout lecteur peut ouvrir.</string>
+    <string name="backup_other_apps_body">Vous venez d’un autre lecteur ou y partez ? Vos sources voyagent sous forme de fichier OPML, que tout lecteur peut ouvrir.</string>
     <string name="backup_import_other">Importer depuis un autre lecteur</string>
     <string name="backup_export_other">Exporter pour un autre lecteur</string>
     <string name="backup_folder_restored_one">Restauration réussie\u00A0: %1$s</string>
@@ -870,7 +912,7 @@
         <item quantity="other">%d sources exportées</item>
     </plurals>
     <string name="backup_nothing_found">Aucune sauvegarde trouvée dans ce dossier</string>
-    <string name="starter_returning_title">Déjà utilisé Whisper ?</string>
+    <string name="starter_returning_title">Déjà utilisé Whisper ?</string>
     <string name="starter_returning_body">Si vous avez un dossier de sauvegarde, c’est le moment de vous en servir : vos sources, articles enregistrés et paramètres reviennent exactement comme avant.</string>
     <string name="starter_restore">Restaurer une sauvegarde</string>
     <string name="starter_restoring">Restauration…</string>

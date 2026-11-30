@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.FeedLibrary
 import com.saulhdev.feeder.data.LibraryFeed
+import com.saulhdev.feeder.data.LibraryNames
 import com.saulhdev.feeder.data.LibraryPack
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.ui.components.ActionButton
@@ -106,7 +107,7 @@ fun FeedLibraryPage() {
     }
 
     ViewWithActionBar(
-        title = open?.name ?: stringResource(R.string.pref_feed_library),
+        title = open?.let { LibraryNames.of(context, it.slug, it.name) } ?: stringResource(R.string.pref_feed_library),
         largeTitle = true,
         showBackButton = true,
         onBackAction = if (open != null) ({ open = null }) else null,
@@ -134,7 +135,7 @@ fun FeedLibraryPage() {
                 }
                 listOf("topic" to R.string.library_topics, "country" to R.string.library_countries)
                     .forEach { (kind, heading) ->
-                        val group = packs.filter { it.kind == kind }
+                        val group = LibraryNames.sorted(context, packs.filter { it.kind == kind })
                         if (group.isEmpty()) return@forEach
                         item(key = kind) {
                             Text(
@@ -208,7 +209,7 @@ private fun PackRow(pack: LibraryPack, onClick: () -> Unit) {
             modifier = Modifier.padding(16.dp),
         ) {
             Text(
-                text = pack.name,
+                text = LibraryNames.of(LocalContext.current, pack.slug, pack.name),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )

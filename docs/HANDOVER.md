@@ -137,6 +137,11 @@ directly. Rules:
 - TranslationFormatTest checks placeholders, plural "other", and labels of
   up to 20 characters growing past twice the English. Lint checks plural
   categories (French "one" also covers 0, so it must show the number).
+- French spacing: narrow no-break space (U+202F) before ; ? ! and a
+  no-break space (U+00A0) before : and inside « » (Inter has both).
+- Library pack names: topics are strings (`library_topic_*`), countries are
+  named by Android from their ISO code (`LibraryNames`), so a new language
+  needs only the topics. A new pack in index.json needs an entry there.
 - A new language goes in `localeFilters` in app/build.gradle.kts; the
   per-app language list is generated from it (`generateLocaleConfig`).
 - Weblate is for later review by people only. A string a person corrected

@@ -216,7 +216,8 @@ class DiscoveryWorker(
                             title = feed.title,
                             mentions = shared,
                             kind = FROM_LIBRARY,
-                            context = pack.name,
+                            // The slug, so the page can name it in the reader's language.
+                            context = pack.slug,
                         )
                     )
                     offered++

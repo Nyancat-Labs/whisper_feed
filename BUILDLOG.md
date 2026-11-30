@@ -8,6 +8,20 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Library names translated; French narrow spaces
+
+Owner approved the narrow no-break space (U+202F) before ; ? ! in French
+(8 places; normal no-break space stays before :); Inter has the glyph in
+all five weights, checked in the font files. Szept 575: library pack names
+were English in French. Topics are now strings (39, plus Gulf States);
+the 49 country packs are named by Android from their ISO code, so every
+future language gets them free; packs sorted by the shown name with the
+language's collation. Library suggestions now store the pack's slug, so
+"Also in …" is named in the reader's language (old rows keep the English
+name until the weekly refresh). Android names Turkey "Türkiye"; index.json
+follows it so English and other languages agree. LibraryNamesTest: every
+pack mapped, English names unchanged, French names and order.
+
 ## 30 November 2026 — French: test results (Szept 567)
 
 All 7 steps passed on the Pixel; screenshots showed three faults. (1) The
