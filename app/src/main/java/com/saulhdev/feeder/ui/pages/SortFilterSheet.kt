@@ -215,7 +215,15 @@ fun SortFilterSheet(
                     ChoiceButtons(
                         options = prefs.sortingFilter.entries,
                         selected = sortOption,
-                        onSelect = { sortOption = it },
+                        onSelect = {
+                            // A new kind of order starts the natural way
+                            // round. One switch serves both rows, so Title
+                            // A–Z carried over as Date "Oldest first", and
+                            // Date's newest first became Title Z–A (owner,
+                            // 30 November). Flipping it afterwards still works.
+                            if (it != sortOption) sortAscOption = defaultSortAsc(it)
+                            sortOption = it
+                        },
                     )
                     ChoiceButtons(
                         options = sortDirections(sortOption),
@@ -443,6 +451,9 @@ private fun MarkReadBlock(
 
 private const val SORT_ASC = "asc"
 private const val SORT_DESC = "desc"
+
+/** The natural direction for [sort]: newest first by date, A–Z by title or source. */
+internal fun defaultSortAsc(sort: String): Boolean = sort != SORT_CHRONOLOGICAL
 
 /** Which way, in words that fit what is sorted: by date, or alphabetically. */
 @Composable

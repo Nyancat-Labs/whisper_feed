@@ -9,6 +9,8 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- Sorting by date starts with the newest first, and by title or source with
+  A–Z, instead of keeping whichever way round the last sort was.
 - Whisper opens faster: about a fifth quicker to its first screen, from a
   start-up profile recorded on a real phone.
 

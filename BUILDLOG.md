@@ -8,6 +8,18 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 November 2026 — Sort order: each type starts its natural way round
+
+Owner's note on test build a897dcb (Szept 561, 5 of 5 passed), screenshot
+archive/screenshots/2026-11-30-1356-*: the sheet showed Date with "Oldest
+first". One switch, `sortingAsc`, serves both rows, so Title A–Z carried over
+as Date oldest first, and Date's newest first became Title Z–A. Picking a
+different sort type now sets its natural direction (`defaultSortAsc`: Date
+newest first, Title and Source A–Z); it can still be flipped. Applied with
+Apply, like the rest of the sheet. `SortDefaultDirectionTest`, 2 tests.
+The diagnostics with it (archive/files/2026-11-30-1354-*) show 65 of 1,888
+pictures failing, 47 as "BitmapFactory returned a null bitmap": Szept 563.
+
 ## 30 November 2026 — Compose BOM 2026.11.01 and compileSdk 37.1 (Szept 559)
 
 The rest of Dependabot #24, without its Material 3 alpha. SDK platform 37.1
