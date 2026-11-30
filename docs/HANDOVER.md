@@ -16,9 +16,11 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   needs both files uploaded again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Preview out:** 6492a38 (French, plus the sort-order fix), test item
-  Szept 567; it also covers 564. Only that APK is kept in out/preview.
-- **Translations (Szept 176):** French done. Next Polish (the owner checks
+- **Preview out:** f49e9fa (French fixes: labels after a language switch,
+  text-size buttons, library names, narrow spaces), test item Szept 574,
+  owner tests 1 December. 567 and 564 passed. Older APKs in out/preview
+  can go (the session refused my rm; ask first).
+- **Translations (Szept 176):** French done; library names translatable (575). Next Polish (the owner checks
   it, informal "ty", Szept 568), then Spanish, Italian, German, Portuguese
   (BR), Portuguese (PT), each after the previous passes on the phone. Rules
   in *Translations* below. Weblate's Libre plan approved 30 November; it is
