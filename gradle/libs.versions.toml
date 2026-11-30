@@ -4,7 +4,7 @@ appcompat = "1.8.0"
 browser = "1.10.0"
 materialkolor = "5.0.1"
 coil = "2.7.0"
-compose-bom = "2026.09.00"
+compose-bom = "2026.11.01"
 # Material 3 ahead of the BOM, for Expressive. 1.5.0 is stable (November
 # 2026); the BOM that carries it (2026.11.01, Compose 1.13) needs
 # compileSdk 37.1, so it is pinned here until that move is made. Then back
