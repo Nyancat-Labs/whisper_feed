@@ -2254,7 +2254,8 @@ migration has somewhere to land instead of being spread across call sites.
 **Also then (owner, 1 December 2026):** a touch of cyan on the weather and
 Glance icons, which share the logo's blues today; whether the logo changes
 too is decided at the same time, since it is also the launcher icon and the
-store artwork. Recipe and mock-up notes in Szept.
+store artwork. Mock-ups: docs/design/2026-12-01-icons-cyan-{dark,light}.png;
+`scripts/icon-cyan.py` remakes them or applies the change (Szept 578).
 
 **Then (owner, 22 November):** new store screenshots, phone and tablet (board 132).
 

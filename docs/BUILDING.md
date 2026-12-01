@@ -30,6 +30,7 @@ Helpers in `scripts/`:
 | `scripts/icon-index.py` | Rewrites `docs/ICONS.md`, every icon and image and where each is used |
 | `scripts/check_migrations.py` | Replays the database migrations and checks each lands on the exported schema |
 | `scripts/real-feed-check.py` | Fetches real feeds and runs the app's reader over them, flagging anything that looks wrong |
+| `scripts/icon-cyan.py` | A touch of cyan on the blue artwork: `mockup` writes comparison sheets to docs/design, `apply` recolours icons in place (Szept 578, for Expressive) |
 | `scripts/library-check.py` | Checks every feed in the bundled library and reports dead, moved, empty or quiet ones, pack by pack (see `docs/FEED_LIBRARY.md`) |
 | `scripts/fdroid/` | F-Droid's own checks (source and APK scans) as F-Droid runs them, and Whisper's figures from F-Droid's public download metrics |
 
