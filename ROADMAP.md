@@ -2251,6 +2251,11 @@ migration has somewhere to land instead of being spread across call sites.
 
 #### 19e. Material 3 Expressive — after the store listing, not before
 
+**Also then (owner, 1 December 2026):** a touch of cyan on the weather and
+Glance icons, which share the logo's blues today; whether the logo changes
+too is decided at the same time, since it is also the launcher icon and the
+store artwork. Recipe and mock-up notes in Szept.
+
 **Then (owner, 22 November):** new store screenshots, phone and tablet (board 132).
 
 Recommendation: **after launch**, and the version numbers decide it rather
