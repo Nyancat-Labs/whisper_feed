@@ -1869,3 +1869,4 @@ only has to pick the existing tag.
 
 ## 2026-12-02 – Nyancat Labs GitHub profile drafted (Szept 596)
 Drafted the organisation profile in docs/github-org-profile/profile/README.md: the Nyancat Labs mark, Whisper with its Play, F-Droid and Obtainium badges, source, releases, Weblate, and contact and support links. Images load from whisper_feed's main branch, so nothing needs copying. To publish it, create the public repo Nyancat-Labs/.github and add this file as profile/README.md. This session can't create repos.
+Published the same evening: github.com/Nyancat-Labs now shows the profile, with the logos, badges and links all loading (screenshot in archive/screenshots).
