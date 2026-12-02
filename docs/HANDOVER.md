@@ -4,7 +4,7 @@ For a new Claude Code session picking up from the first one (late September to
 17 October 2026). The repository is the record; this note covers what isn't
 obvious from it.
 
-## Where we are (30 November 2026)
+## Where we are (2 December 2026)
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
@@ -18,7 +18,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   then `project_summary("Whisper")`.
 - **Preview out:** f49e9fa (French fixes: labels after a language switch,
   text-size buttons, library names, narrow spaces), test item Szept 574,
-  owner tests 1 December. 567 and 564 passed. Older APKs in out/preview
+  owner tests next. 567 and 564 passed. Older APKs in out/preview
   can go (the session refused my rm; ask first).
 - **Translations (Szept 176):** French done; library names translatable (575). Next Polish (the owner checks
   it, informal "ty", Szept 568), then Spanish, Italian, German, Portuguese
@@ -30,6 +30,12 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   1.0.8 (Szept 565), monthly check (566).
 - **Also for 1.0.8:** Dismissed list in Settings → Your feed (569), What's
   new card (404), FreshRSS removals (417). After 1.0.8: launch post (553).
+- **GitHub organisation profile** live 2 December (Nyancat-Labs/.github,
+  copy in `docs/github-org-profile/`); whisper_feed pinned, owner's membership
+  public. Whisper's line: "A private RSS newsreader that learns what you
+  read and builds your feed around you." Shorten to "RSS reader" only for
+  space; always keep "private". Store short description changes with 1.0.8
+  (598). "Why is this here?" may be too hidden (597, someday).
 
 ## The app
 
