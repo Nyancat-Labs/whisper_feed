@@ -7,8 +7,8 @@
 
 **Curate. Read. Breathe.**
 
-An RSS reader that tells you why it put an article where it did — and lets you
-disagree.
+A private RSS newsreader that learns what you read and builds your feed around
+you.
 
 [![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 ![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-informational)
