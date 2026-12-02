@@ -1866,3 +1866,6 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 
 **Next time:** tag the release commit when it is pushed, so the GitHub release
 only has to pick the existing tag.
+
+## 2026-12-02 – Nyancat Labs GitHub profile drafted (Szept 596)
+Drafted the organisation profile in docs/github-org-profile/profile/README.md: the Nyancat Labs mark, Whisper with its Play, F-Droid and Obtainium badges, source, releases, Weblate, and contact and support links. Images load from whisper_feed's main branch, so nothing needs copying. To publish it, create the public repo Nyancat-Labs/.github and add this file as profile/README.md. This session can't create repos.
