@@ -17,7 +17,7 @@ Small, private, open-source Android apps.
   <img src="https://raw.githubusercontent.com/Nyancat-Labs/whisper_feed/main/docs/brand/07_production/lockup_horizontal_notag_light.png" alt="Whisper" width="300">
 </picture>
 
-**A private RSS news reader that learns what you read, builds the feed around you, and shows you why.**
+**A private RSS newsreader that learns what you read and builds your feed around you.**
 
 No account, no trackers, works offline. GPL-3.0.
 
