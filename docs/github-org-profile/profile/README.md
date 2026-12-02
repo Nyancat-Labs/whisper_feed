@@ -4,7 +4,7 @@
 
 ### Nyancat Labs
 
-Small, private, open-source Android apps, made in Ireland.
+Small, private, open-source Android apps.
 
 </div>
 
