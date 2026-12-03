@@ -1875,3 +1875,6 @@ Wording rule (Def): the full line says "newsreader". Shorten it to "RSS reader" 
 
 ## 2026-12-03 – Launcher panel stayed in English (owner's test)
 With Whisper set to French in Android's per-app language setting, the app was French but the panel beside the launcher still said "Cloudy", "Sunrise", "All" and "Updated just now". The cause: the overlay built its context from the configuration the launcher sends, and that carries the launcher's language (the phone's). Fix: ConfigurationOverlayController keeps the launcher's configuration (size, density, dark mode) but swaps in Whisper's own locales. Test: OverlayLanguageTest. Screenshots are in archive/screenshots. The fix is on the device check for the next preview.
+
+## 2026-12-03 – Test build f49e9fa passed (Szept 574, 9/9)
+Def's note: the body of the licence is still English in French. That's correct: the GPL's only legally valid text is the English one, and the FSF says translations are unofficial. The French introduction now says so: "…reproduite ci-dessous en anglais : seule la version anglaise fait foi." It goes in the next preview along with the launcher-panel fix (607).

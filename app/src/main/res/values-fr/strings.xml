@@ -205,7 +205,7 @@
     <string name="about_changelog">Nouveautés</string>
     <string name="changelog_unreleased">Dans la prochaine version</string>
     <string name="licence_copyright">Copyright © 2026 les contributeurs de Whisper</string>
-    <string name="licence_fork">Whisper est un dérivé de **Neo Feed** (© 2022–2025 Neo Feed Team), lui-même dérivé de **HomeFeeder** par iTaysonLab. Tous trois sont sous licence GNU General Public License, version 3 ou ultérieure, ci-dessous.</string>
+    <string name="licence_fork">Whisper est un dérivé de **Neo Feed** (© 2022–2025 Neo Feed Team), lui-même dérivé de **HomeFeeder** par iTaysonLab. Tous trois sont sous licence GNU General Public License, version 3 ou ultérieure, reproduite ci-dessous en anglais : seule la version anglaise fait foi.</string>
     <string name="licence_source">Le code source de Whisper se trouve sur [%1$s](%1$s).</string>
     <string name="about_source_code">Code source</string>
     <string name="about_privacy">Confidentialité</string>
