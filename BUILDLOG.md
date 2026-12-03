@@ -1878,3 +1878,6 @@ With Whisper set to French in Android's per-app language setting, the app was Fr
 
 ## 2026-12-03 – Test build f49e9fa passed (Szept 574, 9/9)
 Def's note: the body of the licence is still English in French. That's correct: the GPL's only legally valid text is the English one, and the FSF says translations are unofficial. The French introduction now says so: "…reproduite ci-dessous en anglais : seule la version anglaise fait foi." It goes in the next preview along with the launcher-panel fix (607).
+
+## 2026-12-03 – Polish
+Wrote values-pl/strings.xml: all 774 translatable strings, using informal "ty" as Def asked, with all four Polish plural forms (one, few, many, other). The glossary is in docs/translations/pl.csv. "Feed" (the main screen) is "aktualności" and an RSS feed is a "kanał", so the two never collide. Verbs that would give the reader a gender (zapisałeś/zapisałaś) are rewritten to be neutral. The licence intro says the English text is the binding one. Polish is added to localeFilters, and tests cover the Polish library names and that the text-size labels fit in Polish. The full suite passed. Next: a preview for Def's check (Szept 568), together with the launcher-panel fix (607).

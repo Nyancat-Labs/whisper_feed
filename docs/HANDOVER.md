@@ -25,8 +25,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   in 0bd0df84 (session branch, not on main yet), check it in the next
   preview (607). Older APKs in out/preview
   can go (the session refused my rm; ask first).
-- **Translations (Szept 176):** French done; library names translatable (575). Next Polish (the owner checks
-  it, informal "ty", Szept 568), then Spanish, Italian, German, Portuguese
+- **Translations (Szept 176):** French done; library names translatable (575). Polish written 3 December
+  (values-pl, glossary pl.csv, informal "ty"); the owner checks it (Szept 568). Then Spanish, Italian, German, Portuguese
   (BR), Portuguese (PT), each after the previous passes on the phone. Rules
   in *Translations* below. Weblate's Libre plan approved 30 November; it is
   connected later for review only (Szept 215; reset its 2 old French commits

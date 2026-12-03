@@ -1,0 +1,47 @@
+source,target,explanation
+Whisper,Whisper,The app's name. Never translated.
+feed (the app's main screen),aktualności,"The list of articles, as Facebook's News Feed is in Polish: ""Twoje aktualności"". Kept apart from an RSS kanał."
+feed (RSS/Atom),kanał,"A source's address publishes a kanał (kanał RSS). ""Feed library"" = biblioteka kanałów."
+source,źródło,A site or feed you follow. Plural źródła / źródeł.
+article,artykuł,"Also for ""story""."
+category,kategoria,
+All,Wszystko,The category chip that shows everything.
+Read later,Do przeczytania,The saved articles page.
+save / saved,zapisz / zapisane,"Saving an article for later. ""Saved articles"" = zapisane artykuły."
+pin / unpin,przypnij / odepnij,
+Cards,Karty,Layout.
+Magazine,Magazyn,Layout.
+List,Lista,Layout.
+List with pictures,Lista ze zdjęciami,Layout.
+Mosaic,Mozaika,Layout.
+Reader,Czytnik,Open articles with: built-in reader.
+Browser,Przeglądarka,Open articles with.
+In-app,W aplikacji,Open articles with: a browser tab inside Whisper.
+Keep / Fade / Hide,Zostaw / Przygaś / Ukryj,What happens to read articles.
+More like this / Less like this,Więcej takich / Mniej takich,Article menu.
+Not interested,Nie interesuje mnie,
+launcher page,strona launchera,The page left of the home screen (Lawnchair).
+sync,synchronizuj / synchronizacja,
+pull down to update,"pociągnij w dół, aby odświeżyć",
+full article,cały artykuł,"Fetch full articles = Pobieraj całe artykuły."
+summary,streszczenie,The text under a headline.
+headline,nagłówek,
+breaking news,pilne wiadomości,"The label on a card: Pilne."
+glance row,pasek „W skrócie”,Weather and sunset above the feed.
+backup / restore,kopia zapasowa / przywróć,
+diagnostics,diagnostyka,
+Settings,Ustawienia,
+What Whisper has learned,Czego nauczył się Whisper,
+subscription,subskrypcja,"Subscribe = subskrybuj, unsubscribe = anuluj subskrypcję."
+server,serwer,Sync account.
+sign in / sign out,zaloguj się / wyloguj się,
+application password,hasło aplikacji,
+OPML,OPML,Never translated.
+https / http,https / http,Never translated.
+Wi-Fi,Wi-Fi,
+mobile data,dane komórkowe,
+Material You,Material You,Never translated.
+Lawnchair,Lawnchair,Never translated.
+Ko-fi,Ko-fi,Never translated.
+you (addressing the reader),ty,"Informal throughout, as the owner asked (not Pan/Pani). Lower case, as in apps; imperatives in the ty form: Dodaj, Wybierz, Pociągnij."
+quotation marks,„ ”,Polish quotes: „tak”.
