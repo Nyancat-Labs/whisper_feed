@@ -11,9 +11,11 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 - **1.0.7 released 29 November** (GitHub v1.0.7 on 0ad9174, Play rolling
   out, F-Droid from the tag). Main is heading for 1.0.8: start-up profile,
   sort-order fix, French.
-- **Signing key** is in this container at `/root/whisper-signing/` (owner
-  asked to keep it), `keystore.properties` points at it. A new container
-  needs both files uploaded again.
+- **Signing key** is the `.p12` in this session's scratchpad
+  (`nyancatlabs-whisper-release.p12`); the repo's gitignored
+  `keystore.properties` points at it (owner asked to keep it). The
+  scratchpad can be cleared, so check both exist before a preview build; if
+  either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
 - **Preview out:** f49e9fa (French fixes: labels after a language switch,
