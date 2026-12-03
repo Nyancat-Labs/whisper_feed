@@ -20,7 +20,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   then `project_summary("Whisper")`.
 - **Preview out:** ad1998b (Polish, launcher panel follows Whisper's language,
   French licence line), test item Szept 608, which covers the Polish review
-  (568) and the panel fix (607). Before it: f49e9fa (French fixes: labels after a language switch,
+  (568) and the panel fix (607). Main waits for 608 to pass (owner, 3 Dec):
+  then rerun the full suite and push. Before it: f49e9fa (French fixes: labels after a language switch,
   text-size buttons, library names, narrow spaces), test item Szept 574,
   owner testing (3 Dec: passing so far). 567 and 564 passed. Found in
   testing: the launcher panel stayed English with Whisper in French; fixed
