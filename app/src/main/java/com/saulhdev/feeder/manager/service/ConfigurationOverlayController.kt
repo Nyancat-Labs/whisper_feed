@@ -12,7 +12,20 @@ class ConfigurationOverlayController(private val service: Service) : OverlaysCon
         serverVersion: Int,
         clientVersion: Int
     ): OverlayController {
-        val context = if (configuration != null) service.createConfigurationContext(configuration) else service
+        val context = if (configuration != null) {
+            service.createConfigurationContext(withOwnLocales(configuration, service.resources.configuration))
+        } else service
         return OverlayView(context)
+    }
+
+    companion object {
+        /**
+         * The launcher's configuration (size, density, dark mode) with Whisper's own
+         * language. The launcher sends its configuration, and its language is the
+         * phone's, so a Whisper set to French in Android's per-app language setting
+         * showed an English panel (owner, 3 December).
+         */
+        fun withOwnLocales(launcher: Configuration, own: Configuration): Configuration =
+            Configuration(launcher).apply { setLocales(own.locales) }
     }
 }

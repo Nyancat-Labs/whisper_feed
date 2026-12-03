@@ -12,6 +12,8 @@ Unreleased
 - **Whisper in French.** The whole app, on a phone set to French, or for
   Whisper alone in Android's per-app language setting (Android 13 and
   later). More languages follow.
+- The feed beside your launcher's home screen follows Whisper's language too,
+  not only the phone's.
 - Adding library feeds you already follow says "Nothing added" instead of
   "Added 0 sources".
 - Sorting by date starts with the newest first, and by title or source with
