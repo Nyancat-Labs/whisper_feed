@@ -1,0 +1,52 @@
+source,target,explanation
+Whisper,Whisper,"The app's name. Never translated. Masculine: o Whisper."
+feed (the app's main screen),notícias,"The list of articles: ""suas notícias"". Kept apart from an RSS feed."
+feed (RSS/Atom),feed,"Kept in English, as Brazilian readers say it: o feed, os feeds."
+source,fonte,"A site or feed you follow. Font (typeface) is letra, so fonte means only this."
+article,artigo,"Also for ""story"" (notícia)."
+category,categoria,
+All,Tudo,The category chip that shows everything.
+Read later,Ler depois,The saved articles page.
+save / saved,salvar / salvos,
+pin / unpin,fixar / desafixar,"""Pin to the top"" = Fixar no topo."
+Cards,Cartões,Layout.
+Magazine,Revista,Layout.
+List,Lista,Layout.
+List with pictures,Lista com imagens,Layout.
+Mosaic,Mosaico,Layout.
+Reader,Leitor,Open articles with: built-in reader.
+Browser,Navegador,Open articles with.
+In-app,No app,"Open articles with: a browser tab (aba) inside Whisper. App is masculine in Brazil: o app."
+Keep / Fade / Hide,Manter / Esmaecer / Ocultar,What happens to read articles.
+Small / Default / Large / Larger,Pequeno / Médio / Grande / Enorme,Article text size.
+More like this / Less like this,Mais disso / Menos disso,Article menu.
+Not interested,Não tenho interesse,"Sem interesse where it is a count."
+launcher page,página do launcher,The page left of the home screen (Lawnchair).
+sync,sincronizar / sincronização,
+pull down to update,puxe para baixo para atualizar,
+download,baixar,"Downloads stays Downloads, as Android names the folder."
+full article,artigo completo,"Fetch full articles = Baixar artigos completos."
+summary,resumo,The text under a headline.
+headline,manchete,
+breaking news,notícias urgentes,
+glance row,linha de resumo,Weather and sunset above the feed.
+backup / restore,backup / restaurar,"Backup is what Brazilian Android says."
+diagnostics,diagnóstico,
+Settings,Configurações,
+What Whisper has learned,O que o Whisper aprendeu,
+subscription,assinatura,"Subscribe = assinar, unsubscribe = cancelar a assinatura."
+server,servidor,Sync account.
+sign in / sign out,entrar / sair,
+password,senha,"Application password = senha de app."
+username,nome de usuário,
+file / screen / phone,arquivo / tela / celular,"Brazilian forms, never ficheiro / ecrã / telemóvel."
+bookmarks (browser),favoritos,
+OPML,OPML,Never translated.
+https / http,https / http,Never translated.
+Wi-Fi,Wi-Fi,
+mobile data,dados móveis,
+Material You,Material You,Never translated.
+Lawnchair,Lawnchair,"Never translated. Its own menu items (Debug menu, Feed provider) stay in English, as Lawnchair shows them."
+Ko-fi,Ko-fi,Never translated.
+you (addressing the reader),você,"Brazil's everyday informal form (not tu, which reads as regional; not o senhor). Imperatives as Brazilian apps write them: Toque, Adicione, Escolha. Possessives seu / sua."
+quotation marks,“ ”,Brazilian quotes: “assim”.
