@@ -1885,3 +1885,4 @@ Preview ad1998b built and signed (1454 tests, 0 failed) and sent to Def; test it
 
 ## 2026-12-04 – Test build ad1998b: 6 passed, T4 failed, T3 not done (Szept 608)
 T4: in Polish, the text-size row showed "Ogro…", and "Przeglądarka" in the open-with row was cut off too. The four buttons share the row equally, and my length test counted characters, not width; wide letters (O, g, m, w) don't fit. Fix: choice-button labels now shrink a little (down to 10 sp) instead of being cut, so this works for every language to come. Labels that fit stay at full size, so English is unchanged (the picture tests confirm it). New picture test: "choice rows in Polish fit". T5–T8 passed, including the launcher panel in Polish (607) and the French licence line.
+Preview 80a34fd built and signed (1455 tests, 0 failed) and sent to Def; test item Szept 611.

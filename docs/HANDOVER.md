@@ -4,7 +4,7 @@ For a new Claude Code session picking up from the first one (late September to
 17 October 2026). The repository is the record; this note covers what isn't
 obvious from it.
 
-## Where we are (3 December 2026)
+## Where we are (4 December 2026)
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
@@ -18,10 +18,11 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Preview out:** ad1998b (Polish, launcher panel follows Whisper's language,
-  French licence line), test item Szept 608, which covers the Polish review
-  (568) and the panel fix (607). Main waits for 608 to pass (owner, 3 Dec):
-  then rerun the full suite and push. Before it: f49e9fa (French fixes: labels after a language switch,
+- **Preview out:** 80a34fd (choice-button labels shrink to fit; Polish
+  "Ogromny" was cut off in ad1998b), test item Szept 611, which also holds the
+  owner's Polish review (568). ad1998b (608): 6 passed, panel fix confirmed
+  (607 done). Main waits for 611 to pass (owner, 3 Dec): then rerun the full
+  suite and push. Before it: f49e9fa (French fixes: labels after a language switch,
   text-size buttons, library names, narrow spaces), test item Szept 574,
   owner testing (3 Dec: passing so far). 567 and 564 passed. Found in
   testing: the launcher panel stayed English with Whisper in French; fixed
