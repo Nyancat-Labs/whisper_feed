@@ -178,11 +178,21 @@ fun formatBytes(bytes: Long): String = when {
 }
 
 /** The history's outcome for a full-article prefetch run. */
-fun fullTextOutcome(fetched: Int, failed: Int, bytes: Long?, unreached: Int = 0, held: Int = 0): String =
-    "ok (" + listOfNotNull(
+fun fullTextOutcome(
+    fetched: Int,
+    failed: Int,
+    bytes: Long?,
+    unreached: Int = 0,
+    held: Int = 0,
+    noAnswer: Int = 0,
+): String =
+    // Not "ok" when nothing came and something went wrong (Szept 613): the
+    // 4 December report read "ok (0 fetched, 50 failed)".
+    (if (fetched == 0 && (failed > 0 || noAnswer > 0)) "failed (" else "ok (") + listOfNotNull(
         "$fetched fetched",
         if (failed > 0) "$failed failed" else null,
         if (unreached > 0) "$unreached left for later, no network" else null,
+        if (noAnswer > 0) "$noAnswer left for later, no site answering" else null,
         if (held > 0) "$held for the next runs" else null,
         bytes?.let(::formatBytes),
     ).joinToString(", ") + ")"

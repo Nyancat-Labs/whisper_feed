@@ -227,6 +227,8 @@ class FullTextWorker(
         var fetched = 0
         var failed = 0
         var unreached = 0
+        var noAnswer = 0
+        val streak = NoAnswerStreak()
         val runStarted = System.currentTimeMillis()
         var outOfTime = 0
         try {
@@ -237,17 +239,32 @@ class FullTextWorker(
                     outOfTime = toFetch.size - i
                     break
                 }
-                when (prefetchFullArticle(context, item, okHttpClient, filesDir)) {
-                    Prefetch.Fetched -> fetched++
-                    Prefetch.Failed -> failed++
+                when (val result = prefetchFullArticle(context, item, okHttpClient, filesDir)) {
+                    Prefetch.Fetched -> {
+                        failed += streak.answered()
+                        fetched++
+                    }
+                    is Prefetch.Failed -> if (result.answered) {
+                        failed += streak.answered()
+                        result.record()
+                        failed++
+                    } else if (streak.noAnswer(item.link, result.record)) {
+                        // Five sites in a row with no answer: the connection,
+                        // not the pages. Those five keep their tries, and so
+                        // does everything after them. See NoAnswerStreak.
+                        noAnswer = streak.dropped + toFetch.size - i - 1
+                        break
+                    }
                     // The network is gone, so is every page after this one:
                     // stop, and leave them all for the next run.
                     Prefetch.Unreached -> {
-                        unreached = toFetch.size - i
+                        unreached = streak.holding + toFetch.size - i
                         break
                     }
                 }
             }
+            // Ended without stopping: what is still held really failed.
+            if (noAnswer == 0 && unreached == 0) failed += streak.answered()
         } catch (e: CancellationException) {
             SyncLog.finished(applicationContext, run, "stopped after $fetched" + if (failed > 0) ", $failed failed" else "")
             throw e
@@ -255,7 +272,7 @@ class FullTextWorker(
         SyncLog.finished(
             applicationContext,
             run,
-            fullTextOutcome(fetched, failed, bytesSince(receivedBefore), unreached, held + outOfTime) +
+            fullTextOutcome(fetched, failed, bytesSince(receivedBefore), unreached, held + outOfTime, noAnswer) +
                 if (outOfTime > 0) ", eight minutes up" else "",
         )
         if (savedOnly) keepSavedImages(filesDir)
@@ -310,7 +327,19 @@ class FullTextWorker(
  * Opening the article still fetches it on the spot whatever this says; this
  * only stops the background asking.
  */
-private enum class Prefetch { Fetched, Failed, Unreached }
+private sealed interface Prefetch {
+    data object Fetched : Prefetch
+
+    /**
+     * The page failed. [record] writes the try down; it is left to the run,
+     * which holds it back when no site is answering (NoAnswerStreak).
+     * [answered]: a server responded, or the page never needed one, so the
+     * failure is the page's own whatever else is happening.
+     */
+    class Failed(val answered: Boolean, val record: () -> Unit) : Prefetch
+
+    data object Unreached : Prefetch
+}
 
 private suspend fun prefetchFullArticle(
     context: Context,
@@ -332,14 +361,17 @@ private suspend fun prefetchFullArticle(
     }
     val permanent = item.link.isBlank() || error is ThinExtraction ||
         (code != null && isPermanentHttpFailure(code))
-    val previous = readAttempts(item.uuid, filesDir) ?: FullTextAttempts.none
-    withContext(Dispatchers.IO) {
-        runCatching {
-            blobFullFailedFile(item.uuid, filesDir)
-                .writeText(previous.next(System.currentTimeMillis(), permanent).encode())
-        }
-    }
-    return Prefetch.Failed
+    val failedAt = System.currentTimeMillis()
+    return Prefetch.Failed(
+        answered = code != null || item.link.isBlank() || error is ThinExtraction,
+        record = {
+            val previous = readAttempts(item.uuid, filesDir) ?: FullTextAttempts.none
+            runCatching {
+                blobFullFailedFile(item.uuid, filesDir)
+                    .writeText(previous.next(failedAt, permanent).encode())
+            }
+        },
+    )
 }
 
 private fun readAttempts(uuid: String, filesDir: File): FullTextAttempts? =

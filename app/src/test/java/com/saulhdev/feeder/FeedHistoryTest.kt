@@ -178,7 +178,10 @@ class FeedHistoryTest {
         val unreached = prefetch.indexOf("return Prefetch.Unreached")
         assertTrue(unreached >= 0 && unreached < prefetch.indexOf("writeText("))
         val work = full.substring(full.indexOf("override suspend fun doWork()"))
-        assertTrue("the rest are left, not tried", work.contains("unreached = toFetch.size - i\n                        break"))
+        assertTrue(
+            "the rest are left, not tried, and so are the held ones",
+            work.contains("unreached = streak.holding + toFetch.size - i\n                        break"),
+        )
     }
 
     @Test
