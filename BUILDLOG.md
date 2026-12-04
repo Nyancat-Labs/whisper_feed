@@ -36,6 +36,9 @@ deleted source goes at once, statistics too.
   was 446 below the storage line's total; the label now says so. Fetch
   times from another day show the date.
 
+**Preview f9ab120** sent (Szept 622): 0d9686f plus 613 and 614; it replaces
+0d9686f (621 cancelled). Language tests 615, 616 and 618 run on it.
+
 ## 4 December 2026 — Ukrainian and Russian
 
 The owner picked these from Europe's ten biggest languages (Szept 617).
