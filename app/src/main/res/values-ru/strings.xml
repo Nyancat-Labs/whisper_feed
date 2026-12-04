@@ -260,7 +260,8 @@
     <string name="glance_sunrise">Восход</string>
     <string name="glance_read_today">Сегодня</string>
     <string name="weather_clear">Ясно</string>
-    <string name="weather_partly_cloudy">Переменная облачность</string>
+    <!-- Shortened 4 December 2026: as Russian forecasts say it; the long form did not fit the chip (LabelsFitTest). -->
+    <string name="weather_partly_cloudy">Малооблачно</string>
     <string name="weather_cloudy">Облачно</string>
     <string name="weather_fog">Туман</string>
     <string name="weather_drizzle">Морось</string>

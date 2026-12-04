@@ -363,12 +363,21 @@ class SourcesRepository(db: NeoFeedDb) {
     fun deleteFeed(feedId: Long) {
         scope.launch {
             _recentlyDeleted.value = feedsDao.loadFeedById(feedId)
-            if (articlesDao.countSavedInFeed(feedId) > 0) {
-                feedsDao.markRemoved(feedId, System.currentTimeMillis())
-                articlesDao.clearArticlesForFeeds(listOf(feedId))
-            } else {
-                feedsDao.deleteFeedById(feedId)
-            }
+            removeSource(feedId)
+        }
+    }
+
+    /**
+     * The one rule for taking a source away, for one source or many: see
+     * [deleteFeed]. Saved articles keep their source as a removed row; with
+     * nothing saved, the source and its articles go at once.
+     */
+    internal suspend fun removeSource(feedId: Long, now: Long = System.currentTimeMillis()) {
+        if (articlesDao.countSavedInFeed(feedId) > 0) {
+            feedsDao.markRemoved(feedId, now)
+            articlesDao.clearArticlesForFeeds(listOf(feedId))
+        } else {
+            feedsDao.deleteFeedById(feedId)
         }
     }
 
@@ -558,14 +567,22 @@ class SourcesRepository(db: NeoFeedDb) {
         val feeds = feedsDao.loadAllFeeds().filter { it.id in ids }
         if (feeds.isEmpty()) return@withContext
         _recentlyDeletedMany.value = feeds
-        feedsDao.deleteFeedsByIds(feeds.map(Feed::id))
+        // Source by source, by the same rule as one source. A single delete of
+        // them all here lost every article saved from them (found 4 December
+        // 2026, checking deletion for the owner).
+        feeds.forEach { removeSource(it.id) }
     }
 
     fun undoDeleteSources() {
         scope.launch {
             val feeds = _recentlyDeletedMany.value
             _recentlyDeletedMany.value = emptyList()
-            feeds.forEach { feedsDao.insert(it.copy(id = ID_UNSET)) }
+            // A source kept for its saved articles still has its row: unmark
+            // it, as the single undo does, rather than adding a second copy.
+            feeds.forEach {
+                if (feedsDao.existsById(it.id)) feedsDao.restoreRemoved(it.id)
+                else feedsDao.insert(it.copy(id = ID_UNSET))
+            }
             if (feeds.isNotEmpty()) requestFeedSync(ID_ALL, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
         }
     }

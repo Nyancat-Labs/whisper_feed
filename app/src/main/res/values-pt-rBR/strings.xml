@@ -250,7 +250,8 @@
     <string name="glance_sunrise">Nascer do sol</string>
     <string name="glance_read_today">Lidos hoje</string>
     <string name="weather_clear">Céu limpo</string>
-    <string name="weather_partly_cloudy">Parcialmente nublado</string>
+    <!-- Shortened 4 December 2026: as forecasts there say it; the long form did not fit the chip at larger text (LabelsFitTest). -->
+    <string name="weather_partly_cloudy">Poucas nuvens</string>
     <string name="weather_cloudy">Nublado</string>
     <string name="weather_fog">Neblina</string>
     <string name="weather_drizzle">Garoa</string>

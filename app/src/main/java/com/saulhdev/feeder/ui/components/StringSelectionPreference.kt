@@ -1,8 +1,6 @@
 package com.saulhdev.feeder.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -129,21 +127,8 @@ fun ChoiceButtons(
     }
 }
 
-/**
- * A button label that shrinks a little rather than being cut off. The four
- * buttons share the row equally, and a long word in one language ("Ogromny",
- * "Przeglądarka" in Polish) showed as "Ogro…" (owner's test of ad1998b).
- * Labels that fit are drawn at the normal size, so English is unchanged.
- */
+/** A button label: see [FittedText]. */
 @Composable
 private fun FittedLabel(label: String) {
-    val style = LocalTextStyle.current
-    val full = if (style.fontSize.isSpecified) style.fontSize else 14.sp
-    BasicText(
-        text = label,
-        style = style.copy(color = LocalContentColor.current),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = full, stepSize = 0.5.sp),
-    )
+    FittedText(label, LocalTextStyle.current, LocalContentColor.current, minFontSize = 8.sp)
 }

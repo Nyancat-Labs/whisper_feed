@@ -8,6 +8,36 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 — Removing sources, and labels that fit in every language
+
+The owner, before deciding on 1.0.8: test the new database, deleting and
+switching off sources, and make sure no translation is cut off.
+
+- **Bug found: deleting several sources lost their saved articles.** One
+  source at a time keeps what was saved (the row stays, marked removed);
+  selecting several and deleting, or "remove duplicate copies", deleted the
+  rows outright and the cascade took saved articles with them. Both now go
+  through one rule (`SourcesRepository.removeSource`), and the bulk undo
+  unmarks a kept row instead of adding a second copy.
+- **SourceRemovalTest** (7 tests, real in-memory database): deleted with
+  nothing saved goes at once; deleted with saved or pinned keeps those and is
+  listed nowhere; bulk delete follows the same rule; bulk undo gives no
+  duplicate; the day-old purge leaves a deleted source's saved articles
+  alone; a switched-off source keeps pinned ones; switching off and on sets
+  and clears the time.
+- **LabelsFitTest**: draws the glance row (every weather label, sunset and
+  sunrise, "Set location", read today, a long place name) and every choice
+  row in all ten languages at normal and 130% text, and fails on any label
+  that ends in "…". The first run found the glance chips cut "Set location"
+  even in English, and most longer weather words elsewhere. Fixes: glance
+  labels now shrink to fit like the choice buttons (shared `FittedText`;
+  floors 8 sp for labels, 11 sp for the large value), and nine phrases were
+  shortened to what forecasts in those languages say: pl Przejaśnienia /
+  Ustaw miejsce, es Nubes y claros / Elegir lugar, pt-PT Definir local, it
+  Poco nuvoloso / Scegli il luogo, ru Малооблачно, pt-BR Poucas nuvens.
+  Now 20 of 20 pass. Covers those two parts of the screen only; the rest
+  is checked on the phone.
+
 ## 4 December 2026 — "Nothing came back" after reading an article
 
 The owner opened an article, went back, and the feed said "Nothing came back"

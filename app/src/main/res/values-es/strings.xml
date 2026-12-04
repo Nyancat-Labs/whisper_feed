@@ -248,7 +248,8 @@
     <string name="glance_sunrise">Amanecer</string>
     <string name="glance_read_today">Leídos hoy</string>
     <string name="weather_clear">Despejado</string>
-    <string name="weather_partly_cloudy">Parcialmente nublado</string>
+    <!-- Shortened 4 December 2026: as forecasts there say it; the long form did not fit the chip at larger text (LabelsFitTest). -->
+    <string name="weather_partly_cloudy">Nubes y claros</string>
     <string name="weather_cloudy">Nublado</string>
     <string name="weather_fog">Niebla</string>
     <string name="weather_drizzle">Llovizna</string>
@@ -258,7 +259,8 @@
     <string name="weather_snow_showers">Nieve</string>
     <string name="weather_thunderstorm">Tormenta</string>
     <string name="weather_unknown">Tiempo</string>
-    <string name="glance_set_location">Elegir ubicación</string>
+    <!-- Shortened 4 December 2026: did not fit the chip (LabelsFitTest). -->
+    <string name="glance_set_location">Elegir lugar</string>
     <string name="font_system">Predeterminada del sistema</string>
     <string name="pref_article_open_mode">Abrir artículos con</string>
     <string name="article_open_reader">Lector integrado</string>

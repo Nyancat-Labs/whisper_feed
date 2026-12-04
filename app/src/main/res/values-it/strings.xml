@@ -249,7 +249,8 @@
     <string name="glance_sunrise">Alba</string>
     <string name="glance_read_today">Letti oggi</string>
     <string name="weather_clear">Sereno</string>
-    <string name="weather_partly_cloudy">Parzialmente nuvoloso</string>
+    <!-- Shortened 4 December 2026: as Italian forecasts say it; the long form did not fit the chip (LabelsFitTest). -->
+    <string name="weather_partly_cloudy">Poco nuvoloso</string>
     <string name="weather_cloudy">Nuvoloso</string>
     <string name="weather_fog">Nebbia</string>
     <string name="weather_drizzle">Pioviggine</string>
@@ -259,7 +260,8 @@
     <string name="weather_snow_showers">Neve</string>
     <string name="weather_thunderstorm">Temporale</string>
     <string name="weather_unknown">Meteo</string>
-    <string name="glance_set_location">Imposta località</string>
+    <!-- Shortened 4 December 2026: did not fit the chip (LabelsFitTest). -->
+    <string name="glance_set_location">Scegli il luogo</string>
     <string name="font_system">Predefinito di sistema</string>
     <string name="pref_article_open_mode">Apri gli articoli con</string>
     <string name="article_open_reader">Lettore integrato</string>

@@ -17,6 +17,9 @@
  */
 package com.saulhdev.feeder.ui.overlay
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.LocalContentColor
+import com.saulhdev.feeder.ui.components.FittedText
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.Image
@@ -343,20 +346,17 @@ private fun GlanceChip(
                 verticalArrangement = Arrangement.Center,
             ) {
                 val labelStyle = MaterialTheme.typography.labelMedium
-                Text(
-                    text = label,
-                    style = labelStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Shrinks rather than cut: see FittedText.
+                FittedText(label, labelStyle, MaterialTheme.colorScheme.onSurfaceVariant, minFontSize = 8.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    FittedText(
                         text = value,
                         style = MaterialTheme.typography.titleLarge,
+                        color = LocalContentColor.current,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        minFontSize = 11.sp,
+                        // Leaves the rain figure its room beside it.
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (rain != null && !rainBelow) {
                         Spacer(Modifier.size(RAIN_GAP))
@@ -367,13 +367,7 @@ private fun GlanceChip(
                 // temperature, rather than cut to "10".
                 if (rain != null && rainBelow) RainFigure(rain, labelStyle)
                 if (!caption.isNullOrBlank()) {
-                    Text(
-                        text = caption,
-                        style = labelStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    FittedText(caption, labelStyle, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 

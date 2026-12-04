@@ -259,7 +259,8 @@
     <string name="weather_snow_showers">Neve</string>
     <string name="weather_thunderstorm">Trovoada</string>
     <string name="weather_unknown">Tempo</string>
-    <string name="glance_set_location">Definir localização</string>
+    <!-- Shortened 4 December 2026: did not fit the chip (LabelsFitTest). -->
+    <string name="glance_set_location">Definir local</string>
     <string name="font_system">Predefinição do sistema</string>
     <string name="pref_article_open_mode">Abrir artigos com</string>
     <string name="article_open_reader">Leitor integrado</string>

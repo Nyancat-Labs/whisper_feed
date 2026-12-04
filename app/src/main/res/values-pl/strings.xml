@@ -259,7 +259,8 @@
     <string name="glance_sunrise">Wschód słońca</string>
     <string name="glance_read_today">Dziś przeczytane</string>
     <string name="weather_clear">Bezchmurnie</string>
-    <string name="weather_partly_cloudy">Częściowe zachmurzenie</string>
+    <!-- Shortened 4 December 2026: partly cloudy: "przejaśnienia", as Polish forecasts say it; the long form did not fit the chip (LabelsFitTest). -->
+    <string name="weather_partly_cloudy">Przejaśnienia</string>
     <string name="weather_cloudy">Pochmurno</string>
     <string name="weather_fog">Mgła</string>
     <string name="weather_drizzle">Mżawka</string>
@@ -269,7 +270,8 @@
     <string name="weather_snow_showers">Śnieg</string>
     <string name="weather_thunderstorm">Burza</string>
     <string name="weather_unknown">Pogoda</string>
-    <string name="glance_set_location">Ustaw lokalizację</string>
+    <!-- Shortened 4 December 2026: did not fit the chip (LabelsFitTest). -->
+    <string name="glance_set_location">Ustaw miejsce</string>
     <string name="font_system">Domyślna systemu</string>
     <string name="pref_article_open_mode">Otwieraj artykuły w</string>
     <string name="article_open_reader">Wbudowany czytnik</string>
