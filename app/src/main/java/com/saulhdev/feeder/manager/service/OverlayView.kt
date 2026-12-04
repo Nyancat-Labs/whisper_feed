@@ -32,6 +32,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import com.saulhdev.feeder.utils.AppLocales
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import androidx.compose.ui.platform.LocalDensity
 import com.saulhdev.feeder.data.db.models.FeedItem
@@ -114,6 +118,8 @@ class OverlayView(val context: Context) :
     private val articlesState = mutableStateOf<List<FeedItem>>(emptyList())
     private val bookmarksState = mutableStateOf<List<FeedItem>>(emptyList())
     private val isSyncingState = mutableStateOf(false)
+    /** Whisper's language now; checked on resume and on opening. See AppLocales. */
+    private val locales = mutableStateOf(AppLocales.current(context))
     private val feedLoaded = mutableStateOf(false)
 
     /** Typeface preference, mirrored so the overlay matches the app. */
@@ -385,6 +391,7 @@ class OverlayView(val context: Context) :
 
     override fun onResume() {
         super.onResume()
+        locales.value = AppLocales.current(context)
         // Backstop only. onResume is not guaranteed here: upstream fires it from
         // updateActivityState(), i.e. when the launcher signals a resume, which a
         // swipe into the overlay does not necessarily do. The attach hook set up
@@ -509,6 +516,14 @@ class OverlayView(val context: Context) :
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     private fun ComposeView.setFeedContent() {
         setContent {
+            // The language as it is now, not as it was when the launcher
+            // connected: see AppLocales.
+            val base = LocalContext.current
+            val localized = remember(locales.value) { AppLocales.localized(base, locales.value) }
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalConfiguration provides localized.resources.configuration,
+            ) {
             MaterialExpressiveTheme(
                 colorScheme = overlayScheme.value,
                 motionScheme = WhisperMotion,
@@ -605,6 +620,7 @@ class OverlayView(val context: Context) :
                     )
                 }
             }
+            }
         }
     }
 
@@ -655,6 +671,7 @@ class OverlayView(val context: Context) :
         val was = panelState
         super.setState(newState)
         panelVisible.value = newState != PanelState.CLOSED
+        if (panelVisible.value) locales.value = AppLocales.current(context)
         // Coming back to the launcher from a browser reopens the panel, and on
         // this surface there is no Activity whose resume could notice. Settling
         // is idempotent, so the app's own hook firing as well costs nothing.

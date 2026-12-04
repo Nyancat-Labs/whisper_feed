@@ -106,9 +106,12 @@ class FeedReloadTest {
     fun `the first load is not delayed`() {
         // Tapping a category and waiting a third of a second for the list
         // would trade one visible fault for another.
-        val at = repo.indexOf("private fun <T> whenChanged")
-        assertTrue("whenChanged is gone", at > 0)
-        val body = repo.substring(at, minOf(at + 2200, repo.length))
+        // The rule lives in loadOnChange since Szept 624; whenChanged hands
+        // its signal there. Behaviour is tested in LoadOnChangeTest.
+        val at = repo.indexOf("internal fun <T> loadOnChange")
+        assertTrue("loadOnChange is gone", at > 0)
+        assertTrue("whenChanged no longer uses loadOnChange", repo.substring(repo.indexOf("private fun <T> whenChanged")).contains("loadOnChange("))
+        val body = repo.substring(at, minOf(at + 900, repo.length))
         assertTrue("the first emission is no longer immediate", body.contains("0L"))
         // Per collection, not per flow. Shared, the second collector inherits
         // a flag the first one cleared and waits out the debounce for an
@@ -116,14 +119,14 @@ class FeedReloadTest {
         val declaration = body.indexOf("var first = true")
         val builder = body.indexOf("flow {")
         assertTrue("the first-load flag is gone", declaration > 0)
-        assertTrue("whenChanged no longer builds its own flow", builder > 0)
+        assertTrue("loadOnChange no longer builds its own flow", builder > 0)
         assertTrue(
             "the first-load flag is shared by every collector of this flow",
             builder < declaration,
         )
-        assertTrue(
-            "a load still running is no longer abandoned when another change arrives",
-            body.contains("mapLatest"),
-        )
+        // A load under way is finished, not abandoned: abandoning it starved
+        // the feed for the whole of a sync (Szept 624).
+        assertTrue("a running load can be abandoned again", !body.contains("mapLatest"))
+        assertTrue("changes during a load are no longer collapsed", body.contains(".conflate()"))
     }
 }

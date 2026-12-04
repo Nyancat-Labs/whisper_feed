@@ -2,6 +2,8 @@ package com.saulhdev.feeder.manager.service
 
 import android.app.Service
 import android.content.res.Configuration
+import android.os.LocaleList
+import com.saulhdev.feeder.utils.AppLocales
 import com.saulhdev.feeder.launcherpanel.OverlayController
 import com.saulhdev.feeder.launcherpanel.OverlaysController
 
@@ -13,7 +15,7 @@ class ConfigurationOverlayController(private val service: Service) : OverlaysCon
         clientVersion: Int
     ): OverlayController {
         val context = if (configuration != null) {
-            service.createConfigurationContext(withOwnLocales(configuration, service.resources.configuration))
+            service.createConfigurationContext(withOwnLocales(configuration, AppLocales.current(service)))
         } else service
         return OverlayView(context)
     }
@@ -25,7 +27,7 @@ class ConfigurationOverlayController(private val service: Service) : OverlaysCon
          * phone's, so a Whisper set to French in Android's per-app language setting
          * showed an English panel (owner, 3 December).
          */
-        fun withOwnLocales(launcher: Configuration, own: Configuration): Configuration =
-            Configuration(launcher).apply { setLocales(own.locales) }
+        fun withOwnLocales(launcher: Configuration, own: LocaleList): Configuration =
+            Configuration(launcher).apply { setLocales(own) }
     }
 }

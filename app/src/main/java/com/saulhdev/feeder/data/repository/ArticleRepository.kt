@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.withContext
@@ -326,38 +326,23 @@ class ArticleRepository(db: NeoFeedDb) {
      *
      * So the debounce moves to the signal. `createFlow` reports *that* the
      * tables changed without reading them, which costs nothing to discard,
-     * and the expensive query runs once the burst has settled. `mapLatest`
-     * abandons a load still running when another change arrives, so a long
-     * sync cannot queue work up behind itself.
+     * and the expensive query runs once the burst has settled. A load under
+     * way is finished, never abandoned, and the changes during it collapse
+     * into one more, so a long sync still cannot queue work up behind itself:
+     * see [loadOnChange].
      *
      * The first load is immediate. Tapping a category and waiting a third of
      * a second for the list would be trading one visible fault for another.
      */
     @OptIn(FlowPreview::class)
-    private fun <T> whenChanged(load: suspend () -> T): Flow<T> = flow {
-        // `first` is declared inside the builder, so each collector gets its
-        // own. Declared outside it — which is where it was first written, and
-        // where the version this replaced had it — one flag is shared by every
-        // collection of the same Flow, and the second collector inherits a
-        // `false` set by the first. Its opening list then arrives 300ms late
-        // for no reason it could know about, on a screen that has just been
-        // opened. The old code got away with the same shape only because it
-        // sat inside a flatMapLatest that rebuilt the flow every time.
-        var first = true
-        emitAll(
+    private fun <T> whenChanged(load: suspend () -> T): Flow<T> =
+        loadOnChange(
             db.invalidationTracker.createFlow("Article", "Feeds", emitInitialState = true)
                 .onEach { FeedTrace.invalidated() }
-                .debounce {
-                    if (first) {
-                        first = false
-                        0L
-                    } else {
-                        FEED_INVALIDATION_DEBOUNCE_MS
-                    }
-                }
-                .mapLatest { load() }
-        )
-    }.flowOn(cc)
+                .map { },
+            FEED_INVALIDATION_DEBOUNCE_MS,
+            load,
+        ).flowOn(cc)
 
     /**
      * Adds to an article's accumulated time on screen, up to [DWELL_CAP_MS].
@@ -862,3 +847,39 @@ internal fun appliedReading(before: Long, requested: Long, cap: Long): Long {
 
 /** How far back dismissals count towards a source's weighting. */
 private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+
+/**
+ * Runs [load] when [changes] says the tables changed, and never throws away
+ * a load that is under way.
+ *
+ * The first change goes straight through; later ones wait for [debounceMs]
+ * of quiet, so a burst of writes costs one load. While a load runs, newer
+ * changes are held and collapsed into one more load after it.
+ *
+ * That last part is the fix. This used `mapLatest`, which cancels the load in
+ * progress whenever a newer change arrives. During a sync the tables change
+ * every few hundred milliseconds, and loading the feed from twenty thousand
+ * articles takes longer than that, so each load was cancelled before it
+ * finished and the screen got nothing until the sync went quiet: "Nothing
+ * came back" with "Updating…" above it (owner, 4 December 2026, Szept 624).
+ *
+ * `first` lives inside the builder so each collector has its own; shared, a
+ * second screen opened later would have its opening list held back.
+ */
+@OptIn(FlowPreview::class)
+internal fun <T> loadOnChange(changes: Flow<Unit>, debounceMs: Long, load: suspend () -> T): Flow<T> = flow {
+    var first = true
+    emitAll(
+        changes
+            .debounce {
+                if (first) {
+                    first = false
+                    0L
+                } else {
+                    debounceMs
+                }
+            }
+            .conflate()
+            .map { load() }
+    )
+}

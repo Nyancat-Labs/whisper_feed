@@ -8,6 +8,29 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 (evening) — Feed stuck during a sync; launcher page in the old language
+
+The owner's notes, Szept 624, app in Polish: the main feed sat on
+"Aktualizowanie…" with "Nic nie przyszło" while the launcher page had
+articles, and loaded a few seconds later; the launcher page was in English.
+
+- **The feed starved during a sync.** The feed reloads when Article or Feeds
+  change, and used `mapLatest`, which cancels the load under way when a newer
+  change arrives. A sync changes those tables every few hundred ms, and a
+  load from 21,000 articles takes longer, so no load finished until the sync
+  went quiet. Now `loadOnChange`: a load under way is always finished, and
+  changes during it become one more load. LoadOnChangeTest fails on the old
+  code and passes on the new. FeedReloadTest had the old rule written into
+  it and now checks the new one. Probably also behind Szept 623's slow
+  first load.
+- **Launcher page language.** The page is drawn in a context made once,
+  when the launcher connects, so a per-app language set afterwards never
+  reached it (the 3 December fix only covered the moment of connecting).
+  `AppLocales.current` asks Android for the per-app language each time the
+  page resumes or opens and redraws in it. OverlayLanguageTest covers a
+  language changed after the page was made, and following the phone when
+  none is set.
+
 ## 4 December 2026 — Removing sources, and labels that fit in every language
 
 The owner, before deciding on 1.0.8: test the new database, deleting and
