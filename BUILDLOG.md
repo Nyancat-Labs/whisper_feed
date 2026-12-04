@@ -37,6 +37,11 @@ labels, "У застосунку" and "В приложении", shrink a little
   the owner had them written in full ("Zachód słońca" / "Wschód słońca").
   Every other language checked: only French has the same trap ("Coucher" /
   "Lever" alone read as bedtime / getting up), left for the owner to decide.
+- **Previews today:** 0f421a9 (es, pt-PT, de; Szept 615), dacb8f4 (pt-BR, it;
+  616), 1f4c7f4 (uk, ru; 618), 0d9686f (the sunset/sunrise fix; 621). Each
+  contains the ones before, so 0d9686f alone covers all four test items.
+  Full review sheets of every uk/ru string went to the owner's friend
+  (Szept 619); French "Coucher" / "Lever" waits on the owner (620).
 - The sync server's list of "uncategorised" folder names already had both.
 
 ## 4 December 2026 — Portuguese (Brazil) and Italian
