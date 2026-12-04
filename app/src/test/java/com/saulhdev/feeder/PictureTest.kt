@@ -18,11 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.saulhdev.feeder.R
+import com.saulhdev.feeder.ui.components.ChoiceButtons
 import com.saulhdev.feeder.ui.components.GroupedMenu
 import com.saulhdev.feeder.ui.icons.Phosphor
 import com.saulhdev.feeder.ui.icons.phosphor.ArrowsDownUp
@@ -60,6 +62,42 @@ class PictureTest {
         AppTheme(mode = if (dark) "dark" else "light", dynamicColor = false, pureBlack = false, fontPref = "inter") {
             Column(Modifier.background(MaterialTheme.colorScheme.surface).padding(16.dp)) { content() }
         }
+    }
+
+    /**
+     * The Reading page's choice rows in Polish, at the width they get on a
+     * phone (about 290 dp beside the icon). "Ogromny" and "Przeglądarka"
+     * were cut off in build ad1998b; they should shrink a little instead.
+     */
+    @Test
+    @Config(qualifiers = "pl-w400dp-h800dp-xhdpi")
+    fun `choice rows in Polish fit`() {
+        compose.setContent {
+            Themed {
+                Column(Modifier.width(290.dp)) {
+                    ChoiceButtons(
+                        options = linkedMapOf(
+                            "reader" to stringResource(R.string.choice_open_reader),
+                            "tab" to stringResource(R.string.choice_open_tab),
+                            "browser" to stringResource(R.string.choice_open_browser),
+                        ),
+                        selected = "reader",
+                        onSelect = {},
+                    )
+                    ChoiceButtons(
+                        options = linkedMapOf(
+                            "s" to stringResource(R.string.reader_text_small),
+                            "d" to stringResource(R.string.reader_text_default),
+                            "l" to stringResource(R.string.reader_text_large),
+                            "xl" to stringResource(R.string.reader_text_larger),
+                        ),
+                        selected = "d",
+                        onSelect = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage()
     }
 
     /** Every icon in the app at the size it's shown, with its name. */

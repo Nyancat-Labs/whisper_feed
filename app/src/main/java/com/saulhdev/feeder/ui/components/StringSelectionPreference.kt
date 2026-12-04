@@ -1,6 +1,8 @@
 package com.saulhdev.feeder.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,13 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ToggleButton
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -118,8 +123,27 @@ fun ChoiceButtons(
                     .weight(1f)
                     .semantics { role = Role.RadioButton },
             ) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FittedLabel(label)
             }
         }
     }
+}
+
+/**
+ * A button label that shrinks a little rather than being cut off. The four
+ * buttons share the row equally, and a long word in one language ("Ogromny",
+ * "Przeglądarka" in Polish) showed as "Ogro…" (owner's test of ad1998b).
+ * Labels that fit are drawn at the normal size, so English is unchanged.
+ */
+@Composable
+private fun FittedLabel(label: String) {
+    val style = LocalTextStyle.current
+    val full = if (style.fontSize.isSpecified) style.fontSize else 14.sp
+    BasicText(
+        text = label,
+        style = style.copy(color = LocalContentColor.current),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = full, stepSize = 0.5.sp),
+    )
 }
