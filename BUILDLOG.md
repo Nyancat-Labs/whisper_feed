@@ -8,6 +8,27 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 — Ukrainian and Russian
+
+The owner picked these from Europe's ten biggest languages (Szept 617).
+Informal ти / ты, matching Polish's ty. 774 strings each, glossaries
+uk.csv and ru.csv, one choice-buttons picture each (both fit; the longer
+labels, "У застосунку" and "В приложении", shrink a little as designed).
+
+- **Plurals:** both have four forms (one, few, many, other) and "one" also
+  covers 21, 31 and so on, so every "one" form shows its number, as in Polish.
+  Written by hand; the merge script only fills "many" for Romance languages.
+- **Gender:** past-tense verbs about the reader ("you read", "you saved")
+  would have to pick masculine or feminine in both languages, so sentences
+  are worded round them ("прочитане", "збережене тобою").
+- **Words:** an RSS feed is канал and the main screen стрічка / лента, so the
+  two never share a word. Russian calls the reader читалка (also used for
+  "another reader app"); Ukrainian uses застосунок for app, not додаток.
+- **Test fix, not an app fix:** the new library test expected "Сполучене
+  Королівство"; Android names the UK "Велика Британія", which is what users
+  see, so the test now says that.
+- The sync server's list of "uncategorised" folder names already had both.
+
 ## 4 December 2026 — Portuguese (Brazil) and Italian
 
 Owner asked to keep going with languages; these two were next on the list.
