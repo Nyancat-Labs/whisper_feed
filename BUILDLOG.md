@@ -33,6 +33,10 @@ labels, "У застосунку" and "В приложении", shrink a little
   point. Now «Захід сонця» / «Схід сонця», marked in the file as corrected by
   a person so they are never overwritten; they fit (German's longer
   Sonnenuntergang already did).
+- **Polish, same fault:** bare "Zachód" / "Wschód" also mean west / east, so
+  the owner had them written in full ("Zachód słońca" / "Wschód słońca").
+  Every other language checked: only French has the same trap ("Coucher" /
+  "Lever" alone read as bedtime / getting up), left for the owner to decide.
 - The sync server's list of "uncategorised" folder names already had both.
 
 ## 4 December 2026 — Portuguese (Brazil) and Italian

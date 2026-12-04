@@ -254,8 +254,9 @@
     <string name="pref_glance_place">Lokalizacja</string>
     <string name="pref_glance_place_hint">Wyszukaj miasto lub miejscowość</string>
     <string name="pref_glance_place_none">Nie ustawiono</string>
-    <string name="glance_sunset">Zachód</string>
-    <string name="glance_sunrise">Wschód</string>
+    <!-- In full on purpose: bare Zachód / Wschód also mean west / east (same fault a native speaker found in Ukrainian, 4 December 2026). -->
+    <string name="glance_sunset">Zachód słońca</string>
+    <string name="glance_sunrise">Wschód słońca</string>
     <string name="glance_read_today">Dziś przeczytane</string>
     <string name="weather_clear">Bezchmurnie</string>
     <string name="weather_partly_cloudy">Częściowe zachmurzenie</string>
