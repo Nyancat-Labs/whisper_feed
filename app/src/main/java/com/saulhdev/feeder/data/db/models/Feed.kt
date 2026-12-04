@@ -157,6 +157,21 @@ data class Feed(
      */
     @ColumnInfo(defaultValue = "0")
     val fullTextOff: Boolean = false,
+    /**
+     * When the reader switched this source off; 0 while it is on (Szept 614).
+     *
+     * A switched-off source is not fetched, so the ordinary clean-up, which
+     * runs per fetch, never reached it: the 4 December report had 597 articles
+     * past the week, the oldest 16 days. Its articles are now purged a day
+     * after it goes off - a day, so switching one off by mistake and back on
+     * loses nothing. Saved and pinned articles stay, as everywhere.
+     *
+     * Set when switched off from a list, and otherwise stamped by the next
+     * sync, which is also what clears it once the source is back on; see
+     * purgeSwitchedOff.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val disabledAt: Long = 0L,
 ) {
     /** Whether syncing downloads this source's whole articles. */
     fun fetchesFullText(allFeeds: Boolean): Boolean = !fullTextOff && (allFeeds || fullTextByDefault)

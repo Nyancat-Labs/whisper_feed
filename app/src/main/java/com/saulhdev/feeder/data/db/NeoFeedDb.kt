@@ -52,7 +52,7 @@ const val ID_ALL: Long = -1L
         Suggestion::class,
         ReadingTally::class,
     ],
-    version = 32,
+    version = 33,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(
@@ -233,6 +233,7 @@ abstract class NeoFeedDb : RoomDatabase() {
 }
 
 val allMigrations = arrayOf(
+    MIGRATION_32_33,
     MIGRATION_31_32,
     MIGRATION_30_31,
     MIGRATION_29_30,
@@ -261,6 +262,14 @@ val allMigrations = arrayOf(
     MIGRATION_12_13,
     MIGRATION_13_14,
 )
+
+@Suppress("ClassName")
+object MIGRATION_32_33 : Migration(32, 33) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Sources already off get their day from the first sync after this.
+        db.execSQL("ALTER TABLE Feeds ADD COLUMN disabledAt INTEGER NOT NULL DEFAULT 0")
+    }
+}
 
 @Suppress("ClassName")
 object MIGRATION_31_32 : Migration(31, 32) {

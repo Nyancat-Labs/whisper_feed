@@ -272,7 +272,8 @@ object Diagnostics : KoinComponent {
         runCatching { withTimeout(SECTION_TIMEOUT_MS) {
             val repo = get<ArticleRepository>()
             appendLine("Articles stored:   ${repo.countAll()}")
-            appendLine("Unread:            ${repo.countUnread().first()}")
+            // Switched-off sources are left out here; the storage line counts them.
+            appendLine("Unread (sources on): ${repo.countUnread().first()}")
             appendLine("Bookmarked:        ${repo.getBookmarkedFeedItems().first().size}")
         } }.onFailure { appendLine("Article counts unavailable: $it") }
         appendLine()

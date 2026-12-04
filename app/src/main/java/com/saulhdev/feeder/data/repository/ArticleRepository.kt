@@ -130,6 +130,10 @@ class ArticleRepository(db: NeoFeedDb) {
         articlesDao.deleteArticles(ids)
     }
 
+    suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String> = withContext(jcc) {
+        if (feedIds.isEmpty()) emptyList() else articlesDao.unsavedIdsInFeeds(feedIds)
+    }
+
     suspend fun deleteArticlesForFeed(feedId: Long) = withContext(jcc) {
         articlesDao.deleteFeedArticle(feedId)
     }

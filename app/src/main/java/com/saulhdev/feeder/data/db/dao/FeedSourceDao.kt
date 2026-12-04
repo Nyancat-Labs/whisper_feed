@@ -163,6 +163,18 @@ interface FeedSourceDao {
     )
     suspend fun setIsEnabled(feedId: Long, isEnabled: Boolean)
 
+    /** Starts the day's grace for sources switched off without a time; see Feed.disabledAt. */
+    @Query("UPDATE Feeds SET disabledAt = :now WHERE isEnabled = 0 AND removedAt = 0 AND disabledAt = 0")
+    suspend fun stampSwitchedOff(now: Long)
+
+    /** Back on: no longer counting towards a purge. */
+    @Query("UPDATE Feeds SET disabledAt = 0 WHERE isEnabled = 1 AND disabledAt != 0")
+    suspend fun clearSwitchedOn()
+
+    /** Sources switched off at or before [before]. */
+    @Query("SELECT id FROM Feeds WHERE isEnabled = 0 AND removedAt = 0 AND disabledAt > 0 AND disabledAt <= :before")
+    suspend fun switchedOffSince(before: Long): List<Long>
+
     @Query(
         """
             UPDATE feeds

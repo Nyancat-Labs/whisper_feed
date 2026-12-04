@@ -252,6 +252,9 @@ internal suspend fun syncFeeds(
             .minusDays(STATS_WINDOW_DAYS.toLong() + 7)
             .toString()
     )
+    // Sources switched off for a day lose their articles; they are never
+    // fetched, so their own clean-up never runs. See Feed.disabledAt.
+    agedOutArticles.addAndGet(purgeSwitchedOff(feedsRepo, articlesRepo, context.filesDir))
     val time = measureTimeMillis {
         try {
             supervisorScope {
@@ -705,6 +708,37 @@ private suspend fun cleanUpFeed(articleRepo: ArticleRepository, feed: Feed, file
     }
 
     articleRepo.deleteArticles(ids)
+    return ids.size
+}
+
+/** How long a switched-off source keeps its articles (Szept 614). */
+internal const val SWITCHED_OFF_GRACE_MS = 24 * 60 * 60_000L
+
+/**
+ * Deletes every unsaved article of the sources switched off for a day, with
+ * their files. Saved and pinned articles stay; see Feed.disabledAt.
+ */
+internal suspend fun purgeSwitchedOff(
+    feedsRepo: SourcesRepository,
+    articleRepo: ArticleRepository,
+    filesDir: File,
+): Int {
+    val feeds = feedsRepo.switchedOffFor(SWITCHED_OFF_GRACE_MS)
+    val ids = articleRepo.unsavedIdsInFeeds(feeds)
+    if (ids.isEmpty()) return 0
+    withContext(Dispatchers.IO) {
+        for (id in ids) {
+            try {
+                deleteArticleFiles(itemId = id, filesDir = filesDir)
+            } catch (e: IOException) {
+                Log.e(TAG, "Failed to delete the files of $id", e)
+            }
+        }
+    }
+    // In batches: a source can hold well over a thousand, and SQLite caps
+    // how many values one statement can take.
+    ids.chunked(500).forEach { articleRepo.deleteArticles(it) }
+    Log.i(TAG, "Purged ${ids.size} articles of ${feeds.size} sources switched off for a day")
     return ids.size
 }
 

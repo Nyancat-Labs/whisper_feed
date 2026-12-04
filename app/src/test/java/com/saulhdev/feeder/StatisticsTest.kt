@@ -331,11 +331,14 @@ class StatisticsTest {
 
     /** Articles outlive the subscription they came from; the row still counts. */
     @Test
-    fun `a removed source keeps its reading`() {
-        val rows = topSources(titles = emptyMap(), engagement = mapOf(7L to eng(7, 40)))
-        assertEquals(1, rows.size)
-        assertEquals(40, rows.first().seen)
-        assertTrue(rows.first().title.isBlank())
+    fun `a deleted source's reading goes with it`() {
+        // Owner, 4 December 2026 (Szept 614): deleting a source removes its
+        // statistics. Its saved articles may outlive it; its row here may not.
+        val rows = topSources(
+            titles = mapOf(1L to "Kept"),
+            engagement = mapOf(1L to eng(1, 10), 7L to eng(7, 40)),
+        )
+        assertEquals(listOf("Kept"), rows.map { it.title })
     }
 
     @Test

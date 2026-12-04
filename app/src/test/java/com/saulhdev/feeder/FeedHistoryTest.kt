@@ -93,6 +93,23 @@ class FeedHistoryTest {
     }
 
     @Test
+    fun `a fetch from another day says which day`() {
+        val utc = TimeZone.getTimeZone("UTC")
+        val clock = SimpleDateFormat("HH:mm", Locale.US).apply { timeZone = utc }
+        val dated = SimpleDateFormat("d MMM HH:mm", Locale.US).apply { timeZone = utc }
+        val yesterday = 11 * HOUR + 55 * 60_000L
+        val now = 24 * HOUR + 11 * HOUR + 35 * 60_000L
+        assertEquals(
+            "1 Jan 11:55 unchanged",
+            FeedHistoryCodec.describe(FeedFetch(yesterday, FetchKind.Unchanged, bytes = 0), clock, dated, now),
+        )
+        assertEquals(
+            "11:35 unchanged",
+            FeedHistoryCodec.describe(FeedFetch(now, FetchKind.Unchanged, bytes = 0), clock, dated, now),
+        )
+    }
+
+    @Test
     fun `a feed with no record says so`() {
         assertTrue(FeedHistoryCodec.line("Engadget", emptyList()).endsWith("no fetches recorded"))
     }

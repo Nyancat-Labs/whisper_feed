@@ -130,8 +130,20 @@ internal object FeedHistoryCodec {
     }.toList()
 
     /** "12:00 new 3 45 KB", "11:45 same 137 KB", "11:30 unchanged", "11:00 failed 503". */
-    fun describe(fetch: FeedFetch, clock: SimpleDateFormat): String {
-        val time = clock.format(Date(fetch.at))
+    fun describe(
+        fetch: FeedFetch,
+        clock: SimpleDateFormat,
+        /**
+         * Used instead of [clock] for a fetch from another day. Without it a
+         * fetch at 11:55 yesterday read, in a report made at 11:35, as a time
+         * still to come (Szept 614).
+         */
+        dated: SimpleDateFormat? = null,
+        now: Long = System.currentTimeMillis(),
+    ): String {
+        val day = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = clock.timeZone }
+        val otherDay = dated != null && day.format(Date(fetch.at)) != day.format(Date(now))
+        val time = (if (otherDay) dated!! else clock).format(Date(fetch.at))
         val what = when (fetch.kind) {
             FetchKind.New -> "new ${fetch.detail}"
             FetchKind.Unchanged -> "unchanged"
@@ -174,8 +186,9 @@ internal object FeedHistoryCodec {
     /** One report line: the feed's name, then its fetches, newest first. */
     fun line(title: String, fetches: List<FeedFetch>): String {
         val clock = SimpleDateFormat("HH:mm", Locale.US)
+        val dated = SimpleDateFormat("d MMM HH:mm", Locale.US)
         val name = title.take(28).padEnd(28)
-        val body = if (fetches.isEmpty()) "no fetches recorded" else fetches.joinToString(" · ") { describe(it, clock) }
+        val body = if (fetches.isEmpty()) "no fetches recorded" else fetches.joinToString(" · ") { describe(it, clock, dated) }
         return "  $name $body"
     }
 }

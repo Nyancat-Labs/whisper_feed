@@ -433,11 +433,24 @@ class SourcesRepository(db: NeoFeedDb) {
         withContext(jcc) { if (ids.isNotEmpty()) feedsDao.setLearnedResetAt(ids, at) }
 
     suspend fun setEnabled(ids: Collection<Long>, enabled: Boolean) = withContext(jcc) {
+        val now = System.currentTimeMillis()
         val feeds = feedsDao.loadAllFeeds()
             .filter { it.id in ids && it.isEnabled != enabled }
-            .map { it.copy(isEnabled = enabled) }
+            .map { it.copy(isEnabled = enabled, disabledAt = if (enabled) 0L else now) }
         if (feeds.isNotEmpty()) feedsDao.updateAll(feeds)
     }
+
+    /**
+     * Sources switched off for [graceMs] or longer, after bringing the clock
+     * up to date: a source switched off where no time was written (a single
+     * edit, or before this existed) starts its day now, and one back on stops.
+     */
+    suspend fun switchedOffFor(graceMs: Long, now: Long = System.currentTimeMillis()): List<Long> =
+        withContext(jcc) {
+            feedsDao.clearSwitchedOn()
+            feedsDao.stampSwitchedOff(now)
+            feedsDao.switchedOffSince(now - graceMs)
+        }
 
     /**
      * Turns full-article fetching on or off across a selection.

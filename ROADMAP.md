@@ -3421,6 +3421,11 @@ rather than closing the app, so the reader no longer lands on the desktop
 
 ## Translations — later, and whole (seventh in the order)
 
+**4 December 2026 (owner): nine languages and a stop.** Ukrainian and
+Russian joined the original seven. Romanian is passed on for now; any
+further language waits until Weblate brings native help, much further down
+the line.
+
 **30 November 2026 (owner): started, not waiting for Weblate.** French is in
 (values-fr), with the glossary, the format check and per-app language. The
 other six follow one at a time, each tested on the owner's phone. Weblate

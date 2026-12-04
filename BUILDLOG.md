@@ -8,6 +8,34 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 — Full-text runs that hit no network; switched-off sources
+
+**Szept 613, a run that fails everything in seconds.** The diagnostics
+showed a run failing all 50 pages in under a second, each spending one of
+its three tries. Now a failure with no HTTP answer (timeout, refused or
+dropped connection) is held, not written. Any page that answers proves the
+connection works and the held failures are written down. If five different
+sites in a row give no answer, the fault is Whisper's connection: the run
+stops and none of those pages loses a try. One dead site is one site,
+however many of its pages fail (`NoAnswerStreak`). The fetch log says
+"left for later, no site answering", and a run that fetched nothing is no
+longer called "ok".
+
+**Szept 614, switched-off sources.** The owner: purge after 24 hours; a
+deleted source goes at once, statistics too.
+- New `Feeds.disabledAt` (migration 32 → 33). Switching off stamps it;
+  paths that change `isEnabled` directly are stamped on the next sync, so
+  the purge comes 24 hours plus up to one sync interval after switching off.
+- Each sync deletes the unsaved, unpinned articles (and their full-text
+  files) of sources off for a day. Saved and pinned ones stay. "Hide
+  source" from an article switches the source off, so it is purged too.
+- Deleting already removed articles at once (cascade). Now its row in
+  Statistics' top sources goes too. The daily and hourly reading totals
+  have no per-source split, so they keep what was read.
+- Diagnostics: "Unread" counts only sources that are on, which is why it
+  was 446 below the storage line's total; the label now says so. Fetch
+  times from another day show the date.
+
 ## 4 December 2026 — Ukrainian and Russian
 
 The owner picked these from Europe's ten biggest languages (Szept 617).

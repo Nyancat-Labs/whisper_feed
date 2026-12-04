@@ -109,6 +109,10 @@ interface FeedArticleDao {
     @Query("SELECT uuid FROM Article")
     suspend fun loadAllUuids(): List<String>
 
+    /** Every article of these sources the reader has not asked to keep. */
+    @Query("SELECT uuid FROM Article WHERE feedId IN (:feedIds) AND bookmarked = 0 AND pinned = 0")
+    suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String>
+
     @Query("SELECT COUNT(*) FROM Article WHERE feedId = :feedId AND (bookmarked = 1 OR pinned = 1)")
     suspend fun countSavedInFeed(feedId: Long): Int
 

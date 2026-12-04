@@ -286,8 +286,11 @@ internal fun topSources(
     titles: Map<Long, String>,
     engagement: Map<Long, SourceEngagement>,
 ): List<SourceShare> {
+    // A deleted source's statistics go with it (Szept 614). What can still
+    // be left is a source deleted while it held saved articles: its row stays
+    // for the bookmarks, hidden, and has no title here.
     val rows = engagement.values
-        .filter { it.seen > 0 }
+        .filter { it.seen > 0 && it.feedId in titles }
         .sortedByDescending { it.seen }
     if (rows.isEmpty()) return emptyList()
 
