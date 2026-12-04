@@ -21,6 +21,10 @@ splash waits for the load rather than for a non-empty list. Why the screen
 was rebuilt at all, and why the load takes seconds, is Szept 623.
 Preview 2ca59b7 sent; it replaces f9ab120 (Szept 622 now tests it).
 
+French sun labels in full, "Coucher du soleil" / "Lever du soleil" (owner said
+Yes to Szept 620). One character over the short-label check, so it is a
+named exception there; not in a preview yet.
+
 ## 4 December 2026 — Full-text runs that hit no network; switched-off sources
 
 **Szept 613, a run that fails everything in seconds.** The diagnostics

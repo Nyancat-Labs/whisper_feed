@@ -245,8 +245,9 @@
     <string name="pref_glance_place">Lieu</string>
     <string name="pref_glance_place_hint">Chercher une ville</string>
     <string name="pref_glance_place_none">Non défini</string>
-    <string name="glance_sunset">Coucher</string>
-    <string name="glance_sunrise">Lever</string>
+    <!-- In full on purpose (owner, Szept 620): bare Coucher / Lever do not say what is setting or rising. Same rule as Ukrainian and Polish. -->
+    <string name="glance_sunset">Coucher du soleil</string>
+    <string name="glance_sunrise">Lever du soleil</string>
     <string name="glance_read_today">Lus aujourd’hui</string>
     <string name="weather_clear">Dégagé</string>
     <string name="weather_partly_cloudy">Éclaircies</string>

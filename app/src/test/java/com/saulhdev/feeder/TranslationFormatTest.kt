@@ -78,8 +78,12 @@ class TranslationFormatTest {
         // A button or chip that is twice the English wraps or is cut off. Long
         // sentences are free to grow; labels of up to 20 characters are not.
         val base = strings(english)
+        // Chosen longer on purpose, and checked on the phone. Sunset in
+        // French: bare "Coucher" says nothing about the sun (owner, Szept 620).
+        val allowed = setOf("values-fr/glance_sunset")
         val wrong = languages.flatMap { file ->
             strings(file).mapNotNull { (name, text) ->
+                if ("${file.parentFile.name}/$name" in allowed) return@mapNotNull null
                 val en = shown(base[name] ?: return@mapNotNull null)
                 val tr = shown(text)
                 if (en.length in 4..20 && tr.length > en.length * 2 + 4) "${file.parentFile.name}/$name: \"$text\" for \"$en\"" else null
