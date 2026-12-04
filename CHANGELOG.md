@@ -27,6 +27,19 @@ Unreleased
   A–Z, instead of keeping whichever way round the last sort was.
 - Whisper opens faster: about a fifth quicker to its first screen, from a
   start-up profile recorded on a real phone.
+- **Sources you switch off are cleared after a day.** Their articles, apart
+  from saved and pinned ones, go 24 hours after switching off (or hiding the
+  source from an article). A deleted source's articles go at once, and its
+  line in Statistics with them.
+- Deleting several sources at once keeps the articles you saved from them,
+  as deleting one always did.
+- The feed no longer sits empty, saying "Nothing came back", while it is
+  updating or loading.
+- When full articles can't be fetched because the connection is down, the
+  articles keep their tries for the next run instead of using them up.
+- Weather and sunrise labels above the feed shrink to fit rather than being
+  cut off, in every language.
+- The launcher page changes language as soon as you change Whisper's.
 
 1.0.7 — 29 November 2026
 ------------------------
