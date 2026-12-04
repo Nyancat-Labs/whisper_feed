@@ -18,7 +18,22 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Last preview:** 80a34fd passed 5/5 on 4 December (Szept 611), including
+- **Current preview (end of 4 December): 5b5df7a**, the 1.0.8 candidate. The
+  owner tests it over the coming days from two Szept checklists: A (#622, 16
+  steps, install, database, feed loading, launcher language, six languages)
+  then B (#625, 26 steps, four languages, larger text, full text, deleting
+  and switching off sources, the 24-hour purge, a day of use). Each failed
+  step becomes a claude item. **1.0.8 has no date:** the owner decides after
+  testing. Main waits for that too (session branch is ahead of main by
+  everything since Polish). In it since 80a34fd: es, pt-PT, de, pt-BR, it,
+  uk, ru; sun labels in full (uk, pl, fr); full-text no-network stop (613);
+  schema 33 and the switched-off purge (614); bulk delete keeps saved
+  articles; glance labels shrink to fit (LabelsFitTest, 10 languages × 2
+  sizes); feed loads during a sync and the launcher page follows a language
+  change (624). Open: why the main screen is rebuilt on return from an
+  article (623); friend's uk/ru review incl. «Малооблачно» (619); Romanian
+  passed on, further languages wait for Weblate.
+- **Earlier preview:** 80a34fd passed 5/5 on 4 December (Szept 611), including
   the owner's Polish review (568): Polish and the launcher-panel fix are on
   main. Before it: f49e9fa (French fixes: labels after a language switch,
   text-size buttons, library names, narrow spaces), test item Szept 574,
