@@ -27,6 +27,12 @@ labels, "У застосунку" and "В приложении", shrink a little
 - **Test fix, not an app fix:** the new library test expected "Сполучене
   Королівство"; Android names the UK "Велика Британія", which is what users
   see, so the test now says that.
+- **First native-speaker fix (same day):** a friend of the owner's checking
+  the Ukrainian sheet caught the glance labels. Bare «Захід» / «Схід» also
+  mean west / east, and next to a time like 16:30 they read as a compass
+  point. Now «Захід сонця» / «Схід сонця», marked in the file as corrected by
+  a person so they are never overwritten; they fit (German's longer
+  Sonnenuntergang already did).
 - The sync server's list of "uncategorised" folder names already had both.
 
 ## 4 December 2026 — Portuguese (Brazil) and Italian

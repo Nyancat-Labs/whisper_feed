@@ -256,8 +256,9 @@
     <string name="pref_glance_place">Місце</string>
     <string name="pref_glance_place_hint">Знайди місто чи містечко</string>
     <string name="pref_glance_place_none">Не вказано</string>
-    <string name="glance_sunset">Захід</string>
-    <string name="glance_sunrise">Схід</string>
+    <!-- Corrected by a native speaker (4 December 2026): the bare words also mean "west" and "east". Keep. -->
+    <string name="glance_sunset">Захід сонця</string>
+    <string name="glance_sunrise">Схід сонця</string>
     <string name="glance_read_today">Сьогодні</string>
     <string name="weather_clear">Ясно</string>
     <string name="weather_partly_cloudy">Мінлива хмарність</string>
