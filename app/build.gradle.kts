@@ -116,7 +116,7 @@ android {
      * later goes in this list as well; TranslationCoverageTest says so.
      */
     androidResources {
-        localeFilters += listOf("en", "fr", "pl", "es", "pt-rPT", "de", "pt-rBR", "it")
+        localeFilters += listOf("en", "fr", "pl", "es", "pt-rPT", "de", "pt-rBR", "it", "uk", "ru")
         // Lists the languages for Android 13+'s per-app language setting.
         generateLocaleConfig = true
     }

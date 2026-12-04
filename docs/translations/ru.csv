@@ -1,0 +1,22 @@
+source,target,explanation
+Whisper,Whisper,"The app's name. Never translated. Masculine: он."
+feed (the app's main screen),лента,"The list of articles: ""твоя лента"". Kept apart from an RSS feed."
+feed (RSS/Atom),канал,"An RSS feed you subscribe to."
+source,источник,"A site or feed you follow."
+article,статья,
+All,Все,"The category that holds everything; quoted as «Все» in sentences."
+Read later,Прочитать позже,
+Settings,Настройки,
+Cards / Magazine / List / List with pictures / Mosaic,Карточки / Журнал / Список / Список с фото / Мозаика,"Layout names."
+Reader / Browser / In-app,Читалка / Браузер / В приложении,"Where an article opens. Another reader app is also читалка."
+Keep / Fade / Hide,Оставлять / Приглушать / Скрывать,"What happens to read articles."
+Small / Default / Large / Larger,Мелкий / Обычный / Крупный / Крупнее,"Text sizes: buttons, 7 characters at most."
+More like this / Less like this,Больше такого / Меньше такого,"Scores are ""оценка «Больше/Меньше»""."
+breaking news,срочные новости,
+What Whisper has learned,Чему научился Whisper,
+Feeds that stopped working,"Каналы, которые перестали работать",
+Open website,Открыть сайт,
+Sync now,Синхронизировать,
+launcher,лаунчер,
+account,аккаунт,
+you (the reader),ты,"Informal. No past-tense verbs about the reader: they would need a gender."
