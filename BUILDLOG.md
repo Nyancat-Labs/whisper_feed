@@ -8,6 +8,29 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 — Spanish, Portuguese (Portugal) and German
+
+The owner asked for all three at once, informal throughout (tú, tu, du).
+Each is 774 strings in English order with a glossary in `docs/translations/`
+(es.csv, pt-PT.csv, de.csv), built from fragments by a merge script that
+checks every name is present once and copies "other" into "many" for the
+languages that have it (Spanish, Portuguese).
+
+- **What the safeguards caught:** the short-label test flagged six labels
+  too long for their space (Spanish "Información de la compilación",
+  Portuguese "Tipo de letra", German "Jetzt synchronisieren" and others), all
+  shortened. Lint flagged eight Portuguese "one" plurals with no number: in
+  Portuguese "one" also covers zero, so each now shows the number.
+- **pt-rPT:** aapt2 refuses "pt-PT" in `localeFilters`; it takes the folder's
+  own spelling, "pt-rPT". TranslationCoverageTest now compares folder names
+  as they are instead of rewriting them.
+- **Pictures:** one choice-buttons picture per language (Spanish, Portuguese,
+  German); all fit at full size.
+- Choices: Spanish and Portuguese call an RSS feed canal / feed and the main
+  screen noticias / notícias; German keeps Feed for both, as German readers
+  do. Portuguese uses European words (ecrã, telemóvel, ficheiro,
+  Definições, transferir).
+
 ## 30 November 2026 — Library names translated; French narrow spaces
 
 Owner approved the narrow no-break space (U+202F) before ; ? ! in French
