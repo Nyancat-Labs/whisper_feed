@@ -8,6 +8,21 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 — Portuguese (Brazil) and Italian
+
+Owner asked to keep going with languages; these two were next on the list.
+Same method and safeguards as below: 774 strings each, glossaries pt-BR.csv
+and it.csv, one choice-buttons picture each (both fit).
+
+- **Portuguese (Brazil):** informal você, Brazilian words (tela, celular,
+  arquivo, Configurações, baixar), “ ” quotes. Font is Letra, because Fonte
+  would clash with fonte (a source). Same "one covers zero" plural rule as
+  Portugal, so every "one" form shows its number.
+- **Italian:** informal tu, « » quotes, typographic apostrophes (nothing to
+  escape). RSS feed stays feed; the main screen is notizie. The short-label
+  test caught two: Disclaimer is Avvertenze, Asking… is Verifica….
+- Both ship in one preview with Spanish, Portuguese (Portugal) and German.
+
 ## 4 December 2026 — Spanish, Portuguese (Portugal) and German
 
 The owner asked for all three at once, informal throughout (tú, tu, du).

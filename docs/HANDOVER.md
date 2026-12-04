@@ -30,7 +30,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 - **Translations (Szept 176):** French done; library names translatable (575). Polish done (values-pl,
   glossary pl.csv, informal "ty"), checked by the owner 4 December. Spanish (values-es), Portuguese
   (Portugal, values-pt-rPT) and German (values-de) written 4 December at the owner's word ("do 1, 2, 3"),
-  informal tú / tu / du, one preview for all three. Then Portuguese (BR) and Italian. Rules
+  informal tú / tu / du, one preview for all three. Portuguese (BR, você) and Italian (tu) followed the same day. Rules
   in *Translations* below. Weblate's Libre plan approved 30 November; it is
   connected later for review only (Szept 215; reset its 2 old French commits
   first), then the About link (570).
