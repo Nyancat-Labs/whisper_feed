@@ -19,6 +19,7 @@ the feed started from the empty list its state begins with and reloaded
 the app and the launcher panel show the header and nothing else, and the
 splash waits for the load rather than for a non-empty list. Why the screen
 was rebuilt at all, and why the load takes seconds, is Szept 623.
+Preview 2ca59b7 sent; it replaces f9ab120 (Szept 622 now tests it).
 
 ## 4 December 2026 — Full-text runs that hit no network; switched-off sources
 
