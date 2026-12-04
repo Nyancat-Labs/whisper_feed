@@ -18,19 +18,17 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Preview out:** 80a34fd (choice-button labels shrink to fit; Polish
-  "Ogromny" was cut off in ad1998b), test item Szept 611, which also holds the
-  owner's Polish review (568). ad1998b (608): 6 passed, panel fix confirmed
-  (607 done). Main waits for 611 to pass (owner, 3 Dec): then rerun the full
-  suite and push. Before it: f49e9fa (French fixes: labels after a language switch,
+- **Last preview:** 80a34fd passed 5/5 on 4 December (Szept 611), including
+  the owner's Polish review (568): Polish and the launcher-panel fix are on
+  main. Before it: f49e9fa (French fixes: labels after a language switch,
   text-size buttons, library names, narrow spaces), test item Szept 574,
   owner testing (3 Dec: passing so far). 567 and 564 passed. Found in
   testing: the launcher panel stayed English with Whisper in French; fixed
   in 0bd0df84 (session branch, not on main yet), check it in the next
   preview (607). Older APKs in out/preview
   can go (the session refused my rm; ask first).
-- **Translations (Szept 176):** French done; library names translatable (575). Polish written 3 December
-  (values-pl, glossary pl.csv, informal "ty"); the owner checks it (Szept 568). Then Spanish, Italian, German, Portuguese
+- **Translations (Szept 176):** French done; library names translatable (575). Polish done (values-pl,
+  glossary pl.csv, informal "ty"), checked by the owner 4 December. Then Spanish, Italian, German, Portuguese
   (BR), Portuguese (PT), each after the previous passes on the phone. Rules
   in *Translations* below. Weblate's Libre plan approved 30 November; it is
   connected later for review only (Szept 215; reset its 2 old French commits
