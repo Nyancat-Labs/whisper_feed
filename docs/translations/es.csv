@@ -1,0 +1,48 @@
+source,target,explanation
+Whisper,Whisper,The app's name. Never translated.
+feed (the app's main screen),noticias,"The list of articles: ""tus noticias"". Kept apart from an RSS canal."
+feed (RSS/Atom),canal,"A source's address publishes a canal (canal RSS). ""Feed library"" = biblioteca de canales."
+source,fuente,A site or feed you follow. Feminine: la fuente.
+article,artículo,"Also for ""story"" (noticia)."
+category,categoría,
+All,Todo,The category chip that shows everything.
+Read later,Leer más tarde,The saved articles page.
+save / saved,guardar / guardados,"Saving an article for later. ""Saved articles"" = artículos guardados."
+pin / unpin,fijar / dejar de fijar,"""Pin to the top"" = Fijar arriba."
+Cards,Tarjetas,Layout.
+Magazine,Revista,Layout.
+List,Lista,Layout.
+List with pictures,Lista con imágenes,Layout.
+Mosaic,Mosaico,Layout.
+Reader,Lector,Open articles with: built-in reader.
+Browser,Navegador,Open articles with.
+In-app,En la app,Open articles with: a browser tab inside Whisper.
+Keep / Fade / Hide,Mantener / Atenuar / Ocultar,What happens to read articles.
+Small / Default / Large / Larger,Pequeño / Mediano / Grande / Enorme,Article text size.
+More like this / Less like this,Más como esto / Menos como esto,Article menu.
+Not interested,No me interesa,
+launcher page,página del launcher,"The page left of the home screen (Lawnchair). ""Launcher"" is kept, as Android users say it."
+sync,sincronizar / sincronización,
+pull down to update,desliza hacia abajo para actualizar,
+full article,artículo completo,"Fetch full articles = Descargar artículos completos."
+summary,resumen,The text under a headline.
+headline,titular,
+breaking news,última hora,"Noticias de última hora."
+glance row,fila de un vistazo,Weather and sunset above the feed.
+backup / restore,copia de seguridad / restaurar,
+diagnostics,diagnóstico,
+Settings,Ajustes,
+What Whisper has learned,Lo que Whisper ha aprendido,
+subscription,suscripción,"Subscribe = suscribirse, unsubscribe = cancelar la suscripción."
+server,servidor,Sync account.
+sign in / sign out,iniciar sesión / cerrar sesión,
+application password,contraseña de aplicación,
+OPML,OPML,Never translated.
+https / http,https / http,Never translated.
+Wi-Fi,wifi,"Lower case, as the RAE spells it."
+mobile data,datos móviles,
+Material You,Material You,Never translated.
+Lawnchair,Lawnchair,"Never translated. Its own menu items (Debug menu, Feed provider) stay in English, as Lawnchair shows them."
+Ko-fi,Ko-fi,Never translated.
+you (addressing the reader),tú,"Informal throughout, as the owner asked (not usted). Imperatives in the tú form: Añade, Elige, Desliza."
+quotation marks,« »,Spanish quotes: «así».
