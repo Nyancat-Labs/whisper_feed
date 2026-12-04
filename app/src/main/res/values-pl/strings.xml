@@ -538,7 +538,7 @@
     <string name="read_visibility_hide">Ukryj je</string>
     <string name="show_read_articles">Pokazuj przeczytane artykuły</string>
     <string name="pref_volume_key_scroll">Przyciski głośności przewijają aktualności</string>
-    <string name="pref_volume_key_scroll_summary">Ciszej przewija o stronę dalej, głośniej o stronę wstecz. Tylko w aplikacji — launcher zachowuje swoje przyciski.</string>
+    <string name="pref_volume_key_scroll_summary">Ściszanie przewija o stronę w dół, pogłaśnianie o stronę w górę. Tylko w aplikacji — launcher zachowuje swoje przyciski.</string>
     <string name="report_problem">Zgłoś problem</string>
     <string name="report_problem_summary">Wysyła zgłoszenie z wersją aplikacji, urządzeniem, ustawieniami i ostatnim logiem. Opisz, co się stało, w samej wiadomości.</string>
     <string name="pref_full_text_all_feeds">Pobieraj całe artykuły ze wszystkich kanałów</string>
