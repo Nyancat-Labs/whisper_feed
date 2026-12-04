@@ -64,7 +64,8 @@ class TranslationCoverageTest {
         val filters = Regex("""localeFilters \+= listOf\(([^)]*)\)""").find(build)?.groupValues?.get(1)
             ?.split(",")?.map { it.trim().trim('"') }?.filter { it.isNotEmpty() }?.toSet()
         assertTrue("no localeFilters in the build", filters != null)
-        val shipped = languages.map { it.name.removePrefix("values-").replace("-r", "-") }.toSet()
+        // Spelt as the folder is: aapt2 takes "pt-rPT", not "pt-PT".
+        val shipped = languages.map { it.name.removePrefix("values-") }.toSet()
         assertEquals("a language in res/ must be in localeFilters, and only those", shipped + "en", filters)
     }
 

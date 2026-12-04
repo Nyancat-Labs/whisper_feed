@@ -1,0 +1,51 @@
+source,target,explanation
+Whisper,Whisper,"The app's name. Never translated. Masculine: o Whisper."
+feed (the app's main screen),notícias,"The list of articles: ""as tuas notícias"". Kept apart from an RSS feed."
+feed (RSS/Atom),feed,"Kept in English, as Portuguese readers say it: o feed, os feeds. ""Feed library"" = biblioteca de feeds."
+source,fonte,A site or feed you follow. Feminine: a fonte.
+article,artigo,"Also for ""story"" (notícia)."
+category,categoria,
+All,Tudo,The category chip that shows everything.
+Read later,Ler mais tarde,The saved articles page.
+save / saved,guardar / guardados,"Saving an article for later. ""Saved articles"" = artigos guardados."
+pin / unpin,afixar / desafixar,"""Pin to the top"" = Afixar no topo."
+Cards,Cartões,Layout.
+Magazine,Revista,Layout.
+List,Lista,Layout.
+List with pictures,Lista com imagens,Layout.
+Mosaic,Mosaico,Layout.
+Reader,Leitor,Open articles with: built-in reader.
+Browser,Navegador,Open articles with.
+In-app,Na app,Open articles with: a browser tab (separador) inside Whisper.
+Keep / Fade / Hide,Manter / Esbater / Ocultar,What happens to read articles.
+Small / Default / Large / Larger,Pequeno / Médio / Grande / Enorme,Article text size.
+More like this / Less like this,Mais como isto / Menos como isto,Article menu.
+Not interested,Não me interessa,
+launcher page,página do launcher,"The page left of the home screen (Lawnchair). ""Launcher"" is kept, as Android users say it."
+sync,sincronizar / sincronização,
+pull down to update,puxa para baixo para atualizar,
+download,transferir,"Portugal's Android word (Transferências = Downloads), not descarregar or baixar."
+full article,artigo completo,"Fetch full articles = Transferir artigos completos."
+summary,resumo,The text under a headline.
+headline,título,
+breaking news,última hora,"Notícias de última hora."
+glance row,linha num relance,Weather and sunset above the feed.
+backup / restore,cópia de segurança / restaurar,
+diagnostics,diagnóstico,
+Settings,Definições,"Portugal's Android word, not Configurações."
+What Whisper has learned,O que o Whisper aprendeu,
+subscription,subscrição,"Subscribe = subscrever (Portugal), not assinar."
+server,servidor,Sync account.
+sign in / sign out,iniciar sessão / terminar sessão,
+password,palavra-passe,"Application password = palavra-passe de aplicação."
+username,nome de utilizador,
+file / screen / phone,ficheiro / ecrã / telemóvel,"European forms, never arquivo / tela / celular."
+OPML,OPML,Never translated.
+https / http,https / http,Never translated.
+Wi-Fi,Wi-Fi,
+mobile data,dados móveis,
+Material You,Material You,Never translated.
+Lawnchair,Lawnchair,"Never translated. Its own menu items (Debug menu, Feed provider) stay in English, as Lawnchair shows them."
+Ko-fi,Ko-fi,Never translated.
+you (addressing the reader),tu,"Informal throughout, as the owner asked (not você). Imperatives in the tu form: Adiciona, Escolhe, Toca. Possessives os teus / as tuas."
+quotation marks,« »,Portuguese quotes: «assim».

@@ -131,6 +131,37 @@ class PictureTest {
         compose.onRoot().captureRoboImage()
     }
 
+    @Test
+    @Config(qualifiers = "pt-rPT-w400dp-h800dp-xhdpi")
+    fun `choice rows in Portuguese fit`() {
+        compose.setContent {
+            Themed {
+                Column(Modifier.width(290.dp)) {
+                    ChoiceButtons(
+                        options = linkedMapOf(
+                            "reader" to stringResource(R.string.choice_open_reader),
+                            "tab" to stringResource(R.string.choice_open_tab),
+                            "browser" to stringResource(R.string.choice_open_browser),
+                        ),
+                        selected = "reader",
+                        onSelect = {},
+                    )
+                    ChoiceButtons(
+                        options = linkedMapOf(
+                            "s" to stringResource(R.string.reader_text_small),
+                            "d" to stringResource(R.string.reader_text_default),
+                            "l" to stringResource(R.string.reader_text_large),
+                            "xl" to stringResource(R.string.reader_text_larger),
+                        ),
+                        selected = "d",
+                        onSelect = {},
+                    )
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage()
+    }
+
     /** Every icon in the app at the size it's shown, with its name. */
     @OptIn(ExperimentalLayoutApi::class)
     @Test
