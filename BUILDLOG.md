@@ -38,6 +38,8 @@ switching off sources, and make sure no translation is cut off.
   Now 20 of 20 pass. Covers those two parts of the screen only; the rest
   is checked on the phone.
 
+Preview a8f2254 sent; it replaces 2ca59b7 (Szept 622 tests it, 14 steps).
+
 ## 4 December 2026 — "Nothing came back" after reading an article
 
 The owner opened an article, went back, and the feed said "Nothing came back"
