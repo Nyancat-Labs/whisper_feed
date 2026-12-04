@@ -31,6 +31,9 @@ articles, and loaded a few seconds later; the launcher page was in English.
   language changed after the page was made, and following the phone when
   none is set.
 
+Preview 5b5df7a sent. The checklist is now two Szept items, A (#622) and B
+(#625): Szept had cut the single list at step 25 of 38.
+
 ## 4 December 2026 — Removing sources, and labels that fit in every language
 
 The owner, before deciding on 1.0.8: test the new database, deleting and
