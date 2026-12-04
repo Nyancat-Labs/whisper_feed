@@ -800,6 +800,12 @@ fun ArticleListPage(
                                         frame.articles.isEmpty()
                                     ) {
                                         SearchEmptyState(searchQuery)
+                                    } else if (frame.articles.isEmpty() && !state.loaded) {
+                                        // Still loading: say nothing rather
+                                        // than "Nothing came back". Empty all
+                                        // the same, so the bar comes back.
+                                        LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
+                                        header()
                                     } else if (frame.articles.isEmpty()) {
                                         // An empty page cannot scroll, so a bar scrolled away over
                                         // the last one could never come back (owner, 25 October).

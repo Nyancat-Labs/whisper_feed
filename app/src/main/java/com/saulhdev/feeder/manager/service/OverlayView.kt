@@ -114,6 +114,7 @@ class OverlayView(val context: Context) :
     private val articlesState = mutableStateOf<List<FeedItem>>(emptyList())
     private val bookmarksState = mutableStateOf<List<FeedItem>>(emptyList())
     private val isSyncingState = mutableStateOf(false)
+    private val feedLoaded = mutableStateOf(false)
 
     /** Typeface preference, mirrored so the overlay matches the app. */
     private val overlayFont = mutableStateOf(prefs.appFont.getValue())
@@ -290,6 +291,7 @@ class OverlayView(val context: Context) :
             viewModel.articleListState.collect {
                 articlesState.value = it.articles
                 isSyncingState.value = it.isSyncing
+                feedLoaded.value = it.loaded
                 isFilterActive.value = it.isFilterModified
                 // Set from the same emission as the articles, never separately:
                 // the pairing is the whole point. See FocusAnchor.
@@ -534,6 +536,8 @@ class OverlayView(val context: Context) :
                         selectedCategories = selected,
                         isRefreshing = isSyncingState.value,
                         isFilterActive = isFilterActive.value,
+                        // Saved articles are a separate list with no wait worth showing.
+                        isLoaded = showBookmarks.value || feedLoaded.value,
                         isShowingBookmarks = showBookmarks.value,
                         glanceState = glanceState.value,
                         topInset = with(density) { topInsetPx.intValue.toDp() },

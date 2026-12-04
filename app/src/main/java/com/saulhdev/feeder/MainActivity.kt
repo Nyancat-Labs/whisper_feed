@@ -150,14 +150,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    // "Ready" is the first feed emission that actually has
-                    // articles. The state flow starts eagerly with an empty
-                    // list, so an emptiness check is the only signal available
-                    // — which is why the splash is also capped by a timeout,
-                    // for the case where the feed is genuinely empty.
+                    // "Ready" is the first list back from the database, empty
+                    // or not (ArticleListState.loaded). The timeout stays as a
+                    // cap in case that load is slow.
                     val feedState by viewModel.articleListState.collectAsState()
                     WhisperSplash(
-                        ready = feedState.articles.isNotEmpty(),
+                        ready = feedState.loaded,
                         // Only when the app is opened as an app. Arriving from
                         // the launcher feed means tapping Settings and being
                         // shown a brand screen on the way to a preferences

@@ -135,6 +135,8 @@ fun FeedScaffold(
     selectedCategories: Set<String>,
     isRefreshing: Boolean,
     isFilterActive: Boolean,
+    /** False while the first list is still loading: see ArticleListState.loaded. */
+    isLoaded: Boolean = true,
     isShowingBookmarks: Boolean,
     glanceState: GlanceState,
     topInset: Dp,
@@ -470,6 +472,11 @@ fun FeedScaffold(
                 )
                 if (isSearching && searchQuery.isNotBlank() && frame.articles.isEmpty()) {
                     SearchEmptyState(searchQuery)
+                } else if (frame.articles.isEmpty() && !isLoaded) {
+                    // Still loading: say nothing rather than "Nothing came back".
+                    // Empty all the same, so the bar comes back as below.
+                    LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
+                    header()
                 } else if (frame.articles.isEmpty()) {
                     // An empty page cannot scroll, so a bar scrolled away over
                     // the last one could never come back (owner, 25 October).

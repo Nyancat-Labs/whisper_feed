@@ -268,6 +268,7 @@ class ArticleListViewModel(
             isFilterModified = sfm != SortFilterModel(),
             isSyncing = isSyncing,
             focusedSource = feed.focusedSource,
+            loaded = true,
         )
     }.stateIn(
         ioScope,
@@ -781,6 +782,15 @@ data class ArticleListState(
      * narrowing from the previous list still on its way out. See focusAnchor.
      */
     val focusedSource: String? = null,
+    /**
+     * False until the first list has come back from the database.
+     *
+     * The state starts with an empty list, and with twenty thousand articles
+     * the first real one can take seconds. Without this the screen could not
+     * tell "still loading" from "nothing there" and said "Nothing came back"
+     * until the articles arrived (owner, 4 December 2026).
+     */
+    val loaded: Boolean = false,
 )
 
 data class BookmarksState(

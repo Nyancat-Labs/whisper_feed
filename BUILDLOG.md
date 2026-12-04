@@ -8,6 +8,18 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 4 December 2026 — "Nothing came back" after reading an article
+
+The owner opened an article, went back, and the feed said "Nothing came back"
+for about four seconds before filling again (diagnostics 16:36, build
+1f4c7f4). The log shows Android made a new MainActivity on the way back, so
+the feed started from the empty list its state begins with and reloaded
+21,000 articles. That empty starting list looked the same as an empty feed.
+`ArticleListState.loaded` now tells them apart: until the first list arrives,
+the app and the launcher panel show the header and nothing else, and the
+splash waits for the load rather than for a non-empty list. Why the screen
+was rebuilt at all, and why the load takes seconds, is Szept 623.
+
 ## 4 December 2026 — Full-text runs that hit no network; switched-off sources
 
 **Szept 613, a run that fails everything in seconds.** The diagnostics
