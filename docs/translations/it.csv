@@ -1,0 +1,24 @@
+source,target,explanation
+Whisper,Whisper,"The app's name. Never translated."
+feed (the app's main screen),notizie,"The list of articles: ""le tue notizie"". Kept apart from an RSS feed."
+feed (RSS/Atom),feed,"Kept in English, as Italian readers say it: il feed, i feed (no plural -s)."
+source,fonte,"A site or feed you follow. Font (typeface) is carattere, so fonte means only this."
+article,articolo,
+All,Tutto,"The category that holds everything."
+Read later,Leggi dopo,
+Settings,Impostazioni,
+Cards / Magazine / List / List with pictures / Mosaic,Schede / Rivista / Elenco / Elenco con immagini / Mosaico,"Layout names."
+Reader / Browser / In-app,Lettore / Browser / Nell’app,"Where an article opens."
+Keep / Fade / Hide,Mantieni / Attenua / Nascondi,"What happens to read articles."
+Small / Medium / Large / Huge,Piccolo / Medio / Grande / Enorme,"Text sizes: buttons, 7 characters at most."
+pin / unpin,Fissa in alto / Togli dall’alto,
+breaking news,Ultim’ora,
+Font,Carattere,
+What Whisper has learned,Cosa ha imparato Whisper,
+Feeds that stopped working,Feed che non funzionano più,
+Open website,Apri sito web,
+Sync now,Sincronizza ora,
+Downloads folder,Download,"Android's own name for the folder in Italian."
+subscriptions,iscrizioni,
+sign in / sign out,Accedi / Esci,
+More like this / Less like this,Più cose così / Meno cose così,"Shortened to Più/Meno in ""punteggio Più/Meno""."
