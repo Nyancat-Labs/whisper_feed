@@ -78,6 +78,14 @@ class LibraryNamesTest {
     }
 
     @Test
+    fun `in German topics and countries are German`() {
+        RuntimeEnvironment.setQualifiers("de")
+        assertEquals("Beauty", LibraryNames.of(app, "beauty"))
+        assertEquals("Deutschland", LibraryNames.of(app, "germany"))
+        assertEquals("Vereinigtes Königreich", LibraryNames.of(app, "united_kingdom"))
+    }
+
+    @Test
     fun `a pack this list does not know keeps its own name`() {
         assertEquals("Knitting", LibraryNames.of(app, "knitting", "Knitting"))
     }

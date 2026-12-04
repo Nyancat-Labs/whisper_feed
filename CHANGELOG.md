@@ -15,6 +15,7 @@ Unreleased
 - **Whisper in Polish**, in the same way.
 - **Whisper in Spanish**, in the same way.
 - **Whisper in Portuguese (Portugal)**, in the same way.
+- **Whisper in German**, in the same way.
 - The feed beside your launcher's home screen follows Whisper's language too,
   not only the phone's.
 - Adding library feeds you already follow says "Nothing added" instead of

@@ -1,0 +1,49 @@
+source,target,explanation
+Whisper,Whisper,"The app's name. Never translated. Neuter: das Whisper (""es findet die Feeds"")."
+feed (the app's main screen),Feed,"""Dein Feed"". German readers use the English word for both meanings, so the main screen keeps it too."
+feed (RSS/Atom),Feed,"Der Feed, die Feeds. ""Feed library"" = Feed-Bibliothek."
+source,Quelle,A site or feed you follow.
+article,Artikel,"Also for ""story""; a news item can be a Meldung."
+category,Kategorie,
+All,Alle,The category chip that shows everything.
+Read later,Später lesen,The saved articles page.
+save / saved,speichern / gespeichert,
+pin / unpin,anheften / lösen,"""Pin to the top"" = Oben anheften."
+Cards,Karten,Layout.
+Magazine,Magazin,Layout.
+List,Liste,Layout.
+List with pictures,Liste mit Bildern,Layout.
+Mosaic,Mosaik,Layout.
+Reader,Reader,"Open articles with: built-in reader. Kept short for the button; Leseansicht does not fit."
+Browser,Browser,Open articles with.
+In-app,In der App,Open articles with: a browser tab inside Whisper.
+Keep / Fade / Hide,Behalten / Abblenden / Ausblenden,What happens to read articles.
+Small / Default / Large / Larger,Klein / Mittel / Groß / Riesig,"Article text size. Seven letters at most, so four fit on one row."
+More like this / Less like this,Mehr davon / Weniger davon,Article menu.
+Not interested,Kein Interesse,
+launcher page,Launcher-Seite,The page left of the home screen (Lawnchair).
+sync,synchronisieren / Synchronisierung,"Sync-Konto where space is short."
+pull down to update,zum Aktualisieren nach unten ziehen,
+full article,ganzer Artikel,"Fetch full articles = Ganze Artikel laden."
+summary,Zusammenfassung,The text under a headline.
+headline,Schlagzeile,
+breaking news,Eilmeldung,
+glance row,Überblickszeile,Weather and sunset above the feed.
+backup / restore,Sicherung / wiederherstellen,
+diagnostics,Diagnose,
+Settings,Einstellungen,
+What Whisper has learned,Was Whisper gelernt hat,
+subscription,Abo,"Subscribe = abonnieren, unsubscribe = abbestellen."
+server,Server,Sync account.
+sign in / sign out,anmelden / abmelden,
+application password,App-Passwort,
+phone,Smartphone,
+OPML,OPML,Never translated.
+https / http,https / http,Never translated.
+Wi-Fi,WLAN,
+mobile data,mobile Daten,
+Material You,Material You,Never translated.
+Lawnchair,Lawnchair,"Never translated. Its own menu items (Debug menu, Feed provider) stay in English, as Lawnchair shows them."
+Ko-fi,Ko-fi,Never translated.
+you (addressing the reader),du,"Informal throughout, as the owner asked (not Sie). Lower case du / dein, as apps write it. Imperatives in the du form: Füge hinzu, Wähle, Tippe."
+quotation marks,„ “,German quotes: „so“.

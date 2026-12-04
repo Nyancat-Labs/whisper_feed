@@ -60,7 +60,7 @@ class LanguageSwitchLabelsTest {
     fun `the four text-size buttons fit on one row in every language`() {
         // "Par défaut" and "Très grande" were cut to "Par dé…" and "Très g…".
         val ids = listOf(R.string.reader_text_small, R.string.reader_text_default, R.string.reader_text_large, R.string.reader_text_larger)
-        for (lang in listOf("en", "fr", "pl", "es", "pt-rPT")) {
+        for (lang in listOf("en", "fr", "pl", "es", "pt-rPT", "de")) {
             RuntimeEnvironment.setQualifiers(lang)
             ids.forEach { id ->
                 val label = app.getString(id)
