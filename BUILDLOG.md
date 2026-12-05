@@ -2082,3 +2082,4 @@ Scope: every change since the last audit (commit 9ddd68fc), plus a check of all 
   - Custom Tabs, the notification for breaking news (immutable PendingIntent), the purge of switched-off sources (file names go through safeId), and the "under the tab" extra (it only skips the splash) are all fine.
   - One hardening fix in **MarkdownLite**: a feed could write a link as `&#106;avascript:…`, and the check took it for a relative address. It couldn't run anything, because article links are drawn natively and every tap is checked again by launchView. Still, the first lock should hold by itself. It now decodes entities and strips tabs and newlines before checking the scheme. New MarkdownLinkSafetyTest; it fails on the old code.
 - Full suite: 1513 tests, 0 failed; picture tests and lint clean. SecurityAuditTest 7/7.
+Follow-up: on Def's request, a local MobSF scan of the release APK is on the 1.0.8 checklist (Szept 637, 12 December), as an outside check of this audit.

@@ -33,6 +33,13 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   change (624). Open: why the main screen is rebuilt on return from an
   article (623); friend's uk/ru review incl. «Малооблачно» (619); Romanian
   passed on, further languages wait for Weblate.
+- **Security audit (5 December, Szept 631):** everything since 9 November
+  is checked, and the app's libraries are clean. One hardening fix since
+  5b5df7a: MarkdownLite checks a link's scheme after decoding entities
+  (MarkdownLinkSafetyTest). It changes nothing you can see, so it needs no new
+  preview of its own and goes in the next build. Watch: AGP's bundled build
+  libraries (632). Before 1.0.8 the owner runs a local MobSF scan of the APK
+  (637, 12 December) and sends the report for triage.
 - **Earlier preview:** 80a34fd passed 5/5 on 4 December (Szept 611), including
   the owner's Polish review (568): Polish and the launcher-panel fix are on
   main. Before it: f49e9fa (French fixes: labels after a language switch,
