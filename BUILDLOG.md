@@ -2069,3 +2069,16 @@ Preview 80a34fd built and signed (1455 tests, 0 failed) and sent to Def; test it
 
 ## 2026-12-04 – Test build 80a34fd passed (Szept 611, 5/5); Polish on main
 Buttons fit in Polish and English is unchanged. Def reviewed the Polish on the phone and it passed; the one wording fix (the volume-key line) was made after the build. Def's note asked whether "All News" in "Skąd pochodzi twoje czytanie" is a source or a category: it's a source. The chart lists sources by the title their publisher gives them, so a feed called "All News" keeps that name in every language. The full suite passed again, and main is fast-forwarded to the session branch.
+
+## 2026-12-05 – Security audit of everything since 9 November (237 commits, preview 5b5df7a)
+Scope: every change since the last audit (commit 9ddd68fc), plus a check of all libraries, build tools, Actions and scripts against public vulnerability databases.
+- **App libraries (285, as resolved for release):** checked against OSV.dev (which pulls in the GitHub Advisory Database). None affected. Rome brings JDOM 2.0.6.1, the version with the XXE fix.
+- **Build tools (127, the Android Gradle Plugin's own classpath):** six old copies are flagged: Guava 33.4.0, Bouncy Castle 1.80.2 (bcprov and bcpkix), jose4j 0.9.5, commons-lang3 3.16.0 and JDOM 2.0.6. They come in with AGP 9.5.3, which is the newest AGP. They run only on our own build files, never in the app, so the risk is low; they go when Google updates AGP. Dependabot is watching them (Szept item).
+- **Gradle 9.9.2:** already has all seven fixes from 9.9.1 and 9.9.2. 9.9.3 only fixes a RAM-disk start-up bug, so it can wait for Dependabot.
+- **GitHub Actions** (checkout 7.0.1, setup-java 6.3.0, upload-artifact 7.0.2): no advisories, and still pinned by commit. Dependabot has no open alerts. This session can't read code or secret scanning.
+- **Python scripts:** Pillow 13.0.0 is clean. The feed checks parse XML with Python 3.13 and expat 2.9.0, which don't fetch external entities and block entity expansion bombs. TLS is verified everywhere.
+- **APK 5b5df7a:** the only new exported part is ProfileInstallReceiver (profile installer, guarded by DUMP, so only adb or the system can call it). Permissions are unchanged. No keys or property files with secrets. Plaintext HTTP is still blocked, and no new hosts were added.
+- **New code:**
+  - Custom Tabs, the notification for breaking news (immutable PendingIntent), the purge of switched-off sources (file names go through safeId), and the "under the tab" extra (it only skips the splash) are all fine.
+  - One hardening fix in **MarkdownLite**: a feed could write a link as `&#106;avascript:…`, and the check took it for a relative address. It couldn't run anything, because article links are drawn natively and every tap is checked again by launchView. Still, the first lock should hold by itself. It now decodes entities and strips tabs and newlines before checking the scheme. New MarkdownLinkSafetyTest; it fails on the old code.
+- Full suite: 1513 tests, 0 failed; picture tests and lint clean. SecurityAuditTest 7/7.

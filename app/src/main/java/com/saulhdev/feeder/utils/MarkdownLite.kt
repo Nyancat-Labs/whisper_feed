@@ -17,6 +17,8 @@
 
 package com.saulhdev.feeder.utils
 
+import org.jsoup.parser.Parser
+
 /**
  * Markdown sent as a feed's content, turned into the HTML the rest of the app
  * reads (sheet 45).
@@ -157,7 +159,11 @@ object MarkdownLite {
     /** Web and relative addresses only: no `javascript:` or `data:` from a feed. */
     private fun safeUrl(url: String): String? {
         val u = url.trim()
-        val scheme = Regex("""^([a-zA-Z][a-zA-Z0-9+.-]*):""").find(u)?.groupValues?.get(1)?.lowercase()
+        // Checked as the reader's browser will read it: entities decoded and
+        // the tabs and newlines it strips removed, so `&#106;avascript:` or
+        // `java&#9;script:` cannot pass as a relative address (audit, 5 December).
+        val decoded = Parser.unescapeEntities(u, true).filterNot { it == '\t' || it == '\n' || it == '\r' }.trim()
+        val scheme = Regex("""^([a-zA-Z][a-zA-Z0-9+.-]*):""").find(decoded)?.groupValues?.get(1)?.lowercase()
         if (scheme != null && scheme != "http" && scheme != "https" && scheme != "mailto") return null
         return attr(u)
     }
