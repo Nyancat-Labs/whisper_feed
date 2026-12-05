@@ -3421,6 +3421,10 @@ rather than closing the app, so the reader no longer lands on the desktop
 
 ## Translations — later, and whole (seventh in the order)
 
+**5 December 2026: Ukrainian and Russian approved** in full by a native
+speaker (the owner's friend, Szept 619), with «Захід сонця» / «Схід сонця» and
+«Малооблачно» included.
+
 **4 December 2026 (owner): nine languages and a stop.** Ukrainian and
 Russian joined the original seven. Romanian is passed on for now; any
 further language waits until Weblate brings native help, much further down

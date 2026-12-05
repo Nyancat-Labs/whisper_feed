@@ -5,6 +5,9 @@
   person has corrected is never overwritten (docs/HANDOVER.md). Quotes « ».
   Sentences avoid past-tense verbs about the reader, which in Russian would
   have to guess a gender.
+  Reviewed in full by a native speaker (the owner's friend), 5 December
+  2026: approved as it stands (Szept 619). Treat every string as checked by
+  a person.
 -->
 <resources>
     <string name="app_tagline">Твои каналы, твоё внимание.</string>

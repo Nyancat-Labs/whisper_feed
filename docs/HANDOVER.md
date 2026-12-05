@@ -31,7 +31,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   articles; glance labels shrink to fit (LabelsFitTest, 10 languages × 2
   sizes); feed loads during a sync and the launcher page follows a language
   change (624). Open: why the main screen is rebuilt on return from an
-  article (623); friend's uk/ru review incl. «Малооблачно» (619); Romanian
+  article (623). Ukrainian and Russian approved by the friend (619, 5 December). Romanian
   passed on, further languages wait for Weblate.
 - **Security audit (5 December, Szept 631):** everything since 9 November
   is checked, and the app's libraries are clean. One hardening fix since
