@@ -215,7 +215,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
         const type = FILE_TYPES[ext] || f.type;
         try {
           const a = await assets.upload(f, type ? { type } : undefined);
-          added.push({ id: a.id, name: f.name.slice(0, 120), type: a.contentType, size: a.sizeBytes, at: Date.now(), by: "def" });
+          added.push({ id: a.id, name: f.name.slice(0, 120), type: a.contentType, size: a.sizeBytes, at: Date.now(), by: "owner" });
         } catch (e) { failed.push(e && e.code); }
       }
       try {

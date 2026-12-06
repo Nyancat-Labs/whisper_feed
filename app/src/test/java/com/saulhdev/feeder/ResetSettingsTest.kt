@@ -45,7 +45,7 @@ class ResetSettingsTest {
         val toured = booleanPreferencesKey("pref_tour_seen")
         store.edit {
             it[layout] = "cards"; it[blocked] = setOf("sport"); it[alerts] = true
-            it[pinned] = setOf("12"); it[place] = "Skibbereen"; it[cloud] = false
+            it[pinned] = setOf("12"); it[place] = "Springfield"; it[cloud] = false
             it[folderKey] = "content://x"; it[toured] = true
         }
 
@@ -54,7 +54,7 @@ class ResetSettingsTest {
         val after = store.data.first()
         assertNull(after[layout]); assertNull(after[blocked]); assertNull(after[alerts])
         assertEquals(setOf("12"), after[pinned])
-        assertEquals("Skibbereen", after[place])
+        assertEquals("Springfield", after[place])
         assertEquals("a backup choice is never switched on by a reset", false, after[cloud])
         assertEquals("content://x", after[folderKey])
         assertEquals(true, after[toured])
