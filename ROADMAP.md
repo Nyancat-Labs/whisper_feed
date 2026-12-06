@@ -3464,12 +3464,20 @@ day: its two plurals moved into `values/strings.xml` (App now 693 strings to tra
 38 plurals) and `plurals.xml` removed, so every language needs only one
 file. The owner deleted the Plurals component on Weblate the same evening.
 
-**Locked** until Claude's seven translations land. To do when unlocking:
-give Weblate a way to push (Weblate's GitHub app or a pull-request
-integration, owner's choice then), import `docs/translations/glossary.csv`
-into the Glossary, mark Claude's strings as needing review, add the store
-listing (`fastlane/metadata/android/*`) as a component, and point About's
-"Report a translation mistake" at the project.
+**6 December 2026 (owner): open for suggestions before 1.0.8, not after.**
+Five of the ten languages have no native check yet, and Weblate is how to
+catch mistakes before they ship. Until 1.0.8 is on main, Weblate reads the
+session branch. It is suggestions only and still has no push URL: Claude
+brings the good suggestions into the repo, so nothing clashes with fixes
+from testing. Reviews are on: Claude's strings show as "Translated", and
+person-checked ones as "Approved" (uk, ru; pl was checked by the owner in the
+app). Not "Needs editing": Weblate leaves those strings out of Android files.
+Glossary: one CSV per language, `docs/translations/<lang>.csv` (source,
+target, explanation). Steps in Szept 215.
+**After 1.0.8 is on main:** switch the branch back to main, give Weblate a way
+to push (its GitHub app or pull requests, the owner's choice then), add the
+store listing (`fastlane/metadata/android/*`) as a component, and point
+About's "Report a translation mistake" at the project.
 
 **22 November 2026 (owner, guided here):** still "Pending approval", but
 the trial is extended: scheduled removal 7 December 2026. Both components'
@@ -3486,7 +3494,7 @@ pending.
 **Open to volunteers later (owner, 28 October).** The files are standard
 `values-xx/strings.xml`, which Weblate reads as they are, so the Weblate plan
 below can be switched on whenever someone offers to help. Built for that now:
-the glossary as `docs/translations/glossary.csv` (Weblate imports it); a note
+a glossary per language as `docs/translations/<lang>.csv` (Weblate imports it); a note
 that these translations are Claude's, so they can be imported as "needs
 review"; the About link for mistakes made easy to point at Weblate; and a
 rule in `docs/HANDOVER.md` that a string a person has corrected is never

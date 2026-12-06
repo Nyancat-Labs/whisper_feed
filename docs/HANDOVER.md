@@ -66,8 +66,10 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   read and builds your feed around you." Shorten to "RSS reader" only for
   space; always keep "private". Store short description changes with 1.0.8
   (598). "Why is this here?" may be too hidden (597, someday).
-- **Weblate (215):** Saturday 5 December, 19:00: step 1 only (Reset).
-  Steps 2–5 after Polish and one more language.
+- **Weblate (215):** Saturday 12 December, 19:00 (or sooner): open it for
+  suggestions now, before 1.0.8, reading the session branch. Still no push.
+  Claude brings in the good suggestions. Steps in Szept 215; why in ROADMAP
+  *Translations*.
 
 ## The app
 
@@ -304,7 +306,7 @@ ships, so his corrections go into the release.
 hosted.weblate.org/projects/whisper — one component, App (strings.xml, all
 plurals included; the Plurals component and plurals.xml went on 16 November),
 base file read-only there, French added 16 November, project **locked** until
-Claude's translations land; Libre hosting **approved 30 November 2026** (Szept 215 has the steps to connect it; reset its 2 old French commits first). Weblate cannot push to
+Claude's translations land; Libre hosting **approved 30 November 2026** (Szept 215 has the steps: reset its 2 old French commits, read the session branch until 1.0.8 is on main, suggestions only). Weblate cannot push to
 GitHub yet (no push URL), on purpose. See ROADMAP *Translations* for what to
 do when unlocking. A string a person corrects on Weblate is never
 overwritten by Claude.
