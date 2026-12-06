@@ -16,26 +16,26 @@ compares each drawing number for number with Phosphor's, in every weight.
 
 ### Phosphor.Archive
 - File: `Archive.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:361`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:81`
 
 ### Phosphor.ArrowCounterClockwise
 - File: `ArrowCounterClockwise.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:932`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:380`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:120`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:121`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LearnedPage.kt:182`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:281`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:656`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:768`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:659`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:771`
 
 ### Phosphor.ArrowLeft
 - File: `ArrowLeft.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (5):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/FeedSearchBar.kt:100`
   - `app/src/main/java/com/saulhdev/feeder/ui/components/SourceFilterBar.kt:84`
@@ -45,125 +45,125 @@ compares each drawing number for number with Phosphor's, in every weight.
 
 ### Phosphor.ArrowSquareOut
 - File: `ArrowSquareOut.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:251`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:462`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt:241`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:467`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt:251`
 
 ### Phosphor.ArrowUUpLeft
 - File: `ArrowUUpLeft.kt`
-- Source: Phosphor 1.4.9 arrow-u-up-left-duotone (duotone), exact
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:142`
 
 ### Phosphor.ArrowsClockwise
 - File: `ArrowsClockwise.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:80`
 
 ### Phosphor.ArrowsDownUp
 - File: `ArrowsDownUp.kt`
-- Source: Phosphor 2.1.1 arrows-down-up (regular), exact
+- Source: Phosphor (says so)
 - Used in (4):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:474`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:208`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1277`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1286`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1290`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1299`
 
 ### Phosphor.Article
 - File: `Article.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:459`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:235`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:238`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:464`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:243`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:239`
 
 ### Phosphor.Asterisk
 - File: `Asterisk.kt`
-- Source: Phosphor 1.4.9 asterisk-duotone (duotone), exact
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1136`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1149`
 
 ### Phosphor.BookBookmark
 - File: `BookBookmark.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:550`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:690`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:853`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:693`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:856`
 
 ### Phosphor.BookOpenUser
 - File: `BookOpenUser.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:79`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:271`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:554`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:272`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:557`
 
 ### Phosphor.Bookmarks
 - File: `Bookmarks.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:547`
 
 ### Phosphor.BracketsSquare
 - File: `BracketsSquare.kt`
-- Source: Phosphor 2.1.1 brackets-square (regular), exact
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:922`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:733`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:736`
 
 ### Phosphor.Browser
 - File: `Browser.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (6):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:460`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:465`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:410`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:212`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:299`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:472`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:344`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:466`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:345`
 
 ### Phosphor.Bug
 - File: `Bug.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:83`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1011`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1044`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1024`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1057`
 
 ### Phosphor.CaretDown
 - File: `CaretDown.kt`
-- Source: Phosphor 1.4.9 caret-down (regular), exact
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/Block.kt:131`
 
 ### Phosphor.CaretUp
 - File: `CaretUp.kt`
-- Source: Phosphor 1.4.9 caret-up (regular), exact
+- Source: unchecked
 - Used in (3):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:684`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:582`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1304`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:699`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:596`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1317`
 
 ### Phosphor.ChatCircle
 - File: `ChatCircle.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt:433`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt:443`
 
 ### Phosphor.Check
 - File: `Check.kt`
-- Source: Phosphor 1.4.9 check-duotone (duotone), exact
+- Source: unchecked
 - Used in (15):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/CategoryChipRow.kt:123`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/CategoryChipRow.kt:142`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:484`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:498`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:894`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:998`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:188`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:189`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:277`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:363`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:497`
@@ -176,71 +176,71 @@ compares each drawing number for number with Phosphor's, in every weight.
 
 ### Phosphor.CheckCircle
 - File: `CheckCircle.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/Chip.kt:111`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:596`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:395`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:407`
 
 ### Phosphor.Circle
 - File: `Circle.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/Chip.kt:112`
 
 ### Phosphor.CircleHalf
 - File: `CircleHalf.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:323`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:324`
 
 ### Phosphor.Clock
 - File: `Clock.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (5):
   - `app/src/main/java/com/saulhdev/feeder/viewmodels/SourceListViewModel.kt:669`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:252`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:315`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:899`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:908`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:253`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:316`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:902`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:911`
 
 ### Phosphor.CloudArrowDown
 - File: `CloudArrowDown.kt`
-- Source: Phosphor 1.4.9 cloud-arrow-down (regular), exact
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:170`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:371`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:390`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:374`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:393`
 
 ### Phosphor.CloudArrowUp
 - File: `CloudArrowUp.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:511`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:528`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:537`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:514`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:531`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:540`
 
 ### Phosphor.CloudSun
 - File: `CloudSun.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:296`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:297`
 
 ### Phosphor.Copy
 - File: `Copy.kt`
-- Source: Phosphor 2.1.1 copy (regular), exact
+- Source: Phosphor (says so)
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:522`
 
 ### Phosphor.Copyleft
 - File: `Copyleft.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/navigation/PageItem.kt:36`
 
 ### Phosphor.DotsThreeVertical
 - File: `DotsThreeVertical.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/OverflowMenu.kt:76`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:133`
@@ -248,253 +248,253 @@ compares each drawing number for number with Phosphor's, in every weight.
 
 ### Phosphor.DownloadSimple
 - File: `DownloadSimple.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:229`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:394`
 
 ### Phosphor.EnvelopeSimple
 - File: `EnvelopeSimple.kt`
-- Source: Phosphor 2.1.1 envelope-simple (regular), exact
+- Source: Phosphor (says so)
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:403`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:397`
 
 ### Phosphor.EyeSlash
 - File: `EyeSlash.kt`
-- Source: Phosphor 1.4.9 dots-three-duotone (duotone), exact
+- Source: Phosphor (says so)
 - Used in (8):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:166`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LearnedPage.kt:285`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LearnedPage.kt:332`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:462`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:473`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:813`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:827`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1150`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:456`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:476`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:816`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:830`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1163`
 
 ### Phosphor.FileArrowDown
 - File: `FileArrowDown.kt`
-- Source: Phosphor 2.1.1 file-arrow-down (regular), exact
+- Source: Phosphor (says so)
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:541`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BookmarkImportPage.kt:132`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:711`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:714`
 
 ### Phosphor.FileArrowUp
 - File: `FileArrowUp.kt`
-- Source: Phosphor 2.1.1 file-arrow-up (regular), exact
+- Source: Phosphor (says so)
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:544`
 
 ### Phosphor.Folder
 - File: `Folder.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:350`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:490`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:493`
 
 ### Phosphor.FunnelSimple
 - File: `FunnelSimple.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:844`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:847`
 
 ### Phosphor.GearSix
 - File: `GearSix.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (5):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/BackgroundDataHint.kt:85`
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:367`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:377`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LauncherPage.kt:142`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:458`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:550`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:463`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:564`
 
 ### Phosphor.GithubLogo
 - File: `GithubLogo.kt`
-- Source: Phosphor 1.4.9 github-logo (regular), exact
+- Source: unchecked
 - Used in (5):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:409`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:451`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1213`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1222`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1230`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:403`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:445`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1226`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1235`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1243`
 
 ### Phosphor.Graph
 - File: `Graph.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:525`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:646`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:680`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:649`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:683`
 
 ### Phosphor.Hash
 - File: `Hash.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (9):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:511`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:883`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:900`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:905`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:288`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:296`
   - `app/src/main/java/com/saulhdev/feeder/viewmodels/SourceListViewModel.kt:632`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:937`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1083`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1128`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:950`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1096`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1141`
 
 ### Phosphor.HeartStraight
 - File: `HeartStraight.kt`
-- Source: Phosphor 1.4.9 heart-straight (regular), exact
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:302`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:296`
 
 ### Phosphor.Info
 - File: `Info.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (15):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:157`
-  - `app/src/main/java/com/saulhdev/feeder/ui/navigation/NavigationManager.kt:194`
+  - `app/src/main/java/com/saulhdev/feeder/ui/navigation/NavigationManager.kt:196`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:288`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LauncherPage.kt:178`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:497`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:467`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:590`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:598`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:614`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:629`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:948`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1091`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1249`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1257`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1294`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:461`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:593`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:601`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:617`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:632`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:961`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1104`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1262`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1270`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1307`
 
 ### Phosphor.Lifebuoy
 - File: `Lifebuoy.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:82`
 
 ### Phosphor.LinkBreak
 - File: `LinkBreak.kt`
-- Source: Phosphor 2.1.1 link-break (regular), exact
+- Source: Phosphor (says so)
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:528`
 
 ### Phosphor.ListChecks
 - File: `ListChecks.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:785`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:788`
 
 ### Phosphor.ListDashes
 - File: `ListDashes.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/navigation/PageItem.kt:41`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:927`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:211`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:212`
 
 ### Phosphor.LockSimpleOpen
 - File: `LockSimpleOpen.kt`
-- Source: Phosphor 2.1.1 lock-simple-open (regular), exact
+- Source: Phosphor (says so)
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:531`
 
 ### Phosphor.MagnifyingGlass
 - File: `MagnifyingGlass.kt`
-- Source: Phosphor 1.4.9 dots-three-duotone (duotone), exact
+- Source: Phosphor (says so)
 - Used in (6):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:337`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:321`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:510`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:347`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:322`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:524`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BookmarkImportPage.kt:160`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/InsecureFeedsPage.kt:123`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/InsecureFeedsPage.kt:246`
 
 ### Phosphor.MapPin
 - File: `MapPin.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:305`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:306`
 
 ### Phosphor.Megaphone
 - File: `Megaphone.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleCard.kt:1089`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:417`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:446`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:455`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:978`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:987`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1056`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:411`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:449`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:458`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:991`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1000`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1069`
 
 ### Phosphor.Moon
 - File: `Moon.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:172`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:173`
 
 ### Phosphor.Newspaper
 - File: `Newspaper.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:78`
 
 ### Phosphor.PaintRoller
 - File: `PaintRoller.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:76`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:152`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:153`
 
 ### Phosphor.PencilSimple
 - File: `PencilSimple.kt`
-- Source: Phosphor 2.1.1 pencil-simple (regular), exact
+- Source: Phosphor (says so)
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/CategoryListPage.kt:137`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:309`
 
 ### Phosphor.Play
 - File: `Play.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:743`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:746`
   - `app/src/main/java/com/saulhdev/feeder/utils/HtmlToComposable.kt:1815`
 
 ### Phosphor.Plus
 - File: `Plus.kt`
-- Source: Phosphor 2.1.1 plus (regular), exact
+- Source: unchecked
 - Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:452`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:185`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/FeedLibraryPage.kt:158`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:529`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:187`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/FeedLibraryPage.kt:159`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:534`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BlockedWordsPage.kt:136`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BookmarkImportPage.kt:227`
   - `app/src/main/java/com/saulhdev/feeder/viewmodels/SourceListViewModel.kt:650`
 
 ### Phosphor.Power
 - File: `Power.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:911`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:179`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:891`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:894`
 
 ### Phosphor.Prohibit
 - File: `Prohibit.kt`
-- Source: Phosphor 1.4.9 dots-three-duotone (duotone), exact
+- Source: Phosphor (says so)
 - Used in (6):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:156`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:163`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:916`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:191`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:700`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:927`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:193`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:703`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:930`
 
 ### Phosphor.PushPin
 - File: `PushPin.kt`
-- Source: Phosphor 2.1.1 push-pin (regular), exact
+- Source: Phosphor (says so)
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/SourceItem.kt:221`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleCard.kt:1052`
@@ -502,119 +502,120 @@ compares each drawing number for number with Phosphor's, in every weight.
 
 ### Phosphor.Rss
 - File: `Rss.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:260`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:268`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:77`
 
 ### Phosphor.ShareNetwork
 - File: `ShareNetwork.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:242`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:151`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt:261`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt:271`
 
 ### Phosphor.SlidersHorizontal
 - File: `SlidersHorizontal.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:346`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:518`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:356`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:532`
 
 ### Phosphor.SlidersHorizontalFill
 - File: `SlidersHorizontalFill.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:346`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:517`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:356`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:531`
 
 ### Phosphor.SortAscending
 - File: `SortAscending.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:496`
 
 ### Phosphor.SortDescending
 - File: `SortDescending.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:496`
 
 ### Phosphor.Sparkle
 - File: `Sparkle.kt`
-- Source: Phosphor 1.4.9 dots-three-duotone (duotone), exact
+- Source: Phosphor (says so)
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:155`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:721`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:724`
 
 ### Phosphor.SpeakerHigh
 - File: `SpeakerHigh.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:836`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:839`
 
 ### Phosphor.Stack
 - File: `Stack.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:917`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:920`
 
 ### Phosphor.Swatches
 - File: `Swatches.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:188`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:189`
 
 ### Phosphor.TextAa
 - File: `TextAa.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/viewmodels/SourceListViewModel.kt:627`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:201`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:202`
 
 ### Phosphor.ThumbsDown
 - File: `ThumbsDown.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
-- Used in (3):
+- Source: unchecked
+- Used in (4):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/NotInterestedSwipe.kt:144`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:165`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:333`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:341`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:941`
 
 ### Phosphor.TrashSimple
 - File: `TrashSimple.kt`
-- Source: Phosphor 2.1.1 trash-simple (regular), exact
+- Source: unchecked
 - Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:887`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:180`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:181`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LearnedPage.kt:292`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BlockedWordsPage.kt:181`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/CategoryListPage.kt:140`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:316`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:671`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:674`
 
 ### Phosphor.UploadSimple
 - File: `UploadSimple.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:403`
 
 ### Phosphor.UserCircle
 - File: `UserCircle.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:545`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:548`
 
 ### Phosphor.WifiHigh
 - File: `WifiHigh.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/SourceItem.kt:164`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:862`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:865`
 
 ### Phosphor.X
 - File: `X.kt`
-- Source: Phosphor, redrawn: named after a Phosphor icon but not an exact copy of 1.4.x or 2.1.1
+- Source: unchecked
 - Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:219`
   - `app/src/main/java/com/saulhdev/feeder/ui/components/FeedSearchBar.kt:133`
@@ -658,22 +659,22 @@ name says otherwise. Each density folder holds a copy of the same image.
 ### drawable/ic_glance_articles_read
 - Files: `drawable-hdpi/ic_glance_articles_read.png`, `drawable-mdpi/ic_glance_articles_read.png`, `drawable-xhdpi/ic_glance_articles_read.png`, `drawable-xxhdpi/ic_glance_articles_read.png`, `drawable-xxxhdpi/ic_glance_articles_read.png`
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:256`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:259`
 
 ### drawable/ic_glance_location
 - Files: `drawable-hdpi/ic_glance_location.png`, `drawable-mdpi/ic_glance_location.png`, `drawable-xhdpi/ic_glance_location.png`, `drawable-xxhdpi/ic_glance_location.png`, `drawable-xxxhdpi/ic_glance_location.png`
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:244`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:247`
 
 ### drawable/ic_glance_sunrise
 - Files: `drawable-hdpi/ic_glance_sunrise.png`, `drawable-mdpi/ic_glance_sunrise.png`, `drawable-xhdpi/ic_glance_sunrise.png`, `drawable-xxhdpi/ic_glance_sunrise.png`, `drawable-xxxhdpi/ic_glance_sunrise.png`
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:232`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:235`
 
 ### drawable/ic_glance_sunset
 - Files: `drawable-hdpi/ic_glance_sunset.png`, `drawable-mdpi/ic_glance_sunset.png`, `drawable-xhdpi/ic_glance_sunset.png`, `drawable-xxhdpi/ic_glance_sunset.png`, `drawable-xxxhdpi/ic_glance_sunset.png`
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:231`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:234`
 
 ### drawable/ic_glance_weather_clear
 - Files: `drawable-hdpi/ic_glance_weather_clear.png`, `drawable-mdpi/ic_glance_weather_clear.png`, `drawable-xhdpi/ic_glance_weather_clear.png`, `drawable-xxhdpi/ic_glance_weather_clear.png`, `drawable-xxxhdpi/ic_glance_weather_clear.png`
@@ -708,7 +709,7 @@ name says otherwise. Each density folder holds a copy of the same image.
 ### drawable/ic_glance_weather_rain
 - Files: `drawable-hdpi/ic_glance_weather_rain.png`, `drawable-mdpi/ic_glance_weather_rain.png`, `drawable-xhdpi/ic_glance_weather_rain.png`, `drawable-xxhdpi/ic_glance_weather_rain.png`, `drawable-xxxhdpi/ic_glance_weather_rain.png`
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:408`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:402`
   - `app/src/main/java/com/saulhdev/feeder/manager/glance/WeatherRepository.kt:245`
 
 ### drawable/ic_glance_weather_rain_night
@@ -749,10 +750,10 @@ name says otherwise. Each density folder holds a copy of the same image.
 - Files: `drawable/ic_whisper_save.xml`
 - Used in (5):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/SaveMark.kt:78`
-  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:352`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:362`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleCard.kt:730`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:149`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:536`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:550`
 
 ### drawable/ic_wordmark_light
 - Files: `drawable-hdpi/ic_wordmark_light.png`, `drawable-mdpi/ic_wordmark_light.png`, `drawable-xhdpi/ic_wordmark_light.png`, `drawable-xxhdpi/ic_wordmark_light.png`, `drawable-xxxhdpi/ic_wordmark_light.png`
@@ -786,7 +787,7 @@ name says otherwise. Each density folder holds a copy of the same image.
 ### drawable/nyancat_labs_symbol
 - Files: `drawable-nodpi/nyancat_labs_symbol.webp`
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:511`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:505`
 
 ### drawable/onboarding_bg_dark
 - Files: `drawable-nodpi/onboarding_bg_dark.png`

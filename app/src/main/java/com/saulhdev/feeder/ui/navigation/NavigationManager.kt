@@ -46,6 +46,7 @@ import com.saulhdev.feeder.ui.pages.ArticleListPage
 import com.saulhdev.feeder.ui.pages.ArticlePage
 import com.saulhdev.feeder.ui.pages.ChangelogPage
 import com.saulhdev.feeder.ui.pages.BlockedWordsPage
+import com.saulhdev.feeder.ui.pages.DismissedPage
 import com.saulhdev.feeder.ui.pages.AccountPage
 import com.saulhdev.feeder.ui.pages.BackupPage
 import com.saulhdev.feeder.ui.pages.LearnedPage
@@ -149,6 +150,7 @@ fun NavigationManager(
             composable<NavRoute.FeedLibrary> { FeedLibraryPage() }
             composable<NavRoute.Statistics> { StatisticsPage() }
             composable<NavRoute.BlockedWords> { BlockedWordsPage() }
+            composable<NavRoute.Dismissed> { DismissedPage() }
             // No deep link, on purpose. MainActivity is exported, as the
             // launcher entry has to be, and hands every intent it receives to
             // navigation: a link here let any installed app open a page of its
@@ -258,6 +260,9 @@ open class NavRoute {
 
     @Serializable
     data object BlockedWords : NavRoute()
+
+    @Serializable
+    data object Dismissed : NavRoute()
 
     @Serializable
     data class ArticleView(val uuid: String = "") : NavRoute()

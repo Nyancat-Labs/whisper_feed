@@ -2086,3 +2086,6 @@ Follow-up: on Def's request, a local MobSF scan of the release APK is on the 1.0
 
 ## 2026-12-05 – Ukrainian and Russian approved (Szept 619)
 Def's friend reviewed both languages in full and approved them as they stand. That includes the two later changes, «Захід сонця» / «Схід сонця» and «Малооблачно». The file headers now say every string was checked by a person, so no later pass will overwrite them.
+
+## 2026-12-06 – "Dismissed" in Settings → Your feed (Szept 569)
+Articles marked Not interested could only be brought back from a block near the bottom of the feed's sort-and-filter sheet. Settings → Your feed now has a "Dismissed" row, between Blocked words and the weather, that opens the same list with Bring back. The sheet and the page share one row composable (DismissedRow) and one bring-back function (bringBackDismissed, which also undoes the weighting a dismissal added). So they can't behave differently. The new summary line is in all ten languages; in uk and ru it's marked as added after the native review. The full suite passed (1513, 0 failed). On the device test for the next preview.

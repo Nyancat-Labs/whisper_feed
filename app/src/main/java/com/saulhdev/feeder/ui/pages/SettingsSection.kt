@@ -112,6 +112,7 @@ fun settingsRows(prefs: FeedPreferences, section: SettingsSection, debugging: Bo
             prefs.dimSkipped,
             prefs.removeDuplicates,
             prefs.blockedWords,
+            prefs.dismissedPage,
             prefs.glanceEnabled,
             prefs.glancePlaceName,
             prefs.learned,

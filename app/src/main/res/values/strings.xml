@@ -597,6 +597,7 @@
     <string name="pref_cat_filters">Filters</string>
     <string name="pref_blocked_words">Blocked words</string>
     <string name="pref_blocked_words_summary">Hide articles containing these words</string>
+    <string name="pref_dismissed_summary">Articles you marked Not interested, with a way to bring them back</string>
     <string name="blocked_words_title">Blocked words</string>
     <string name="blocked_words_hint">Add a word</string>
     <string name="blocked_words_add">Add</string>

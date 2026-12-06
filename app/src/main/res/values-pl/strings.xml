@@ -614,6 +614,7 @@
     <string name="pref_cat_filters">Filtry</string>
     <string name="pref_blocked_words">Zablokowane słowa</string>
     <string name="pref_blocked_words_summary">Ukrywaj artykuły zawierające te słowa</string>
+    <string name="pref_dismissed_summary">Artykuły oznaczone jako „Nie interesuje mnie” – z możliwością przywrócenia</string>
     <string name="blocked_words_title">Zablokowane słowa</string>
     <string name="blocked_words_hint">Dodaj słowo</string>
     <string name="blocked_words_add">Dodaj</string>

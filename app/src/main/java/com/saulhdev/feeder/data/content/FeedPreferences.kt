@@ -20,6 +20,7 @@ package com.saulhdev.feeder.data.content
 import com.saulhdev.feeder.manager.backup.SettingsReset
 import com.saulhdev.feeder.ui.navigation.SettingsSectionName
 import com.saulhdev.feeder.ui.icons.phosphor.TrashSimple
+import com.saulhdev.feeder.ui.icons.phosphor.ThumbsDown
 import com.saulhdev.feeder.ui.icons.phosphor.ArrowCounterClockwise
 import com.saulhdev.feeder.ui.icons.phosphor.Play
 import android.content.Context
@@ -933,6 +934,16 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         route = NavRoute.BlockedWords,
     )
 
+    /** Settings → Your feed → Dismissed: the Not interested list, with Bring back (Szept 569). */
+    var dismissedPage = StringPref(
+        titleId = R.string.dismissed_today,
+        summaryId = R.string.pref_dismissed_summary,
+        icon = Phosphor.ThumbsDown,
+        key = DISMISSED_PAGE,
+        dataStore = dataStore,
+        route = NavRoute.Dismissed,
+    )
+
     /* Others */
     var enabledPlugins = StringSetPref(
         titleId = R.string.title_plugin_list,
@@ -1397,6 +1408,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         val READ_VISIBILITY_BEFORE_HIDE = stringKey("pref_read_visibility_before_hide")
         val MARK_READ_ON_SCROLL = floatKey("pref_mark_read_dwell_seconds")
         val LEARNED = stringKey("pref_learned")
+        val DISMISSED_PAGE = stringKey("pref_dismissed_page")
         val STATISTICS = stringKey("pref_statistics")
         val FORGET_LEARNED = stringKey("pref_forget_learned")
         val BREAKING_ALERTS = booleanKey("pref_breaking_alerts")

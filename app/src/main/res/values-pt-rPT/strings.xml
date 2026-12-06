@@ -598,6 +598,7 @@
     <string name="pref_cat_filters">Filtros</string>
     <string name="pref_blocked_words">Palavras bloqueadas</string>
     <string name="pref_blocked_words_summary">Oculta artigos que contenham estas palavras</string>
+    <string name="pref_dismissed_summary">Artigos marcados como «Não me interessa», com opção de os recuperar</string>
     <string name="blocked_words_title">Palavras bloqueadas</string>
     <string name="blocked_words_hint">Adiciona uma palavra</string>
     <string name="blocked_words_add">Adicionar</string>

@@ -458,15 +458,7 @@ class ArticleListViewModel(
      * that reads it arrives.
      */
     fun recordAffinity(sourceId: String, delta: Int) {
-        ioScope.launch {
-            val scores = prefs.sourceAffinity.get().first().mapNotNull { entry ->
-                val at = entry.lastIndexOf(':')
-                if (at <= 0) null
-                else entry.substring(0, at) to (entry.substring(at + 1).toIntOrNull() ?: 0)
-            }.toMap()
-            val updated = scores + (sourceId to ((scores[sourceId] ?: 0) + delta))
-            prefs.sourceAffinity.setValue(updated.map { "${it.key}:${it.value}" }.toSet())
-        }
+        ioScope.launch { adjustSourceAffinity(prefs, sourceId, delta) }
     }
 
     /**
@@ -565,10 +557,7 @@ class ArticleListViewModel(
 
     /** Back into the feed, taking back the weighting it added if it added some. */
     fun bringBack(item: FeedItem) {
-        ioScope.launch {
-            val count = articleRepo.unhideArticle(item.id, item.feed.id)
-            if (count > 0 && count % DISMISSALS_PER_LESS == 0) recordAffinity(item.sourceId, 1)
-        }
+        ioScope.launch { bringBackDismissed(articleRepo, prefs, item) }
     }
 
     /**

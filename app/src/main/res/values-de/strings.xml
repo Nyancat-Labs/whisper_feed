@@ -582,6 +582,7 @@
     <string name="pref_cat_filters">Filter</string>
     <string name="pref_blocked_words">Gesperrte Wörter</string>
     <string name="pref_blocked_words_summary">Artikel mit diesen Wörtern ausblenden</string>
+    <string name="pref_dismissed_summary">Mit „Kein Interesse“ markierte Artikel – und wie du sie zurückholst</string>
     <string name="blocked_words_title">Gesperrte Wörter</string>
     <string name="blocked_words_hint">Wort hinzufügen</string>
     <string name="blocked_words_add">Hinzufügen</string>

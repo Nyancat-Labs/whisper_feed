@@ -617,6 +617,8 @@
     <string name="pref_cat_filters">Фільтри</string>
     <string name="pref_blocked_words">Заблоковані слова</string>
     <string name="pref_blocked_words_summary">Ховати статті з цими словами</string>
+    <!-- Added by Claude, 6 December 2026, after the native review (Szept 569): not yet checked by a person. -->
+    <string name="pref_dismissed_summary">Статті з позначкою «Не цікаво» — і як їх повернути</string>
     <string name="blocked_words_title">Заблоковані слова</string>
     <string name="blocked_words_hint">Додай слово</string>
     <string name="blocked_words_add">Додати</string>

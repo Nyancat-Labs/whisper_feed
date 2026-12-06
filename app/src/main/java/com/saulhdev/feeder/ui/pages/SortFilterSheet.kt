@@ -349,32 +349,36 @@ private fun DismissedTodayBlock(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = BlockTextIndent),
         )
-        items.forEach { item ->
-            Row(
-                // Apart, so each title reads as its own (owner's screenshot,
-                // 20 October: two ran together).
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = item.contentTitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = item.feedTitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                TextButton(onClick = { onBringBack(item) }) {
-                    Text(stringResource(R.string.dismissed_bring_back))
-                }
-            }
+        items.forEach { item -> DismissedRow(item, onBringBack) }
+    }
+}
+
+/** One dismissed article with its way back; also used by [DismissedPage]. */
+@Composable
+internal fun DismissedRow(item: FeedItem, onBringBack: (FeedItem) -> Unit) {
+    Row(
+        // Apart, so each title reads as its own (owner's screenshot,
+        // 20 October: two ran together).
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.contentTitle,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = item.feedTitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(onClick = { onBringBack(item) }) {
+            Text(stringResource(R.string.dismissed_bring_back))
         }
     }
 }

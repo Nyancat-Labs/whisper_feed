@@ -601,6 +601,7 @@
     <string name="pref_cat_filters">Filtres</string>
     <string name="pref_blocked_words">Mots bloqués</string>
     <string name="pref_blocked_words_summary">Masquer les articles contenant ces mots</string>
+    <string name="pref_dismissed_summary">Les articles marqués « Pas intéressé », et comment les rétablir</string>
     <string name="blocked_words_title">Mots bloqués</string>
     <string name="blocked_words_hint">Ajouter un mot</string>
     <string name="blocked_words_add">Ajouter</string>
