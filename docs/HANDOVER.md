@@ -40,6 +40,10 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   preview of its own and goes in the next build. Watch: AGP's bundled build
   libraries (632). Before 1.0.8 the owner runs a local MobSF scan of the APK
   (637, 12 December) and sends the report for triage.
+- **On the session branch since 5b5df7a (for the next preview):** the
+  MarkdownLite link fix; "Dismissed" in Settings → Your feed (569, new string
+  in all ten languages); 28 Feed Library feeds replaced (565). Each needs a
+  device step in the next build test, along with any fixes from #622/#625.
 - **Earlier preview:** 80a34fd passed 5/5 on 4 December (Szept 611), including
   the owner's Polish review (568): Polish and the launcher-panel fix are on
   main. Before it: f49e9fa (French fixes: labels after a language switch,
