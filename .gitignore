@@ -35,3 +35,7 @@ keystore.properties
 # Screenshots and files from the review board and chat. The repository is
 # public and these show the owner's phone.
 archive/
+
+# Python bytecode, written when a script imports another (e.g. the library check).
+__pycache__/
+*.pyc
