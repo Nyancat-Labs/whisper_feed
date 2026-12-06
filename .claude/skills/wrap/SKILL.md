@@ -21,6 +21,10 @@ The container is reclaimed when the session ends; anything not pushed is lost.
   commit `archive/` (gitignored; holds the owner's phone screenshots), `keystore.properties`,
   `.p12`/`.jks`, `.env`, or build and cache output. If an untracked file shouldn't be committed,
   add it to `.gitignore` rather than deleting it, or ask.
+- Public repo: before committing, read the staged diff and the commit message for personal
+  details (names, email addresses, personal domains, hostnames, home-network or device
+  details, routines). Write "the owner"; example addresses use example.org. Check the
+  author too: `git log -1 --format=%ae` must be a noreply address.
 - Push the session branch (`git push -u origin <session branch>`; retry network errors), then
   confirm `git ls-remote origin refs/heads/<session branch>` matches `git rev-parse HEAD`.
 - **Main:** only if the full suite passed AND the owner has verified a preview with those changes

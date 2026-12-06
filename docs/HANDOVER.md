@@ -291,7 +291,7 @@ ships, so his corrections go into the release.
   `tenInchScreenshots`.
 - **Google's key-verification emails:** ask every few days whether they've
   arrived. No action needed.
-- **Daily reminder:** routine `trig_012NELTGdde7wPutZFQxu25j` (8:52 Dublin).
+- **Daily reminder:** routine `trig_012NELTGdde7wPutZFQxu25j`.
   Point it at the new session, and turn it off once both items above are done.
 - **First user feedback (a reader, by email):** see ROADMAP.md, "From the first
   user email". Done: hide summaries and time format. Next in her order:
