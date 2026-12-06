@@ -1488,7 +1488,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - Add source, offline: `whisperHasNetwork` is asked before searching
   ("You're offline"). If the typed address itself gets no answer
   (`isNetworkFailure`: unknown host, refused, timeout, socket), the search
-  stops with "Couldn't reach 076.io" instead of probing the other stages
+  stops with "Couldn't reach example.org" instead of probing the other stages
   and ending in "No feed found". `SearchResult.failure` carries which.
 - Add source, filing: the heading turns into "Saved under X" with a tick,
   the chosen chip shows Material's tick, a typed category clears its box,
@@ -2050,25 +2050,25 @@ only has to pick the existing tag.
 ## 2026-12-02 – Nyancat Labs GitHub profile drafted (Szept 596)
 Drafted the organisation profile in docs/github-org-profile/profile/README.md: the Nyancat Labs mark, Whisper with its Play, F-Droid and Obtainium badges, source, releases, Weblate, and contact and support links. Images load from whisper_feed's main branch, so nothing needs copying. To publish it, create the public repo Nyancat-Labs/.github and add this file as profile/README.md. This session can't create repos.
 Published the same evening: github.com/Nyancat-Labs now shows the profile, with the logos, badges and links all loading (screenshot in archive/screenshots).
-New Whisper line, agreed with Def: "A private RSS newsreader that learns what you read and builds your feed around you." It's now in the org profile and README. The store short description stays as it is for now (the new line is 83 characters, and Play allows 80); review it with the 1.0.8 listing. The app's own tagline and "Curate. Read. Breathe." are unchanged.
-Wording rule (Def): the full line says "newsreader". Shorten it to "RSS reader" only where space is tight (the store short description, 76 characters). Keep "private" always.
+New Whisper line, agreed with the owner: "A private RSS newsreader that learns what you read and builds your feed around you." It's now in the org profile and README. The store short description stays as it is for now (the new line is 83 characters, and Play allows 80); review it with the 1.0.8 listing. The app's own tagline and "Curate. Read. Breathe." are unchanged.
+Wording rule (owner): the full line says "newsreader". Shorten it to "RSS reader" only where space is tight (the store short description, 76 characters). Keep "private" always.
 
 ## 2026-12-03 – Launcher panel stayed in English (owner's test)
 With Whisper set to French in Android's per-app language setting, the app was French but the panel beside the launcher still said "Cloudy", "Sunrise", "All" and "Updated just now". The cause: the overlay built its context from the configuration the launcher sends, and that carries the launcher's language (the phone's). Fix: ConfigurationOverlayController keeps the launcher's configuration (size, density, dark mode) but swaps in Whisper's own locales. Test: OverlayLanguageTest. Screenshots are in archive/screenshots. The fix is on the device check for the next preview.
 
 ## 2026-12-03 – Test build f49e9fa passed (Szept 574, 9/9)
-Def's note: the body of the licence is still English in French. That's correct: the GPL's only legally valid text is the English one, and the FSF says translations are unofficial. The French introduction now says so: "…reproduite ci-dessous en anglais : seule la version anglaise fait foi." It goes in the next preview along with the launcher-panel fix (607).
+The owner's note: the body of the licence is still English in French. That's correct: the GPL's only legally valid text is the English one, and the FSF says translations are unofficial. The French introduction now says so: "…reproduite ci-dessous en anglais : seule la version anglaise fait foi." It goes in the next preview along with the launcher-panel fix (607).
 
 ## 2026-12-03 – Polish
-Wrote values-pl/strings.xml: all 774 translatable strings, using informal "ty" as Def asked, with all four Polish plural forms (one, few, many, other). The glossary is in docs/translations/pl.csv. "Feed" (the main screen) is "aktualności" and an RSS feed is a "kanał", so the two never collide. Verbs that would give the reader a gender (zapisałeś/zapisałaś) are rewritten to be neutral. The licence intro says the English text is the binding one. Polish is added to localeFilters, and tests cover the Polish library names and that the text-size labels fit in Polish. The full suite passed. Next: a preview for Def's check (Szept 568), together with the launcher-panel fix (607).
-Preview ad1998b built and signed (1454 tests, 0 failed) and sent to Def; test item Szept 608.
+Wrote values-pl/strings.xml: all 774 translatable strings, using informal "ty" as the owner asked, with all four Polish plural forms (one, few, many, other). The glossary is in docs/translations/pl.csv. "Feed" (the main screen) is "aktualności" and an RSS feed is a "kanał", so the two never collide. Verbs that would give the reader a gender (zapisałeś/zapisałaś) are rewritten to be neutral. The licence intro says the English text is the binding one. Polish is added to localeFilters, and tests cover the Polish library names and that the text-size labels fit in Polish. The full suite passed. Next: a preview for the owner's check (Szept 568), together with the launcher-panel fix (607).
+Preview ad1998b built and signed (1454 tests, 0 failed) and sent to the owner; test item Szept 608.
 
 ## 2026-12-04 – Test build ad1998b: 6 passed, T4 failed, T3 not done (Szept 608)
 T4: in Polish, the text-size row showed "Ogro…", and "Przeglądarka" in the open-with row was cut off too. The four buttons share the row equally, and my length test counted characters, not width; wide letters (O, g, m, w) don't fit. Fix: choice-button labels now shrink a little (down to 10 sp) instead of being cut, so this works for every language to come. Labels that fit stay at full size, so English is unchanged (the picture tests confirm it). New picture test: "choice rows in Polish fit". T5–T8 passed, including the launcher panel in Polish (607) and the French licence line.
-Preview 80a34fd built and signed (1455 tests, 0 failed) and sent to Def; test item Szept 611.
+Preview 80a34fd built and signed (1455 tests, 0 failed) and sent to the owner; test item Szept 611.
 
 ## 2026-12-04 – Test build 80a34fd passed (Szept 611, 5/5); Polish on main
-Buttons fit in Polish and English is unchanged. Def reviewed the Polish on the phone and it passed; the one wording fix (the volume-key line) was made after the build. Def's note asked whether "All News" in "Skąd pochodzi twoje czytanie" is a source or a category: it's a source. The chart lists sources by the title their publisher gives them, so a feed called "All News" keeps that name in every language. The full suite passed again, and main is fast-forwarded to the session branch.
+Buttons fit in Polish and English is unchanged. The owner reviewed the Polish on the phone and it passed; the one wording fix (the volume-key line) was made after the build. The owner's note asked whether "All News" in "Skąd pochodzi twoje czytanie" is a source or a category: it's a source. The chart lists sources by the title their publisher gives them, so a feed called "All News" keeps that name in every language. The full suite passed again, and main is fast-forwarded to the session branch.
 
 ## 2026-12-05 – Security audit of everything since 9 November (237 commits, preview 5b5df7a)
 Scope: every change since the last audit (commit 9ddd68fc), plus a check of all libraries, build tools, Actions and scripts against public vulnerability databases.
@@ -2082,10 +2082,10 @@ Scope: every change since the last audit (commit 9ddd68fc), plus a check of all 
   - Custom Tabs, the notification for breaking news (immutable PendingIntent), the purge of switched-off sources (file names go through safeId), and the "under the tab" extra (it only skips the splash) are all fine.
   - One hardening fix in **MarkdownLite**: a feed could write a link as `&#106;avascript:…`, and the check took it for a relative address. It couldn't run anything, because article links are drawn natively and every tap is checked again by launchView. Still, the first lock should hold by itself. It now decodes entities and strips tabs and newlines before checking the scheme. New MarkdownLinkSafetyTest; it fails on the old code.
 - Full suite: 1513 tests, 0 failed; picture tests and lint clean. SecurityAuditTest 7/7.
-Follow-up: on Def's request, a local MobSF scan of the release APK is on the 1.0.8 checklist (Szept 637, 12 December), as an outside check of this audit.
+Follow-up: on the owner's request, a local MobSF scan of the release APK is on the 1.0.8 checklist (Szept 637, 12 December), as an outside check of this audit.
 
 ## 2026-12-05 – Ukrainian and Russian approved (Szept 619)
-Def's friend reviewed both languages in full and approved them as they stand. That includes the two later changes, «Захід сонця» / «Схід сонця» and «Малооблачно». The file headers now say every string was checked by a person, so no later pass will overwrite them.
+The owner's friend reviewed both languages in full and approved them as they stand. That includes the two later changes, «Захід сонця» / «Схід сонця» and «Малооблачно». The file headers now say every string was checked by a person, so no later pass will overwrite them.
 
 ## 2026-12-06 – "Dismissed" in Settings → Your feed (Szept 569)
 Articles marked Not interested could only be brought back from a block near the bottom of the feed's sort-and-filter sheet. Settings → Your feed now has a "Dismissed" row, between Blocked words and the weather, that opens the same list with Bring back. The sheet and the page share one row composable (DismissedRow) and one bring-back function (bringBackDismissed, which also undoes the weighting a dismissal added). So they can't behave differently. The new summary line is in all ten languages; in uk and ru it's marked as added after the native review. The full suite passed (1513, 0 failed). On the device test for the next preview.

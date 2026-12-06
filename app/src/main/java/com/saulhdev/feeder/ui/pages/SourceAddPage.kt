@@ -722,7 +722,7 @@ private fun isValidUrl(url: String): Boolean {
 
 private fun isNotValidUrl(url: String) = !isValidUrl(url)
 
-/** "076.io" from "https://076.io", or what was given if it has no host. */
+/** "example.org" from "https://example.org", or what was given if it has no host. */
 internal fun hostOf(url: String): String =
     runCatching { URL(url).host }.getOrNull()?.takeIf { it.isNotBlank() }?.removePrefix("www.") ?: url
 

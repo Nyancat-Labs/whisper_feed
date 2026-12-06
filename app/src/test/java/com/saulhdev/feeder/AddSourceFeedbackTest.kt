@@ -18,11 +18,11 @@ import java.net.UnknownHostException
 class AddSourceFeedbackTest {
 
     private val page = File("src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt").readText()
-    private val url = URL("https://076.io")
+    private val url = URL("https://example.org")
 
     @Test
     fun `no answer from the site is a network failure, even wrapped by the parser`() {
-        assertTrue(isNetworkFailure(FeedParser.FeedParsingError(url, UnknownHostException("076.io"))))
+        assertTrue(isNetworkFailure(FeedParser.FeedParsingError(url, UnknownHostException("example.org"))))
         assertTrue(isNetworkFailure(FeedParser.FeedParsingError(url, ConnectException())))
         assertTrue(isNetworkFailure(SocketTimeoutException()))
     }
@@ -35,7 +35,7 @@ class AddSourceFeedbackTest {
 
     @Test
     fun `the unreachable message names the site`() {
-        assertEquals("076.io", hostOf("https://076.io"))
+        assertEquals("example.org", hostOf("https://example.org"))
         assertEquals("example.com", hostOf("https://www.example.com/feed"))
         assertEquals("BBC", hostOf("BBC"))
     }
