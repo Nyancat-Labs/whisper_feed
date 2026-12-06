@@ -40,6 +40,13 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   preview of its own and goes in the next build. Watch: AGP's bundled build
   libraries (632). Before 1.0.8 the owner runs a local MobSF scan of the APK
   (637, 12 December) and sends the report for triage.
+- **Privacy (6 December, Szept 659):** the public repo holds no personal
+  details in current files on main or the session branch (made-up town,
+  coordinates and IP in tests; example.org; "the owner"). Main got only those
+  fixes (3857bdfa), not the 1.0.8 work. Stale branches deleted (667/668).
+  Old commits still carry them; a history rewrite is a decision for after
+  1.0.8 (669), as it changes the v1.0.7 hash F-Droid pins. CLAUDE.md has the
+  public-repo rule; /wrap checks staged diffs.
 - **On the session branch since 5b5df7a (for the next preview):** the
   MarkdownLite link fix; "Dismissed" in Settings → Your feed (569, new string
   in all ten languages); 28 Feed Library feeds replaced (565). Each needs a
