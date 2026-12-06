@@ -13,7 +13,7 @@
     </outline>
     <outline text="News" title="News">
       <outline type="rss" text="Notes from Poland" title="Notes from Poland" xmlUrl="https://notesfrompoland.com/feed/"/>
-      <outline type="rss" text="TVN24" title="TVN24" xmlUrl="https://tvn24.pl/najwazniejsze.xml"/>
+      <outline type="rss" text="TVN24" title="TVN24" xmlUrl="https://tvn24.pl/najnowsze.xml"/>
     </outline>
   </body>
 </opml>

@@ -8,7 +8,7 @@
       <outline type="rss" text="NZ Herald" title="NZ Herald" xmlUrl="https://www.nzherald.co.nz/arc/outboundfeeds/rss/curated/78/?outputType=xml"/>
       <outline type="rss" text="RNZ" title="RNZ" xmlUrl="https://www.rnz.co.nz/rss/national.xml"/>
       <outline type="rss" text="Stuff" title="Stuff" xmlUrl="https://www.stuff.co.nz/rss"/>
-      <outline type="rss" text="The Spinoff" title="The Spinoff" xmlUrl="https://thespinoff.co.nz/feed"/>
+      <outline type="rss" text="1News" title="1News" xmlUrl="https://www.1news.co.nz/arc/outboundfeeds/rss/?outputType=xml"/>
       <outline type="rss" text="Newsroom" title="Newsroom" xmlUrl="https://www.newsroom.co.nz/feed"/>
     </outline>
   </body>

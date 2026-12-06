@@ -10,7 +10,7 @@
       <outline type="rss" text="News On Japan" title="News On Japan" xmlUrl="https://www.newsonjapan.com/rss/top.xml"/>
       <outline type="rss" text="BRIDGE（ブリッジ）テクノロジー＆スタートアップ情報" title="BRIDGE（ブリッジ）テクノロジー＆スタートアップ情報" xmlUrl="https://feeds.feedburner.com/SdJapan"/>
       <outline type="rss" text="NYT &gt; Japan" title="NYT &gt; Japan" xmlUrl="https://www.nytimes.com/svc/collections/v1/publish/http://www.nytimes.com/topic/destination/japan/rss.xml"/>
-      <outline type="rss" text="ライブドアニュース - 主要トピックス" title="ライブドアニュース - 主要トピックス" xmlUrl="https://news.livedoor.com/topics/rss/top.xml"/>
+      <outline type="rss" text="Yahoo!ニュース・トピックス - 主要" title="Yahoo!ニュース・トピックス - 主要" xmlUrl="https://news.yahoo.co.jp/rss/topics/top-picks.xml"/>
       <outline type="rss" text="朝日新聞デジタル" title="朝日新聞デジタル" xmlUrl="https://rss.asahi.com/rss/asahi/newsheadlines.rdf"/>
       <outline type="rss" text="情報の灯台" title="情報の灯台" xmlUrl="https://joho-todai.com/rss/"/>
     </outline>

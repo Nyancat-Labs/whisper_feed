@@ -9,7 +9,7 @@
     <outline text="Sports" title="Sports">
       <outline text="Yahoo Sports" title="Yahoo Sports" description="Yahoo! Sports - Comprehensive news, scores, standings, fantasy games, rumors, and more" xmlUrl="https://sports.yahoo.com/rss/" type="rss" />
       <outline text="BBC Sport" title="BBC Sport" description="BBC Sport - Sport Front Page" xmlUrl="https://feeds.bbci.co.uk/sport/rss.xml" type="rss" />
-      <outline text="NYT &gt; Sports" title="NYT &gt; Sports" description="" xmlUrl="https://rss.nytimes.com/services/xml/rss/nyt/Sports.xml" type="rss" />
+      <outline type="rss" text="CBS Sports" title="CBS Sports" xmlUrl="https://www.cbssports.com/rss/headlines/"/>
       <outline text="The Independent Sport" title="The Independent Sport" description="Sport news from The Independent." xmlUrl="https://www.independent.co.uk/sport/rss" type="rss" />
       <outline text="Sport | The Guardian" title="Sport | The Guardian" description="Latest Sport news, comment and analysis from the Guardian, the world's leading liberal voice" xmlUrl="https://www.theguardian.com/uk/sport/rss" type="rss" />
       <outline text="Sports News - Latest Sports and Football News | Sky News" title="Sports News - Latest Sports and Football News | Sky News" description="The best sports coverage from around the world, covering: Football, Cricket, Golf, Rugby, WWE, Boxing, Tennis and much more." xmlUrl="https://feeds.skynews.com/feeds/rss/sports.xml" type="rss" />

@@ -18,7 +18,7 @@
       <outline text="Speedhunters" title="Speedhunters" description="Global Car Culture Since 2008" xmlUrl="https://feeds.feedburner.com/speedhunters" type="rss" />
       <outline text="Bring a Trailer" title="Bring a Trailer" description="Barn finds, rally cars, and needles in the haystack." xmlUrl="https://bringatrailer.com/feed/" type="rss" />
       <outline text="TheTruthAboutCars" title="TheTruthAboutCars" description="TheTruthAboutCars RSS feed" xmlUrl="https://www.thetruthaboutcars.com/feed/" type="rss" />
-      <outline type="rss" text="Top Gear" title="Top Gear" xmlUrl="https://www.topgear.com/feeds/all"/>
+      <outline type="rss" text="The Drive" title="The Drive" xmlUrl="https://www.thedrive.com/feed"/>
     </outline>
   </body>
 </opml>

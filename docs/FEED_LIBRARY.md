@@ -308,3 +308,13 @@ First run, 30 November 2026: 911 addresses; 708 ok, 90 quiet, 80 unknown,
 9 undated, and 24 to replace (11 dead, 6 moved, 2 http, 5 empty). Report in
 `archive/files/2026-11-30-library-check-report.md` (local), list in Szept.
 
+6 December 2026 (Szept 565): by then 28 to replace (11 dead, 8 moved, 2 http,
+7 empty). All 28 were swapped, each for the same publisher's new address where
+one works (Bangla News, Budget Bytes, The National, TVN24, ESA, Daily Express),
+otherwise for a feed on the same subject from a website the pack doesn't
+already carry, so no pack gains a near-duplicate (Postmedia's three Canadian
+papers → Globe and Mail Business, Toronto Star, The Tyee; Top Gear → The
+Drive; NYT Sports → CBS Sports; and so on). Rerun afterwards: 0 to replace;
+734 ok, 88 quiet, 79 unknown, 9 undated. The quiet and unknown ones are
+untouched: unknown is mostly bot checks and timeouts, not dead feeds.
+

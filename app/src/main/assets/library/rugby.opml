@@ -15,7 +15,7 @@
       <outline text="Sky Sports - Rugby Union" title="Sky Sports - Rugby Union" xmlUrl="https://www.skysports.com/rss/12333" type="rss" />
       <outline text="The Guardian - Rugby league" title="The Guardian - Rugby league" xmlUrl="https://www.theguardian.com/sport/rugbyleague/rss" type="rss" />
       <outline text="The Guardian - Rugby union" title="The Guardian - Rugby union" xmlUrl="https://www.theguardian.com/sport/rugby-union/rss" type="rss" />
-      <outline text="The Independent - Rugby union" title="The Independent - Rugby union" xmlUrl="https://www.independent.co.uk/sport/rugby/rugby-union/rss" type="rss" />
+      <outline type="rss" text="ESPN – Rugby" title="ESPN – Rugby" xmlUrl="https://www.espn.co.uk/espn/rss/rugby/news"/>
       <outline text="The Ruck" title="The Ruck" xmlUrl="https://www.ruck.co.uk/feed/" type="rss" />
       <outline text="The Telegraph - Rugby union" title="The Telegraph - Rugby union" xmlUrl="https://www.telegraph.co.uk/rugby-union/rss.xml" type="rss" />
       <outline text="Total Rugby League" title="Total Rugby League" xmlUrl="https://www.totalrl.com/feed/" type="rss" />

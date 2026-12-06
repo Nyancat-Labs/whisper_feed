@@ -8,7 +8,7 @@
       <outline type="rss" text="BBC News - Home" title="BBC News - Home" xmlUrl="https://feeds.bbci.co.uk/news/rss.xml"/>
       <outline type="rss" text="The Guardian" title="The Guardian" xmlUrl="https://www.theguardian.com/world/rss"/>
       <outline type="rss" text="Home | Mail Online" title="Home | Mail Online" xmlUrl="https://www.dailymail.co.uk/home/index.rss"/>
-      <outline type="rss" text="Daily Express :: News Feed" title="Daily Express :: News Feed" xmlUrl="https://feeds.feedburner.com/daily-express-news-showbiz"/>
+      <outline type="rss" text="Daily Express – News" title="Daily Express – News" xmlUrl="https://www.express.co.uk/posts/rss/1/news"/>
     </outline>
     <outline text="News" title="News">
       <outline type="rss" text="Sky News" title="Sky News" xmlUrl="https://feeds.skynews.com/feeds/rss/home.xml"/>

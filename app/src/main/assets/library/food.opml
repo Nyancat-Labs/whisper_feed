@@ -9,7 +9,7 @@
     <outline text="Food" title="Food">
       <outline text="Binging with Babish" title="Binging with Babish" description="" xmlUrl="https://www.youtube.com/feeds/videos.xml?user=bgfilms" type="rss" />
       <outline text="Bon Appétit" title="Bon Appétit" description="" xmlUrl="https://www.youtube.com/feeds/videos.xml?user=BonAppetitDotCom" type="rss" />
-      <outline text="Budget Bytes" title="Budget Bytes" description="Delicious Recipes Designed for Small Budgets" xmlUrl="https://budgetbytes.blogspot.com/feeds/posts/default" type="rss" />
+      <outline type="rss" text="Budget Bytes" title="Budget Bytes" xmlUrl="https://www.budgetbytes.com/feed/"/>
       <outline text="Chocolate &amp; Zucchini" title="Chocolate &amp; Zucchini" description="Simple Recipes from my Paris Kitchen" xmlUrl="https://cnz.to/feed/" type="rss" />
       <outline text="David Lebovitz" title="David Lebovitz" description="Baking and cooking recipes for everyone" xmlUrl="https://www.davidlebovitz.com/feed/" type="rss" />
       <outline text="Dinner: A Love Story" title="Dinner: A Love Story" description="It All Begins At the Family Table" xmlUrl="https://www.dinneralovestory.com/feed/" type="rss" />

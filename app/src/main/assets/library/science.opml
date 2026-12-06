@@ -29,7 +29,7 @@
       <outline text="This Week in Science – The Kickass Science Podcast" title="This Week in Science – The Kickass Science Podcast" description="The kickass science and technology radio show that delivers an irreverent look at the week in science and technology." xmlUrl="https://www.twis.org/feed/" type="rss" />
       <outline type="rss" text="Quanta Magazine" title="Quanta Magazine" xmlUrl="https://www.quantamagazine.org/feed/"/>
       <outline type="rss" text="The Conversation" title="The Conversation" xmlUrl="https://theconversation.com/articles.atom"/>
-      <outline type="rss" text="European Space Agency" title="European Space Agency" xmlUrl="https://www.esa.int/rssfeed/Our_Activities/Space_News"/>
+      <outline type="rss" text="European Space Agency" title="European Space Agency" xmlUrl="https://www.esa.int/rssfeed/TopNews"/>
     </outline>
   </body>
 </opml>

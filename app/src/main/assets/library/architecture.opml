@@ -18,7 +18,7 @@
       <outline text="The Architect’s Newspaper" title="The Architect’s Newspaper" description="The most authoritative voice on architecture and design in the United States." xmlUrl="https://archpaper.com/feed" type="rss" />
       <outline text="designboom" title="designboom" description="designboom magazine | your first source for architecture, design &amp; art news" xmlUrl="https://www.designboom.com/architecture/feed/" type="rss" />
       <outline type="rss" text="Dezeen" title="Dezeen" xmlUrl="https://www.dezeen.com/feed/"/>
-      <outline type="rss" text="ArchDaily" title="ArchDaily" xmlUrl="https://www.archdaily.com/rss/"/>
+      <outline type="rss" text="ArchitectureAU" title="ArchitectureAU" xmlUrl="https://architectureau.com/rss.xml"/>
       <outline type="rss" text="The Architects Journal" title="The Architects Journal" xmlUrl="https://www.architectsjournal.co.uk/feed"/>
     </outline>
   </body>

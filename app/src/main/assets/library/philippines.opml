@@ -12,7 +12,7 @@
       <outline text="philstar.com - RSS Headlines" title="philstar.com - RSS Headlines" description="Philippine News for the Filipino Global Community" xmlUrl="https://www.philstar.com/rss/headlines" type="rss" />
       <outline text="BusinessWorld" title="BusinessWorld" description="The most trusted source of Philippine business news and analysis" xmlUrl="https://www.bworldonline.com/feed/" type="rss" />
       <outline text="PhilNews.XYZ" title="PhilNews.XYZ" description="Voice Against Biased Media" xmlUrl="https://www.philnews.xyz/feeds/posts/default?alt=rss" type="rss" />
-      <outline text="Manila Standard" title="Manila Standard" description="Manila Standard | Defining The News" xmlUrl="https://manilastandard.net/feed/all" type="rss" />
+      <outline type="rss" text="Rappler" title="Rappler" xmlUrl="https://www.rappler.com/feed/"/>
       <outline text="GMA News Online / News" title="GMA News Online / News" description="GMA News Online RSS Feed - News Section" xmlUrl="https://data.gmanews.tv/gno/rss/news/feed.xml" type="rss" />
       <outline text="Current PH" title="Current PH" description="Latest Philippine Breaking News and Stories" xmlUrl="https://currentph.com/feed/" type="rss" />
       <outline text="Top Gear Philippines" title="Top Gear Philippines" description="The Philippines best online source of info on cars and the automotive industry." xmlUrl="https://www.topgear.com.ph/feed/rss1" type="rss" />
@@ -22,7 +22,7 @@
       <outline text="Abante Tonite" title="Abante Tonite" description="Mabilis sa Balita" xmlUrl="https://tonite.abante.com.ph/feed/" type="rss" />
       <outline text="BusinessMirror" title="BusinessMirror" description="A broader look at today’s business" xmlUrl="https://businessmirror.com.ph/feed/" type="rss" />
       <outline text="TechPinas" title="TechPinas" description="Sharing Specs and Beyond to Help Build a Tech-Informed, Tech-Empowered Nation. TechPinas is a Proudly-Filipino Technology Blog created and led by Mark Milan Macanas." xmlUrl="https://feeds.feedburner.com/Techpinas" type="rss" />
-      <outline type="rss" text="Latest News | Philippine News Agency" title="Latest News | Philippine News Agency" xmlUrl="https://www.pna.gov.ph/latest.rss"/>
+      <outline type="rss" text="The Manila Times" title="The Manila Times" xmlUrl="https://www.manilatimes.net/news/feed/"/>
     </outline>
   </body>
 </opml>

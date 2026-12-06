@@ -10,7 +10,7 @@
       <outline text="The Local" title="The Local" description="Europe's news in English" xmlUrl="https://feeds.thelocal.com/rss/it" type="rss" />
       <outline text="RSS DiariodelWeb.it" title="RSS DiariodelWeb.it" description="RSS DiariodelWeb.it" xmlUrl="https://www.diariodelweb.it/rss/home/" type="rss" />
       <outline text="Fanpage" title="Fanpage" description="Indipendente, sociale, partecipativo - segui i nostri live, reportage, inchieste, storie e video da Youmedia, partecipa con noi all'informazione." xmlUrl="https://www.fanpage.it/feed/" type="rss" />
-      <outline text="Libero Quotidiano" title="Libero Quotidiano" description="Libero Quotidiano contents" xmlUrl="https://www.liberoquotidiano.it/rss.xml" type="rss" />
+      <outline type="rss" text="Il Fatto Quotidiano" title="Il Fatto Quotidiano" xmlUrl="https://www.ilfattoquotidiano.it/feed/"/>
       <outline text="Il Mattino Web" title="Il Mattino Web" description="Gli articoli del Mattino" xmlUrl="https://www.ilmattino.it/?sez=XML&amp;args&amp;p=search&amp;args[box]=Home&amp;limit=20&amp;layout=rss" type="rss" />
       <outline text="Adnkronos - ultimoratop" title="Adnkronos - ultimoratop" description="www.adnkronos.com mette a disposizione dei lettori le news pubblicate con il sistema Rss. Con Rss è possibile infatti ricevere in tempo reale sul proprio computer le notizie che vengono messe on line dal Gruppo Adnkronos." xmlUrl="https://rss.adnkronos.com/RSS_PrimaPagina.xml" type="rss" />
       <outline text="Milan News" title="Milan News" description="Milan News news" xmlUrl="https://www.milannews.it/rss/" type="rss" />
