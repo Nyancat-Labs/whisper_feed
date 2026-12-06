@@ -77,7 +77,7 @@ object LogScrub {
         """(?i)\b(lat|latitude|lon|lng|longitude)(["']?\s*[:=]\s*)-?\d{1,3}(?:\.\d+)?"""
     )
 
-    /** Two decimals and a comma, the way a place is written: 51.5521, -9.2633. */
+    /** Two decimals and a comma, the way a place is written: 12.3456, -65.4321. */
     private val COORDINATE_PAIR = Regex("""(?<![\w.])-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}(?![\w.])""")
 
     /**
@@ -91,8 +91,8 @@ object LogScrub {
         var out = URL.replace(text, ADDRESS)
         own.entries
             .filter { it.key.trim().length >= MIN_OWN }
-            // Longest first, so "Skibbereen, Cork, Ireland" goes whole before
-            // "Skibbereen" can take its first word and leave the rest.
+            // Longest first, so "Springfield, Shelbyville, Atlantis" goes whole before
+            // "Springfield" can take its first word and leave the rest.
             .sortedByDescending { it.key.length }
             .forEach { (value, label) ->
                 out = ownValue(value.trim()).replace(out, Regex.escapeReplacement(label))

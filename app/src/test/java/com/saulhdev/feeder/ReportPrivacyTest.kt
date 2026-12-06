@@ -36,10 +36,10 @@ class ReportPrivacyTest {
     private val own = mapOf(
         "rss.home.example" to "<server>",
         "reader" to "<account>",
-        "Skibbereen, Cork, Ireland" to LogScrub.PLACE,
-        "Skibbereen" to LogScrub.PLACE,
-        "51.54774" to LogScrub.PLACE,
-        "-9.26605" to LogScrub.PLACE,
+        "Springfield, Shelbyville, Atlantis" to LogScrub.PLACE,
+        "Springfield" to LogScrub.PLACE,
+        "12.34567" to LogScrub.PLACE,
+        "-65.43210" to LogScrub.PLACE,
     )
 
     private fun scrub(line: String) = LogScrub.scrub(line, own)
@@ -66,7 +66,7 @@ class ReportPrivacyTest {
     fun `the weather query loses the location and the place typed`() {
         val forecast = scrub(
             "W/WeatherRepository: HTTP 500 for https://api.open-meteo.com/v1/forecast" +
-                "?latitude=51.54774&longitude=-9.26605&current=temperature_2m"
+                "?latitude=12.34567&longitude=-65.43210&current=temperature_2m"
         )
         val search = scrub(
             "W/WeatherRepository: HTTP 429 for https://geocoding-api.open-meteo.com/v1/search?name=Skibb&count=8"
@@ -81,10 +81,10 @@ class ReportPrivacyTest {
     @Test
     fun `coordinates inside a quoted body go`() {
         val out = scrub(
-            """JsonDecodingException: Unexpected token at offset 40: {"latitude":51.54,"longitude":-9.26,"elevation":52.0}"""
+            """JsonDecodingException: Unexpected token at offset 40: {"latitude":12.34,"longitude":-65.43,"elevation":52.0}"""
         )
-        assertFalse(out, out.contains("51.54"))
-        assertFalse(out, out.contains("-9.26"))
+        assertFalse(out, out.contains("12.34"))
+        assertFalse(out, out.contains("-65.43"))
         assertTrue(out, out.contains("\"latitude\":${LogScrub.PLACE}"))
         // A number that is not a coordinate stays: it could be the clue.
         assertTrue(out, out.contains("\"elevation\":52.0"))
@@ -92,7 +92,7 @@ class ReportPrivacyTest {
 
     @Test
     fun `a coordinate pair written out goes`() {
-        assertEquals("Moved to ${LogScrub.PLACE}", scrub("Moved to 51.5521, -9.2633"))
+        assertEquals("Moved to ${LogScrub.PLACE}", scrub("Moved to 12.3456, -65.4321"))
     }
 
     @Test
@@ -189,7 +189,7 @@ class ReportPrivacyTest {
 
     @Test
     fun `the whole place goes before its first word can split it`() {
-        assertEquals("Weather for ${LogScrub.PLACE}.", scrub("Weather for Skibbereen, Cork, Ireland."))
+        assertEquals("Weather for ${LogScrub.PLACE}.", scrub("Weather for Springfield, Shelbyville, Atlantis."))
     }
 
     // --- the source ------------------------------------------------------

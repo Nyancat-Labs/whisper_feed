@@ -82,11 +82,11 @@ class Batch6Test {
     // 73
     @Test
     fun `home addresses are recognised by host`() {
-        assertTrue(isHomeNetworkHost("10.0.1.10"))
+        assertTrue(isHomeNetworkHost("10.255.0.1"))
         assertTrue(isHomeNetworkHost("192.168.1.5"))
         assertTrue(isHomeNetworkHost("nas.local"))
         assertFalse(isHomeNetworkHost("example.com"))
-        assertFalse(isHomeNetworkHost("10.0.1.10.example.com"))
+        assertFalse(isHomeNetworkHost("10.255.0.1.example.com"))
         assertTrue(source("ui/pages/SourceAddPage.kt").contains("isHomeNetworkHost(hostOf(error.url))"))
     }
 
