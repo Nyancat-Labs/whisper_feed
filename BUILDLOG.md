@@ -2142,3 +2142,14 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: OwnedViewModelTest (new: one instance per owner, cleared with it, and a guard against any bare inject of a ViewModel), ViewModelSharingTest, full suite.
 - Not tested: on the phone. Tonight's ADB Block B measures the old build as the baseline; the next preview's plan compares FeedTrace loads per second against it. The empty feed after a source change mid-sync still needs confirming on the next preview.
 - Undo: revert the commit.
+
+## 2026-12-07 – Main screen parts checked in every language on every build (ScreensInEveryLanguageTest)
+- What: a new parameterised test renders, in all 10 languages at text sizes 1.0 and 1.3:
+  - the category chips, day headings and an article card;
+  - a source row and the Settings list (every section's title and summary);
+  - the Saved and search empty states.
+  It fails on any label cut short with "…", or on an English string left in a translated screen. At 1.0 it saves `src/test/screenshots/screens-<language>.png`, which verifyRoborazziDebug compares from now on.
+- Why: the owner asked for the monotonous language and interface checks to be automated. The laptop's ADB language sweep (Block D) is now the backup.
+- Tested: 20/20 pass. The German picture was checked by eye: everything translated and nothing cut off.
+- Not covered: whole pages that need the database or Koin (the Sources page, the feed library, the launcher panel). Those stay with the ADB run.
+- Undo: delete the test and the ten screens-*.png files.
