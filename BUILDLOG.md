@@ -2101,3 +2101,14 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the owner finds the manual language and interface checklists too monotonous. Claude runs the repetitive steps; the owner keeps the ones that need a person or a day.
 - Tested: docs only; the PowerShell helpers haven't been run yet (tonight's trial run is the test).
 - Undo: delete docs/ADB_TESTING.md.
+
+## 2026-12-07 – Full device test plan for tonight's ADB run (Szept 625, 671, 623, 672, 188)
+- What: docs/ADB_PLAN_5b5df7a.md, the order of work for the laptop's Claude:
+  - A: the rest of checklist B (#625).
+  - B: baselines before the fixes: reloads during a sync, return from an article, start-up time, memory, scroll smoothness (#671, #623, #188).
+  - C: reproduce the Sort by Source bug and record failed pictures (#672, #563).
+  - D: screenshot sweep in every language, dark mode, largest text, landscape.
+  - E: restore the phone's settings and report.
+- Why: the owner asked for every test that can run on the device to go into the one session.
+- Tested: docs only; tonight's run is the test.
+- Undo: delete the file.
