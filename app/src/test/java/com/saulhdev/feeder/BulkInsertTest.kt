@@ -49,7 +49,7 @@ class BulkInsertTest {
         val body = repo.substring(at, repo.indexOf("\n    }", at))
         assertTrue(
             "the batch no longer folds each address into the set it checks",
-            body.contains("taken.add(normalizeFeedUrl(feed.url))"),
+            body.contains("val key = normalizeFeedUrl(feed.url)") && body.contains("taken.add(key)"),
         )
     }
 

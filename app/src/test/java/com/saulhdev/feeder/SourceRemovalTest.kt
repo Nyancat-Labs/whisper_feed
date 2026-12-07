@@ -5,7 +5,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
+import com.saulhdev.feeder.data.content.FeedPreferences.Companion.prefsModule
 import com.saulhdev.feeder.data.db.NeoFeedDb
+import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.SWITCHED_OFF_GRACE_MS
@@ -20,11 +22,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.net.URL
 
 /**
  * Taking sources away, on a real database (owner, 4 December 2026): what a
@@ -47,7 +51,10 @@ class SourceRemovalTest {
     private val sources: SourcesRepository by lazy {
         val context = ApplicationProvider.getApplicationContext<Application>()
         WorkManagerTestInitHelper.initializeTestWorkManager(context)
-        startKoin { modules(module { single { WorkManager.getInstance(context) } }) }
+        startKoin {
+            androidContext(context)
+            modules(prefsModule, module { single { WorkManager.getInstance(context) } })
+        }
         SourcesRepository(db)
     }
 
@@ -152,5 +159,33 @@ class SourceRemovalTest {
         assertEquals(0, runBlocking { purgeSwitchedOff(sources, articles, temp.root) })
         runBlocking { sources.setEnabled(listOf(1L), true) }
         assertEquals(1, count("Feeds WHERE id = 1 AND disabledAt = 0"))
+    }
+
+    /**
+     * Szept 679 (ADB run, 7 December 2026): re-adding a deleted source that
+     * still held saved articles wiped them. The address is unique and an
+     * insert replaces the old row, and replacing it cascades to its articles.
+     */
+    @Test
+    fun `re-adding a deleted source with saved articles brings the same row back, saved articles and all`() {
+        feed(1); sql("UPDATE Feeds SET tag = 'Tech' WHERE id = 1")
+        article(1, saved = true); article(1)
+        runBlocking { sources.removeSource(1) }
+        val back = Feed(title = "F1", url = URL("https://example.org/1"), tag = "News")
+        assertEquals(1, runBlocking { sources.insertSources(listOf(back)) })
+        assertEquals(1, count("Feeds"))
+        assertTrue(1L in listed())
+        assertEquals(1, count("Article WHERE feedId = 1 AND bookmarked = 1"))
+        assertEquals(1, count("Feeds WHERE id = 1 AND tag = 'Tech'"))
+    }
+
+    @Test
+    fun `re-adding one deleted source through the single add keeps its saved articles too`() {
+        feed(1); article(1, saved = true)
+        runBlocking { sources.removeSource(1) }
+        runBlocking { sources.insertSource(Feed(title = "F1", url = URL("http://example.org/1"))) }
+        assertEquals(1, count("Feeds"))
+        assertTrue(1L in listed())
+        assertEquals(1, count("Article WHERE feedId = 1 AND bookmarked = 1"))
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import com.saulhdev.feeder.utils.CategoryOrder
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.utils.SyncLog
+import androidx.room.withTransaction
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.saulhdev.feeder.data.db.ID_ALL
@@ -60,7 +61,7 @@ import com.saulhdev.feeder.utils.articleOverlap
 import org.koin.java.KoinJavaComponent.inject
 import java.net.URL
 
-class SourcesRepository(db: NeoFeedDb) {
+class SourcesRepository(private val db: NeoFeedDb) {
     private val cc = Dispatchers.IO
     private val jcc = Dispatchers.IO + SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO) + CoroutineName("FeedSourceRepository")
@@ -95,6 +96,7 @@ class SourcesRepository(db: NeoFeedDb) {
         val source = feed.copy(url = feed.url.preferringHttps())
 
         val removed = feedsDao.findRemovedByUrl(source.url)
+            ?: feedsDao.loadRemovedFeeds().firstOrNull { isSameFeedUrl(it.url, source.url) }
         if (removed != null) {
             feedsDao.restoreRemoved(removed.id)
             requestFeedSync(removed.id, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
@@ -145,14 +147,32 @@ class SourcesRepository(db: NeoFeedDb) {
             .map { normalizeFeedUrl(it.url) }
             .toMutableSet()
 
+        // Sources removed but kept for what was saved from them. Their rows
+        // are not in loadAllFeeds, so an import of the same address went on
+        // to insert - and with the unique index on url and REPLACE, that
+        // insert deleted the kept row and every saved article with it. Found
+        // re-adding sources from an OPML on the ADB run (7 December 2026,
+        // Szept 679): Saved was empty afterwards. The row is put back
+        // instead, as insertSource does, with its category and its saves.
+        val removed = feedsDao.loadRemovedFeeds().associateBy { normalizeFeedUrl(it.url) }
+
         var added = 0
+        val restored = mutableListOf<Long>()
         incoming.forEach { feed ->
             // add() answers false for an address already present, whether it
             // came from the database or from earlier in this same batch.
-            if (!taken.add(normalizeFeedUrl(feed.url))) return@forEach
-            feedsDao.insert(feed)
+            val key = normalizeFeedUrl(feed.url)
+            if (!taken.add(key)) return@forEach
+            val kept = removed[key]
+            if (kept != null) {
+                feedsDao.restoreRemoved(kept.id)
+                restored += kept.id
+            } else {
+                feedsDao.insert(feed)
+            }
             added++
         }
+        restored.forEach { requestFeedSync(it, origin = SyncLog.ORIGIN_SOURCE_CHANGE) }
         added
     }
 
@@ -570,7 +590,15 @@ class SourcesRepository(db: NeoFeedDb) {
         // Source by source, by the same rule as one source. A single delete of
         // them all here lost every article saved from them (found 4 December
         // 2026, checking deletion for the owner).
-        feeds.forEach { removeSource(it.id) }
+        //
+        // In one transaction, so the rest of the app sees one change rather
+        // than one per source. Each source's delete used to wake the Sources
+        // screen's duplicate count, which reads every article's address -
+        // twenty thousand rows - while the next delete was removing rows
+        // under it, and the read died with "Couldn't read row 5122 from
+        // CursorWindow", taking the app and the Undo with it (ADB run,
+        // 7 December 2026, Szept 678).
+        db.withTransaction { feeds.forEach { removeSource(it.id) } }
     }
 
     fun undoDeleteSources() {

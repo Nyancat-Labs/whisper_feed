@@ -334,7 +334,15 @@ interface FeedArticleDao {
     @Query("UPDATE Article SET bookmarked = 1 WHERE uuid IN (:ids)")
     suspend fun setBookmarked(ids: List<String>)
 
-    /** Every article's source and address, for telling which sources are one feed. */
+    /**
+     * Every article's source and address, for telling which sources are one feed.
+     *
+     * Read inside a transaction: twenty thousand addresses fill several
+     * CursorWindows, and between two of them a delete could shrink the table,
+     * so the second fill asked for a row that was no longer there (Szept 678).
+     * A transaction reads one snapshot from start to end.
+     */
+    @Transaction
     @Query("SELECT feedId, link FROM Article WHERE link IS NOT NULL AND link != ''")
     suspend fun loadFeedLinks(): List<FeedLink>
 

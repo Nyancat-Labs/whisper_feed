@@ -2153,3 +2153,20 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: 20/20 pass. The German picture was checked by eye: everything translated and nothing cut off.
 - Not covered: whole pages that need the database or Koin (the Sources page, the feed library, the launcher panel). Those stay with the ADB run.
 - Undo: delete the test and the ten screens-*.png files.
+
+## 2026-12-07 – Deleting many sources at once no longer crashes (Szept 678)
+- What:
+  - deleteSources removes the chosen sources in one database transaction. Room then announces one change instead of one per source, so the feed and the Sources page reload once.
+  - FeedArticleDao.loadFeedLinks (every article link, read for the duplicate count) runs in a transaction, so it reads one snapshot. It was reading 21,000 rows window by window while the deletes ran, and failed with "Couldn't read row N from CursorWindow".
+  - The Sources page's duplicate count treats a failed read as 0 instead of crashing.
+- Why: the ADB run deleted 30 sources together, and Whisper crashed on the Sources page.
+- Tested: DeleteManySourcesTest (new, 3 checks on the code), SourceRemovalTest, full suite.
+- Not tested: on the phone (next preview's ADB plan repeats the 30-source delete).
+- Undo: revert the commit.
+
+## 2026-12-07 – Re-adding a deleted source no longer wipes its saved articles (Szept 679)
+- What: a source with saved articles is kept, marked removed, when deleted. Adding the same address again (from the library, an OPML file, or by hand) now brings that row back, with its id, category and saved articles. It used to insert a new row.
+- Why: addresses are unique in the Feeds table and an insert replaces on a clash. Replacing deletes the old row, and the cascade deletes its articles, saved ones included. On the ADB run, Saved was empty after the sources were re-added. The laptop session suspected the account match; this was the cause.
+- Tested: SourceRemovalTest, two new cases (bulk re-add keeps the row, category and saved article; single add over http does too). The bulk case fails on the old code. BulkInsertTest updated to the new loop. Full suite.
+- Not tested: on the phone. Saved articles already lost on the owner's phone are not recoverable by this fix.
+- Undo: revert the commit.

@@ -116,6 +116,10 @@ interface FeedSourceDao {
     @Query("UPDATE Feeds SET removedAt = 0, isEnabled = 1 WHERE id = :id")
     suspend fun restoreRemoved(id: Long)
 
+    /** Every source removed but kept for its saved articles. */
+    @Query("SELECT * FROM Feeds WHERE removedAt != 0")
+    suspend fun loadRemovedFeeds(): List<Feed>
+
     /** A removed row for this address, if one is waiting to be resurrected. */
     @Query("SELECT * FROM Feeds WHERE url = :url AND removedAt != 0 LIMIT 1")
     suspend fun findRemovedByUrl(url: URL): Feed?

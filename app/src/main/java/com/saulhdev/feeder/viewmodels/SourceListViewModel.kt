@@ -144,7 +144,9 @@ class SourceListViewModel(
     val duplicateCount: StateFlow<Int> = feedsRepo.getAllSourcesFlow()
         .map { it.size }
         .distinctUntilChanged()
-        .mapLatest { feedsRepo.duplicateGroups().size }
+        // A notice, never worth the app: a failed count shows no notice
+        // rather than crashing the screen it sits on (Szept 678).
+        .mapLatest { runCatching { feedsRepo.duplicateGroups().size }.getOrDefault(0) }
         .stateIn(ioScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     /**
