@@ -2112,3 +2112,12 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the owner asked for every test that can run on the device to go into the one session.
 - Tested: docs only; tonight's run is the test.
 - Undo: delete the file.
+
+## 2026-12-07 – ADB device testing kept as standing infrastructure (Szept 673)
+- What:
+  - CLAUDE.md now says each preview's repetitive checks run over ADB from the owner's laptop, with a per-build plan (docs/ADB_PLAN_<hash>.md).
+  - HANDOVER explains how to write each new plan.
+  - The runbook has a "Per build" section.
+- Why: the owner decided to keep the laptop and ADB set-up for all future testing.
+- Tested: docs only.
+- Undo: revert this commit.

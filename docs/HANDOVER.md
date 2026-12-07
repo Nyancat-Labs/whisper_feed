@@ -131,6 +131,17 @@ Neo Feed).
   new items take no board number. ROADMAP holds plans and ideas: Szept
   writes the open items into its "Open in Szept" block nightly, so never
   hand-copy them.
+- **Device tests run over ADB from the owner's laptop (7 December 2026,
+  Szept 673/674).** A Claude Code session on the owner's Windows 11 laptop
+  (repo clone in C:\whisper-test\whisper_feed, output in C:\whisper-test\run)
+  drives the phone over wireless debugging. Kept for every future preview:
+  with each preview, write `docs/ADB_PLAN_<hash>.md` (copy the last plan's
+  shape: A the checklist, B measurements to compare against the previous
+  plan's numbers, C reproductions, D the language/dark/large-text/landscape
+  sweep, E restore and report) and push it before sending the APK. The
+  owner's build-test item keeps only the steps that need a person or a day.
+  Pairing survives; after a reboot or Wireless debugging toggle only
+  `adb connect` with the new port is needed.
 - **Issues** are Szept items in project Whisper: Claude's fixes `kind:
   claude`, the owner's jobs `mine`, choices `decide` (Yes / No / Later),
   ideas on the Later list. Answer the owner's notes and questions with

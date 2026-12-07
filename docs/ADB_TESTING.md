@@ -5,6 +5,12 @@ the owner only does the steps that need a person or a day. Written for a Claude
 Code session running locally on a Windows 11 laptop (PowerShell), with the
 phone on wireless debugging. It does not need this repo checked out.
 
+## Per build
+This runbook is permanent; each preview gets its own plan,
+`docs/ADB_PLAN_<hash>.md`, written by the cloud session with the preview.
+Start each run with `git pull`, then read this file and the newest plan.
+Compare Block B's numbers with the previous plan's report where one exists.
+
 ## Ground rules
 - Touch Whisper only. If a notification or another app appears on screen,
   ignore it and don't record it. Ask the owner to switch Do Not Disturb on first.
