@@ -36,12 +36,27 @@ fun shortSourceName(name: String): String {
     val (at, sep) = SEPARATORS
         .mapNotNull { sep -> trimmed.indexOf(sep).takeIf { it > 0 }?.let { it to sep } }
         .minByOrNull { it.first }
-        ?: return trimmed
+        ?: return withoutWww(trimmed)
     val before = trimmed.substring(0, at).trim()
     val after = trimmed.substring(at + sep.length).trim()
     val kept = if (before.lowercase() in SECTIONS && after.isNotEmpty()) shortSourceName(after) else before
-    return if (kept.length < 2) trimmed else kept
+    return withoutWww(if (kept.length < 2) trimmed else kept)
 }
+
+/**
+ * "www.theregister.com" is theregister.com. A feed that names itself by its
+ * address put "www." in front of the card's one line, and Sort by Source
+ * filed it under W (owner, 7 December 2026, Szept 672).
+ */
+private fun withoutWww(name: String): String =
+    if (name.startsWith("www.", ignoreCase = true) && name.length > 6) name.substring(4) else name
+
+/**
+ * The order Sort by Source puts feed titles in: by the name the card shows,
+ * ignoring case. It sorted on the raw title, so "www.theregister.com -
+ * Articles" went under W and a lowercase name such as gHacks after Z.
+ */
+val SOURCE_ORDER: Comparator<String> = compareBy(String.CASE_INSENSITIVE_ORDER) { shortSourceName(it) }
 
 private val SEPARATORS = listOf(" - ", " – ", " — ", " | ", ": ")
 

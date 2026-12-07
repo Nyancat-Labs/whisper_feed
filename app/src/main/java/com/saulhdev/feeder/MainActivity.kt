@@ -59,6 +59,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.saulhdev.feeder.ui.pages.WhisperSplash
+import com.saulhdev.feeder.utils.extensions.ownedViewModel
 import com.saulhdev.feeder.viewmodels.ArticleListViewModel
 import com.saulhdev.feeder.ui.theme.AppTheme
 import com.saulhdev.feeder.utils.THEME_DARK
@@ -80,7 +81,8 @@ import com.saulhdev.feeder.data.content.asState
 class MainActivity : ComponentActivity() {
     private lateinit var navController: NavHostController
     private val prefs: FeedPreferences by inject(FeedPreferences::class.java)
-    private val viewModel: ArticleListViewModel by inject(ArticleListViewModel::class.java)
+    // The activity's own store, shared with the feed screen; see ownedViewModel.
+    private val viewModel: ArticleListViewModel by lazy { ownedViewModel() }
     private val sources: SourcesRepository by inject(SourcesRepository::class.java)
 
     /**

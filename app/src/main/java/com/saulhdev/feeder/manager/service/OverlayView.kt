@@ -60,6 +60,7 @@ import com.saulhdev.feeder.ui.theme.WhisperMotion
 import com.saulhdev.feeder.ui.theme.WhisperShapes
 import com.saulhdev.feeder.utils.extensions.safeStartActivity
 import com.saulhdev.feeder.utils.extensions.setCustomTheme
+import com.saulhdev.feeder.utils.extensions.ownedViewModel
 import com.saulhdev.feeder.viewmodels.ArticleListViewModel
 import kotlinx.coroutines.CoroutineName
 import com.saulhdev.feeder.manager.sync.clearStaleSyncNotice
@@ -67,6 +68,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import org.koin.core.component.KoinComponent
@@ -79,8 +81,17 @@ class OverlayView(val context: Context) :
     private lateinit var themeHolder: OverlayThemeHolder
     private val syncScope = CoroutineScope(Dispatchers.IO) + CoroutineName("NeoFeedSync")
     private val mainScope = CoroutineScope(Dispatchers.Main)
+
+    /**
+     * What the panel watches: the view model's lists and the preferences that
+     * restyle it. Ended with the panel, unlike [syncScope], whose syncs are left
+     * to finish. These used to run in syncScope and so outlived every panel,
+     * each still holding its view model (Szept 671).
+     */
+    private val panelScope = CoroutineScope(Dispatchers.IO) + CoroutineName("NeoFeedPanel")
     private var frameWatch: Job? = null
-    private val viewModel: ArticleListViewModel by inject(ArticleListViewModel::class.java)
+    // Kept in the panel's own store and cleared with it; see ownedViewModel.
+    private val viewModel: ArticleListViewModel by lazy { composeHost.ownedViewModel() }
     private val articles: SyncRestClient by inject(SyncRestClient::class.java)
     val prefs: FeedPreferences by inject()
     private val sourcesRepo: SourcesRepository by inject()
@@ -293,7 +304,7 @@ class OverlayView(val context: Context) :
         // Frame times for the diagnostics trace, while Debugging is on.
         frameWatch = mainScope.launch { FrameWatch.watch(getWindow(), prefs.debugging.get()) }
 
-        syncScope.launch {
+        panelScope.launch {
             viewModel.articleListState.collect {
                 articlesState.value = it.articles
                 isSyncingState.value = it.isSyncing
@@ -304,38 +315,38 @@ class OverlayView(val context: Context) :
                 appliedFocus.value = it.focusedSource
             }
         }
-        syncScope.launch {
+        panelScope.launch {
             viewModel.bookmarksState.collect { bookmarksState.value = it.bookmarkedArticles }
         }
-        syncScope.launch {
+        panelScope.launch {
             viewModel.recentlyHidden.collect { hiddenSourceState.value = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             viewModel.recentlyDismissed.collect { dismissedState.value = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             viewModel.searchQuery.collect { searchQuery.value = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             viewModel.focusedSource.collect { focusedSource.value = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             viewModel.focusAnchor.collect { focusAnchor.value = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             prefs.appFont.get().collect { overlayFont.value = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             prefs.overlayTransparency.get().collect { overlayAlpha = it }
         }
-        syncScope.launch {
+        panelScope.launch {
             prefs.pureBlack.get().drop(1).collect { mainScope.launch { updateTheme() } }
         }
-        syncScope.launch {
+        panelScope.launch {
             glanceHolder.state.collect { glanceState.value = it }
         }
         glanceHolder.refreshIfStale()
-        syncScope.launch {
+        panelScope.launch {
             prefs.overlayTheme.get().collect {
                 mainScope.launch {
                     applyNewTheme(it)
@@ -344,7 +355,7 @@ class OverlayView(val context: Context) :
         }
         // Dynamic colour now feeds the overlay's scheme too, so a change to it
         // has to rebuild the theme exactly as a theme-mode change does.
-        syncScope.launch {
+        panelScope.launch {
             prefs.dynamicColor.get().drop(1).collect {
                 mainScope.launch { updateTheme() }
             }
@@ -662,6 +673,7 @@ class OverlayView(val context: Context) :
             context.unregisterReceiver(closeSystemDialogsReceiver)
         } catch (_: Exception) {
         }
+        panelScope.cancel()
         composeHost.onDestroy()
         super.onDestroy()
         NeoApp.bridge.setCallback(null)

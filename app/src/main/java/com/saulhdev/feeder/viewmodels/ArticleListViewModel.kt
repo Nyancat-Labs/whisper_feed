@@ -25,6 +25,7 @@ import com.saulhdev.feeder.data.db.models.FeedItem
 import com.saulhdev.feeder.data.entity.SORT_SOURCE
 import com.saulhdev.feeder.data.entity.SORT_TITLE
 import com.saulhdev.feeder.data.entity.SortFilterModel
+import com.saulhdev.feeder.utils.SOURCE_ORDER
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.FEED_WINDOW
 import com.saulhdev.feeder.data.repository.SourcesRepository
@@ -634,8 +635,10 @@ class ArticleListViewModel(
         }
 
         val comparator = when (sfm.sort) {
-            SORT_TITLE  -> compareBy(FeedItem::contentTitle)
-            SORT_SOURCE -> compareBy(FeedItem::displayTitle)
+            // Both ignore case, as an A–Z list is read: a lowercase "gHacks"
+            // or "iPhone…" headline sorted after Z (Szept 672).
+            SORT_TITLE  -> compareBy(String.CASE_INSENSITIVE_ORDER, FeedItem::contentTitle)
+            SORT_SOURCE -> compareBy(SOURCE_ORDER, FeedItem::feedTitle)
             else        -> compareBy(FeedItem::timeMillis)
         }
         val ordered = if (sfm.sortAsc) filtered.sortedWith(comparator)

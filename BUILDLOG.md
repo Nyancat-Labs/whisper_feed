@@ -2121,3 +2121,24 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the owner decided to keep the laptop and ADB set-up for all future testing.
 - Tested: docs only.
 - Undo: revert this commit.
+
+## 2026-12-07 – Sort by Source follows the card's name; titles sort ignoring case (Szept 672)
+- What:
+  - Sort by Source now compares shortSourceName(feedTitle), the name the card shows, ignoring case. It used the raw title plus " [RSS]".
+  - shortSourceName drops a leading "www.", so "www.theregister.com - Articles" shows and sorts as theregister.com.
+  - Sort by Title ignores case too.
+- Why: owner's note on checklist A: The Register sat under W, and a lowercase name such as gHacks would sort after Z.
+- Tested: SourceSortTest (new, 2 tests), CardReadabilityTest, SortDefaultDirectionTest.
+- Not tested: on the phone (next preview; Block C1 of tonight's ADB plan records the old order).
+- Undo: revert the commit.
+
+## 2026-12-07 – Feed view models no longer leak, so a sync stops reloading the feed a dozen times a second (Szept 671)
+- What:
+  - MainActivity and the launcher panel got ArticleListViewModel with a bare Koin inject(). viewModelOf hands an owner-less caller a new instance that is never cleared, and its eager stateIn kept reloading 500 articles on every table change for the life of the process.
+  - Every launch, every language change (which recreates the activity) and every launcher panel left one more behind.
+  - New ownedViewModel() (NeoViewModel.kt) keeps the instance in the owner's ViewModelStore. koinNeoViewModel uses it too, so the activity and the feed screen share one instance.
+  - The panel's collectors move from syncScope (left running) to a panelScope cancelled in onDestroy; its view model is cleared with OverlayComposeHost.
+- Why: the 7 December diagnostics showed 110-117 table changes and 12-13 feed loads a second during a sync, with GC freeing 66-157 MB every few seconds. That's more loads than one 300 ms-debounced collector can make, so several instances were loading at once. It explains the chips lagging during "Updating…", and probably the feed reaching 0 articles mid-sync.
+- Tested: OwnedViewModelTest (new: one instance per owner, cleared with it, and a guard against any bare inject of a ViewModel), ViewModelSharingTest, full suite.
+- Not tested: on the phone. Tonight's ADB Block B measures the old build as the baseline; the next preview's plan compares FeedTrace loads per second against it. The empty feed after a source change mid-sync still needs confirming on the next preview.
+- Undo: revert the commit.
