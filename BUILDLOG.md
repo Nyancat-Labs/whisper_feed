@@ -2095,3 +2095,9 @@ Rerun of scripts/library-check.py: 28 to replace (up from 24 on 30 Nov). Each ca
 
 ## 2026-12-06 – Public repo: last personal details removed, main cleaned (Szept 659)
 A privacy audit run on another machine found what the earlier clean-up missed: a real town, map coordinates and a home-network IP in LogScrub's comment and four tests. They are now made up ("Springfield", 12.34…/-65.43…, 10.255.0.1). Main got only the privacy changes (example.org for the domain, "the owner" in the log, the town/IP/coordinates, the trimmed CLAUDE.md, the /wrap skill); the 1.0.8 work stays on the session branch. The old review board's file no longer carries the owner's handle. Tested: full suite on main (1455, 0 failed) and on the branch (1513, 0 failed); grep for the old values is clean on both. Not done: 4 stale branches still hold the old values; deleting them waits for the owner (Szept 667). Undo: revert 3857bdfa on main.
+
+## 2026-12-07 – ADB test runbook for the laptop session (Szept 673, 674)
+- What: docs/ADB_TESTING.md, a runbook for a Claude session on the owner's laptop that drives the phone over wireless ADB. It covers switching the app's language, reading the screen text, taking screenshots, pulling diagnostics, and the feed-loading checks for 671.
+- Why: the owner finds the manual language and interface checklists too monotonous. Claude runs the repetitive steps; the owner keeps the ones that need a person or a day.
+- Tested: docs only; the PowerShell helpers haven't been run yet (tonight's trial run is the test).
+- Undo: delete docs/ADB_TESTING.md.

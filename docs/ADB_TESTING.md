@@ -1,0 +1,111 @@
+# ADB test runbook (for a Claude session on the owner's laptop)
+
+Purpose: run the repetitive parts of a preview build's checklist over ADB, so
+the owner only does the steps that need a person or a day. Written for a Claude
+Code session running locally on a Windows 11 laptop (PowerShell), with the
+phone on wireless debugging. It does not need this repo checked out.
+
+## Ground rules
+- Touch Whisper only. If a notification or another app appears on screen,
+  ignore it and don't record it. Ask the owner to switch Do Not Disturb on first.
+- This is the owner's real phone and real data. Before any step that deletes,
+  name the source you will act on and wait for the owner's OK.
+- Never uninstall Whisper or clear its data: that wipes the database the
+  upgrade test depends on.
+- Record results as PASS / FAIL with the evidence (the text you read, the
+  file name of a screenshot). Don't mark a step PASS from a screenshot you
+  could not read clearly; read the screen text (step "Read the screen") instead.
+- Report back on the Szept build-test item (comment with the results). Keep
+  personal details out of anything that may end up in the public repo.
+
+## Setup
+Package of preview builds: `com.nyancatlabs.whisper.dev`. Store with `$P`.
+
+```powershell
+$P = "com.nyancatlabs.whisper.dev"
+New-Item -ItemType Directory -Force C:\whisper-test\run | Out-Null
+Set-Location C:\whisper-test\run
+adb devices          # expect one device "device"; if none, pair first:
+# Phone: Developer options > Wireless debugging > Pair device with pairing code
+# adb pair <ip>:<pairing port>   (enter the 6-digit code)
+# adb connect <ip>:<port shown on the Wireless debugging screen>
+adb shell dumpsys package $P | Select-String versionName   # note the build hash
+```
+
+## Toolbox
+```powershell
+# Screenshot (look at it, keep it)
+function Shot($name) { adb exec-out screencap -p > "$name.png" }
+
+# Read the screen: every visible text, one per line
+function Texts {
+  adb shell uiautomator dump /sdcard/ui.xml | Out-Null
+  adb pull /sdcard/ui.xml ui.xml | Out-Null
+  ([xml](Get-Content ui.xml -Raw)).SelectNodes("//node") |
+    ForEach-Object { $_.text; $_.'content-desc' } | Where-Object { $_ }
+}
+
+# Tap the first element whose text or description matches
+function TapText($t) {
+  adb shell uiautomator dump /sdcard/ui.xml | Out-Null
+  adb pull /sdcard/ui.xml ui.xml | Out-Null
+  $n = ([xml](Get-Content ui.xml -Raw)).SelectNodes("//node") |
+    Where-Object { $_.text -eq $t -or $_.'content-desc' -eq $t } | Select-Object -First 1
+  if (-not $n) { "NOT FOUND: $t"; return }
+  $b = [regex]::Matches($n.bounds, '\d+') | ForEach-Object { [int]$_.Value }
+  adb shell input tap ([int](($b[0]+$b[2])/2)) ([int](($b[1]+$b[3])/2))
+}
+
+# App language (Android 13+): pt-BR, it, uk, ru, pl, fr, es, pt-PT, de; "" = system
+function Lang($tag) { adb shell cmd locale set-app-locales $P --locales $tag }
+
+# Text size: 1.0 normal, 1.15 one step up
+function FontScale($s) { adb shell settings put system font_scale $s }
+
+# Open the app / go home / the launcher page (swipe right from home)
+function OpenApp { adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 | Out-Null }
+function Home { adb shell input keyevent KEYCODE_HOME }
+function LauncherPage { Home; Start-Sleep 1; adb shell input swipe 100 1200 900 1200 300 }
+
+# Logs the feed writes while it loads (keep running during sync tests)
+# adb logcat -c; adb logcat -s FeedTrace ReadGate > feedtrace.txt   (Ctrl+C to stop)
+```
+
+Diagnostics report: in the app, Settings > Help > Report a problem > Export
+diagnostics. Then pull the newest one:
+```powershell
+function PullDiag {
+  $f = (adb shell "ls -t /sdcard/Download/whisper-diagnostics-*.txt" | Select-Object -First 1).Trim()
+  adb pull $f . ; Split-Path $f -Leaf
+}
+# Useful lines: Select-String "^Articles:|^Unread \(sources on\)|^Bookmarked|unsaved" <file>
+```
+
+After every language change, force a fresh start so every screen picks it up:
+`adb shell am force-stop $P; OpenApp`.
+
+## How to check a language
+For each language: `Lang <tag>`, restart the app, then visit the screens the
+checklist names. On each screen run `Texts` and `Shot <lang>-<screen>`.
+- FAIL if any expected word is missing, any English is left on a translated
+  screen (product names like Whisper, RSS and source names are fine), or any
+  label ends in "…".
+- The checklist's "You should see" words are the expected texts; compare the
+  `Texts` output to them exactly.
+- Finish with `Lang ""` (back to the phone's language) and `FontScale 1.0`.
+
+## The feed-loading checks (Szept 671)
+Run `adb logcat -s FeedTrace ReadGate` to a file while you:
+1. Pull to refresh; while "Updating…" shows, tap each category chip in turn
+   and `Shot chip-<name>` about one second after each tap. FAIL if a card's
+   category label (the capitals before the source name) doesn't match the chip.
+2. Still syncing: Sources > delete one small source (owner names it), add it
+   back from the library, return to the feed. `Shot` every second for 10 s.
+   FAIL on an empty feed or "Nothing came back".
+Attach the FeedTrace lines from that minute to the report: they show how many
+times a second the feed reloaded.
+
+## What stays with the owner
+Steps that need a day, the real network, or a person's judgement: the
+24-hour purge, notifications arriving, smoothness of scrolling, a day of
+ordinary use. Leave those unticked and list them in the report.
