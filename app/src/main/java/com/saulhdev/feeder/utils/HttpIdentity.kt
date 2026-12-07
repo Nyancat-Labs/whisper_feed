@@ -127,7 +127,8 @@ object HttpIdentity {
      * that would have requested it alongside the article.
      */
     fun OkHttpClient.Builder.asImageFetcher(): OkHttpClient.Builder =
-        addInterceptor(interceptor(ARTICLE_AGENT, IMAGE_ACCEPT))
+        addInterceptor(LeftoverRedirect.interceptor)
+            .addInterceptor(interceptor(ARTICLE_AGENT, IMAGE_ACCEPT))
             .addInterceptor(repairDoubleEncoding)
 
     /**

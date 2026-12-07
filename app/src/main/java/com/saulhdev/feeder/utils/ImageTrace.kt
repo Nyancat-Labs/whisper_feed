@@ -166,7 +166,11 @@ class ImageTrace private constructor() : EventListener {
         internal fun reasonOf(t: Throwable?): String {
             if (t == null) return "unknown"
             val status = HTTP_STATUS.find(t.message.orEmpty())
-            if (status != null) return "http ${status.groupValues[1]}"
+            if (status != null) {
+                // A redirect left unfollowed says why (LeftoverRedirect).
+                val why = LeftoverRedirect.LABELS.firstOrNull { it in t.message.orEmpty() }
+                return if (why != null) "http ${status.groupValues[1]} ($why)" else "http ${status.groupValues[1]}"
+            }
             val kind = t.javaClass.simpleName.ifBlank { "unknown" }
             val detail = safeMessage(t.message)
             return if (detail.isEmpty()) kind else "$kind: $detail"

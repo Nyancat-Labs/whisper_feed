@@ -2170,3 +2170,13 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: SourceRemovalTest, two new cases (bulk re-add keeps the row, category and saved article; single add over http does too). The bulk case fails on the old code. BulkInsertTest updated to the new loop. Full suite.
 - Not tested: on the phone. Saved articles already lost on the owner's phone are not recoverable by this fix.
 - Undo: revert the commit.
+
+## 2026-12-07 – Pictures that fail with a redirect: the reason is named, and fixable ones load (Szept 563)
+- What:
+  - The ADB run counted 12 of 289 pictures failing, every one "http 301". The image client does follow redirects, and OkHttp is lenient (spaces, backslashes, non-ASCII and scheme-less addresses all resolve; checked). A 301 gets through only when its Location is missing or not a readable web address.
+  - New LeftoverRedirect interceptor on the image client. When a redirect comes back unfollowed it names why in the report, without the address: "http 301 (no Location)", "(Location not web)", "(Location bad port)", "(Location bad host)", or "(not followed)" if OkHttp could have followed it.
+  - Where a browser would forgive the address (a port that isn't a number, spaces in the host), it tries once at the repaired address. That request still goes through the https upgrade and the private-network guard.
+- Why: the report could not tell which case it was, so any fix would have been a guess.
+- Tested: LeftoverRedirectTest (new, 5 tests: each reason, repair, one retry, the report label), ImageFailureReasonTest, full suite. Coil 2.7's error message checked in its bytecode ("HTTP <code>: <message>").
+- Not tested: on the phone. The next preview's Images section will show which reason the 301s have, and whether the count drops.
+- Undo: revert the commit (remove the interceptor line in asImageFetcher).
