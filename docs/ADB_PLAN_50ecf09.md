@@ -81,6 +81,16 @@ diagnostics and copy the "== Images ==" section. Expect: failures that were
 "http 301" now say why, for example "http 301 (no Location)". Record each
 reason and count, and the total failure rate (Monday: 12 of 289, 4.2%).
 
+A7. Dismissed (#569). On a feed card, menu → Not interested. Then Settings →
+Your feed → "Dismissed" (between Blocked words and the weather). Expect: the
+card listed there; Bring back returns it to the feed. Check the row's summary
+in Italian and Russian too (`Texts`): translated, not cut off.
+
+A8. Feed library (#565). Pick two of the feeds replaced on 6 December (listed
+in docs/FEED_LIBRARY.md), add them from the library, pull to refresh. Expect:
+articles from both within the sync, no "stopped working" mark. Then ask the
+owner before deleting the two again.
+
 ## Block B – measurements, compared with Monday
 Same method as ADB_PLAN_5b5df7a.md B1–B5. Put Monday's numbers beside
 tonight's in one table:
