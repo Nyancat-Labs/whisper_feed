@@ -13,7 +13,8 @@ Compare Block B's numbers with the previous plan's report where one exists.
 
 ## Ground rules
 - Touch Whisper only. If a notification or another app appears on screen,
-  ignore it and don't record it. Ask the owner to switch Do Not Disturb on first.
+  ignore it and don't record it. Switch Do Not Disturb and Stay awake on with
+  `PhoneQuiet` (Toolbox) at the start, and back with `PhoneNormal` at the end.
 - This is the owner's real phone and real data. Before any step that deletes,
   name the source you will act on and wait for the owner's OK.
 - Never uninstall Whisper or clear its data: that wipes the database the
@@ -72,6 +73,22 @@ function FontScale($s) { adb shell settings put system font_scale $s }
 function OpenApp { adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 | Out-Null }
 function Home { adb shell input keyevent KEYCODE_HOME }
 function LauncherPage { Home; Start-Sleep 1; adb shell input swipe 100 1200 900 1200 300 }
+
+# Do Not Disturb and Stay awake for the run, and back afterwards.
+# PhoneQuiet notes the phone's own values first; PhoneNormal puts them back.
+function PhoneQuiet {
+  $script:ZenBefore  = (adb shell settings get global zen_mode).Trim()
+  $script:StayBefore = (adb shell settings get global stay_on_while_plugged_in).Trim()
+  adb shell cmd notification set_dnd priority      # DND on, priority only
+  adb shell svc power stayon true                  # screen stays on while charging
+  "zen_mode now: " + (adb shell settings get global zen_mode)   # expect 1
+}
+function PhoneNormal {
+  if ($script:ZenBefore -eq "0") { adb shell cmd notification set_dnd off }
+  adb shell settings put global stay_on_while_plugged_in $script:StayBefore
+  "zen_mode: " + (adb shell settings get global zen_mode) + ", stay_on: " + (adb shell settings get global stay_on_while_plugged_in)
+}
+# If set_dnd is refused on this Android version, ask the owner to switch DND on by hand.
 
 # Logs the feed writes while it loads (keep running during sync tests)
 # adb logcat -c; adb logcat -s FeedTrace ReadGate > feedtrace.txt   (Ctrl+C to stop)

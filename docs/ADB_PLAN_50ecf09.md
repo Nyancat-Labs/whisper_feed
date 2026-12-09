@@ -15,7 +15,8 @@ anything is installed: its 24-hour clean-up test needs the build it started on.
 - `adb devices` shows the phone. Note font scale, night mode, app locale and
   rotation so Block E can put them back (as on Monday).
 - Crash watch in its own window, as on Monday (errors.txt).
-- Phone: Do Not Disturb on, Stay awake on.
+- `PhoneQuiet` (runbook Toolbox): Do Not Disturb and Stay awake on, the
+  phone's own values noted for the end. The phone must be on its charger.
 
 ## Block 0 – finish preview 5b5df7a (Szept #625, T23–T25)
 Check first: versionName ends in **5b5df7a**. If it already ends in 50ecf09,
@@ -131,4 +132,5 @@ mistranslation, fixed in this build).
   errors seen, anything skipped and why.
 - Post it on the Szept build-test item for 50ecf09 (#689) if the connector works,
   else the owner sends results.md to the cloud session.
-- Remind the owner: Do Not Disturb and Stay awake back off; Wireless debugging off.
+- `PhoneNormal` (Do Not Disturb and Stay awake back as they were), then
+  remind the owner to switch Wireless debugging off.
