@@ -2195,3 +2195,14 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: SharedSourceListsTest (new: no inline query collection anywhere, the three screens use the shared lists), ActiveFiltersTest, SourceRemovalTest, full suite.
 - Not tested: on the phone. Not in preview 50ecf09; the next preview's Block B2 will show whether the reloads after Back drop. Some reloads are expected, since reading an article marks it read, which changes the table.
 - Undo: revert the commit.
+
+## 2026-12-09 – Restore from a backup on the welcome screens survives a rotation (Szept 692)
+- What: on the welcome screens, the starter step ("A few feeds to start with") was held in a plain `remember`. A rotation while the system folder picker was open recreated the activity, so Whisper came back on the first welcome page. The picker's answer then had no launcher to go to, and nothing was restored, with no error. The step is now `rememberSaveable`, and so are the ticked starter feeds (as a list of addresses), so the answer reaches the restore step.
+- Why: seen once on the home-server test phone on 9 December (fresh install, landscape to portrait during the picker); the same restore from Settings worked.
+- Tested: OnboardingRotationTest (new, 2), StarterSourcesTest, full suite.
+- Not tested: on a phone. It needs a fresh install (data wiped), so it can't be part of the regular ADB run on the test phone. Left as a one-off for when a wipe happens anyway.
+- Not covered: rotating while a restore is already running. The restore runs in the screen's coroutine scope and could stop part-way. Rare; logged, not fixed.
+- Undo: revert the commit.
+
+## 2026-12-09 – ADB runbook: two test rigs
+- What: docs/ADB_TESTING.md has a "Test rigs" section: the home-server test phone (main, full automation, bash helpers with the same names) and the laptop with the owner's phone (fallback). Plans from now on name helpers and a run folder, not PowerShell paths. Block B baselines are kept per phone.

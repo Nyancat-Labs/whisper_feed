@@ -48,6 +48,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,7 +105,11 @@ fun OnboardingPage(
     // needs to scroll, and a scrolling list inside a horizontal pager fights
     // the pager for every drag — which on the reader's first minute with the
     // app would read as the app being broken rather than as a gesture clash.
-    var picking by remember { mutableStateOf(false) }
+    // Saveable, so a rotation while the system folder picker is open (it
+    // recreates the activity) comes back to this step rather than the first
+    // pane. On the first pane the picker's answer had no launcher to go to,
+    // and a restore from a backup quietly did nothing (Szept 692).
+    var picking by rememberSaveable { mutableStateOf(false) }
     if (picking) {
         StarterSourcesStep(
             sourcesRepo = sourcesRepo,
@@ -290,7 +297,8 @@ private fun StarterSourcesStep(
     // only job was the side effect. A remember that returns Unit is not
     // guaranteed to run — Compose is free to skip it — so the ticks could
     // simply not appear.
-    val selected = remember {
+    // Kept across a rotation too, as the addresses ticked.
+    val selected = rememberSaveable(saver = tickedSaver) {
         mutableStateMapOf<String, Boolean>().apply {
             StarterSources.defaultSelection().forEach { put(it, true) }
         }
@@ -444,3 +452,9 @@ private fun StarterSourcesStep(
         }
     }
 }
+
+/** The starter step's ticks, saved as the list of ticked addresses. */
+private val tickedSaver = Saver<SnapshotStateMap<String, Boolean>, ArrayList<String>>(
+    save = { map -> ArrayList(map.filterValues { it }.keys) },
+    restore = { urls -> mutableStateMapOf<String, Boolean>().apply { urls.forEach { put(it, true) } } },
+)

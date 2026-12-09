@@ -11,6 +11,24 @@ This runbook is permanent; each preview gets its own plan,
 Start each run with `git pull`, then read this file and the newest plan.
 Compare Block B's numbers with the previous plan's report where one exists.
 
+## Test rigs
+- **Test phone (main rig, from 9 December 2026):** a dedicated older phone on
+  Android 15 (API 35, no Google Play services), on a Linux machine over USB,
+  always connected, on charge, screen on, portrait. Full automation allowed:
+  no need to ask before deletes on this phone, but never uninstall or clear
+  data (the restored backup and the upgrade path are part of the test). Uses
+  a bash version of the helpers below with the same names (plus `StartRun
+  <hash>`, `Restart`, `FeedLog`/`FeedLogStop`).
+- **Laptop + the owner's own phone (fallback):** Windows 11, PowerShell, the
+  helpers below as written. The owner's real data: the ground rules below
+  apply in full.
+
+Plans (`ADB_PLAN_<hash>.md`) from 50ecf09 on are written for either rig: they
+name helpers and a run folder (`run/<date>-<hash>`, outside the repo), not
+PowerShell or Windows paths. Each rig maps those to its own.
+Measurements (Block B) are compared within one phone only: each rig keeps
+its own baseline.
+
 ## Ground rules
 - Touch Whisper only. If a notification or another app appears on screen,
   ignore it and don't record it. Switch Do Not Disturb and Stay awake on with
