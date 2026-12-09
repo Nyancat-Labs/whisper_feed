@@ -2242,3 +2242,7 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 2026-12-09 – Test rig helpers in the repo
 - What: docs/adb/toolbox.sh and docs/adb/ui.py, the bash helpers the home test rig uses (same names as the runbook's PowerShell ones), sent by the owner. Added Landscape, Portrait, PhoneQuiet and PhoneNormal so plans can name them on either rig. The "useful lines" hint now matches the report ("Articles stored:").
 - Checked: no names, hostnames, serials or addresses; the phone serial stays in a local device.env.
+
+## 2026-12-09 – Preview 112631d
+- What: preview with 697, 698, 623, 692 and 699 part 2 (all since 50ecf09). Plan docs/ADB_PLAN_112631d.md, written for either rig.
+- Tested: full suite in scripts/preview.sh, release key fingerprint checked.

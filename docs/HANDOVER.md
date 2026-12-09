@@ -18,15 +18,22 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (9 December): 50ecf09**, replacing 5b5df7a. In it since
+- **Current preview (9 December, evening): 112631d**, replacing 50ecf09. In
+  it since 50ecf09: Back in landscape closes the article (697); muted sources
+  narrow the feed query (698); chips and source list shared, ready after Back
+  (623); restore on the welcome screens survives a rotation (692, needs a
+  fresh install to check); Diagnostics keeps its counts during a sync (699
+  part 2). Device tests: docs/ADB_PLAN_112631d.md on either rig (test phone
+  after its 50ecf09 run, Szept 693), and the owner's build-test item for
+  112631d. Open: 699 part 1 (Save twice), warm start 76 → 100 ms (188).
+  Test rig helpers are in docs/adb/.
+- **Previous preview: 50ecf09** (9 December), checked by the laptop ADB run
+  the same evening (all its fixes passed; results on Szept 689). In it since
   5b5df7a: feed view models no longer leak (671); Sort by Source by the shown
   name, ignoring case (672); bulk delete without the CursorWindow crash (678);
   re-adding a deleted source keeps its saved articles (679); picture
   redirects named and repaired (563); Italian Statistics footnote; plus the
   three items listed under "On the session branch since 5b5df7a" below.
-  Device tests: the laptop's ADB run from docs/ADB_PLAN_50ecf09.md (Block 0
-  first finishes Szept 625's T23–T25 on 5b5df7a), and the owner's build-test item
-  for 50ecf09. Next: Szept 623 (feed rebuilt on return from an article).
 - **Previous preview (end of 4 December): 5b5df7a**, the 1.0.8 candidate. The
   owner tests it over the coming days from two Szept checklists: A (Szept 622, 16
   steps, install, database, feed loading, launcher language, six languages)
