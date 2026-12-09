@@ -181,6 +181,32 @@ Run `adb logcat -s FeedTrace ReadGate` to a file while you:
 Attach the FeedTrace lines from that minute to the report: they show how many
 times a second the feed reloaded.
 
+## Overnight sync check (test phone, screen locked)
+Does Android let Whisper's background sync run overnight, or postpone it
+(Doze, app standby)? Answered from system logs over ADB, which work on a
+locked phone: no unlocking, no owner in the morning.
+- Evening: `PhoneNormal` (screen may sleep), note the time, then start a log:
+  `adb logcat -v time -s WM-WorkerWrapper WM-SystemJobService FeedTrace > night.txt &`
+  (the system ring buffer may roll over by morning; the file does not).
+  FeedTrace lines appear only with Debugging on (Settings); WorkManager's
+  own lines may be stripped from release-style builds, so the jobscheduler
+  output below is the main evidence.
+- Morning:
+  - `adb shell dumpsys jobscheduler com.nyancatlabs.whisper.dev`: the job's
+    last runs and, if it waited, why (idle, battery, network).
+  - `adb shell am get-standby-bucket com.nyancatlabs.whisper.dev`: 10 active,
+    20 working set, 30 frequent, 40 rare, 45 restricted. Rare or restricted
+    explains long gaps.
+  - `adb shell dumpsys deviceidle | grep -i state`: confirms the phone was in Doze.
+  - Stop the log and list the sync starts in night.txt with their times.
+- Expect: syncs at the interval set in Settings (default every hour; note
+  what the phone has), bunched into Doze's maintenance windows, so gaps of
+  a few hours in deep sleep are normal. None at all overnight means the sync
+  is being postponed.
+  Report the times, the bucket and the gaps.
+- The in-app Diagnostics export needs the screen unlocked; it's an extra,
+  not the evidence.
+
 ## What stays with the owner
 Steps that need a day, the real network, or a person's judgement: the
 24-hour purge, notifications arriving, smoothness of scrolling, a day of

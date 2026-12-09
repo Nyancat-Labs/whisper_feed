@@ -2256,3 +2256,6 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-09 – Test phone may be wiped
 - What: the owner allowed wiping Whisper's data on the dedicated test phone (never on the owner's own phone). Runbook updated (Test rigs, ground rules); ADB_PLAN_112631d gets Block F, fresh install: restore on the welcome screens with a rotation during the folder picker (Szept 692), with a control, and the starter feeds across a rotation. Wipes only at the end of a run, with ANDROID_SERIAL pinned, then the backup restored.
+
+## 2026-12-09 – Runbook: overnight sync check on a locked phone
+- What: a section in docs/ADB_TESTING.md for checking background sync overnight on the test phone from system logs over ADB (jobscheduler, standby bucket, Doze state, a night log). No unlocking: the test phone's PIN can't easily be removed, and the evidence doesn't need the screen.
