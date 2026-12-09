@@ -569,6 +569,8 @@ class ArticleRepository(db: NeoFeedDb) {
     /** Every article in the database, read or not, enabled source or not. */
     suspend fun countAll(): Int = withContext(cc) { articlesDao.countAll() }
 
+    suspend fun countBookmarked(): Int = withContext(cc) { articlesDao.countBookmarked() }
+
     /** See FeedArticleDao.storageCounts. */
     suspend fun storageCounts(dayAgo: Long, threeDaysAgo: Long, cutoff: Long, ahead: Long) = withContext(cc) {
         articlesDao.storageCounts(dayAgo, threeDaysAgo, cutoff, ahead)

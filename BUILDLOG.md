@@ -2230,3 +2230,15 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-09 – ADB runbook: rotation helpers
 - What: Landscape and Portrait helpers in docs/ADB_TESTING.md (lock the rotation, then free it again), so rotation checks need no hands.
+
+## 2026-12-09 – Diagnostics keeps its counts during a sync (Szept 699, part 2)
+- What: the article counts and Storage sections read every row of the Article table. During a sync they ran past the 4 s section limit, and the report came back without them. Those two sections now have 15 s (still bounded; every other section keeps 4 s), and "Bookmarked" counts with a COUNT query instead of loading every saved article.
+- Why: 9 December ADB run, side finding 8 (both sections "timed out" during a sync).
+- Tested: DiagnosticsBusyTest (new, 2), ImageAddressTest, full suite (1561 tests, 0 failed).
+- Not tested: on the phone; in the next preview's plan. Not proven why the reads were that slow (SQLite readers don't wait for the sync's writes in WAL mode); the likelier cause is the phone being busy. The next run shows whether 15 s is enough.
+- Not done: part 1 of Szept 699 (Save needed twice), to be checked on the next build first.
+- Undo: revert the commit.
+
+## 2026-12-09 – Test rig helpers in the repo
+- What: docs/adb/toolbox.sh and docs/adb/ui.py, the bash helpers the home test rig uses (same names as the runbook's PowerShell ones), sent by the owner. Added Landscape, Portrait, PhoneQuiet and PhoneNormal so plans can name them on either rig. The "useful lines" hint now matches the report ("Articles stored:").
+- Checked: no names, hostnames, serials or addresses; the phone serial stays in a local device.env.

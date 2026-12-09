@@ -422,6 +422,10 @@ interface FeedArticleDao {
     @Query("SELECT COUNT(*) FROM Article")
     suspend fun countAll(): Int
 
+    /** Saved articles, counted rather than loaded: Diagnostics needs only the number. */
+    @Query("SELECT COUNT(*) FROM Article WHERE bookmarked = 1")
+    suspend fun countBookmarked(): Int
+
     /**
      * What is stored, by age, for the diagnostics report: whether the clean-up
      * keeps up with what comes in. Ages are by publication date, which is

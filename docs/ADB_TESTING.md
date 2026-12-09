@@ -18,7 +18,10 @@ Compare Block B's numbers with the previous plan's report where one exists.
   no need to ask before deletes on this phone, but never uninstall or clear
   data (the restored backup and the upgrade path are part of the test). Uses
   a bash version of the helpers below with the same names (plus `StartRun
-  <hash>`, `Restart`, `FeedLog`/`FeedLogStop`). It builds each preview
+  <hash>`, `Restart`, `FeedLog`/`FeedLogStop`): `docs/adb/toolbox.sh` and
+  `docs/adb/ui.py`, copied next to the rig's test clone (toolbox.sh expects
+  ui.py beside it; the phone's serial goes in a local `device.env`, never
+  committed). It builds each preview
   itself with `scripts/test-rig-build.sh` (pull, build, check the signature,
   `adb install -r`), signed with the repository's public test key
   (app/debug.keystore). The release key never goes on this machine: the
@@ -146,7 +149,7 @@ function PullDiag {
   $f = (adb shell "ls -t /sdcard/Download/whisper-diagnostics-*.txt" | Select-Object -First 1).Trim()
   adb pull $f . ; Split-Path $f -Leaf
 }
-# Useful lines: Select-String "^Articles:|^Unread \(sources on\)|^Bookmarked|unsaved" <file>
+# Useful lines: Select-String "^Articles stored:|^Unread \(sources on\)|^Bookmarked|unsaved" <file>
 ```
 
 After every language change, force a fresh start so every screen picks it up:

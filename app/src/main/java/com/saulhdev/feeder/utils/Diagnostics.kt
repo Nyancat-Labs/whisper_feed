@@ -269,18 +269,18 @@ object Diagnostics : KoinComponent {
             }
         } }.onFailure { appendLine("Source counts unavailable: $it") }
 
-        runCatching { withTimeout(SECTION_TIMEOUT_MS) {
+        runCatching { withTimeout(WHOLE_TABLE_TIMEOUT_MS) {
             val repo = get<ArticleRepository>()
             appendLine("Articles stored:   ${repo.countAll()}")
             // Switched-off sources are left out here; the storage line counts them.
             appendLine("Unread (sources on): ${repo.countUnread().first()}")
-            appendLine("Bookmarked:        ${repo.getBookmarkedFeedItems().first().size}")
+            appendLine("Bookmarked:        ${repo.countBookmarked()}")
         } }.onFailure { appendLine("Article counts unavailable: $it") }
         appendLine()
 
         // Whether the clean-up keeps up with what comes in. See StorageReport.
         appendLine("== Storage ==")
-        runCatching { withTimeout(SECTION_TIMEOUT_MS) {
+        runCatching { withTimeout(WHOLE_TABLE_TIMEOUT_MS) {
             val repo = get<ArticleRepository>()
             val prefs = get<FeedPreferences>()
             val now = System.currentTimeMillis()
@@ -518,7 +518,15 @@ object Diagnostics : KoinComponent {
      */
     private const val SECTION_TIMEOUT_MS = 4_000L
 
-    /** How long the storage section may spend counting files, well inside SECTION_TIMEOUT_MS. */
+    /**
+     * The two sections that read every row of the Article table (the article
+     * counts and Storage). During a sync they ran past 4 s on a phone with a
+     * few thousand articles (ADB run, 9 December 2026) and the report came
+     * back without them, which is when they are most wanted. Still bounded.
+     */
+    private const val WHOLE_TABLE_TIMEOUT_MS = 15_000L
+
+    /** How long the storage section may spend counting files, well inside its section's limit. */
     private const val DISK_COUNT_MS = 2_000L
 
 
