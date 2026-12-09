@@ -71,6 +71,7 @@ import com.saulhdev.feeder.ui.overlay.leadSpansRow
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberBottomSheetScaffoldState
@@ -441,6 +442,11 @@ fun ArticleListPage(
     CompositionLocalProvider(LocalFocusSource provides viewModel::focusSource) {
     Box(modifier = Modifier.fillMaxSize()) {
     NavigableListDetailPaneScaffold(
+        // Back closes what is open beside the list. The default steps back
+        // only when the layout changes, and in landscape the list and the
+        // detail pane are both shown before and after, so Back was declined
+        // and left Whisper (ADB run 9 December 2026, D4).
+        defaultBackBehavior = BackNavigationBehavior.PopUntilContentChange,
         modifier = if (covered) Modifier.clearAndSetSemantics { } else Modifier,
         navigator = paneNavigator,
         listPane = {
@@ -988,7 +994,7 @@ fun ArticleListPage(
                 AnimatedPane {
                     ArticlePage(id) {
                         scope.launch {
-                            paneNavigator.navigateBack()
+                            paneNavigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
                         }
                     }
                 }

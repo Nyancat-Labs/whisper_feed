@@ -114,6 +114,11 @@ function FindApk($hash) {
 }
 # Install over the old build, keeping the data:  adb install -r (FindApk <hash>)
 
+# Landscape and back. `settings put system user_rotation` is ignored on
+# newer Android (found 9 December 2026); `wm user-rotation` works.
+function Landscape { adb shell wm user-rotation lock 1 }
+function Portrait  { adb shell wm user-rotation lock 0; adb shell wm user-rotation free }
+
 # Do Not Disturb and Stay awake for the run, and back afterwards.
 # PhoneQuiet notes the phone's own values first; PhoneNormal puts them back.
 function PhoneQuiet {

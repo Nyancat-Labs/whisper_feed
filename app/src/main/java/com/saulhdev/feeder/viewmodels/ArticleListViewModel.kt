@@ -21,6 +21,7 @@ package com.saulhdev.feeder.viewmodels
 import androidx.lifecycle.viewModelScope
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.ui.overlay.oneCategory
+import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
 import com.saulhdev.feeder.data.entity.SORT_SOURCE
 import com.saulhdev.feeder.data.entity.SORT_TITLE
@@ -181,7 +182,13 @@ class ArticleListViewModel(
             prefs.categoryFilter.get().map { oneCategory(it) },
             _searchQuery.map { it.isNotBlank() },
             _focusedSource,
-        ) { categories, searching, focused ->
+            // The filter sheet's muted sources and categories. Applied in the
+            // query, not only in processArticles: after the window they
+            // thinned the newest 500 rows of everything, so with most sources
+            // muted the rest showed only their last few hours (ADB run
+            // 9 December 2026: 13 sources left, three hours of articles).
+            sortFilterState.map { it.sourcesFilter to it.tagsFilter }.distinctUntilChanged(),
+        ) { categories, searching, focused, (muted, mutedTags) ->
             // The searching flag travels with the categories rather than being
             // read again inside flatMapLatest. distinctUntilChanged below
             // compares whatever comes through here, and with only the
@@ -193,17 +200,17 @@ class ArticleListViewModel(
             // leaves out the sources kept out of it. See Feed.showInAll.
             val all = categories.isEmpty() && !searching && focused == null
             val chips = (if (searching || focused != null) emptySet() else categories)
-            Triple(chips, searching, all)
+            FeedScope(chips, searching, all, focused, muted, mutedTags)
         }
             .distinctUntilChanged()
-            .flatMapLatest { (categories, searching, all) ->
+            .flatMapLatest { scope ->
                 // A search covers everything that has been downloaded, which is
                 // what the feature promises; capping it to the window would
                 // make that quietly untrue for older articles.
-                val limit = if (searching) Int.MAX_VALUE else FEED_WINDOW
+                val limit = if (scope.searching) Int.MAX_VALUE else FEED_WINDOW
                 val source =
-                    if (categories.any()) articleRepo.getFeedItemsByTags(categories, limit)
-                    else articleRepo.getEnabledFeedItems(limit, everything = !all)
+                    if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit) { feed -> scope.admits(feed) }
+                    else articleRepo.getEnabledFeedItems(limit, everything = !scope.all)
                 // The debounce that used to live here has moved into the
                 // repository, onto the invalidation signal itself — see
                 // ArticleRepository.whenChanged. Debouncing here dropped lists
@@ -838,3 +845,33 @@ internal fun spreadSources(articles: List<FeedItem>): List<FeedItem> {
 
 /** Dismissals from one source in a week that add up to one "Less like this". */
 internal const val DISMISSALS_PER_LESS = 3
+
+/**
+ * Which sources the feed's query covers: the chip, a focused source, and the
+ * filter sheet's muted sources and categories, decided per source before the
+ * 500-row window rather than per article after it.
+ */
+internal data class FeedScope(
+    val chips: Set<String>,
+    val searching: Boolean,
+    val all: Boolean,
+    val focused: String?,
+    val muted: Set<String>,
+    val mutedTags: Set<String>,
+) {
+    /** Anything that picks sources; otherwise one plain query over them all. */
+    val narrowsSources: Boolean
+        get() = chips.isNotEmpty() || focused != null || muted.isNotEmpty() || mutedTags.isNotEmpty()
+
+    fun admits(feed: Feed): Boolean {
+        val id = feed.id.toString()
+        return when {
+            focused != null && id != focused -> false
+            id in muted -> false
+            feed.tags.any { it in mutedTags } -> false
+            chips.isNotEmpty() && feed.tags.none { it in chips } -> false
+            all && !feed.showInAll -> false
+            else -> true
+        }
+    }
+}

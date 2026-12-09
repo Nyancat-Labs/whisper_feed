@@ -2213,3 +2213,20 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested here: the script's signature check against a test-signed APK built in this container (SHA-256 3d8387cd…, matches). Not tested: on the rig itself (JDK and SDK not installed there yet), and the one-off switch of the test phone to test-signed builds (after Saturday's run).
 - Also: Szept numbers in the docs written as "Szept 692" rather than "#692", which GitHub reads as its own issue numbers.
 - Undo: delete the script; the phone goes back to release-signed builds with one more wipe and restore.
+
+## 2026-12-09 – Back in landscape closes the article, not the app (Szept 697)
+- What: on a wide screen in landscape the feed and the sources list show list and detail side by side. The scaffold's default Back rule (pop until the layout changes) declined Back there, because closing the article doesn't change the two-pane layout, so the system took Back and left the app. Both screens now use `BackNavigationBehavior.PopUntilContentChange`, for the system Back and for the app's own back arrow.
+- Why: found by the 9 December ADB run (D4) on preview 50ecf09.
+- Tested: LandscapeBackTest (new, 2: at 900 dp landscape the old rule declines Back and the new one closes the article), full suite.
+- Not tested: on the phone; in the next preview's plan.
+- Undo: revert the commit.
+
+## 2026-12-09 – Muted sources narrow the query, not the 500-row window (Szept 698)
+- What: muting sources or categories was applied after the newest 500 articles were loaded, so a few busy muted sources could fill the window and leave the feed nearly empty. Whenever chips, a focused source or mutes narrow the sources, the view model now works out the allowed source ids first (FeedScope.admits) and loads the newest 500 from those only (ArticleRepository.getFeedItemsFromSources).
+- Why: the 9 December ADB run saw the feed thin out with several sources muted.
+- Tested: MutedSourcesWindowTest (new, 4), ShowInAllTest (source check updated), full suite (1559 tests, 0 failed).
+- Not tested: on the phone; in the next preview's plan.
+- Undo: revert the commit.
+
+## 2026-12-09 – ADB runbook: rotation helpers
+- What: Landscape and Portrait helpers in docs/ADB_TESTING.md (lock the rotation, then free it again), so rotation checks need no hands.

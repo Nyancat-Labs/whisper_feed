@@ -198,12 +198,20 @@ class ArticleRepository(db: NeoFeedDb) {
      * without that every one of those writes would restart the query for an
      * identical set of ids.
      */
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun getFeedItemsByTags(tags: Set<String>, limit: Int = FEED_WINDOW): Flow<List<FeedItem>> =
+        getFeedItemsFromSources(limit) { feed -> feed.tags.any { it in tags } }
+
+    /**
+     * The newest articles from the enabled sources [admits] lets through.
+     *
+     * The sources are picked first and the window applied to their articles,
+     * so a narrow choice still reaches back as far as the window allows,
+     * rather than getting its share of the newest 500 of everything.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    fun getFeedItemsFromSources(limit: Int = FEED_WINDOW, admits: (Feed) -> Boolean): Flow<List<FeedItem>> =
         feedsDao.getEnabledFeeds()
-            .map { feeds ->
-                feeds.filter { feed -> feed.tags.any { it in tags } }.map(Feed::id)
-            }
+            .map { feeds -> feeds.filter(admits).map(Feed::id) }
             .distinctUntilChanged()
             .flatMapLatest { ids ->
                 if (ids.isEmpty()) flowOf(emptyList())

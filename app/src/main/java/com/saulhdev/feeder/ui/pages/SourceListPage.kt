@@ -74,6 +74,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
@@ -390,6 +391,11 @@ fun SourceListPage(
     }
 
     NavigableListDetailPaneScaffold(
+        // Back closes what is open beside the list. The default steps back
+        // only when the layout changes, and in landscape the list and the
+        // detail pane are both shown before and after, so Back was declined
+        // and left Whisper (ADB run 9 December 2026, D4).
+        defaultBackBehavior = BackNavigationBehavior.PopUntilContentChange,
         navigator = paneNavigator,
         listPane = {
             AnimatedPane {
@@ -826,7 +832,7 @@ fun SourceListPage(
                 AnimatedPane {
                     SourceEditPage(id) {
                         scope.launch {
-                            paneNavigator.navigateBack()
+                            paneNavigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
                         }
                     }
                 }

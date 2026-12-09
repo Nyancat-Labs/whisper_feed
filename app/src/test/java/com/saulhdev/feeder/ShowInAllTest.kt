@@ -106,7 +106,7 @@ class ShowInAllTest {
     fun `only All itself leaves the source out`() {
         val vm = File("src/main/java/com/saulhdev/feeder/viewmodels/ArticleListViewModel.kt").readText()
         assertTrue(vm.contains("val all = categories.isEmpty() && !searching && focused == null"))
-        assertTrue(vm.contains("articleRepo.getEnabledFeedItems(limit, everything = !all)"))
+        assertTrue(vm.contains("articleRepo.getEnabledFeedItems(limit, everything = !scope.all)"))
     }
 
     /** Said in the sources list too, or the reason is forgotten. */
