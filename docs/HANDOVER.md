@@ -18,7 +18,16 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (end of 4 December): 5b5df7a**, the 1.0.8 candidate. The
+- **Current preview (9 December): 50ecf09**, replacing 5b5df7a. In it since
+  5b5df7a: feed view models no longer leak (671); Sort by Source by the shown
+  name, ignoring case (672); bulk delete without the CursorWindow crash (678);
+  re-adding a deleted source keeps its saved articles (679); picture
+  redirects named and repaired (563); Italian Statistics footnote; plus the
+  three items listed under "On the session branch since 5b5df7a" below.
+  Device tests: the laptop's ADB run from docs/ADB_PLAN_50ecf09.md (Block 0
+  first finishes #625's T23–T25 on 5b5df7a), and the owner's build-test item
+  for 50ecf09. Next: #623 (feed rebuilt on return from an article).
+- **Previous preview (end of 4 December): 5b5df7a**, the 1.0.8 candidate. The
   owner tests it over the coming days from two Szept checklists: A (#622, 16
   steps, install, database, feed loading, launcher language, six languages)
   then B (#625, 26 steps, four languages, larger text, full text, deleting
