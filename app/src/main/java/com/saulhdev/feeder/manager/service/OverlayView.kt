@@ -542,8 +542,7 @@ class OverlayView(val context: Context) :
                 shapes = WhisperShapes,
             ) {
                 val density = LocalDensity.current
-                val categories by sourcesRepo.getAllTagsFlow()
-                    .collectAsState(initial = emptyList())
+                val categories by sourcesRepo.sharedTags.collectAsState()
                 val selected by prefs.categoryFilter.get()
                     .collectAsState(initial = emptySet())
                 val layout by prefs.feedLayout.get()

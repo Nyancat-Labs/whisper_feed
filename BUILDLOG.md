@@ -2188,3 +2188,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the preview script failed on 9 December because every language picture showed "Friday" where Monday's showed "Wednesday".
 - Tested: ScreensInEveryLanguageTest re-recorded, then the full suite in scripts/preview.sh.
 - Undo: revert the commit.
+
+## 2026-12-09 – Category chips and source list ready at once after Back from an article (Szept 623)
+- What: the feed screen, the launcher panel and the filter bar started their own database query for the categories and the sources inside the composable (`getAllTagsFlow().collectAsState(initial = emptyList())`). Each redraw built a new query, and coming back from an article started from an empty list again. SourcesRepository now holds one shared, lazily started copy of each (sharedTags, sharedSources). It stays live for five minutes after the last screen lets go, and keeps its last value either way.
+- Why: the 7 December ADB run (B2) found that after Back the chip row showed only "All" for about a second during a sync, and the feed reloaded 3 times in 5 s without a sync. The view model itself already survives Back (it lives in the activity), so the empty feed of 4 December is gone; this was what remained.
+- Tested: SharedSourceListsTest (new: no inline query collection anywhere, the three screens use the shared lists), ActiveFiltersTest, SourceRemovalTest, full suite.
+- Not tested: on the phone. Not in preview 50ecf09; the next preview's Block B2 will show whether the reloads after Back drop. Some reloads are expected, since reading an article marks it read, which changes the table.
+- Undo: revert the commit.

@@ -614,13 +614,11 @@ fun ArticleListPage(
                             // Same strip as the launcher surface, reading the same
                             // preference, so a category chosen in one is reflected
                             // in the other.
-                            val categories by sourcesRepo.getAllTagsFlow()
-                                .collectAsState(initial = emptyList())
+                            val categories by sourcesRepo.sharedTags.collectAsState()
                             // "No sources" and "sources but no articles" are
                             // different problems with different answers, and
                             // the empty state has to tell them apart.
-                            val allSources by sourcesRepo.getAllSourcesFlow()
-                                .collectAsState(initial = emptyList())
+                            val allSources by sourcesRepo.sharedSources.collectAsState()
                             val selectedCategories by prefs.categoryFilter.get()
                                 .collectAsState(initial = emptySet())
 

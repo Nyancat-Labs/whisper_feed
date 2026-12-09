@@ -78,7 +78,7 @@ fun ActiveFilterBar(modifier: Modifier = Modifier) {
     val sourceIds by prefs.sourcesFilter.get().collectAsState(initial = emptySet())
     val tags by prefs.tagsFilter.get().collectAsState(initial = emptySet())
     val sort by prefs.sortingFilter.get().collectAsState(initial = "")
-    val allSources by sources.getAllSourcesFlow().collectAsState(initial = emptyList())
+    val allSources by sources.sharedSources.collectAsState()
 
     // A muted source is stored by id, and an id is not a thing to show
     // somebody. A source deleted while muted leaves an id naming nothing,

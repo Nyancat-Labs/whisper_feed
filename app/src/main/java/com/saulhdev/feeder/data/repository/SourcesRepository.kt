@@ -306,6 +306,30 @@ class SourcesRepository(private val db: NeoFeedDb) {
         }
         .flowOn(cc)
 
+    /**
+     * The categories and the sources, kept for screens that come and go.
+     *
+     * The feed screen asked for both inline, with `getAllTagsFlow()
+     * .collectAsState(initial = emptyList())`. A screen is recomposed and,
+     * coming back from an article, composed afresh: each time it started a
+     * new query and began from an empty list. The chip row showed only "All"
+     * for a second after Back during a sync, and every redraw ran the query
+     * again (ADB run, 7 December 2026, Szept 623). Shared here, one query
+     * serves every screen, and the last answer is there at once.
+     *
+     * Kept running for five minutes after the last screen lets go, long
+     * enough to read an article; the last value stays either way. Lazy, so
+     * building the repository doesn't start a query or reach for settings.
+     */
+    val sharedTags: StateFlow<List<String>> by lazy {
+        getAllTagsFlow().stateIn(scope, SharingStarted.WhileSubscribed(KEEP_WARM_MS), emptyList())
+    }
+
+    /** See [sharedTags]. */
+    val sharedSources: StateFlow<List<Feed>> by lazy {
+        getAllSourcesFlow().stateIn(scope, SharingStarted.WhileSubscribed(KEEP_WARM_MS), emptyList())
+    }
+
     /** Keeps [order] as the reader's order for categories. */
     fun setCategoryOrder(order: List<String>) {
         prefs.categoryOrder.set(CategoryOrder.encode(order))
@@ -710,3 +734,6 @@ data class DuplicateGroup(
  * feed that has stopped rather than stumbled.
  */
 const val FAILURES_BEFORE_BROKEN = 3
+
+/** How long the shared category and source lists stay live after the last screen lets go. */
+private const val KEEP_WARM_MS = 5 * 60_000L
