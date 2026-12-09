@@ -129,6 +129,6 @@ mistranslation, fixed in this build).
   Block 0 (also posted on #625), Block A PASS/FAIL with evidence, the Block B
   table, Block D FAILs with screenshot names and a count of screens checked,
   errors seen, anything skipped and why.
-- Post it on the Szept build-test item for 50ecf09 if the connector works,
+- Post it on the Szept build-test item for 50ecf09 (#689) if the connector works,
   else the owner sends results.md to the cloud session.
 - Remind the owner: Do Not Disturb and Stay awake back off; Wireless debugging off.
