@@ -2180,3 +2180,11 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: LeftoverRedirectTest (new, 5 tests: each reason, repair, one retry, the report label), ImageFailureReasonTest, full suite. Coil 2.7's error message checked in its bytecode ("HTTP <code>: <message>").
 - Not tested: on the phone. The next preview's Images section will show which reason the 301s have, and whether the count drops.
 - Undo: revert the commit (remove the interceptor line in asImageFetcher).
+
+## 2026-12-09 – Language pictures no longer change with the date; Italian Statistics footnote
+- What:
+  - DayHeading takes an optional `today` (now by default, so the app is unchanged). ScreensInEveryLanguageTest passes a fixed Wednesday, so "five days ago" is always the same weekday. The ten screens-*.png re-recorded.
+  - Italian Statistics footnote: "vengono riordinati" (are rearranged) → "vengono eliminati" (are deleted), for "tidied away". Found by the ADB run on 7 December.
+- Why: the preview script failed on 9 December because every language picture showed "Friday" where Monday's showed "Wednesday".
+- Tested: ScreensInEveryLanguageTest re-recorded, then the full suite in scripts/preview.sh.
+- Undo: revert the commit.

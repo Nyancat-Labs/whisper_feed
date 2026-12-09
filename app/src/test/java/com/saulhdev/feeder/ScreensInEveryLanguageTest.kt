@@ -88,6 +88,12 @@ class ScreensInEveryLanguageTest(private val language: String, private val fontS
         RuntimeEnvironment.setFontScale(fontScale)
     }
 
+    /**
+     * A fixed day for the headings (a Wednesday), so "five days ago" is always
+     * the same weekday: from the real date, the pictures changed every day.
+     */
+    private val today = LocalDate.of(2026, 12, 9)
+
     private val now = Instant.fromEpochMilliseconds(System.currentTimeMillis() - 20 * 60_000)
 
     private val item = FeedItem(
@@ -119,10 +125,10 @@ class ScreensInEveryLanguageTest(private val language: String, private val fontS
                         selected = emptySet(),
                         onSelectedChange = {},
                     )
-                    DayHeading(day = LocalDate.now(), first = true)
+                    DayHeading(day = today, first = true, today = today)
                     ArticleCard(item = item, onClick = {}, onBookmark = {}, onShare = {})
-                    DayHeading(day = LocalDate.now().minusDays(1))
-                    DayHeading(day = LocalDate.now().minusDays(5))
+                    DayHeading(day = today.minusDays(1), today = today)
+                    DayHeading(day = today.minusDays(5), today = today)
                     SourceItem(source = source)
                     SettingsSection.entries.forEachIndexed { i, section ->
                         BasePreference(

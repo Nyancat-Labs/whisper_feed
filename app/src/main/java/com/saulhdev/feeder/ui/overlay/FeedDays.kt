@@ -133,10 +133,11 @@ fun DayHeading(
     modifier: Modifier = Modifier,
     first: Boolean = false,
     trailing: (@Composable (Modifier) -> Unit)? = null,
+    /** Always now in the app; fixed in picture tests, so they don't change with the day. */
+    today: LocalDate = LocalDate.now(),
 ) {
     // From the configuration, so a change of language redraws the headings.
     val locale = LocalConfiguration.current.locales[0]
-    val today = LocalDate.now()
     val text = when (dayName(day, today)) {
         DayName.Today -> stringResource(R.string.feed_day_today)
         DayName.Yesterday -> stringResource(R.string.feed_day_yesterday)
