@@ -26,7 +26,14 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   part 2). Device tests: docs/ADB_PLAN_112631d.md on either rig (test phone
   after its 50ecf09 run, Szept 693), and the owner's build-test item for
   112631d. Open: 699 part 1 (Save twice), warm start 76 → 100 ms (188).
-  Test rig helpers are in docs/adb/.
+  Test rig helpers are in docs/adb/. Owner's test (Szept 700, 9 December):
+  697, 698 and 623 pass on the phone; turning the phone replayed the splash.
+- **On the session branch since 112631d (for the next preview):** the splash
+  no longer replays on rotation (701, 7117435c). Docs: the test phone may be
+  wiped (owner, 9 December; never the owner's own phones), Block F
+  fresh-install checks for 692 in ADB_PLAN_112631d, and an overnight sync
+  check from logs on a locked phone (runbook). Next preview after Saturday's
+  test-phone run (693), so its findings go in the same build.
 - **Previous preview: 50ecf09** (9 December), checked by the laptop ADB run
   the same evening (all its fixes passed; results on Szept 689). In it since
   5b5df7a: feed view models no longer leak (671); Sort by Source by the shown

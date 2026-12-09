@@ -2259,3 +2259,6 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-09 – Runbook: overnight sync check on a locked phone
 - What: a section in docs/ADB_TESTING.md for checking background sync overnight on the test phone from system logs over ADB (jobscheduler, standby bucket, Doze state, a night log). No unlocking: the test phone's PIN can't easily be removed, and the evidence doesn't need the screen.
+
+## 2026-12-09 – Wrap
+- docs/BUILDING.md lists scripts/test-rig-build.sh and the docs/adb helpers; HANDOVER says what's on the branch since 112631d and the owner's test results.

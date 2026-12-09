@@ -32,6 +32,8 @@ Helpers in `scripts/`:
 | `scripts/real-feed-check.py` | Fetches real feeds and runs the app's reader over them, flagging anything that looks wrong |
 | `scripts/icon-cyan.py` | A touch of cyan on the blue artwork: `mockup` writes comparison sheets to docs/design, `apply` recolours icons in place (Szept 578, for Expressive) |
 | `scripts/library-check.py` | Checks every feed in the bundled library and reports dead, moved, empty or quiet ones, pack by pack (see `docs/FEED_LIBRARY.md`) |
+| `scripts/test-rig-build.sh` | On the always-on test rig only: pulls the branch, builds the preview signed with the repository's public test key, checks that key, and installs it on the test phone (`ANDROID_SERIAL` from a local device.env). Stops if it finds keystore.properties |
+| `docs/adb/toolbox.sh`, `docs/adb/ui.py` | The test rig's ADB helpers (bash), same names as the PowerShell ones in `docs/ADB_TESTING.md` |
 | `scripts/fdroid/` | F-Droid's own checks (source and APK scans) as F-Droid runs them, and Whisper's figures from F-Droid's public download metrics |
 
 **Start-up profile.** `app/src/main/generated/baselineProfiles/` holds a
