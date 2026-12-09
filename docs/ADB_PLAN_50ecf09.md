@@ -37,8 +37,9 @@ T22 at 20:54: Unread (sources on) 12881, storage unread 13117, gap 236.
 - Post T23–T25 PASS/FAIL with the numbers as a comment on Szept #625.
 
 ## Install 50ecf09
-The owner puts the APK (whisper-…-50ecf09_preview.apk) in `C:\whisper-test\run`.
-`adb install -r <apk>` (the `-r` keeps the data; it installs over 5b5df7a).
+`$apk = FindApk 50ecf09` (runbook Toolbox: looks in the run folder, the
+laptop's Downloads and the phone's Download folder), then `adb install -r $apk`
+(the `-r` keeps the data; it installs over 5b5df7a).
 Then OpenApp and check versionName ends in **50ecf09** (else stop).
 
 ## Block A – the fixes in this build

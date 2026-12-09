@@ -74,6 +74,22 @@ function OpenApp { adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 
 function Home { adb shell input keyevent KEYCODE_HOME }
 function LauncherPage { Home; Start-Sleep 1; adb shell input swipe 100 1200 900 1200 300 }
 
+# The preview APK for a build, wherever the owner downloaded it from the
+# Claude app: the run folder, the laptop's Downloads, or the phone's Download
+# folder (pulled over ADB). Copies it into the run folder and returns its path.
+function FindApk($hash) {
+  $name = "Whisper_*-${hash}_preview.apk"
+  foreach ($dir in "C:\whisper-test\run", "$env:USERPROFILE\Downloads") {
+    $f = Get-ChildItem $dir -Filter $name -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($f) { Copy-Item $f.FullName C:\whisper-test\run -Force; return "C:\whisper-test\run\" + $f.Name }
+  }
+  $onPhone = (adb shell "ls /sdcard/Download/Whisper_*-${hash}_preview.apk 2>/dev/null" | Select-Object -First 1)
+  if ($onPhone) { $onPhone = $onPhone.Trim(); adb pull $onPhone C:\whisper-test\run\ | Out-Null
+                  return "C:\whisper-test\run\" + (Split-Path $onPhone -Leaf) }
+  "NOT FOUND: ask the owner to tap download on the APK in the Claude app (phone or laptop)"
+}
+# Install over the old build, keeping the data:  adb install -r (FindApk <hash>)
+
 # Do Not Disturb and Stay awake for the run, and back afterwards.
 # PhoneQuiet notes the phone's own values first; PhoneNormal puts them back.
 function PhoneQuiet {
