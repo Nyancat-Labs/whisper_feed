@@ -38,12 +38,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +62,8 @@ import kotlinx.coroutines.delay
  * October). Long enough not to flash, no longer.
  */
 internal const val MINIMUM_MS = 300L
+
+internal const val SPLASH_TAG = "whisper-splash"
 
 /** And the longest it will wait for content that may never arrive. */
 private const val MAXIMUM_MS = 2_500L
@@ -106,14 +109,21 @@ fun WhisperSplash(
         return
     }
 
-    var minimumElapsed by remember { mutableStateOf(false) }
-    var timedOut by remember { mutableStateOf(false) }
+    // Saveable: a rotation rebuilds this screen, and with plain remember the
+    // splash played again on every turn of the phone (owner's test of
+    // 112631d, 9 December 2026). Once shown, it stays shown-and-gone.
+    var minimumElapsed by rememberSaveable { mutableStateOf(false) }
+    var timedOut by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        delay(MINIMUM_MS)
-        minimumElapsed = true
-        delay(MAXIMUM_MS - MINIMUM_MS)
-        timedOut = true
+        if (!minimumElapsed) {
+            delay(MINIMUM_MS)
+            minimumElapsed = true
+        }
+        if (!timedOut) {
+            delay(MAXIMUM_MS - MINIMUM_MS)
+            timedOut = true
+        }
     }
 
     val visible = !timedOut && !(ready && minimumElapsed)
@@ -127,6 +137,7 @@ fun WhisperSplash(
             val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
             Column(
                 modifier = Modifier
+                    .testTag(SPLASH_TAG)
                     .fillMaxSize()
                     .background(colorResource(R.color.whisper_splash_bg))
                     .padding(32.dp),

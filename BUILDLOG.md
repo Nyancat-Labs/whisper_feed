@@ -2246,3 +2246,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 2026-12-09 – Preview 112631d
 - What: preview with 697, 698, 623, 692 and 699 part 2 (all since 50ecf09). Plan docs/ADB_PLAN_112631d.md, written for either rig.
 - Tested: full suite in scripts/preview.sh, release key fingerprint checked.
+
+## 2026-12-09 – Turning the phone no longer replays the splash (Szept 701)
+- What: WhisperSplash kept its "minimum time passed" and "timed out" flags in plain `remember`. A rotation rebuilds the screen, so the splash played again for its minimum 0.3 s every time the phone turned. Both flags are now `rememberSaveable`, and the timer skips what has already run. The splash's box has a test tag.
+- Why: the owner's test of 112631d (Szept 700, T2): "the splash screen shows briefly and then the articles load, and it's the same when returning to portrait."
+- Tested: SplashRotationTest (new): leaves and re-enters the saved state as a rotation does. It fails on the old code (splash back) and passes on the new. Full suite (1562 tests, 0 failed).
+- Not tested: on a phone; next preview.
+- Undo: revert the commit.
