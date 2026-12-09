@@ -31,8 +31,8 @@ articles, and loaded a few seconds later; the launcher page was in English.
   language changed after the page was made, and following the phone when
   none is set.
 
-Preview 5b5df7a sent. The checklist is now two Szept items, A (#622) and B
-(#625): Szept had cut the single list at step 25 of 38.
+Preview 5b5df7a sent. The checklist is now two Szept items, A (Szept 622) and B
+(Szept 625): Szept had cut the single list at step 25 of 38.
 
 ## 4 December 2026 — Removing sources, and labels that fit in every language
 
@@ -606,7 +606,7 @@ opened on its own, finished the activity on Back to return to the panel, but
 the panel is gone by then (Lawnchair snaps home when it resumes). Back now
 goes to Whisper's feed: the one beneath when there is one, otherwise a fresh
 feed in the article's place (`backFromLoneArticle`). The real fix (reading
-inside the panel) and In-app/Browser (Lawnchair's side) stay on #470.
+inside the panel) and In-app/Browser (Lawnchair's side) stay on Szept 470.
 `LoneArticleBackTest`, 2 tests. Test build d6c6eb9 (Szept 471): 5 of 5 passed.
 
 Preview 32d2b16 sent (Szept 472). 1420 tests, lint and picture tests pass.
@@ -2104,9 +2104,9 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-07 – Full device test plan for tonight's ADB run (Szept 625, 671, 623, 672, 188)
 - What: docs/ADB_PLAN_5b5df7a.md, the order of work for the laptop's Claude:
-  - A: the rest of checklist B (#625).
-  - B: baselines before the fixes: reloads during a sync, return from an article, start-up time, memory, scroll smoothness (#671, #623, #188).
-  - C: reproduce the Sort by Source bug and record failed pictures (#672, #563).
+  - A: the rest of checklist B (Szept 625).
+  - B: baselines before the fixes: reloads during a sync, return from an article, start-up time, memory, scroll smoothness (Szept 671, Szept 623, Szept 188).
+  - C: reproduce the Sort by Source bug and record failed pictures (Szept 672, Szept 563).
   - D: screenshot sweep in every language, dark mode, largest text, landscape.
   - E: restore the phone's settings and report.
 - Why: the owner asked for every test that can run on the device to go into the one session.
@@ -2206,3 +2206,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-09 – ADB runbook: two test rigs
 - What: docs/ADB_TESTING.md has a "Test rigs" section: the home-server test phone (main, full automation, bash helpers with the same names) and the laptop with the owner's phone (fallback). Plans from now on name helpers and a run folder, not PowerShell paths. Block B baselines are kept per phone.
+
+## 2026-12-09 – Test rig builds its own previews (Szept 690)
+- What: scripts/test-rig-build.sh, for the always-on Linux test rig. It pulls the branch, builds the preview, checks it carries the repository's test key (app/debug.keystore, the public Android debug key), installs it with `adb install -r` on the phone named by ANDROID_SERIAL, and prints the version. It stops if the machine has keystore.properties: the release key never goes there. No tests: the cloud session runs the full suite before it pushes.
+- Why: the owner wants ADB runs hands-off (decision on Szept 690, Yes). The test key already exists for this: without keystore.properties, previews are signed with it.
+- Tested here: the script's signature check against a test-signed APK built in this container (SHA-256 3d8387cd…, matches). Not tested: on the rig itself (JDK and SDK not installed there yet), and the one-off switch of the test phone to test-signed builds (after Saturday's run).
+- Also: Szept numbers in the docs written as "Szept 692" rather than "#692", which GitHub reads as its own issue numbers.
+- Undo: delete the script; the phone goes back to release-signed builds with one more wipe and restore.

@@ -3489,7 +3489,7 @@ pending.
 
 - [ ] **Libre approved 30 November 2026.** Still to do, after a few languages: set up push to
   GitHub and repository hooks, then unlock for translators with the steps
-  above (Szept #215).
+  above (Szept 215).
 
 **Open to volunteers later (owner, 28 October).** The files are standard
 `values-xx/strings.xml`, which Weblate reads as they are, so the Weblate plan

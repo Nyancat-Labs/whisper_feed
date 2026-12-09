@@ -18,7 +18,13 @@ Compare Block B's numbers with the previous plan's report where one exists.
   no need to ask before deletes on this phone, but never uninstall or clear
   data (the restored backup and the upgrade path are part of the test). Uses
   a bash version of the helpers below with the same names (plus `StartRun
-  <hash>`, `Restart`, `FeedLog`/`FeedLogStop`).
+  <hash>`, `Restart`, `FeedLog`/`FeedLogStop`). It builds each preview
+  itself with `scripts/test-rig-build.sh` (pull, build, check the signature,
+  `adb install -r`), signed with the repository's public test key
+  (app/debug.keystore). The release key never goes on this machine: the
+  script stops if it finds keystore.properties. Signing-related checks (the
+  exact APK the owner installs, upgrades over Play builds) stay with the
+  owner's phone.
 - **Laptop + the owner's own phone (fallback):** Windows 11, PowerShell, the
   helpers below as written. The owner's real data: the ground rules below
   apply in full.

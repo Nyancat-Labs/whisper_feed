@@ -25,12 +25,12 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   redirects named and repaired (563); Italian Statistics footnote; plus the
   three items listed under "On the session branch since 5b5df7a" below.
   Device tests: the laptop's ADB run from docs/ADB_PLAN_50ecf09.md (Block 0
-  first finishes #625's T23–T25 on 5b5df7a), and the owner's build-test item
-  for 50ecf09. Next: #623 (feed rebuilt on return from an article).
+  first finishes Szept 625's T23–T25 on 5b5df7a), and the owner's build-test item
+  for 50ecf09. Next: Szept 623 (feed rebuilt on return from an article).
 - **Previous preview (end of 4 December): 5b5df7a**, the 1.0.8 candidate. The
-  owner tests it over the coming days from two Szept checklists: A (#622, 16
+  owner tests it over the coming days from two Szept checklists: A (Szept 622, 16
   steps, install, database, feed loading, launcher language, six languages)
-  then B (#625, 26 steps, four languages, larger text, full text, deleting
+  then B (Szept 625, 26 steps, four languages, larger text, full text, deleting
   and switching off sources, the 24-hour purge, a day of use). Each failed
   step becomes a claude item. **1.0.8 has no date:** the owner decides after
   testing. Main waits for that too (session branch is ahead of main by
@@ -59,7 +59,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 - **On the session branch since 5b5df7a (for the next preview):** the
   MarkdownLite link fix; "Dismissed" in Settings → Your feed (569, new string
   in all ten languages); 28 Feed Library feeds replaced (565). Each needs a
-  device step in the next build test, along with any fixes from #622/#625.
+  device step in the next build test, along with any fixes from Szept 622/Szept 625.
 - **Earlier preview:** 80a34fd passed 5/5 on 4 December (Szept 611), including
   the owner's Polish review (568): Polish and the launcher-panel fix are on
   main. Before it: f49e9fa (French fixes: labels after a language switch,
