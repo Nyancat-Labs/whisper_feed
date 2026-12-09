@@ -2253,3 +2253,6 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: SplashRotationTest (new): leaves and re-enters the saved state as a rotation does. It fails on the old code (splash back) and passes on the new. Full suite (1562 tests, 0 failed).
 - Not tested: on a phone; next preview.
 - Undo: revert the commit.
+
+## 2026-12-09 – Test phone may be wiped
+- What: the owner allowed wiping Whisper's data on the dedicated test phone (never on the owner's own phone). Runbook updated (Test rigs, ground rules); ADB_PLAN_112631d gets Block F, fresh install: restore on the welcome screens with a rotation during the folder picker (Szept 692), with a control, and the starter feeds across a rotation. Wipes only at the end of a run, with ANDROID_SERIAL pinned, then the backup restored.

@@ -15,8 +15,12 @@ Compare Block B's numbers with the previous plan's report where one exists.
 - **Test phone (main rig, from 9 December 2026):** a dedicated older phone on
   Android 15 (API 35, no Google Play services), on a Linux machine over USB,
   always connected, on charge, screen on, portrait. Full automation allowed:
-  no need to ask before deletes on this phone, but never uninstall or clear
-  data (the restored backup and the upgrade path are part of the test). Uses
+  no need to ask before deletes on this phone. Wiping Whisper's data
+  (`pm clear`, uninstall) is allowed here too (the owner, 9 December 2026),
+  for fresh-install checks such as the welcome screens. Wipe only at the end
+  of a run, after Block B and any upgrade checks, and only with
+  ANDROID_SERIAL pinned to this phone; then restore the backup so the next
+  run starts from real-looking data. Uses
   a bash version of the helpers below with the same names (plus `StartRun
   <hash>`, `Restart`, `FeedLog`/`FeedLogStop`): `docs/adb/toolbox.sh` and
   `docs/adb/ui.py`, copied next to the rig's test clone (toolbox.sh expects
@@ -44,8 +48,9 @@ its own baseline.
   `PhoneQuiet` (Toolbox) at the start, and back with `PhoneNormal` at the end.
 - This is the owner's real phone and real data. Before any step that deletes,
   name the source you will act on and wait for the owner's OK.
-- Never uninstall Whisper or clear its data: that wipes the database the
-  upgrade test depends on.
+- On the owner's phone: never uninstall Whisper or clear its data. That
+  wipes the owner's own reading and the database the upgrade test depends
+  on. (Only the test phone may be wiped; see Test rigs.)
 - Record results as PASS / FAIL with the evidence (the text you read, the
   file name of a screenshot). Don't mark a step PASS from a screenshot you
   could not read clearly; read the screen text (step "Read the screen") instead.

@@ -6,9 +6,10 @@ named, not spelt out; each rig has its own version (PowerShell on the
 laptop, `docs/adb/toolbox.sh` on the test phone). Output to the rig's
 `run/<date>-112631d` folder, never inside the repo.
 
-Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events,
-`pm clear` or uninstall. On the owner's phone, ask before deleting or
-switching off any of the owner's sources.
+Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
+`pm clear` or uninstall only on the test phone, only in Block F. On the
+owner's phone, ask before deleting or switching off any of the owner's
+sources, and never wipe.
 
 **Test phone:** run this after ADB_PLAN_50ecf09 (Szept 693), so Block B gets
 a third column on the same phone. **Owner's phone:** compare with the
@@ -104,6 +105,21 @@ Now that Back works in landscape: `Landscape`, then the feed, an article,
 Sources, the feed library, Settings, Statistics and the launcher page in
 English and one long language (German or Russian). Look for cut-off text,
 overlapping panes and buttons out of reach. `Shot` each, `Portrait` at the end.
+
+## Block F – fresh install (test phone only, last before Block E)
+Skip on the owner's phone. Before: `adb shell getprop ro.serialno` matches
+device.env, and a subscriptions backup is pulled to the run folder.
+F1. `adb shell pm clear com.nyancatlabs.whisper.dev`, `OpenApp`. Expect: the
+welcome screens.
+F2. Restore from a backup on the welcome screens (Szept 692): start the
+restore, and while the system folder picker is open, `Landscape`; pick the
+backup; `Portrait`. Expect: Whisper comes back on the restore step and the
+sources arrive (count them against the backup). 9 December: it came back on
+the first welcome page and restored nothing.
+F3. Same again without rotating, as the control.
+F4. Starter feeds: wipe again, tick three starter feeds, rotate, continue.
+Expect: the same three still ticked.
+Leave the phone restored from the backup, as before the block.
 
 ## Block E – finish
 - Undo every mute, restore language, text size, night mode, rotation, sort
