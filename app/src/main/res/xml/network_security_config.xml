@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    No plaintext HTTP, anywhere.
+    Cleartext is allowed here, and refused in the app everywhere but one place.
 
-    It used to be permitted globally, which mattered more here than in most
-    apps. Whisper fetches whatever addresses its subscriptions name, renders
-    the result in a WebView with JavaScript on, and signs in to self-hosted
-    Google Reader servers with a username and a password. Over HTTP those
-    credentials cross the network in the clear and anybody on the path can
-    rewrite the article body before it reaches the reader.
+    Until December 2026 this said "no plaintext HTTP, anywhere", for good
+    reasons that still hold: Whisper fetches whatever addresses its
+    subscriptions name, shows pages in a WebView with JavaScript on, and signs
+    in to self-hosted servers with a password. Over http anyone on the path can
+    read the password and rewrite what the reader sees.
 
-    The cost is that an http-only feed now fails to fetch. That failure is
-    visible rather than silent — three failed syncs and the source is listed
-    under Broken feeds with its reason — which is a better outcome than
-    quietly accepting a page anyone on the wifi could have written.
+    One case needs http: a FreshRSS server on the reader's own network that
+    has no certificate (GitHub #30, Szept 641). This file can't express that:
+    it matches domain names, not address ranges, and is fixed when the app is
+    built. So cleartext is permitted at this level and the rule is enforced in
+    code, where it can look at the address a connection actually reached:
 
-    The removed block also carried a <domain> of "file:///android_asset/",
-    which is not a domain and matched nothing.
+    - every feed, article, image, weather and update client is built with
+      onlyPublicHttps(), which rewrites http to https before a socket opens;
+    - the sync client has plainHttpOnlyAtHome(): http only when the connection
+      reached a private address, checked on every redirect hop;
+    - the reader's WebView upgrades its own page loads (webPageOverHttps), and
+      refuses http subresources (MIXED_CONTENT_NEVER_ALLOW).
+
+    GuardedClientsTest fails a build that adds a client without one of these.
 -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false">
+    <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

@@ -456,7 +456,9 @@
     <string name="account_problem_host_not_found">По этому адресу сервер не найден. Проверь написание и то, что телефон в сети, из которой до него можно добраться.</string>
     <string name="account_problem_refused">Адрес доступен, но на нём никто не отвечает. Проверь, что сервер работает и порт правильный.</string>
     <string name="account_problem_timeout">Сервер слишком долго не отвечал. Возможно, он занят или недоступен из этой сети.</string>
-    <string name="account_problem_cleartext">Whisper подключается только по https. Измени адрес, чтобы он начинался с https://</string>
+    <string name="account_problem_cleartext">Простой http работает только с сервером в твоей домашней сети. Измени адрес, чтобы он начинался с https://</string>
+    <string name="account_plain_http_warning">Этот сервер использует простой http, поэтому твой пароль и то, что ты читаешь, идут по домашней сети без шифрования. Whisper разрешает это только для сервера в твоей собственной сети. По возможности используй https.</string>
+    <string name="account_plain_http_signed_in">Простой http, только домашняя сеть: без шифрования.</string>
     <string name="account_problem_credentials">Имя пользователя или пароль не приняты. Многие сервисы ждут здесь пароль приложения, а не тот, которым ты входишь.</string>
     <string name="account_problem_not_found">Сервер ответил, но по этому пути ничего нет. Адрес FreshRSS обычно заканчивается на /api/greader.php</string>
     <string name="account_problem_server_error">Сервер сообщил о собственной проблеме (%1$s). С этой стороны всё в порядке — попробуй позже.</string>

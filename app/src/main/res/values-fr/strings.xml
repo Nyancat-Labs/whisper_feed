@@ -439,7 +439,9 @@
     <string name="account_problem_host_not_found">Aucun serveur trouvé à cette adresse. Vérifiez l’orthographe, et que ce téléphone est sur un réseau qui peut le joindre.</string>
     <string name="account_problem_refused">Cette adresse a été jointe mais rien n’y a répondu. Vérifiez que le serveur tourne et que le port est le bon.</string>
     <string name="account_problem_timeout">Le serveur a mis trop de temps à répondre. Il est peut-être occupé, ou injoignable depuis ce réseau.</string>
-    <string name="account_problem_cleartext">Whisper ne se connecte qu’en https. Changez l’adresse pour qu’elle commence par https://</string>
+    <string name="account_problem_cleartext">Le http simple ne fonctionne qu’avec un serveur sur votre réseau domestique. Changez l’adresse pour qu’elle commence par https://</string>
+    <string name="account_plain_http_warning">Ce serveur utilise du http simple : votre mot de passe et vos lectures traversent votre réseau domestique sans chiffrement. Whisper ne l’autorise que pour un serveur sur votre propre réseau. Utilisez https si vous le pouvez.</string>
+    <string name="account_plain_http_signed_in">http simple, réseau domestique uniquement : non chiffré.</string>
     <string name="account_problem_credentials">Ce nom d’utilisateur ou ce mot de passe n’a pas été accepté. Beaucoup de services veulent ici un mot de passe d’application plutôt que celui avec lequel vous vous connectez.</string>
     <string name="account_problem_not_found">Le serveur a répondu, mais il n’y a rien à ce chemin. Une adresse FreshRSS se termine en général par /api/greader.php</string>
     <string name="account_problem_server_error">Le serveur a signalé un problème de son côté (%1$s). Rien ne cloche ici : réessayez plus tard.</string>

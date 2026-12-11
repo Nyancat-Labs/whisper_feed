@@ -44,8 +44,8 @@ class ServerAddressTest {
     @Test
     fun `a port survives, because self-hosted servers use one`() {
         assertEquals(
-            "https://192.168.1.50:8443/api/greader.php",
-            normalisedServerUrl("http://192.168.1.50:8443/api/greader.php"),
+            "https://rss.example.org:8443/api/greader.php",
+            normalisedServerUrl("http://rss.example.org:8443/api/greader.php"),
         )
     }
 
@@ -82,5 +82,43 @@ class ServerAddressTest {
         // Turning ftp:// into https://ftp:// would take a clear mistake and
         // make it a confusing one.
         assertEquals("ftp://example.com/x", normalisedServerUrl("ftp://example.com/x"))
+    }
+
+    // Szept 641: plain http is kept only for a server at home.
+
+    @Test
+    fun `plain http to a home address is kept, port and path too`() {
+        assertEquals(
+            "http://192.168.1.50:8080/api/greader.php",
+            normalisedServerUrl("http://192.168.1.50:8080/api/greader.php"),
+        )
+        assertEquals("http://nas.local/i", normalisedServerUrl("HTTP://nas.local/i"))
+    }
+
+    @Test
+    fun `plain http to a public name is still corrected to https`() {
+        assertEquals("https://rss.example.org/api", normalisedServerUrl("http://rss.example.org/api"))
+        // A home-looking word inside a public address doesn't count.
+        assertEquals(
+            "https://nas.local.example.org/api",
+            normalisedServerUrl("http://nas.local.example.org/api"),
+        )
+        assertEquals(
+            "https://example.org/192.168.1.5",
+            normalisedServerUrl("http://example.org/192.168.1.5"),
+        )
+    }
+
+    @Test
+    fun `no scheme at all still means https, even at home`() {
+        assertEquals("https://192.168.1.50/api", normalisedServerUrl("192.168.1.50/api"))
+    }
+
+    @Test
+    fun `a username in the address doesn't hide the host`() {
+        assertEquals(
+            "https://rss.example.org/api",
+            normalisedServerUrl("http://192.168.1.5@rss.example.org/api"),
+        )
     }
 }

@@ -23,3 +23,4 @@ subscriptions,iscrizioni,
 sign in / sign out,Accedi / Esci,
 More like this / Less like this,Più cose così / Meno cose così,"Shortened to Più/Meno in ""punteggio Più/Meno""."
 sync server,server di sincronizzazione,"The account's server (FreshRSS and the like), where Whisper also says ""server"" alone."
+plain http,http semplice,"Unencrypted http, as opposed to https."

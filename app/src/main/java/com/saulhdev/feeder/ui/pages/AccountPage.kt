@@ -61,6 +61,7 @@ import com.saulhdev.feeder.manager.sync.greader.DayTotals
 import com.saulhdev.feeder.manager.sync.greader.MissingFeed
 import com.saulhdev.feeder.manager.sync.greader.MissingKind
 import com.saulhdev.feeder.manager.sync.greader.normalisedServerUrl
+import com.saulhdev.feeder.manager.sync.greader.isPlainHttp
 import com.saulhdev.feeder.ui.components.ActionButton
 import com.saulhdev.feeder.ui.components.OutlinedActionButton
 import com.saulhdev.feeder.ui.components.ViewWithActionBar
@@ -145,6 +146,13 @@ fun AccountPage(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (isPlainHttp(state.serverUrl)) {
+                            Text(
+                                text = stringResource(R.string.account_plain_http_signed_in),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         Text(
                             text = if (state.lastSync == 0L) {
                                 stringResource(R.string.account_never_synced)
@@ -355,6 +363,15 @@ fun AccountPage(
                             text = stringResource(R.string.account_password_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // Plain http, allowed only for a server at home (Szept 641):
+                    // said before the password is sent, not after.
+                    if (isPlainHttp(server)) item {
+                        Text(
+                            text = stringResource(R.string.account_plain_http_warning),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                     item {

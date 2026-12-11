@@ -276,3 +276,54 @@ fun okhttp3.OkHttpClient.Builder.onlyPublicHttps(): okhttp3.OkHttpClient.Builder
  * trade for a reader who went to the trouble of running their own server.
  */
 fun okhttp3.OkHttpClient.Builder.allowingPrivateNetworks(): okhttp3.OkHttpClient.Builder = this
+
+/**
+ * Plain http, for the sync server only, and only inside the reader's own
+ * network (Szept 641, GitHub #30).
+ *
+ * The network security config allows cleartext since this was added, because
+ * Android can't express "private addresses only" there: it matches names, not
+ * address ranges. So the rule lives here instead, and every other client
+ * never sends plain http at all: [onlyPublicHttps] rewrites the scheme before
+ * a socket is opened, and the reader's WebView upgrades its own links.
+ *
+ * Judged on the address the connection actually reached, after the lookup,
+ * so a public name can't pose as a home one, and on every hop, so an http
+ * redirect out to the internet is refused too. A private answer for a public
+ * name (split DNS: `rss.example.org` at home resolving to `192.168.1.50`) is
+ * allowed, because the traffic still never leaves the home network. Tailscale's
+ * 100.64/10 counts as home: that traffic is already encrypted by WireGuard.
+ *
+ * The message carries "CLEARTEXT" so sign-in reports it as the cleartext
+ * problem rather than a vague network error (see AccountProblem).
+ */
+class PlainHttpOnlyAtHome : okhttp3.Interceptor {
+    override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+        val request = chain.request()
+        val reached = chain.connection()?.socket()?.inetAddress
+        if (!plainHttpAllowed(request.url.isHttps, reached)) {
+            throw java.io.IOException("CLEARTEXT refused: plain http only reaches a server on your own network")
+        }
+        return chain.proceed(request)
+    }
+}
+
+/** The rule on its own, so it can be tested without a connection. */
+internal fun plainHttpAllowed(isHttps: Boolean, reached: InetAddress?): Boolean =
+    isHttps || (reached != null && !SafeAddress.isPublic(reached))
+
+/**
+ * The sync client's guard: [PlainHttpOnlyAtHome] on every hop. See there.
+ */
+fun okhttp3.OkHttpClient.Builder.plainHttpOnlyAtHome(): okhttp3.OkHttpClient.Builder =
+    addNetworkInterceptor(PlainHttpOnlyAtHome())
+
+/**
+ * The same address over https, for a page the reader's WebView is about to
+ * load. Cleartext is allowed at the platform level for the sync server's
+ * sake, so the WebView has to upgrade its own top-level loads, as every
+ * OkHttp client does with [UpgradeToHttps]. Subresources are covered by
+ * MIXED_CONTENT_NEVER_ALLOW once the page itself is https.
+ */
+fun webPageOverHttps(url: String): String =
+    if (url.startsWith("http://", ignoreCase = true)) "https://" + url.substring(7) else url

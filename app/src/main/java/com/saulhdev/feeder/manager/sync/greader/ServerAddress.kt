@@ -49,6 +49,14 @@ fun normalisedServerUrl(typed: String): String {
         scheme.equals("https", ignoreCase = true) ->
             "https://" + trimmed.substringAfter("://")
 
+        // Plain http is kept only for a server at home, named by a private
+        // address or a home name (nas.local, 192.168.1.50): the one case
+        // Whisper allows it (Szept 641), with a warning beside the field.
+        // Anywhere else it is corrected to https, as before.
+        scheme.equals("http", ignoreCase = true) &&
+            isHomeNetworkHost(hostOfAddress(trimmed.substringAfter("://"))) ->
+            "http://" + trimmed.substringAfter("://")
+
         scheme.equals("http", ignoreCase = true) ->
             "https://" + trimmed.substringAfter("://")
 
@@ -60,6 +68,16 @@ fun normalisedServerUrl(typed: String): String {
         else -> "https://$trimmed"
     }
 }
+
+/** "nas.local:8080/api" → "nas.local"; "[fd00::5]:80/x" → "fd00::5". */
+internal fun hostOfAddress(rest: String): String {
+    val authority = rest.substringBefore('/').substringBefore('?').substringAfterLast('@')
+    return if (authority.startsWith("[")) authority.substringAfter('[').substringBefore(']')
+    else authority.substringBefore(':')
+}
+
+/** Whether a sign-in address goes over plain http (allowed only at home). */
+fun isPlainHttp(address: String): Boolean = address.startsWith("http://", ignoreCase = true)
 
 /** Where FreshRSS keeps the API, under the address of its web interface. */
 const val FRESHRSS_API_PATH = "/api/greader.php"
