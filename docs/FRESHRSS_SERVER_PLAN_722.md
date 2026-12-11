@@ -23,7 +23,9 @@ That assumes three things about FreshRSS, which this check confirms:
 
 1. Items come newest first without `r=o`.
 2. `ot` filters on when **the server** fetched the item (the app reaches back
-   to the publication date to allow for that).
+   to the publication date to allow for that). Confirmed on FreshRSS 1.31
+   (11 December): `ot` means "fetched since, or read or starred since", so an
+   older item whose state changed also comes back, after the new ones.
 3. Every item has a link in `alternate[0].href`.
 
 You don't change the app. Report what you find; a fix belongs in Whisper.

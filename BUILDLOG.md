@@ -2303,3 +2303,8 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Limits: an article that arrives while the feed is open can show for the seconds until the same sync's read state lands. It needs the article matched first (Szept 722).
 - Tested: ReadOnServerFirstTest (6 cases, in-memory database, including 722's unmatched-feeds query), MigrationTest covers 34; full suite 1,582 tests, lint clean. Not tested on a device.
 - Merge after 1.0.8; if main gains a database version first, renumber this migration. Undo: revert the commit (Room then needs a destructive-safe downgrade: don't install an older build over it).
+
+## 2026-12-11 – Server check of the new matching, parts 1–3 (Szept 723, 724)
+- What: the home-server session ran the probe against FreshRSS 1.31.0 on a test user of its own (results in archive/files, counts only). All three assumptions hold: 100 of 100 feeds newest first; links on all 1,579 items; `ot` filters on the server's fetch time. FreshRSS also returns older items whose read or starred state changed since `ot`, sorted last; harmless for matching, now said in TargetedMatch.kt, the probe and the runbook.
+- Cost: about 5.1 KB per item, so the mobile-data cap of 100 items is about 0.5 MB a sync; 100 feeds took 15 s. Largest single feed answer 1.1 MB (16 items, a full-content feed).
+- Server side ready for parts 4–5: a test user with the owner's feeds plus 2 http-only feeds, a scraped page and an `intitle:` mark-as-read filter.

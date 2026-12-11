@@ -151,8 +151,9 @@ def main():
         "## What to read from this",
         "",
         "- Newest first must be yes for every feed: the app asks for the newest N.",
-        "- 'Fetched before ot' should be 0: it shows `ot` filters on the server's own fetch time.",
-        "  If 'Published before ot' is above 0 while that is 0, `ot` uses fetch time, not publication.",
+        "- 'Fetched before ot' is usually 0. FreshRSS 1.31 also returns older items whose read or",
+        "  starred state changed since ot; those sort last. 'Published before ot' above 0 shows",
+        "  `ot` uses fetch time, not publication.",
         "- 'Without link' should be 0: the app matches by link.",
         "- Bytes per item times 100 is what the step costs on mobile data at most.",
     ]

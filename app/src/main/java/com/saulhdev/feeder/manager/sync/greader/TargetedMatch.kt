@@ -36,7 +36,15 @@ import com.saulhdev.feeder.data.db.models.UnmatchedFeed
 /** How far back the targeted match looks: the articles a reader is about to see. */
 const val RECENT_MATCH_WINDOW_MS = 48 * 60 * 60_000L
 
-/** Asked from a little before the oldest unmatched article, for a server that dated it earlier. */
+/**
+ * Asked from a little before the oldest unmatched article, for a server that
+ * dated it earlier.
+ *
+ * FreshRSS (checked on 1.31, Szept 724) reads `ot` as "fetched since, or read
+ * or starred since": an older item whose state changed comes back too. It
+ * sorts after the new ones and is cut by `n` first, and matching it does no
+ * harm, so nothing here assumes every item is newer than `ot`.
+ */
 const val RECENT_MATCH_OVERLAP_MS = 2 * 60 * 60_000L
 
 /** Items asked of one feed: twice what is waiting and a few more, within these. */
