@@ -165,6 +165,11 @@ Neo Feed).
   owner's build-test item keeps only the steps that need a person or a day.
   Pairing survives; after a reboot or Wireless debugging toggle only
   `adb connect` with the new port is needed.
+  The laptop session files the run's bugs in Szept. Before filing or fixing
+  anything from a run's results here, search Szept (status all) for it
+  first: the 9 December run was filed twice (694/697, 695/698), and a
+  duplicate nearly got fixed a second time. See "One Szept item per bug" in
+  docs/ADB_TESTING.md.
 - **Issues** are Szept items in project Whisper: Claude's fixes `kind:
   claude`, the owner's jobs `mine`, choices `decide` (Yes / No / Later),
   ideas on the Later list. Answer the owner's notes and questions with

@@ -56,6 +56,13 @@ its own baseline.
   could not read clearly; read the screen text (step "Read the screen") instead.
 - Report back on the Szept build-test item (comment with the results). Keep
   personal details out of anything that may end up in the public repo.
+- One Szept item per bug, filed once (11 December 2026). This session files
+  an item for each failure or side finding, with source "ADB run <date> on
+  <hash> (<step>)". Before filing, search Szept (list_reminders, project
+  Whisper, status all) for the bug's key words and the step; if an item
+  already covers it, comment on that item instead. The repo session does the
+  same search before filing anything from a run's results. (The 9 December
+  run was filed twice, once from each side: 694/697 and 695/698.)
 
 ## Setup
 Package of preview builds: `com.nyancatlabs.whisper.dev`. Store with `$P`.

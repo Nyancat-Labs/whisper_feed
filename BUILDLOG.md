@@ -2268,3 +2268,7 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the user treats FreshRSS as the source of articles; Whisper fetches feeds itself and takes only subscriptions and read state from the server.
 - Found: server read and local read write the same readAt, so hiding "read on the server before shown here" needs a new field and a migration; matching waits for Wi-Fi and reaches back two days.
 - Open: Szept #710 (decision on the fix), #711 (say who does what at sign-in), #712 (feeds only the server can fetch).
+
+## 2026-12-11 – One Szept item per bug from an ADB run
+- What: docs/ADB_TESTING.md and docs/HANDOVER.md: the laptop session files a run's bugs, and both sides search Szept before filing. Szept 694 and 695 closed as duplicates of 697 and 698 (fixed in 2fdf7550, preview 112631d).
+- Why: the 9 December run was filed from both sides, and 695 was nearly fixed a second time today.
