@@ -290,6 +290,15 @@ Store text and screenshots are in `fastlane/metadata/android/en-US/`.
 
 ## Unreleased on main (the next release)
 
+**Waiting on its own branch: `feature/freshrss-home-http`** (Szept 641, GitHub
+#30; 11 December 2026). Plain http for a FreshRSS server at a home address,
+with a warning; cleartext allowed in network_security_config and enforced in
+the app (plainHttpOnlyAtHome, webPageOverHttps). Full suite passed on the
+branch. The owner's call: **merge only after 1.0.8 is tagged**, then build a
+preview from it, test against an http FreshRSS at home (check Android's local
+network permission first), and reply on #30 naming the version. Not on main
+until then.
+
 1.0.6 (build 7) went out on 22 November 2026: Play (live, confirmed on the
 owner's Play-installed Sony Xperia), GitHub v1.0.6 (tag on 3a108b2), F-Droid
 from the tag.
