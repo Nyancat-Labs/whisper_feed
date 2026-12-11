@@ -481,7 +481,7 @@
     <string name="account_never_synced">Aún sin sincronizar</string>
     <string name="account_last_sync">Última sincronización: %1$s</string>
     <string name="account_what_syncs">Funciona con FreshRSS, Miniflux, Inoreader y BazQux. Los artículos se siguen descargando de los propios canales, así que Whisper sigue funcionando cuando tu servidor no lo hace.</string>
-    <string name="account_server_limits">Del servidor solo llegan tus suscripciones, lo que has leído y lo que has guardado. Lo que hace con los artículos, como los filtros, y los canales que él puede descargar pero este teléfono no, como páginas extraídas o http sin cifrar, no llegan aquí.</string>
+    <string name="account_server_limits">Del servidor llegan tus suscripciones, lo que has leído y lo que has guardado. Los artículos que sus filtros marcan como leídos no aparecen en tus noticias, aunque alguno puede verse hasta la próxima sincronización. Los canales que él puede descargar pero este teléfono no, como páginas extraídas o http sin cifrar, aparecen en Canales que dejaron de funcionar.</string>
     <string name="pref_learned">Lo que Whisper ha aprendido</string>
     <string name="pref_learned_summary">Cada puntuación que las noticias sacan de tu propio comportamiento, y cómo deshacer cualquiera de ellas.</string>
     <string name="learned_explanation">Aquí no se adivina nada. Son recuentos de lo que pulsaste, lo que llegó a tu pantalla y lo que abriste, y el efecto de cada cosa en lo destacada que aparece una fuente. Un artículo que abriste cuenta mucho más que uno que pasaste de largo. Nada de esto sale de tu teléfono.</string>

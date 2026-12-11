@@ -495,7 +495,7 @@
     <string name="account_never_synced">Jeszcze nie synchronizowano</string>
     <string name="account_last_sync">Ostatnia synchronizacja: %1$s</string>
     <string name="account_what_syncs">Działa z FreshRSS, Miniflux, Inoreader i BazQux. Artykuły są nadal pobierane z samych kanałów, więc Whisper działa dalej, gdy twój serwer nie działa.</string>
-    <string name="account_server_limits">Z serwera pochodzą tylko twoje subskrypcje oraz to, które artykuły są przeczytane i zapisane. To, co robi z artykułami, na przykład filtry, oraz kanały, które on może pobrać, a ten telefon nie, na przykład pobierane ze stron lub przez zwykłe http, tu nie trafiają.</string>
+    <string name="account_server_limits">Z serwera pochodzą twoje subskrypcje oraz to, które artykuły są przeczytane i zapisane. Artykuły, które jego filtry oznaczają jako przeczytane, nie trafiają do twoich aktualności, choć któryś może być widoczny do następnej synchronizacji. Kanały, które on może pobrać, a ten telefon nie, na przykład pobierane ze stron lub przez zwykłe http, pojawiają się w sekcji „Kanały, które przestały działać”.</string>
     <string name="pref_learned">Czego nauczył się Whisper</string>
     <string name="pref_learned_summary">Każdy wynik, który aktualności odczytują z twojego zachowania, i sposób, by cofnąć każdy z nich.</string>
     <string name="learned_explanation">Nic tutaj nie jest zgadywane. To liczniki tego, co naciskasz, co trafiło na ekran i co otwierasz — oraz wpływ każdego z nich na to, jak widoczne jest źródło. Otwarty artykuł liczy się dużo bardziej niż przewinięty. Nic z tego nie opuszcza twojego telefonu.</string>

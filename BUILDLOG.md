@@ -2311,3 +2311,9 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-11 – Branch preview 8ca09fe (feature/freshrss-matching)
 - What: signed preview of the branch: #722 matching new articles feed by feed, #710 the hide rule, the ot notes. Full suite 1,582 tests, lint clean (scripts/preview.sh). Upgrades the database to 34, so it goes on the test phone only; back to main means uninstall, install, restore. Device checks handed to the home-server session (Szept 725); the owner's steps are Szept 726's build test.
+
+## 2026-12-11 – Account page: what syncs, now that filters work (Szept 727)
+- What: account_server_limits (all ten languages) no longer says filters don't carry over: articles a server filter marks read stay out of the feed, one may show until the next sync, and server-only feeds appear under Feeds that stopped working. Same in SYNC_SERVER_FRESHRSS.md, README and FEATURES. Each language uses its glossary word for the main feed.
+- Why: the home-server session spotted that preview 8ca09fe contradicted itself: #711's sentence (written for main) against #710 and #712 in the same build.
+- Merge note: main still has #711's wording, which is right for main. If Weblate changes that string on main before the merge, keep this branch's meaning and redo the translation.
+- Tested: full suite 1,582 tests, lint clean. Not in 8ca09fe; the next branch preview has it.

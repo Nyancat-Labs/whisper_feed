@@ -20,9 +20,11 @@ Whisper fetches every feed itself. The server keeps three things in step:
 your subscriptions (and their categories), what you have read, and what you
 have saved. Articles don't come from the server, so:
 
-- **Server filters don't apply.** A FreshRSS filter marks matching articles
-  read on the server; Whisper only learns that once it has matched the
-  article to the server's copy, and shows read articles unless you hide them.
+- **Server filters work by marking read.** A FreshRSS filter marks matching
+  articles read on the server. Whisper keeps an article out of your feed when
+  the server read it before this phone showed it, whatever "Articles you
+  have read" says; one can show until the next sync matches it. Filters that
+  do anything else (labels, stars) don't carry over.
 - **Feeds only the server can fetch don't work here:** pages FreshRSS scrapes
   (HTML + XPath), feeds behind a login stored on the server, and feeds served
   only over plain http (Whisper always uses https). They appear under
