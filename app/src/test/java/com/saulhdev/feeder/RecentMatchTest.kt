@@ -131,5 +131,7 @@ class RecentMatchTest {
         assertTrue(query.contains("Article.remoteId IS NULL"))
         assertTrue(query.contains("Feeds.removedAt = 0"))
         assertTrue(query.contains("ORDER BY MAX(Article.firstSyncedTime) DESC"))
+        // A phone off overnight fetched at nine what the server had at one.
+        assertTrue(query.contains("Article.pubDateV2 < Article.firstSyncedTime"))
     }
 }

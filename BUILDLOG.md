@@ -2290,3 +2290,9 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: GitHub #33. With 97 server feeds, 64 of which Whisper can't fetch, every full match ended "more next time" with the newest articles unmatched (500 read, 0 matched), and on mobile data nothing was matched, so the server's read state and filters never reached new articles.
 - Tested: RecentMatchTest (10 cases: skipped feeds, per-feed limits, window, mobile and Wi-Fi caps, merged streams, history line, step order, query shape); full suite 1,576 tests, lint clean. Not tested: against a real FreshRSS server (on the test phone, with a branch preview).
 - Merge after 1.0.8. Undo: revert the commit.
+
+## 2026-12-11 – Server-side check for the new matching (Szept 722)
+- What: docs/FRESHRSS_SERVER_PLAN_722.md, a runbook for a Claude session on the server that runs the FreshRSS test server, and docs/freshrss/match_probe.py, which asks FreshRSS what the new step asks (each feed newest first from `ot`) plus one reading-list page, and reports counts, bytes and times with feeds named F1, F2… Also a fix to the step: the window now reaches back to an article's publication date when that is earlier than when the phone fetched it.
+- Why: the step assumes FreshRSS lists a feed newest first, filters `ot` on its own fetch time and gives every item a link; none of that has been checked. Writing the runbook showed the window bug: a phone off overnight fetches at nine what the server had at one, and `ot` from nine would miss it.
+- Tested: RecentMatchTest (one more check), full suite 1,576 tests, lint clean; the script compiles and refuses to run without its variables. Not run against a server yet.
+- Undo: revert the commit.

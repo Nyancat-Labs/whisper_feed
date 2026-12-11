@@ -524,10 +524,17 @@ interface FeedArticleDao {
      * Feeds with articles a sync server has not matched yet, that arrived
      * here since [since]: how many, and when the oldest came. The feed with
      * the newest of them first. See GoogleReaderService.matchRecent.
+     *
+     * "When it came" is its publication date where that is earlier: the
+     * server may have fetched it hours before the phone did (a phone off
+     * overnight), and the server dates its items by its own fetch.
      */
     @Query(
         """
-        SELECT Feeds.url AS url, COUNT(*) AS count, MIN(Article.firstSyncedTime) AS oldest FROM Article
+        SELECT Feeds.url AS url, COUNT(*) AS count,
+            MIN(CASE WHEN Article.pubDateV2 > 0 AND Article.pubDateV2 < Article.firstSyncedTime
+                THEN Article.pubDateV2 ELSE Article.firstSyncedTime END) AS oldest
+        FROM Article
         JOIN Feeds ON Article.feedId = Feeds.id
         WHERE Article.remoteId IS NULL AND Article.firstSyncedTime >= :since AND Feeds.removedAt = 0
         GROUP BY Feeds.id
