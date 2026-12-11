@@ -380,6 +380,14 @@ data class ArticleFeedUrl(
     val url: String,
 )
 
+/** A feed's articles a sync server has not matched yet; see FeedArticleDao.unmatchedFeedsSince. */
+data class UnmatchedFeed(
+    val url: String,
+    val count: Int,
+    /** When the oldest of them arrived here, in epoch milliseconds. */
+    val oldest: Long,
+)
+
 /** A saved article, as much as keeping its pictures needs. */
 data class SavedArticleRef(
     val uuid: String,

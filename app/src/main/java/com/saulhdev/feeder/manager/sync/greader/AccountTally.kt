@@ -63,6 +63,8 @@ data class AccountTally(
     val steps: List<Pair<String, Long>> = emptyList(),
     /** What the match read from the server; see MatchStats. For the history only. */
     val match: MatchStats? = null,
+    /** The match of what just arrived, feed by feed; see planRecentMatch. Pages are feeds. */
+    val recent: MatchStats? = null,
 )
 
 /**
@@ -99,14 +101,17 @@ data class MatchStats(
     val fromAgoMs: Long = 0,
 )
 
-/** The history's words for [m]: "412 items in 2 pages, 4.8 MB, server 12s (slowest page 8.1s)". */
-fun matchSummary(m: MatchStats): String = if (m.waitingForWifi) "nothing, waiting for Wi-Fi" else listOfNotNull(
-    "${m.items} items in ${m.pages} ${if (m.pages == 1) "page" else "pages"}",
+/**
+ * The history's words for [m]: "412 items in 2 pages, 4.8 MB, server 12s (slowest page 8.1s)".
+ * [unit] is what each request read: a page of the reading list, or one feed.
+ */
+fun matchSummary(m: MatchStats, unit: String = "page"): String = if (m.waitingForWifi) "nothing, waiting for Wi-Fi" else listOfNotNull(
+    "${m.items} items in ${m.pages} ${if (m.pages == 1) unit else unit + "s"}",
     m.bytes?.let(::formatBytes),
     if (m.fromAgoMs > 0) "from ${agoHours(m.fromAgoMs)} ago" else null,
     if (m.items > 0) "${m.attached} matched" + if (m.queued > 0) " (${m.queued} to send)" else "" else null,
     if (m.pages > 0 && m.serverMs > 0) {
-        "server ${seconds(m.serverMs)}" + if (m.pages > 1) " (slowest page ${seconds(m.slowestPageMs)})" else ""
+        "server ${seconds(m.serverMs)}" + if (m.pages > 1) " (slowest $unit ${seconds(m.slowestPageMs)})" else ""
     } else null,
     if (m.pages > 0 && m.linkMs + m.queueMs > 0) {
         "phone ${seconds(m.linkMs + m.queueMs)} (linking ${seconds(m.linkMs)}, queueing ${seconds(m.queueMs)})"
@@ -141,6 +146,7 @@ fun accountSummary(t: AccountTally): String {
         if (t.changesKept > 0) "${t.changesKept} changes kept" else null,
         if (t.savesNotFound > 0) "${t.savesNotFound} saves not on the server" else null,
         down?.let { "received $it" },
+        t.recent?.let { "recent match read ${matchSummary(it, unit = "feed")}" },
         t.match?.let { "match read ${matchSummary(it)}" },
         t.steps.takeIf { it.isNotEmpty() }
             ?.joinToString(", ", prefix = "took ") { (step, ms) -> "$step ${seconds(ms)}" },

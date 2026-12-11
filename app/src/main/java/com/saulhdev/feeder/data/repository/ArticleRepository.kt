@@ -19,6 +19,7 @@
 package com.saulhdev.feeder.data.repository
 
 import com.saulhdev.feeder.data.db.models.MappedArticle
+import com.saulhdev.feeder.data.db.models.UnmatchedFeed
 import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
@@ -650,6 +651,11 @@ class ArticleRepository(db: NeoFeedDb) {
 
     suspend fun feedUrlsOf(ids: List<String>): Map<String, String> = withContext(cc) {
         ids.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.feedUrlsOf(it) }.associate { it.uuid to it.url }
+    }
+
+    /** See FeedArticleDao.unmatchedFeedsSince. */
+    suspend fun unmatchedFeedsSince(since: Long): List<UnmatchedFeed> = withContext(cc) {
+        articlesDao.unmatchedFeedsSince(since)
     }
 
     suspend fun savedIds(): List<String> = withContext(cc) {

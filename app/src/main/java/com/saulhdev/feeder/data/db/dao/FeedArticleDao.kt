@@ -31,6 +31,7 @@ import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
 import com.saulhdev.feeder.data.db.models.SavedArticleRef
 import com.saulhdev.feeder.data.db.models.ArticleFeedUrl
+import com.saulhdev.feeder.data.db.models.UnmatchedFeed
 import com.saulhdev.feeder.data.db.models.DayCount
 import com.saulhdev.feeder.data.db.models.HourCount
 import com.saulhdev.feeder.data.db.models.ReadingTime
@@ -518,6 +519,22 @@ interface FeedArticleDao {
         """
     )
     suspend fun feedUrlsOf(ids: List<String>): List<ArticleFeedUrl>
+
+    /**
+     * Feeds with articles a sync server has not matched yet, that arrived
+     * here since [since]: how many, and when the oldest came. The feed with
+     * the newest of them first. See GoogleReaderService.matchRecent.
+     */
+    @Query(
+        """
+        SELECT Feeds.url AS url, COUNT(*) AS count, MIN(Article.firstSyncedTime) AS oldest FROM Article
+        JOIN Feeds ON Article.feedId = Feeds.id
+        WHERE Article.remoteId IS NULL AND Article.firstSyncedTime >= :since AND Feeds.removedAt = 0
+        GROUP BY Feeds.id
+        ORDER BY MAX(Article.firstSyncedTime) DESC
+        """
+    )
+    suspend fun unmatchedFeedsSince(since: Long): List<UnmatchedFeed>
 
     // Embedded FeedItem
     @Transaction
