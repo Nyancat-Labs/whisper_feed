@@ -43,12 +43,21 @@ You don't change the app. Report what you find; a fix belongs in Whisper.
 1. Find the FreshRSS container and its version (`docker ps`, then the version
    in Settings → About, or `docker exec <container> cat /var/www/FreshRSS/constants.php | grep FRESHRSS_VERSION`).
    You should see a running container and a version number.
-2. Ask the owner which FreshRSS user the test phone signs in as. Use only that
-   user. Check Settings → Authentication → "Allow API access" is on.
+2. Use a FreshRSS user for the test phone only, never the one the owner's
+   daily phone signs in as: part 2 adds a filter and broken feeds, and Whisper
+   copies the server's feeds onto every phone signed in as that user. If there
+   isn't one, ask the owner, then create `whisper-test` (Administration →
+   Users in the web UI, or the CLI's `create-user.php`; check its `--help` for
+   the flags in this version). The owner types its password and API password
+   themselves. Then, logged in as that user: Settings → Authentication →
+   "Allow API access" on, and Settings → Profile → API password set.
+   You should see the user listed under Administration → Users.
+3. Subscribe that user to 5–10 ordinary https feeds (news sites, blogs) so
+   the phone has something to match. Tell the owner they're there.
 
 ## Part 2: set up #33's conditions on that user (15 minutes)
 
-Skip any of these that already exist.
+On the test user from part 1. Skip any of these that already exist.
 
 1. **A read filter.** Pick a feed the phone also fetches, with several items a
    day. In its settings, under filter actions, add "mark as read" for
