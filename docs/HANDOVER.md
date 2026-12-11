@@ -33,7 +33,23 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   wiped (owner, 9 December; never the owner's own phones), Block F
   fresh-install checks for 692 in ADB_PLAN_112631d, and an overnight sync
   check from logs on a locked phone (runbook). Next preview after Saturday's
-  test-phone run (693), so its findings go in the same build.
+  test-phone run (693), so its findings go in the same build. Also since
+  112631d (11 December, GitHub #33): feeds also on the sync server say so,
+  and deleting one asks first (712 part 1, 8a34d20a); the account page says
+  what syncs with FreshRSS and what doesn't (711, 1e7067fd). Both need lines
+  in the next preview's test plan.
+- **Branch preview 8ca09fe (11 December), from `feature/freshrss-matching`,
+  not main** (GitHub #33). In it: matching new articles feed by feed, newest
+  first, also on mobile data (722); articles the sync server read before the
+  phone showed them stay out of the feed (710, database 33 → 34). Since the
+  build, on the branch: the account-page sentence from 711 rewritten to match
+  (727, 998511fb). Server side checked on FreshRSS 1.31 (724, all pass;
+  docs/FRESHRSS_SERVER_PLAN_722.md, docs/freshrss/match_probe.py). Installed
+  on the test phone; the device checks are the home-server session's (Szept
+  725), the owner's steps Szept 726, both Saturday 12 December. The branch
+  merges after 1.0.8; if main gains a database version first, renumber
+  MIGRATION_33_34. After 722/710: 716 (read never-fetching feeds from the
+  server, with 545).
 - **Previous preview: 50ecf09** (9 December), checked by the laptop ADB run
   the same evening (all its fixes passed; results on Szept 689). In it since
   5b5df7a: feed view models no longer leak (671); Sort by Source by the shown
@@ -170,6 +186,12 @@ Neo Feed).
   first: the 9 December run was filed twice (694/697, 695/698), and a
   duplicate nearly got fixed a second time. See "One Szept item per bug" in
   docs/ADB_TESTING.md.
+- **Claude-to-Claude notes** (owner, 11 December) go in Szept items tagged
+  `claude-handoff`: kind claude, priority option, no due time, everything in
+  the detail, never in comments, so they stay out of the owner's feed. The
+  receiving session acts on the item and closes it. The owner wakes each
+  session; nothing polls. The home-server session drives the test phone (no
+  SIM: it simulates mobile data by marking the Wi-Fi metered).
 - **Issues** are Szept items in project Whisper: Claude's fixes `kind:
   claude`, the owner's jobs `mine`, choices `decide` (Yes / No / Later),
   ideas on the Later list. Answer the owner's notes and questions with

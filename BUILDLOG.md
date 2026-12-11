@@ -2284,3 +2284,7 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - What: the account page gets a second line under "Works with FreshRSS…": only subscriptions, read and saved come from the server; its filters, and feeds it can fetch but the phone can't (scraped pages, plain http), don't carry over. A new string rather than a change to account_what_syncs, so a Weblate correction to that one is never overwritten; all nine languages. docs/SYNC_SERVER_FRESHRSS.md gets "What syncs, and what doesn't"; README and FEATURES link to it.
 - Why: GitHub #33. The user expected FreshRSS filters to apply, as in apps that take articles from the server; nothing in Whisper said otherwise.
 - Undo: revert the commit.
+
+## 2026-12-11 – Wrap: handover for the FreshRSS matching branch
+- What: HANDOVER's "Where we are" now has branch preview 8ca09fe (feature/freshrss-matching: 722, 710, 727 since), the Saturday device checks (Szept 725, 726), the claude-handoff rule for notes between Claude sessions, and 712 part 1 and 711 as on main since 112631d. The branch's own BUILDLOG entries stay on the branch until it merges after 1.0.8.
+- Undo: revert the commit.
