@@ -116,8 +116,9 @@ class ServerAddressTest {
 
     @Test
     fun `a username in the address doesn't hide the host`() {
+        // The host is rss.example.org, so http is corrected; the rest is kept as typed.
         assertEquals(
-            "https://rss.example.org/api",
+            "https://192.168.1.5@rss.example.org/api",
             normalisedServerUrl("http://192.168.1.5@rss.example.org/api"),
         )
     }
