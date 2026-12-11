@@ -409,6 +409,16 @@ fun AccountPage(
                     modifier = Modifier.padding(top = 16.dp),
                 )
             }
+            // What doesn't carry over, said before the reader finds out from a
+            // filter that does nothing here (GitHub #33, Szept 711).
+            item {
+                Text(
+                    text = stringResource(R.string.account_server_limits),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
         }
     }
 }

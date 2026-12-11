@@ -481,6 +481,7 @@
     <string name="account_never_synced">Pas encore synchronisé</string>
     <string name="account_last_sync">Dernière synchronisation : %1$s</string>
     <string name="account_what_syncs">Fonctionne avec FreshRSS, Miniflux, Inoreader et BazQux. Les articles sont toujours récupérés depuis les flux eux-mêmes, donc Whisper continue de fonctionner quand votre serveur ne répond pas.</string>
+    <string name="account_server_limits">Du serveur ne viennent que vos abonnements, ce que vous avez lu et ce que vous avez enregistré. Ce qu’il fait aux articles, comme les filtres, et les flux qu’il peut récupérer mais pas ce téléphone, comme des pages extraites ou du http simple, ne sont pas repris.</string>
     <string name="pref_learned">Ce que Whisper a appris</string>
     <string name="pref_learned_summary">Chaque score que le fil tire de votre propre comportement, et le moyen d’annuler chacun.</string>
     <string name="learned_explanation">Rien ici n’est deviné. Ce sont des comptes de ce que vous avez touché, de ce qui est arrivé à votre écran et de ce que vous avez ouvert, et de leur effet sur la place donnée à chaque source. Un article ouvert compte bien plus qu’un article passé en faisant défiler. Rien de tout cela ne quitte votre téléphone.</string>

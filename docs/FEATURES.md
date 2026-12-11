@@ -68,6 +68,9 @@ The full list. The [README](../README.md) has the short version.
 **Sync and backup**
 - Two-way sync with your own **FreshRSS** server: subscriptions, read and
   unread, and saved articles. [Run your own FreshRSS](SYNC_SERVER_FRESHRSS.md)
+- Articles still come from the feeds themselves, not the server, so server
+  filters and feeds only the server can fetch don't carry over
+  ([what syncs](SYNC_SERVER_FRESHRSS.md#what-syncs-and-what-doesnt))
 - After every sync, a summary of what it did — feeds on the server, reads sent
   and received — plus totals for the day, and any feed the server would not
   take, with the reason

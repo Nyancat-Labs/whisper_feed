@@ -84,7 +84,9 @@ every source, and undoes any of it. None of it leaves your phone.
   feed
 - **Optional extras:** weather without location permission, breaking-news
   alerts, two-way sync with your own [FreshRSS](docs/SYNC_SERVER_FRESHRSS.md)
-  server, daily backups to a folder you choose
+  server (subscriptions, read and saved; Whisper still fetches the feeds
+  itself, so [server filters don't carry over](docs/SYNC_SERVER_FRESHRSS.md#what-syncs-and-what-doesnt)),
+  daily backups to a folder you choose
 - **On Lawnchair**, Whisper can live on the swipe-right page instead of
   Google Discover ([how](docs/LAUNCHER.md))
 

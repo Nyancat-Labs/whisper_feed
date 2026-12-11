@@ -2279,3 +2279,8 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Also found: a server subscription without a usable address is skipped (runCatching in syncSubscriptions), so it can't stop a sync.
 - Not done: bulk delete on the source list (it has Undo); "Use the new address" on that page also changes the server's subscription and gets only the note, no question; reading such feeds from the server (GitHub #23, Szept 545).
 - Undo: revert the commit.
+
+## 2026-12-11 – Say what syncs with FreshRSS, and what doesn't (Szept 711)
+- What: the account page gets a second line under "Works with FreshRSS…": only subscriptions, read and saved come from the server; its filters, and feeds it can fetch but the phone can't (scraped pages, plain http), don't carry over. A new string rather than a change to account_what_syncs, so a Weblate correction to that one is never overwritten; all nine languages. docs/SYNC_SERVER_FRESHRSS.md gets "What syncs, and what doesn't"; README and FEATURES link to it.
+- Why: GitHub #33. The user expected FreshRSS filters to apply, as in apps that take articles from the server; nothing in Whisper said otherwise.
+- Undo: revert the commit.

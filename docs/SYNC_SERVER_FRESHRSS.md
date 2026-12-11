@@ -14,6 +14,27 @@ You need:
 
 Throughout, `rss.example.com` stands for your own address.
 
+## What syncs, and what doesn't
+
+Whisper fetches every feed itself. The server keeps three things in step:
+your subscriptions (and their categories), what you have read, and what you
+have saved. Articles don't come from the server, so:
+
+- **Server filters don't apply.** A FreshRSS filter marks matching articles
+  read on the server; Whisper only learns that once it has matched the
+  article to the server's copy, and shows read articles unless you hide them.
+- **Feeds only the server can fetch don't work here:** pages FreshRSS scrapes
+  (HTML + XPath), feeds behind a login stored on the server, and feeds served
+  only over plain http (Whisper always uses https). They appear under
+  *Feeds that stopped working*, marked as also on your server.
+- **Deleting a feed in Whisper unsubscribes it on the server**, for every app
+  you use with it. Whisper asks first.
+
+Most apps built on FreshRSS take their articles from the server, so they
+behave differently here. The reason for Whisper's way: its articles carry
+full text, a chosen image and a summary that the sync protocol has no room
+for, and it keeps working when the server is down.
+
 ## 1. Make a folder
 
 ```sh
