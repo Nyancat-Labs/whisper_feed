@@ -1237,6 +1237,30 @@ locally also keeps behaviour identical with and without an account, and keeps
 the app working when the server is down. An account changes *which feeds* and
 *what has been read*, not what an article is.
 
+#### What users expect instead (GitHub #33, 11 December 2026)
+
+Users who sign in with FreshRSS often treat the server as the source of
+*articles*, with each app a window onto it: that is how most clients built on
+the protocol work, because they take their articles from the server. Under
+Whisper's division the server is in charge of subscriptions and read state
+only, so anything the server does to articles does not reach Whisper. #33 is
+the first report: FreshRSS filters mark articles read on the server, and
+Whisper still shows them.
+
+The decision above stands. Taking articles from the server would cost the
+full text, image and summary, or mean fetching twice, and would split the app
+into two modes. Instead the gaps are closed one at a time, and the division is
+said out loud where users meet it:
+
+- Articles the server marked read before this phone showed them: hidden
+  (Szept #710). Matching runs only on Wi-Fi and looks back two days, so on
+  mobile data the gap stays until the next Wi-Fi sync.
+- Feeds only the server can fetch (scraped pages, logins, the server's own
+  network): what happens is not known yet (Szept #712).
+- The server's article text where Whisper's own fetch fails (GitHub #23).
+- One line on the sign-in screen and in the README saying who does what
+  (Szept #711).
+
 Google Drive is **not** a second version of this and is no longer described
 here; see §14. It is a backup destination for the OPML, it does not depend on
 any of this, and it should be built before the rest of it.

@@ -2262,3 +2262,9 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-09 – Wrap
 - docs/BUILDING.md lists scripts/test-rig-build.sh and the docs/adb helpers; HANDOVER says what's on the branch since 112631d and the owner's test results.
+
+## 2026-12-11 – GitHub #33: FreshRSS filters (reply, no code yet)
+- What: replied on #33 (FreshRSS filters ignored) with the cause, a stop-gap and a correction (matching runs only on Wi-Fi). ROADMAP §7 gets a note on the gap between how FreshRSS users expect sync to work and Whisper's division of labour.
+- Why: the user treats FreshRSS as the source of articles; Whisper fetches feeds itself and takes only subscriptions and read state from the server.
+- Found: server read and local read write the same readAt, so hiding "read on the server before shown here" needs a new field and a migration; matching waits for Wi-Fi and reaches back two days.
+- Open: Szept #710 (decision on the fix), #711 (say who does what at sign-in), #712 (feeds only the server can fetch).
