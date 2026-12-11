@@ -45,6 +45,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import com.saulhdev.feeder.ui.components.rememberOnSyncServer
 import com.saulhdev.feeder.utils.FeedHistory
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -86,6 +91,7 @@ fun BrokenFeedsPage(
     val broken by viewModel.broken.collectAsState()
     val recovery by viewModel.recovery.collectAsState()
     val scope = rememberCoroutineScope()
+    val onServer = rememberOnSyncServer()
 
     ViewWithActionBar(
         title = stringResource(R.string.pref_broken_feeds),
@@ -117,6 +123,7 @@ fun BrokenFeedsPage(
             items(broken, key = { it.id }) { feed ->
                 BrokenRow(
                     feed = feed,
+                    onServer = onServer(feed.url),
                     state = recovery[feed.id],
                     onLook = { viewModel.look(feed) },
                     onUse = { url -> scope.launch { viewModel.useNewAddress(feed, url) } },
@@ -131,6 +138,7 @@ fun BrokenFeedsPage(
 @Composable
 private fun BrokenRow(
     feed: Feed,
+    onServer: Boolean,
     state: Recovery?,
     onLook: () -> Unit,
     onUse: (String) -> Unit,
@@ -163,6 +171,18 @@ private fun BrokenRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
+
+            // Also on the sync server, which may well fetch it: a scraped
+            // page or a feed behind a login fails only here. Deleting it or
+            // changing its address here changes the server too (Szept 712).
+            if (onServer) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.broken_on_server),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
 
             // A feed at home fails because Android blocks it; say so rather
             // than leave the reader to look for a fault (sheet 73).
@@ -311,14 +331,35 @@ private fun BrokenRow(
                 onClick = { navController.navigate(NavRoute.SourceEdit(feed.id)) },
             )
             Spacer(Modifier.height(10.dp))
+            // Straight away for a feed only here, as before. One on the
+            // server is asked first: the delete reaches every app the reader
+            // uses with that server.
+            var confirming by remember { mutableStateOf(false) }
             OutlinedActionButton(
                 text = stringResource(R.string.broken_delete),
                 icon = Phosphor.TrashSimple,
                 positive = false,
                 destructive = true,
                 modifier = Modifier.fillMaxWidth(),
-                onClick = onDelete,
+                onClick = { if (onServer) confirming = true else onDelete() },
             )
+            if (confirming) {
+                AlertDialog(
+                    onDismissRequest = { confirming = false },
+                    title = { Text(stringResource(R.string.delete_on_server_title)) },
+                    text = { Text(stringResource(R.string.delete_on_server_desc, feed.title)) },
+                    confirmButton = {
+                        TextButton(onClick = { confirming = false; onDelete() }) {
+                            Text(stringResource(R.string.action_delete))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirming = false }) {
+                            Text(stringResource(android.R.string.cancel))
+                        }
+                    },
+                )
+            }
         }
     }
 }

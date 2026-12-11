@@ -302,6 +302,10 @@
     <string name="go_back">Retour</string>
     <string name="remove_title">Supprimer la source</string>
     <string name="remove_desc">Supprimer %s des sources ?</string>
+    <string name="broken_on_server">Ce flux est aussi sur votre serveur de synchronisation, qui peut sans doute encore le récupérer. Le modifier ou le supprimer ici le modifie aussi sur le serveur, pour toutes les applis que vous utilisez avec lui.</string>
+    <string name="delete_on_server_title">La supprimer aussi du serveur \?</string>
+    <string name="delete_on_server_desc">%1$s est aussi sur votre serveur de synchronisation. La supprimer ici vous en désabonne aussi là-bas, pour toutes les applis que vous utilisez avec lui.</string>
+    <string name="remove_desc_on_server">Supprimer %s des sources \? Elle est aussi sur votre serveur de synchronisation et y sera supprimée aussi, pour toutes les applis que vous utilisez avec lui.</string>
     <string name="theme_auto_system">Suivre le système</string>
     <string name="pref_show_summaries">Afficher les résumés</string>
     <string name="pref_show_summaries_summary">Le texte sous chaque titre. Désactivez pour ne garder que l’image et le titre.</string>

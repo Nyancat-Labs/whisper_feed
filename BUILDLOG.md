@@ -2272,3 +2272,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 2026-12-11 – One Szept item per bug from an ADB run
 - What: docs/ADB_TESTING.md and docs/HANDOVER.md: the laptop session files a run's bugs, and both sides search Szept before filing. Szept 694 and 695 closed as duplicates of 697 and 698 (fixed in 2fdf7550, preview 112631d).
 - Why: the 9 December run was filed from both sides, and 695 was nearly fixed a second time today.
+
+## 2026-12-11 – Feeds also on the sync server: say so before deleting (Szept 712, part 1)
+- What: a feed that fails here may still work on the sync server (a scraped page, a feed behind a login), and deleting it or changing its address here changes the server's subscription too, for every app the reader uses with it. "Feeds that stopped working" now says so on each such feed, and its Delete asks first (it deleted at once before). The source's own Remove dialog says the feed goes from the server too. One check for both: onSyncServer (signed in, and the feed's key in GoogleReaderState.everOnServer). New strings in all nine languages; "sync server" added to each glossary.
+- Why: reading the code for Szept 712 (feeds only FreshRSS can fetch): they are not silent (three failures put them on that page), but the page blamed the site and offered Delete, which would unsubscribe a working feed on the server.
+- Also found: a server subscription without a usable address is skipped (runCatching in syncSubscriptions), so it can't stop a sync.
+- Not done: bulk delete on the source list (it has Undo); "Use the new address" on that page also changes the server's subscription and gets only the note, no question; reading such feeds from the server (GitHub #23, Szept 545).
+- Undo: revert the commit.

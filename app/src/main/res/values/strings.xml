@@ -299,6 +299,10 @@
     <string name="go_back">Go back</string>
     <string name="remove_title">Remove source</string>
     <string name="remove_desc">Remove %s from feed sources\?</string>
+    <string name="broken_on_server">This feed is also on your sync server, which may still be able to fetch it. Changing or deleting it here changes it on the server too, for every app you use with it.</string>
+    <string name="delete_on_server_title">Delete it from your server too\?</string>
+    <string name="delete_on_server_desc">%1$s is also on your sync server. Deleting it here unsubscribes it there as well, for every app you use with it.</string>
+    <string name="remove_desc_on_server">Remove %s from feed sources\? It is also on your sync server and will be removed there too, for every app you use with it.</string>
     <string name="theme_auto_system">Follow system</string>
     <string name="pref_show_summaries">Show summaries</string>
     <string name="pref_show_summaries_summary">The text under each headline. Turn off to keep just the picture and headline.</string>

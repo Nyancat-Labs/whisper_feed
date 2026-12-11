@@ -302,6 +302,10 @@
     <string name="go_back">Volver</string>
     <string name="remove_title">Quitar fuente</string>
     <string name="remove_desc">¿Quitar %s de las fuentes\?</string>
+    <string name="broken_on_server">Este canal también está en tu servidor de sincronización, que quizá todavía pueda descargarlo. Si lo cambias o lo eliminas aquí, también cambia en el servidor, para todas las apps que uses con él.</string>
+    <string name="delete_on_server_title">¿Eliminarla también del servidor\?</string>
+    <string name="delete_on_server_desc">%1$s también está en tu servidor de sincronización. Si la eliminas aquí, también se cancela la suscripción allí, para todas las apps que uses con él.</string>
+    <string name="remove_desc_on_server">¿Quitar %s de las fuentes\? También está en tu servidor de sincronización y se quitará también allí, para todas las apps que uses con él.</string>
     <string name="theme_auto_system">Seguir el sistema</string>
     <string name="pref_show_summaries">Mostrar resúmenes</string>
     <string name="pref_show_summaries_summary">El texto bajo cada titular. Desactívalo para dejar solo la imagen y el titular.</string>

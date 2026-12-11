@@ -19,6 +19,7 @@
 package com.saulhdev.feeder.ui.pages
 
 import androidx.compose.ui.res.pluralStringResource
+import com.saulhdev.feeder.ui.components.rememberOnSyncServer
 import androidx.compose.material3.LinearProgressIndicator
 import com.saulhdev.feeder.ui.icons.phosphor.MagnifyingGlass
 import com.saulhdev.feeder.viewmodels.FeedPreview
@@ -233,6 +234,11 @@ fun SourceEditPage(
         }
     }
 
+    // The saved address, not one being edited: that is what the server holds.
+    val onServer = rememberOnSyncServer()
+    val removesOnServer = remember(viewState.url) {
+        runCatching { onServer(java.net.URL(viewState.url)) }.getOrDefault(false)
+    }
     if (showDialog.value) {
         Dialog(
             onDismissRequest = { showDialog.value = false },
@@ -244,7 +250,7 @@ fun SourceEditPage(
             ActionsDialogUI(
                 titleText = stringResource(id = R.string.remove_title),
                 messageText = stringResource(
-                    id = R.string.remove_desc,
+                    id = if (removesOnServer) R.string.remove_desc_on_server else R.string.remove_desc,
                     viewState.title,
                 ),
                 openDialogCustom = showDialog,

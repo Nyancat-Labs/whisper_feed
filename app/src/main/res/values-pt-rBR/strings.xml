@@ -303,6 +303,10 @@
     <string name="go_back">Voltar</string>
     <string name="remove_title">Remover fonte</string>
     <string name="remove_desc">Remover %s das fontes\?</string>
+    <string name="broken_on_server">Este feed também está no seu servidor de sincronização, que talvez ainda consiga baixá-lo. Alterar ou excluir aqui também altera no servidor, para todos os apps que você usa com ele.</string>
+    <string name="delete_on_server_title">Excluir também do servidor\?</string>
+    <string name="delete_on_server_desc">%1$s também está no seu servidor de sincronização. Excluir aqui cancela a assinatura lá também, para todos os apps que você usa com ele.</string>
+    <string name="remove_desc_on_server">Remover %s das fontes\? Ela também está no seu servidor de sincronização e será removida de lá também, para todos os apps que você usa com ele.</string>
     <string name="theme_auto_system">Seguir o sistema</string>
     <string name="pref_show_summaries">Mostrar resumos</string>
     <string name="pref_show_summaries_summary">O texto embaixo de cada manchete. Desative para deixar só a imagem e a manchete.</string>

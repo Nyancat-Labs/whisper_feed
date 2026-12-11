@@ -316,6 +316,10 @@
     <string name="go_back">Назад</string>
     <string name="remove_title">Удалить источник</string>
     <string name="remove_desc">Удалить %s из источников\?</string>
+    <string name="broken_on_server">Этот канал есть и на твоём сервере синхронизации, который, возможно, по-прежнему может его загружать. Если изменить или удалить его здесь, он изменится и на сервере, для всех приложений, которыми ты с ним пользуешься.</string>
+    <string name="delete_on_server_title">Удалить и с сервера\?</string>
+    <string name="delete_on_server_desc">%1$s есть и на твоём сервере синхронизации. Если удалить источник здесь, подписка будет отменена и там, для всех приложений, которыми ты с ним пользуешься.</string>
+    <string name="remove_desc_on_server">Удалить %s из источников\? Он есть и на твоём сервере синхронизации и будет удалён и там, для всех приложений, которыми ты с ним пользуешься.</string>
     <string name="theme_auto_system">Как в системе</string>
     <string name="pref_show_summaries">Показывать краткое содержание</string>
     <string name="pref_show_summaries_summary">Текст под каждым заголовком. Отключи, чтобы оставить только фото и заголовок.</string>

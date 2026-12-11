@@ -313,6 +313,10 @@
     <string name="go_back">Wstecz</string>
     <string name="remove_title">Usuń źródło</string>
     <string name="remove_desc">Usunąć %s ze źródeł\?</string>
+    <string name="broken_on_server">Ten kanał jest też na twoim serwerze synchronizacji, który może nadal go pobierać. Zmiana lub usunięcie go tutaj zmienia go też na serwerze, dla każdej aplikacji, której z nim używasz.</string>
+    <string name="delete_on_server_title">Usunąć też z serwera\?</string>
+    <string name="delete_on_server_desc">%1$s jest też na twoim serwerze synchronizacji. Usunięcie tutaj anuluje subskrypcję także tam, dla każdej aplikacji, której z nim używasz.</string>
+    <string name="remove_desc_on_server">Usunąć %s ze źródeł\? To źródło jest też na twoim serwerze synchronizacji i zostanie usunięte także tam, dla każdej aplikacji, której z nim używasz.</string>
     <string name="theme_auto_system">Jak w systemie</string>
     <string name="pref_show_summaries">Pokazuj streszczenia</string>
     <string name="pref_show_summaries_summary">Tekst pod każdym nagłówkiem. Wyłącz, aby zostawić tylko zdjęcie i nagłówek.</string>
