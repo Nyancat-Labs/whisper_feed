@@ -51,7 +51,7 @@ const val RECENT_MATCH_OVERLAP_MS = 2 * 60 * 60_000L
 const val RECENT_MATCH_MIN_PER_FEED = 10
 const val RECENT_MATCH_MAX_PER_FEED = 50
 
-/** On mobile data: about a hundred items in all, roughly a megabyte. */
+/** On mobile data: about a hundred items in all, about half a megabyte (5 KB an item on FreshRSS). */
 const val RECENT_MATCH_METERED_ITEMS = 100
 
 /** On Wi-Fi: forty feeds or a thousand items, whichever comes first. */
