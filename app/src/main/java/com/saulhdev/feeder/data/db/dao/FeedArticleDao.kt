@@ -347,8 +347,22 @@ interface FeedArticleDao {
     @Query("SELECT feedId, link FROM Article WHERE link IS NOT NULL AND link != ''")
     suspend fun loadFeedLinks(): List<FeedLink>
 
-    @Query("UPDATE Article SET readAt = 0 WHERE uuid IN (:ids)")
+    /** Unread again, from here or the server: back in the feed. See Article.readOnServerFirst. */
+    @Query("UPDATE Article SET readAt = 0, readOnServerFirst = 0 WHERE uuid IN (:ids)")
     suspend fun unmarkRead(ids: List<String>)
+
+    /**
+     * Of articles the server says are read, the ones not read here that
+     * arrived after the feed was last looked at: read there before this phone
+     * showed them. Run before they are marked read. See Article.readOnServerFirst.
+     */
+    @Query(
+        """
+        UPDATE Article SET readOnServerFirst = 1
+        WHERE uuid IN (:ids) AND readAt = 0 AND firstSyncedTime > :seenAt
+        """
+    )
+    suspend fun markReadOnServerFirst(ids: List<String>, seenAt: Long)
 
     /**
      * How many articles from each source have been read since [since].

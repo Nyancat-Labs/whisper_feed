@@ -59,6 +59,8 @@ import java.net.URL
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
+import com.saulhdev.feeder.data.content.FeedPreferences
+import org.koin.java.KoinJavaComponent
 
 /**
  * Whisper with a Google Reader account attached.
@@ -738,7 +740,10 @@ class GoogleReaderService(
         val unread = page.items.toHashSet()
         val waiting = GoogleReaderState.outbox(context).pending
         val change = readChanges(articles.mappedArticles(), unread, page.complete, waiting)
-        articles.applyServerRead(read = change.first, unread = change.second)
+        // When the feed was last left: what arrived after it hasn't been seen.
+        val seenAt = runCatching { KoinJavaComponent.get<FeedPreferences>(FeedPreferences::class.java).feedSeenAt.getValue() }
+            .getOrDefault(Long.MAX_VALUE)
+        articles.applyServerRead(read = change.first, unread = change.second, seenAt = seenAt)
         Log.i(
             TAG,
             "Read state applied: ${change.first.size} read, ${change.second.size} unread, " +

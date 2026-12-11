@@ -709,9 +709,15 @@ class ArticleRepository(db: NeoFeedDb) {
      * [onReadChanged]: it came from the server, and sending it back would be
      * an echo.
      */
-    suspend fun applyServerRead(read: List<String>, unread: List<String>) = withContext(cc) {
+    suspend fun applyServerRead(read: List<String>, unread: List<String>, seenAt: Long) = withContext(cc) {
         val now = System.currentTimeMillis()
-        read.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.markReadBatch(it, now) }
+        // First, while readAt still says which were unread here: what the
+        // server read before the reader saw it stays out of the feed (GitHub
+        // #33). The rest follow "Articles you have read" as before.
+        read.chunked(SQLITE_ARG_LIMIT).forEach {
+            articlesDao.markReadOnServerFirst(it, seenAt)
+            articlesDao.markReadBatch(it, now)
+        }
         unread.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.unmarkRead(it) }
     }
 

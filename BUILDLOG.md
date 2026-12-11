@@ -2296,3 +2296,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the step assumes FreshRSS lists a feed newest first, filters `ot` on its own fetch time and gives every item a link; none of that has been checked. Writing the runbook showed the window bug: a phone off overnight fetches at nine what the server had at one, and `ot` from nine would miss it.
 - Tested: RecentMatchTest (one more check), full suite 1,576 tests, lint clean; the script compiles and refuses to run without its variables. Not run against a server yet.
 - Undo: revert the commit.
+
+## 2026-12-11 – Hide what the sync server read before this phone showed it (Szept 710, branch feature/freshrss-matching)
+- What: a new article column, readOnServerFirst (database 33 → 34, a plain ALTER TABLE). When the server's read state arrives, articles not read here that arrived after the feed was last left (feedSeenAt) are marked, then marked read as before. The feed leaves them out whatever "Articles you have read" says; pinned stay, Bookmarks is untouched, and marking one unread (here or on the server) clears it. Nothing already read is marked by the upgrade.
+- Why: GitHub #33. A FreshRSS filter marks articles read on the server; under the default Keep they stayed in Whisper's feed at full strength, so the filter did nothing. Hiding every read article was rejected (it also hides what the reader read here).
+- Limits: an article that arrives while the feed is open can show for the seconds until the same sync's read state lands. It needs the article matched first (Szept 722).
+- Tested: ReadOnServerFirstTest (6 cases, in-memory database, including 722's unmatched-feeds query), MigrationTest covers 34; full suite 1,582 tests, lint clean. Not tested on a device.
+- Merge after 1.0.8; if main gains a database version first, renumber this migration. Undo: revert the commit (Room then needs a destructive-safe downgrade: don't install an older build over it).
