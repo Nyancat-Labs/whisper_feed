@@ -9,8 +9,11 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.net.URL
 
-class SourceToRoom() : ParserToDatabase<Feed>, KoinComponent {
-    private val dao: FeedSourceDao by inject()
+class SourceToRoom internal constructor(daoForTest: FeedSourceDao?) : ParserToDatabase<Feed>, KoinComponent {
+    constructor() : this(null)
+
+    private val injected: FeedSourceDao by inject()
+    private val dao: FeedSourceDao = daoForTest ?: injected
 
     override suspend fun getItem(id: String): Feed? =
         findExisting(sloppyLinkToStrictURLNoThrows(id))
@@ -44,7 +47,16 @@ class SourceToRoom() : ParserToDatabase<Feed>, KoinComponent {
 
         val existing = findExisting(source.url)
         if (existing == null) {
-            dao.insert(source)
+            // A source removed but kept for its saved articles is put back,
+            // not inserted again. Its row is not among the live feeds, so the
+            // insert went ahead, and with the unique index on url and REPLACE
+            // it deleted the kept row and every saved article with it (ADB
+            // run 12 December 2026, Szept 742). SourcesRepository does the
+            // same for the library and the add screen (Szept 679).
+            val removed = dao.findRemovedByUrl(source.url)
+                ?: dao.loadRemovedFeeds().firstOrNull { isSameFeedUrl(it.url, source.url) }
+            if (removed != null) dao.restoreRemoved(removed.id)
+            else dao.insert(source)
             return
         }
 
