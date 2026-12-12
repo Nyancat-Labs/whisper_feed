@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | bd5f59b (main, 12 December), T1–T4 passed (735) | 5c963cb sent 12 December: the 1.0.8 candidate (database 34) |
-| OnePlus 6 test phone (home server, ADB) | 8ca09fe (FreshRSS branch), passed (725/737) | Restore 5b5df7a, then 693; afterwards the final preview |
+| Owner's Pixel 10 | 5c963cb (12 December), T1–T3 passed (738) | 7af124b sent 12 December evening: the new 1.0.8 candidate (5c963cb plus the fixes from the test-phone run); build test and laptop ADB run Sunday |
+| OnePlus 6 test phone (home server, ADB) | 112631d (693 runs, 12 December) | Sunday: finish 693, then 5c963cb (owner's OK) and its plan, then 7af124b over it |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

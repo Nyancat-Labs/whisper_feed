@@ -2402,3 +2402,6 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Note: in a category view the card stays, since that view still includes the source.
 - Tested: ShowInAllTest (one more case); full suite 1,598 tests, lint clean. Not tested on a device.
 - Undo: revert the commit.
+
+## 2026-12-12 – Preview 7af124b, the new 1.0.8 candidate
+- What: signed preview of main: 5c963cb plus tonight's fixes (742, 745, 746, 747, 748 and Hide source). Full suite 1,598 tests, picture tests, lint clean (scripts/preview.sh). Database 34, installs over 5c963cb. docs/ADB_PLAN_7af124b.md for the laptop run (owner's Pixel) and the test phone (after 5c963cb's plan); the owner's steps are in its Szept build test.
