@@ -12,16 +12,17 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | bd5f59b (main, 12 December); 112631d passed 9 December (700) | Its build-test item; then the final 1.0.8 preview after the merge below |
-| OnePlus 6 test phone (home server, ADB) | 8ca09fe (FreshRSS branch, database 34) | Its checks (725), restore 5b5df7a, then 693 |
+| Owner's Pixel 10 | bd5f59b (main, 12 December), T1–T4 passed (735) | The final 1.0.8 preview (main with the FreshRSS merge, database 34) |
+| OnePlus 6 test phone (home server, ADB) | 8ca09fe (FreshRSS branch), passed (725/737) | Restore 5b5df7a, then 693; afterwards the final preview |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
-test phone (a main build cannot install over database 34).
+test phone. Since the merge (12 December) main is on database 34 too, so a
+main build before the merge can no longer be installed over a newer one.
 
-**Plan for 1.0.8 (owner, 12 December):** when the test phone's checks pass,
-merge `feature/freshrss-matching` into main (decision 734), build one final
-preview, the owner uses it for a few days, then release. All ten languages
+**Plan for 1.0.8 (owner, 12 December):** the test phone's checks passed
+(737) and `feature/freshrss-matching` is merged into main (decision 734,
+database 34). One final preview, the owner uses it for a few days, then release. All ten languages
 ship at once, with "Help translate Whisper" in About (570); Weblate opens on
 release day (215). The What's new card waits for 1.0.9 (404).
 

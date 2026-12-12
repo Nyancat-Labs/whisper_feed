@@ -8,6 +8,21 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 12 December 2026 (afternoon, later) — FreshRSS branch merged for 1.0.8
+
+The home-server session's checks of 8ca09fe on the test phone all passed
+(Szept 725, handoff 737): matching on Wi-Fi and metered, the hide rule
+(filtered item kept out, unfiltered controls in), and the sync-server notes
+and delete prompt. The owner picked "in 1.0.8" (734), so
+`feature/freshrss-matching` is merged into main: database 33 → 34 needed no
+renumbering. The only conflict was this log; the account-page sentence is
+the branch's (727). Full suite 1589 passed, lint clean.
+
+Open from the handoff: the full match spends about 3 MB per Wi-Fi run
+catching up with nothing matched (a cap, or stop after a page matches
+nothing?); the phone stores "http only" test feeds as https, so only one of
+them really tests 712.
+
 ## 12 December 2026 (afternoon) — "Help translate Whisper", and the 1.0.8 plan
 
 The owner's call: ship all ten languages in 1.0.8 at once, because nobody
