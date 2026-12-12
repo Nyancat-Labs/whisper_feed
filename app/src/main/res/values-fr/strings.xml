@@ -140,7 +140,7 @@
     <string name="home">Accueil</string>
     <string name="title_settings">Paramètres</string>
     <string name="title_about">À propos</string>
-    <string name="title_sources">Sources</string>
+    <string name="title_sources">Sources de données</string>
     <string name="age_now">à l’instant</string>
     <string name="age_minutes">%1$d min</string>
     <string name="age_hours">%1$d h</string>

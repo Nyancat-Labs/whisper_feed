@@ -22,6 +22,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
@@ -160,9 +162,9 @@ fun StatisticsPage() {
  */
 @Composable
 private fun Legend() {
-    Row(
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.padding(top = 12.dp),
     ) {
         LegendKey(openedColor(), stringResource(R.string.stats_opened))
@@ -187,6 +189,8 @@ private fun LegendKey(color: Color, label: String) {
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -322,7 +326,10 @@ private fun Stat(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                // Hyphenated where the language allows: a third of the width
+                // at a larger text size is narrower than "Meistgelesen", which
+                // broke as "Meistgeles/en" (Szept 746).
+                style = MaterialTheme.typography.labelSmall.copy(hyphens = Hyphens.Auto),
                 // Paired with its own container rather than the page surface,
                 // or a label on a tinted tile fails contrast in one theme and
                 // looks washed out in the other.
@@ -536,8 +543,12 @@ private fun DayBandLegend() {
         R.string.stats_band_afternoon,
         R.string.stats_band_evening,
     )
-    Row(
+    // A flow rather than a row: at a larger text size the four names do not
+    // fit across, and a row squeezed the last of them a few letters a line
+    // ("Eve/nin/g"; ADB run 12 December 2026, Szept 746). Whole keys wrap.
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.padding(top = 12.dp),
     ) {
         labels.forEachIndexed { index, label ->
