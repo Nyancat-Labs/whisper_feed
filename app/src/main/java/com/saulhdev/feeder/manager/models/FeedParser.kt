@@ -30,9 +30,13 @@ import com.saulhdev.feeder.utils.extensions.asFeed
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsolute
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsoluteOrThrow
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
+import okhttp3.Call
 import okhttp3.Credentials
 import com.saulhdev.feeder.manager.bookmarks.onlyPublicHttps
 import okhttp3.OkHttpClient
@@ -69,6 +73,7 @@ class FeedParser {
         .connectTimeout(10, TimeUnit.SECONDS)
         .writeTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .feedCallLimits()
         .build()
 
     private val jsonFeedParser: JsonFeedParser = JsonFeedParser()
@@ -378,6 +383,39 @@ internal fun withoutTrailingJunk(bytes: ByteArray): ByteArray? {
 internal fun answersFeedChallenge(asking: okhttp3.HttpUrl, feedHost: String): Boolean =
     asking.isHttps && asking.host.equals(feedHost, ignoreCase = true)
 
+/**
+ * The longest one feed download may take, from start to the last byte.
+ *
+ * The 10 s read timeout fails a server that goes quiet, but not one that
+ * sends a little at a time: one sync spent 518 s on a single feed (Szept
+ * 721, GitHub #33). Three minutes, because the largest feeds take up to
+ * 135 s in the background on mobile data, parsing included.
+ */
+internal const val FEED_CALL_TIMEOUT_S = 180L
+
+/** The time limits every feed fetch shares; see [FEED_CALL_TIMEOUT_S]. */
+fun OkHttpClient.Builder.feedCallLimits(): OkHttpClient.Builder =
+    callTimeout(FEED_CALL_TIMEOUT_S, TimeUnit.SECONDS)
+
+/**
+ * [Call.execute], ended by cancelling the coroutine that waits for it.
+ *
+ * `execute()` blocks its thread and does not hear cancellation, so a run's
+ * own time limit waited for whatever the fetch under way did, and a run
+ * meant to stop at eight minutes went on to nine (Szept 721).
+ */
+internal suspend fun Call.executeCancellably(): Response = coroutineScope {
+    // Caught inside, so the socket error a cancelled call ends with is not
+    // what the stop reports: the run stops as stopped, not as a failed feed.
+    val running = async(IO) { runCatching { execute() } }
+    try {
+        running.await().getOrThrow()
+    } catch (e: CancellationException) {
+        cancel()
+        throw e
+    }
+}
+
 suspend fun OkHttpClient.getResponse(
     url: URL,
     forceNetwork: Boolean = false,
@@ -437,9 +475,7 @@ suspend fun OkHttpClient.getResponse(
         this
     }
 
-    return withContext(IO) {
-        clientToUse.newCall(request).execute()
-    }
+    return clientToUse.newCall(request).executeCancellably()
 }
 
 /**

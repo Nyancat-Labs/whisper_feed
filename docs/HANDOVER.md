@@ -37,7 +37,10 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   112631d (11 December, GitHub #33): feeds also on the sync server say so,
   and deleting one asks first (712 part 1, 8a34d20a); the account page says
   what syncs with FreshRSS and what doesn't (711, 1e7067fd). Both need lines
-  in the next preview's test plan.
+  in the next preview's test plan. And (12 December, 721): a feed fetch has
+  a three-minute total limit and stops when the run stops; a run Android
+  stops says how long the phone slept. Test-plan line: a stopped run's
+  history line after a long sleep.
 - **Branch preview 8ca09fe (11 December), from `feature/freshrss-matching`,
   not main** (GitHub #33). In it: matching new articles feed by feed, newest
   first, also on mobile data (722); articles the sync server read before the

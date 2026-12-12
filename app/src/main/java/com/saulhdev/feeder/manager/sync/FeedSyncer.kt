@@ -288,8 +288,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                 SyncLog.finished(
                     applicationContext,
                     run,
-                    withTrace(OUT_OF_TIME_OUTCOME, trace) +
-                        (if (asleep > 0) "; phone asleep for $asleep min of it" else ""),
+                    withSleep(withTrace(OUT_OF_TIME_OUTCOME, trace), asleep),
                 )
                 // Retried soon for the syncs nobody asked for, which pick up
                 // where this stopped. A forced one would start again from the
@@ -312,7 +311,14 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
             } else {
                 "no reason given"
             }
-            SyncLog.finished(applicationContext, run, withTrace("stopped: $why", trace))
+            // With the sleep, as the eight-minute line has it: a run Android
+            // stopped when the reader came back read "feeds 22363s", six
+            // hours the phone spent mostly asleep (Szept 721).
+            val asleep = asleepMinutes(
+                SystemClock.elapsedRealtime() - sinceBoot,
+                SystemClock.uptimeMillis() - awake,
+            )
+            SyncLog.finished(applicationContext, run, withSleep(withTrace("stopped: $why", trace), asleep))
             throw e
         } catch (e: Exception) {
             result = SyncResult.broken(e)
@@ -561,6 +567,10 @@ const val OUT_OF_TIME_OUTCOME = "stopped: eight minutes up, progress kept"
  */
 /** Whole minutes a run spent with the phone asleep: total time less awake time. */
 fun asleepMinutes(totalMs: Long, awakeMs: Long): Long = ((totalMs - awakeMs) / 60_000L).coerceAtLeast(0L)
+
+/** A stopped run's line, saying how much of it the phone slept through, if a minute or more. */
+fun withSleep(line: String, asleepMinutes: Long): String =
+    if (asleepMinutes > 0) "$line; phone asleep for $asleepMinutes min of it" else line
 
 fun withTrace(stopped: String, trace: StepTrace): String =
     trace.describe()?.let { "$stopped; $it" } ?: stopped

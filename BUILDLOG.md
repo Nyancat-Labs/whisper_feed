@@ -8,6 +8,36 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 12 December 2026 — A feed fetch has an end (Szept 721, GitHub #33)
+
+The GitHub #33 user's sync history had a background sync at "feeds 22363s"
+and, that morning, one feed (Retro Handhelds) taking 518 s, in a run that
+went to 539 s against its own 480.
+
+- **A slow-trickling server held a fetch open with no limit.** The feed
+  clients had a 10 s read timeout and nothing for the whole call, so a
+  server that sends a little at a time never fails. Both (sync and adding a
+  source) now have a three-minute total limit, `FEED_CALL_TIMEOUT_S`. That is
+  three minutes, not one, because the largest feed takes up to 135 s in the
+  background on mobile data.
+- **The run's time limit could not stop a fetch under way.** `execute()`
+  blocks and does not hear coroutine cancellation, which is why a run passed
+  its eight minutes. `executeCancellably` cancels the call when the waiting
+  coroutine is cancelled, and keeps the cancelled call's socket error inside,
+  so the run ends as stopped and not as a failed feed.
+- **The six hours were mostly sleep.** 15:06:43 + 22,364 s is 21:19:27, the
+  moment the reader opened the app (21:19:19), and the battery fell 99 → 91 %
+  over six hours, the usual idle drain. The time limit counts only awake
+  time; the step times count all of it. A run Android stops now says so as
+  the eight-minute line already did: "phone asleep for N min of it".
+- **Tests:** FeedCallLimitTest (a local server trickling headers: a fetch
+  stops within 0.6 s of its 0.5 s limit, where the old code ran on 8.4 s; the
+  feed client has the limit; the limit ends a trickle) and StoppedRunSleepTest.
+  Full suite 1571 passed.
+- **Still open:** why Android left a frozen run in place for six hours and
+  ran no other sync to the end from 13:18 to 21:19. To check on a device in
+  the next preview: the history line of a run stopped after a long sleep.
+
 ## 4 December 2026 (evening) — Feed stuck during a sync; launcher page in the old language
 
 The owner's notes, Szept 624, app in Polish: the main feed sat on

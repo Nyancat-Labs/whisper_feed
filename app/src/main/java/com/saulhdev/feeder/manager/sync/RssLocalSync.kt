@@ -37,6 +37,7 @@ import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.viewmodels.STATS_WINDOW_DAYS
 import com.saulhdev.feeder.manager.bookmarks.onlyPublicHttps
 import com.saulhdev.feeder.manager.models.FeedParser
+import com.saulhdev.feeder.manager.models.feedCallLimits
 import com.saulhdev.feeder.manager.models.getResponse
 import com.saulhdev.feeder.manager.models.scheduleFullTextParse
 import com.saulhdev.feeder.utils.HttpIdentity.asFeedReader
@@ -136,6 +137,7 @@ private fun syncHttpClient(context: Context): OkHttpClient =
         feedClient ?: OkHttpClient.Builder()
             .asFeedReader()
             .onlyPublicHttps()
+            .feedCallLimits()
             .cache(Cache(File(context.cacheDir, "feeds"), FEED_CACHE_BYTES))
             .eventListenerFactory(ByteCounter.factory)
             .build()
