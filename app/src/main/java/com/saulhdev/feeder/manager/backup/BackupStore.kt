@@ -33,6 +33,8 @@ import com.saulhdev.feeder.manager.models.SourceToRoom
 import com.saulhdev.feeder.manager.models.writeOutputStream
 import com.saulhdev.feeder.manager.sync.requestFeedSync
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -98,6 +100,8 @@ class BackupStore(
         ) : Result
         data class Exported(val feeds: Int) : Result
         data object NothingFound : Result
+        /** A scheduled backup skipped: one was written within the hour. */
+        data object UpToDate : Result
         data object NoDestination : Result
         data class Failed(val cause: Throwable?) : Result
     }
@@ -109,8 +113,22 @@ class BackupStore(
      * accumulates is a folder the reader has to tidy, and the second-newest
      * copy of a subscription list has never once been the one somebody wanted.
      */
-    suspend fun backUp(treeUri: Uri?): Result = withContext(Dispatchers.IO) {
+    suspend fun backUp(treeUri: Uri?, scheduled: Boolean = false): Result = withContext(Dispatchers.IO) {
         if (treeUri == null) return@withContext Result.NoDestination
+        // One writer at a time. Choosing a folder writes a backup at once and
+        // schedules the daily one, which WorkManager runs straight away the
+        // first time; the two met in the folder, and the second createFile
+        // found the names taken and left "whisper-saved (1).json" (ADB run
+        // 12 December 2026, Szept 747). The scheduled one, waiting its turn,
+        // then has nothing to add to a backup written minutes before it.
+        writing.withLock {
+            val now = System.currentTimeMillis()
+            if (scheduled && writtenRecently(lastWritten, now)) return@withLock Result.UpToDate
+            writeBackup(treeUri).also { if (it is Result.Written) lastWritten = it.at }
+        }
+    }
+
+    private suspend fun writeBackup(treeUri: Uri): Result = withContext(Dispatchers.IO) {
         try {
             val tree = DocumentFile.fromTreeUri(context, treeUri)
                 ?: return@withContext Result.NoDestination
@@ -409,3 +427,15 @@ internal fun makeRoomFor(folder: BackupFolder, name: String) {
     folder.delete(previous)
     if (!folder.rename(name, previous)) folder.delete(name)
 }
+
+/** Held while a backup is written; process-wide, whoever holds a BackupStore. */
+private val writing = Mutex()
+
+/** When this process last wrote a backup; read and written under [writing]. */
+private var lastWritten = 0L
+
+/** How long after a backup the scheduled one has nothing to add. */
+internal const val BACKUP_FRESH_MS = 60 * 60 * 1000L
+
+internal fun writtenRecently(lastRun: Long, now: Long): Boolean =
+    lastRun in 1..now && now - lastRun < BACKUP_FRESH_MS

@@ -566,6 +566,8 @@ private fun report(
                 context.resources.getQuantityString(R.plurals.backup_exported, result.feeds, result.feeds)
 
             BackupStore.Result.NothingFound -> context.getString(R.string.backup_nothing_found)
+            // Only a scheduled backup is skipped; this screen writes on request.
+            BackupStore.Result.UpToDate -> return
             BackupStore.Result.NoDestination -> context.getString(R.string.backup_lost)
             is BackupStore.Result.Failed -> context.getString(R.string.backup_failed)
         }

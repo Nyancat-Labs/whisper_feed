@@ -53,7 +53,7 @@ class BackupWorker(
         val destination = prefs.backupFolder.getValue().takeIf { it.isNotEmpty() }
             ?: return Result.success()
 
-        return when (val outcome = store.backUp(destination.toUri())) {
+        return when (val outcome = store.backUp(destination.toUri(), scheduled = true)) {
             is BackupStore.Result.Written -> {
                 prefs.backupLastRun.setValue(outcome.at.toString())
                 // Any earlier stoppage is over, and a warning that outlives
@@ -63,6 +63,10 @@ class BackupWorker(
                 }
                 Result.success()
             }
+
+            // Choosing a folder had just written one, and a periodic job's
+            // first run comes straight after it is scheduled (Szept 747).
+            BackupStore.Result.UpToDate -> Result.success()
 
             // The folder is gone, or permission was revoked. Retrying on a
             // schedule would not fix it and the reader has to choose again, so
@@ -138,3 +142,4 @@ private val ON_DEVICE_PROVIDERS = setOf(
  */
 fun backupFolderIsOnDevice(folder: String): Boolean =
     runCatching { java.net.URI(folder).authority }.getOrNull() in ON_DEVICE_PROVIDERS
+
