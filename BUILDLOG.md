@@ -21,6 +21,9 @@ the release itself says where to fix them.
   never falls back to English. TranslateLinkTest checks every language has
   both lines, since TranslationCoverageTest allows a few strings missing.
   docs/ICONS.md lists the new icon use. Full suite 1573 passed, lint clean.
+- **Preview bd5f59b** sent for the owner's Pixel (main, with 701, 711, 712
+  part 1, 721 and 570 since 112631d). Repetitive checks in
+  docs/ADB_PLAN_bd5f59b.md; it must never be installed over 8ca09fe.
 - **Plan:** FreshRSS branch into 1.0.8 if the test phone passes (Szept 734),
   What's new card in 1.0.9 (404). HANDOVER now opens with which build is on
   which device.

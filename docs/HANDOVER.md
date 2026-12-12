@@ -12,7 +12,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 112631d (main), passed 9 December (700) | Final 1.0.8 preview, after the merge below |
+| Owner's Pixel 10 | bd5f59b (main, 12 December); 112631d passed 9 December (700) | Its build-test item; then the final 1.0.8 preview after the merge below |
 | OnePlus 6 test phone (home server, ADB) | 8ca09fe (FreshRSS branch, database 34) | Its checks (725), restore 5b5df7a, then 693 |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
