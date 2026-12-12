@@ -136,7 +136,7 @@
     </plurals>
     <string name="category_merge_hint">Renomear para uma categoria que já existe junta as duas.</string>
     <string name="source_address_taken">%1$s não foi salva: outra fonte já usa esse endereço.</string>
-    <string name="source_hidden">Ocultando %1$s</string>
+    <string name="source_hidden">%1$s não aparece mais em Tudo</string>
     <string name="all_categories">Tudo</string>
     <string name="home">Início</string>
     <string name="title_settings">Configurações</string>

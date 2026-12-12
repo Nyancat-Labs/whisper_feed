@@ -519,9 +519,16 @@ class ArticleListViewModel(
         ioScope.launch { articleRepo.dismissStory(articleId) }
     }
 
+    /**
+     * Keeps the card's source out of All. It switched the source off, which
+     * also stopped it updating and let the clean-up take its unsaved articles;
+     * the owner hides a source to stop seeing it in All, where they browse,
+     * not to unsubscribe (12 December 2026, Szept 748). It still updates and
+     * shows under its categories and in search, as "Show in All" off does.
+     */
     fun hideSource(item: FeedItem) {
         ioScope.launch {
-            feedsRepo.setEnabled(listOf(item.feed.id), enabled = false)
+            feedsRepo.setShowInAll(listOf(item.feed.id), show = false)
             _recentlyHidden.value = item
         }
     }
@@ -529,7 +536,7 @@ class ArticleListViewModel(
     fun undoHideSource() {
         val item = _recentlyHidden.value ?: return
         _recentlyHidden.value = null
-        ioScope.launch { feedsRepo.setEnabled(listOf(item.feed.id), enabled = true) }
+        ioScope.launch { feedsRepo.setShowInAll(listOf(item.feed.id), show = true) }
     }
 
     fun forgetHiddenSource() {
@@ -537,7 +544,7 @@ class ArticleListViewModel(
     }
 
     fun unhideSource(feedId: Long) {
-        ioScope.launch { feedsRepo.setEnabled(listOf(feedId), enabled = true) }
+        ioScope.launch { feedsRepo.setShowInAll(listOf(feedId), show = true) }
     }
 
     /** The article turned down most recently, for as long as Undo is offered. */

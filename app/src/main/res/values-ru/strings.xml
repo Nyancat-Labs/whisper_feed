@@ -148,7 +148,7 @@
     </plurals>
     <string name="category_merge_hint">Если дать название существующей категории, они объединятся.</string>
     <string name="source_address_taken">%1$s не сохранён — этот адрес уже использует другой источник.</string>
-    <string name="source_hidden">Скрыт: %1$s</string>
+    <string name="source_hidden">%1$s больше не показывается во «Все»</string>
     <string name="all_categories">Все</string>
     <string name="home">Главная</string>
     <string name="title_settings">Настройки</string>

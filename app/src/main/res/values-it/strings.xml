@@ -135,7 +135,7 @@
     </plurals>
     <string name="category_merge_hint">Rinominandola come una categoria esistente, le due si uniscono.</string>
     <string name="source_address_taken">%1$s non è stata salvata: un’altra fonte usa già quell’indirizzo.</string>
-    <string name="source_hidden">%1$s nascosta</string>
+    <string name="source_hidden">%1$s non compare più in Tutto</string>
     <string name="all_categories">Tutto</string>
     <string name="home">Home</string>
     <string name="title_settings">Impostazioni</string>

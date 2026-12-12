@@ -126,7 +126,7 @@
     </plurals>
     <string name="category_merge_hint">Benennst du sie wie eine bestehende Kategorie, werden beide zusammengeführt.</string>
     <string name="source_address_taken">%1$s wurde nicht gespeichert – eine andere Quelle nutzt diese Adresse schon.</string>
-    <string name="source_hidden">%1$s wird ausgeblendet</string>
+    <string name="source_hidden">%1$s wird nicht mehr in Alle gezeigt</string>
     <string name="all_categories">Alle</string>
     <string name="home">Start</string>
     <string name="title_settings">Einstellungen</string>

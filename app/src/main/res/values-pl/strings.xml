@@ -143,7 +143,7 @@
     </plurals>
     <string name="category_merge_hint">Zmiana nazwy na istniejącą kategorię połączy obie.</string>
     <string name="source_address_taken">Nie zapisano %1$s — inne źródło używa już tego adresu.</string>
-    <string name="source_hidden">Ukrywanie: %1$s</string>
+    <string name="source_hidden">%1$s nie pojawi się już we „Wszystko”</string>
     <string name="all_categories">Wszystko</string>
     <string name="home">Start</string>
     <string name="title_settings">Ustawienia</string>

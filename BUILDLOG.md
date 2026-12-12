@@ -2395,3 +2395,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Not fixed: (743) CBS Sports: the feed's padded fields parse fine (36 of 36 items, fixture added), so the phone's 0 articles has another cause, possibly what CBS sends to a European address; needs a check from the test phone. (744) Muted category vs the 500-row window: the code and its test apply it before the window; needs a direct measurement on the phone. The Data sources + button covering a row mid-list is normal for a floating button (the list ends 104 dp clear of it).
 - Tested: OpmlReAddTest (3, fails without the fix), ChipSwitchTest, BackupOverlapTest, CBS fixture; full suite 1,597 tests, picture tests, lint clean. Not tested on a device.
 - Undo: revert the commits.
+
+## 2026-12-12 – "Hide source" keeps a source out of All, no longer switches it off (Szept 748)
+- What: the card menu's Hide source sets "Show in All" off for that source instead of switching it off. It keeps updating, keeps its articles and still shows under its categories and in search; Undo and the source editor's "Show in All" switch bring it back. The snackbar now says "<source> kept out of All" in all ten languages (source_hidden changed in place: Weblate isn't open yet).
+- Why: owner, 12 December: they browse in All and hide a source to stop seeing it there, not to unsubscribe. Switching it off also let the clean-up remove its unsaved articles.
+- Note: in a category view the card stays, since that view still includes the source.
+- Tested: ShowInAllTest (one more case); full suite 1,598 tests, lint clean. Not tested on a device.
+- Undo: revert the commit.

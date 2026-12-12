@@ -485,6 +485,10 @@ class SourcesRepository(private val db: NeoFeedDb) {
     suspend fun resetLearned(ids: Collection<Long>, at: Long = System.currentTimeMillis()) =
         withContext(jcc) { if (ids.isNotEmpty()) feedsDao.setLearnedResetAt(ids, at) }
 
+    suspend fun setShowInAll(ids: Collection<Long>, show: Boolean) = withContext(jcc) {
+        if (ids.isNotEmpty()) feedsDao.setShowInAll(ids, show)
+    }
+
     suspend fun setEnabled(ids: Collection<Long>, enabled: Boolean) = withContext(jcc) {
         val now = System.currentTimeMillis()
         val feeds = feedsDao.loadAllFeeds()

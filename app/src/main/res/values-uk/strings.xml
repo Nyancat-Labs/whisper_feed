@@ -148,7 +148,7 @@
     </plurals>
     <string name="category_merge_hint">Якщо дати назву наявної категорії, обидві об’єднаються.</string>
     <string name="source_address_taken">%1$s не збережено — цю адресу вже використовує інше джерело.</string>
-    <string name="source_hidden">Приховано: %1$s</string>
+    <string name="source_hidden">%1$s більше не показується в «Усе»</string>
     <string name="all_categories">Усе</string>
     <string name="home">Головна</string>
     <string name="title_settings">Налаштування</string>

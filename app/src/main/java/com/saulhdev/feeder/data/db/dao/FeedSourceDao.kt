@@ -104,6 +104,10 @@ interface FeedSourceDao {
     @Query("DELETE FROM Feeds WHERE id = :id")
     suspend fun deleteFeedById(id: Long)
 
+    /** Keeps these sources out of All, or lets them back in; see Feed.showInAll. */
+    @Query("UPDATE Feeds SET showInAll = :show WHERE id IN (:ids)")
+    suspend fun setShowInAll(ids: Collection<Long>, show: Boolean)
+
     /** Starts what is learned about these sources again from [at]; see Feed.learnedResetAt. */
     @Query("UPDATE Feeds SET learnedResetAt = :at WHERE id IN (:ids)")
     suspend fun setLearnedResetAt(ids: Collection<Long>, at: Long)

@@ -122,7 +122,7 @@
     </plurals>
     <string name="category_merge_hint">Renaming onto an existing category merges the two.</string>
     <string name="source_address_taken">%1$s was not saved \u2014 another source already uses that address.</string>
-    <string name="source_hidden">Hiding %1$s</string>
+    <string name="source_hidden">%1$s kept out of All</string>
     <string name="all_categories">All</string>
     <string name="home">Home</string>
     <string name="app_version" translatable="false">Version</string>

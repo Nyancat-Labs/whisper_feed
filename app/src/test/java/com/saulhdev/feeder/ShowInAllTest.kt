@@ -117,4 +117,23 @@ class ShowInAllTest {
         assertTrue(row.contains("listOfNotNull(notInAll)"))
     }
 
+
+    /**
+     * "Hide source" on a card keeps the source out of All and leaves it on
+     * (owner, 12 December 2026, Szept 748). It switched the source off.
+     */
+    @Test
+    fun `hiding a source from a card keeps it out of All, still on`() {
+        feed(1, showInAll = true)
+        feed(2, showInAll = true)
+        article("kept", 1, 2)
+        article("hidden", 2, 1)
+        runBlocking { db.feedSourceDao().setShowInAll(listOf(2L), show = false) }
+        assertEquals(listOf("kept"), ids(everything = false))
+        assertEquals(listOf("kept", "hidden"), ids(everything = true))
+        val vm = File("src/main/java/com/saulhdev/feeder/viewmodels/ArticleListViewModel.kt").readText()
+        assertTrue(vm.contains("feedsRepo.setShowInAll(listOf(item.feed.id), show = false)"))
+        runBlocking { db.feedSourceDao().setShowInAll(listOf(2L), show = true) }
+        assertEquals(listOf("kept", "hidden"), ids(everything = false))
+    }
 }
