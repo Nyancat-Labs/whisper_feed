@@ -23,6 +23,10 @@ catching up with nothing matched (a cap, or stop after a page matches
 nothing?); the phone stores "http only" test feeds as https, so only one of
 them really tests 712.
 
+Preview **5c963cb**, the 1.0.8 candidate, sent for the owner's Pixel (build
+test Szept 738); repetitive checks in docs/ADB_PLAN_5c963cb.md (Sunday's
+laptop run, 736).
+
 ## 12 December 2026 (afternoon) — "Help translate Whisper", and the 1.0.8 plan
 
 The owner's call: ship all ten languages in 1.0.8 at once, because nobody
