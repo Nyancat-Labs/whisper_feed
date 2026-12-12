@@ -9,6 +9,7 @@ point. Add one whenever a feed misbehaves.
 |---|---|---|---|
 | darknet-trailing-script.xml | darknet.org.uk | a caching plugin's `<script>` after `</rss>` | 117 |
 | quartz-empty.xml | qz.com | a feed that answers with no items (the exact body Quartz sent wasn't kept; this is the shape the parser saw) | 111, 128 |
+| cbssports-padded-fields.xml | cbssports.com | every field wrapped in line breaks and indentation (parses fine; the phone's 0 articles had another cause) | Szept 743 |
 | cyberspace-markdown.xml | cyberspace.online | Markdown, not HTML, in each item: a photo, bold, an ASCII-art code block | 45 |
 
 IT Security Guru (a 403 to apps) is a refusal, not a body, so it's covered

@@ -61,6 +61,17 @@ class FeedFixturesTest {
     }
 
     @Test
+    fun `CBS Sports - every field padded with line breaks still gives items with links and dates (743)`() {
+        val feed = parse("cbssports-padded-fields.xml", "https://www.cbssports.com/rss/headlines/")
+        assertEquals("CBS Sports Headlines", feed.title)
+        val items = feed.items!!
+        assertEquals(2, items.size)
+        assertEquals("Placeholder headline 1", items[0].title)
+        assertEquals("https://www.cbssports.com/news/story-1/", items[0].url)
+        assertNotNull(items[0].date_published)
+    }
+
+    @Test
     fun `IT Security Guru - a 403 to apps is named as a site blocking apps (117)`() {
         val refused = FeedParser.FeedParsingError(URL("https://itsecurityguru.org/feed/"), HttpStatusException(403))
         assertTrue(refusesApps(refused))

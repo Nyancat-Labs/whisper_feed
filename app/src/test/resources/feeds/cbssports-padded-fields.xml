@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss 
+            xmlns:atom="http://www.w3.org/2005/Atom"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"
+        version="2.0"
+>
+            
+        <channel>
+                            <link>
+                    https://www.cbssports.com
+                </link>
+            
+                                        <copyright>
+                    CBS Interactive Inc.
+                </copyright>
+            
+                                        <atom:link href="https://www.cbssports.com/rss/headlines/" rel="self" />
+            
+                            <language>
+                    en-us
+                </language>
+            
+                                            <description>
+                    The latest sports news from CBSSports.com
+                </description>
+                        
+                                            <title>
+                    CBS Sports Headlines
+                </title>
+            
+                                        <lastBuildDate>
+                        Sat, 12 Dec 2026 18:16:41 +0000
+
+                </lastBuildDate>
+            
+                        
+                                                    <image>
+                                            <url>
+                                https://sports.cbsimg.net/fly/images/cbssports/logo-digital.png
+
+                        </url>
+                                        <title>
+                                                CBSSports.com
+                    </title>
+                                            <link>
+                                https://www.cbssports.com
+
+                        </link>
+                                    </image>
+            
+                        <item><title>
+                        Placeholder headline 1
+                    </title><link>
+                                                https://www.cbssports.com/news/story-1/
+                    </link><description>
+                        Placeholder summary 1
+                    </description><pubDate>
+                        Sat, 12 Dec 2026 18:00:49 +0000
+                    </pubDate><dc:creator>
+                        A Writer
+                    </dc:creator><guid isPermaLink="false">3cfcc983-1e56-42df-815a-39ddf5b3e122</guid><enclosure url="https://sportshub.cbsistatic.com/i/picture-1.jpg" length="652351" type="image/jpeg" /></item>            <item><title>
+                        Placeholder headline 2
+                    </title><link>
+                                                https://www.cbssports.com/news/story-2/
+                    </link><description>
+                        Placeholder summary 2
+                    </description><pubDate>
+                        Sat, 12 Dec 2026 18:00:58 +0000
+                    </pubDate><dc:creator>
+                        A Writer
+                    </dc:creator><guid isPermaLink="false">6e6ebb54-3456-4d76-b3fa-a3db9d57a570</guid><enclosure url="https://sportshub.cbsistatic.com/i/picture-2.jpg" length="299095" type="image/jpeg" /></item>
+        </channel>
+</rss>
