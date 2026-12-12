@@ -450,9 +450,10 @@ compares each drawing number for number with Phosphor's, in every weight.
 ### Phosphor.PencilSimple
 - File: `PencilSimple.kt`
 - Source: Phosphor (says so)
-- Used in (2):
+- Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/CategoryListPage.kt:137`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:309`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:416`
 
 ### Phosphor.Play
 - File: `Play.kt`

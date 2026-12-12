@@ -237,6 +237,8 @@
     <string name="about_contact_email">Napisz do nas</string>
     <string name="about_contact_issues">Zgłoś błąd na GitHubie</string>
     <string name="about_contact_issues_summary">Otwiera stronę zgłoszeń Whispera</string>
+    <string name="about_translate">Pomóż przetłumaczyć Whispera</string>
+    <string name="about_translate_summary">Otwiera Whispera w Weblate, by poprawić tłumaczenie lub dodać język</string>
     <string name="about_contact_report_summary">Wyślij zgłoszenie z dołączoną diagnostyką, e-mailem lub zapisane w Pobranych</string>
     <string name="about_summary">Wersja, kontakt i licencje</string>
     <string name="about_support">Wesprzyj Whispera</string>

@@ -242,6 +242,8 @@
     <string name="about_contact_email">Написать нам</string>
     <string name="about_contact_issues">Сообщить об ошибке на GitHub</string>
     <string name="about_contact_issues_summary">Открывает страницу проблем Whisper</string>
+    <string name="about_translate">Помочь с переводом Whisper</string>
+    <string name="about_translate_summary">Открывает Whisper на Weblate, чтобы исправить перевод или добавить язык</string>
     <string name="about_contact_report_summary">Отправить отчёт с диагностикой по почте или сохранить в Downloads</string>
     <string name="about_summary">Версия, контакты и лицензии</string>
     <string name="about_support">Поддержать Whisper</string>

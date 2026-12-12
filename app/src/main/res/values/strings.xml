@@ -224,6 +224,8 @@
     <string name="about_contact_email">Email us</string>
     <string name="about_contact_issues">Report a bug on GitHub</string>
     <string name="about_contact_issues_summary">Opens Whisper\'s issues page</string>
+    <string name="about_translate">Help translate Whisper</string>
+    <string name="about_translate_summary">Opens Whisper on Weblate, to fix a phrase or add a language</string>
     <string name="about_contact_report_summary">Send a report with diagnostics attached, by email or saved to Downloads</string>
     <string name="about_summary">Version, contact us and licences</string>
     <string name="about_support">Support Whisper</string>

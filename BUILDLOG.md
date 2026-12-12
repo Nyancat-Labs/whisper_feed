@@ -8,6 +8,23 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 12 December 2026 (afternoon) — "Help translate Whisper", and the 1.0.8 plan
+
+The owner's call: ship all ten languages in 1.0.8 at once, because nobody
+runs the previews and nobody will read the translations until a public
+release does. So Weblate opens on release day (Szept 215), not before, and
+the release itself says where to fix them.
+
+- **About → Contact has a "Help translate Whisper" row** (Szept 570), with
+  the pencil icon (the set has no translate symbol), opening
+  hosted.weblate.org/projects/whisper. Written in all ten languages so it
+  never falls back to English. TranslateLinkTest checks every language has
+  both lines, since TranslationCoverageTest allows a few strings missing.
+  docs/ICONS.md lists the new icon use. Full suite 1573 passed, lint clean.
+- **Plan:** FreshRSS branch into 1.0.8 if the test phone passes (Szept 734),
+  What's new card in 1.0.9 (404). HANDOVER now opens with which build is on
+  which device.
+
 ## 12 December 2026 — A feed fetch has an end (Szept 721, GitHub #33)
 
 The GitHub #33 user's sync history had a background sync at "feeds 22363s"

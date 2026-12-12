@@ -62,6 +62,7 @@ import com.saulhdev.feeder.R
 import com.saulhdev.feeder.utils.extensions.launchView
 import com.saulhdev.feeder.ui.navigation.PageItem
 import com.saulhdev.feeder.ui.components.ContributorRow
+import com.saulhdev.feeder.ui.icons.phosphor.PencilSimple
 import com.saulhdev.feeder.ui.icons.phosphor.HeartStraight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -381,6 +382,9 @@ private fun UpdateCheckRows(prefs: FeedPreferences = koinInject()) {
 /** Where to reach Nyancat Labs. The address is the one on nyancatlabs.com and in the Play listing. */
 internal const val CONTACT_EMAIL = "hej@nyancatlabs.com"
 
+/** Whisper's project on Hosted Weblate, where the translations are fixed and added. */
+internal const val WEBLATE_URL = "https://hosted.weblate.org/projects/whisper/"
+
 private data class ContactRow(
     @StringRes val titleId: Int,
     val icon: ImageVector,
@@ -403,6 +407,15 @@ private val contactRows = listOf(
         icon = Phosphor.GithubLogo,
         summaryId = R.string.about_contact_issues_summary,
         url = "https://github.com/Nyancat-Labs/whisper_feed/issues",
+    ),
+    // The release that brought ten languages, all but two not yet read by
+    // anyone who speaks them, says where to fix them (Szept 570). The pencil:
+    // the icon set has no translate symbol.
+    ContactRow(
+        titleId = R.string.about_translate,
+        icon = Phosphor.PencilSimple,
+        summaryId = R.string.about_translate_summary,
+        url = WEBLATE_URL,
     ),
     // The same page as Help → Report a problem: a report with the
     // diagnostics attached, by email or saved to Downloads.

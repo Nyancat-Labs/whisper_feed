@@ -8,6 +8,23 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
+**Devices and builds (12 December 2026).** Update this table with every new build.
+
+| Device | Build | Next |
+|---|---|---|
+| Owner's Pixel 10 | 112631d (main), passed 9 December (700) | Final 1.0.8 preview, after the merge below |
+| OnePlus 6 test phone (home server, ADB) | 8ca09fe (FreshRSS branch, database 34) | Its checks (725), restore 5b5df7a, then 693 |
+| Owner's other two devices | 1.0.7 from Google Play | Nothing |
+
+Rule: only builds from main go on the owner's Pixel; branch builds only on the
+test phone (a main build cannot install over database 34).
+
+**Plan for 1.0.8 (owner, 12 December):** when the test phone's checks pass,
+merge `feature/freshrss-matching` into main (decision 734), build one final
+preview, the owner uses it for a few days, then release. All ten languages
+ship at once, with "Help translate Whisper" in About (570); Weblate opens on
+release day (215). The What's new card waits for 1.0.9 (404).
+
 - **1.0.7 released 29 November** (GitHub v1.0.7 on 0ad9174, Play rolling
   out, F-Droid from the tag). Main is heading for 1.0.8: start-up profile,
   sort-order fix, French.
@@ -66,8 +83,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   then B (Szept 625, 26 steps, four languages, larger text, full text, deleting
   and switching off sources, the 24-hour purge, a day of use). Each failed
   step becomes a claude item. **1.0.8 has no date:** the owner decides after
-  testing. Main waits for that too (session branch is ahead of main by
-  everything since Polish). In it since 80a34fd: es, pt-PT, de, pt-BR, it,
+  testing. (Main used to wait too; since then it has been kept in step with
+  the session branch, which CLAUDE.md allows once the full suite passes.) In it since 80a34fd: es, pt-PT, de, pt-BR, it,
   uk, ru; sun labels in full (uk, pl, fr); full-text no-network stop (613);
   schema 33 and the switched-off purge (614); bulk delete keeps saved
   articles; glance labels shrink to fit (LabelsFitTest, 10 languages × 2
