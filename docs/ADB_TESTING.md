@@ -109,7 +109,8 @@ function Lang($tag) { adb shell cmd locale set-app-locales $P --locales $tag }
 function FontScale($s) { adb shell settings put system font_scale $s }
 
 # Open the app / go home / the launcher page (swipe right from home)
-function OpenApp { adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 | Out-Null }
+# am start, not monkey: monkey turns auto-rotate back on (12 December 2026).
+function OpenApp { adb shell am start -n $P/com.saulhdev.feeder.MainActivity | Out-Null }
 function Home { adb shell input keyevent KEYCODE_HOME }
 function LauncherPage { Home; Start-Sleep 1; adb shell input swipe 100 1200 900 1200 300 }
 
@@ -131,14 +132,18 @@ function FindApk($hash) {
 
 # Landscape and back. `settings put system user_rotation` is ignored on
 # newer Android (found 9 December 2026); `wm user-rotation` works.
-function Landscape { adb shell wm user-rotation lock 1 }
-function Portrait  { adb shell wm user-rotation lock 0; adb shell wm user-rotation free }
+# Both switch auto-rotate off and stay locked (Portrait used to free the
+# rotation at once, so a phone on its side went back to landscape).
+# PhoneNormal gives auto-rotate back.
+function Landscape { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 1 }
+function Portrait  { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 0 }
 
 # Do Not Disturb and Stay awake for the run, and back afterwards.
 # PhoneQuiet notes the phone's own values first; PhoneNormal puts them back.
 function PhoneQuiet {
   $script:ZenBefore  = (adb shell settings get global zen_mode).Trim()
   $script:StayBefore = (adb shell settings get global stay_on_while_plugged_in).Trim()
+  $script:RotBefore  = (adb shell settings get system accelerometer_rotation).Trim()
   adb shell cmd notification set_dnd priority      # DND on, priority only
   adb shell svc power stayon true                  # screen stays on while charging
   "zen_mode now: " + (adb shell settings get global zen_mode)   # expect 1
@@ -146,6 +151,8 @@ function PhoneQuiet {
 function PhoneNormal {
   if ($script:ZenBefore -eq "0") { adb shell cmd notification set_dnd off }
   adb shell settings put global stay_on_while_plugged_in $script:StayBefore
+  adb shell wm user-rotation free
+  if ($script:RotBefore) { adb shell settings put system accelerometer_rotation $script:RotBefore }
   "zen_mode: " + (adb shell settings get global zen_mode) + ", stay_on: " + (adb shell settings get global stay_on_while_plugged_in)
 }
 # If set_dnd is refused on this Android version, ask the owner to switch DND on by hand.

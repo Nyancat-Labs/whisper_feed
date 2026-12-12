@@ -29,20 +29,25 @@ TapText() {                                                             # tap fi
 }
 Lang()      { adb shell cmd locale set-app-locales $P --locales "$1"; }   # pt-BR it uk ru pl fr es pt-PT de; "" = system
 FontScale() { adb shell settings put system font_scale "$1"; }            # 1.0 normal, 1.15 one step up
-OpenApp()   { adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; }
+# am start, not monkey: monkey turns auto-rotate back on (OnePlus 6 rig, 12 December 2026).
+OpenApp()   { adb shell am start -n $P/com.saulhdev.feeder.MainActivity >/dev/null 2>&1; }
 Home()      { adb shell input keyevent KEYCODE_HOME; }
 LauncherPage() { Home; sleep 1; adb shell input swipe 100 1200 900 1200 300; }
 Restart()   { adb shell am force-stop $P; OpenApp; }                      # after every language change
 
 # Rotation, by command (added with the runbook's PowerShell versions)
-Landscape() { adb shell wm user-rotation lock 1; }
-Portrait()  { adb shell wm user-rotation lock 0; adb shell wm user-rotation free; }
+# Both switch auto-rotate off and stay locked: Portrait used to free the
+# rotation straight after locking it, so a phone lying on its side went back
+# to landscape. PhoneNormal gives auto-rotate back.
+Landscape() { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 1; }
+Portrait()  { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 0; }
 
 # Do Not Disturb and Stay awake for the run, and back afterwards.
 # PhoneQuiet notes the phone's own values first; PhoneNormal puts them back.
 PhoneQuiet() {
   _ZEN=$(adb shell settings get global zen_mode | tr -d '\r')
   _STAY=$(adb shell settings get global stay_on_while_plugged_in | tr -d '\r')
+  _ROT=$(adb shell settings get system accelerometer_rotation | tr -d '\r')
   adb shell cmd notification set_dnd priority      # DND on, priority only
   adb shell svc power stayon true                  # screen stays on while charging
   echo "zen_mode now: $(adb shell settings get global zen_mode)"   # expect 1
@@ -50,6 +55,8 @@ PhoneQuiet() {
 PhoneNormal() {
   [ "$_ZEN" = "0" ] && adb shell cmd notification set_dnd off
   [ -n "$_STAY" ] && adb shell settings put global stay_on_while_plugged_in "$_STAY"
+  adb shell wm user-rotation free
+  [ -n "$_ROT" ] && adb shell settings put system accelerometer_rotation "$_ROT"
   echo "zen_mode: $(adb shell settings get global zen_mode), stay_on: $(adb shell settings get global stay_on_while_plugged_in)"
 }
 
