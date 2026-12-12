@@ -26,6 +26,7 @@ class FeedLoadingTest {
         val model = File("$src/viewmodels/ArticleListViewModel.kt").readText()
         assertTrue(page.contains("frame.articles.isEmpty() && !state.loaded"))
         assertTrue(panel.contains("frame.articles.isEmpty() && !isLoaded"))
-        assertTrue(model.contains("loaded = true,"))
+        // Loaded once the list is the one for the chosen category (Szept 745).
+        assertTrue(model.contains("loaded = current,"))
     }
 }

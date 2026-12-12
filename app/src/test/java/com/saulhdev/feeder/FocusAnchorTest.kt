@@ -71,7 +71,7 @@ class FocusAnchorTest {
         )
         assertTrue(
             "and processing puts it there",
-            viewModel.contains("ProcessedFeed(processed, filter.focusedSource)"),
+            viewModel.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories)"),
         )
     }
 

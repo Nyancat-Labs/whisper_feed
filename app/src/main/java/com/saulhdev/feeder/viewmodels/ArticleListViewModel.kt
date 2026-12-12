@@ -162,7 +162,7 @@ class ArticleListViewModel(
      * held back and coalesced.
      */
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-    private val categoryArticles: Flow<List<FeedItem>> =
+    private val categoryArticles: Flow<ScopedArticles> =
         // Categories narrow the feed (include); the filter sheet's tagsFilter
         // mutes (exclude) and is applied in processArticles. These were the same
         // preference read both ways, so any selection cancelled itself out.
@@ -200,7 +200,7 @@ class ArticleListViewModel(
             // leaves out the sources kept out of it. See Feed.showInAll.
             val all = categories.isEmpty() && !searching && focused == null
             val chips = (if (searching || focused != null) emptySet() else categories)
-            FeedScope(chips, searching, all, focused, muted, mutedTags)
+            FeedScope(chips, searching, all, focused, muted, mutedTags, requested = categories)
         }
             .distinctUntilChanged()
             .flatMapLatest { scope ->
@@ -220,6 +220,7 @@ class ArticleListViewModel(
                 // What arrives now has already survived that, so every
                 // emission counted here is a query that genuinely ran.
                 source.onEach { FeedTrace.emission(it.size) }
+                    .map { ScopedArticles(it, scope.requested) }
             }
             .conflate()
 
@@ -248,10 +249,10 @@ class ArticleListViewModel(
         //
         // The five-flow overload is typed. One flow fewer and this stops
         // compiling rather than crashing on somebody's phone.
-    ) { articles, filter, removeDuplicate, query, readVisibility ->
+    ) { scoped, filter, removeDuplicate, query, readVisibility ->
         val started = System.nanoTime()
         val processed = processArticles(
-            articles = articles,
+            articles = scoped.articles,
             sfm = filter.sort,
             removeDuplicate = removeDuplicate,
             query = query,
@@ -264,20 +265,28 @@ class ArticleListViewModel(
         // fresh focus with the previous list still attached — and the scroll
         // that lands on the anchor article would then measure the list being
         // left rather than the one arriving.
-        ProcessedFeed(processed, filter.focusedSource)
+        ProcessedFeed(processed, filter.focusedSource, scoped.categories)
     }.flowOn(Dispatchers.Default)
 
     val articleListState: StateFlow<ArticleListState> = combine(
         processedArticles,
         sortFilterState,
-        feedsRepo.isSyncing
-    ) { feed, sfm, isSyncing ->
+        feedsRepo.isSyncing,
+        prefs.categoryFilter.get().map { oneCategory(it) },
+    ) { feed, sfm, isSyncing, chosen ->
+        // A list built for another category is not shown under this one.
+        // Tapping a chip left the previous list on screen, "113 new" and all,
+        // until the new query came back: about a second on a slow phone (ADB
+        // run 12 December 2026, Szept 745). Until it does, the screen gets
+        // what it gets on first launch: nothing yet, and no "Nothing came
+        // back".
+        val current = feed.categories == chosen
         ArticleListState(
-            articles = feed.articles,
+            articles = if (current) feed.articles else emptyList(),
             isFilterModified = sfm != SortFilterModel(),
             isSyncing = isSyncing,
             focusedSource = feed.focusedSource,
-            loaded = true,
+            loaded = current,
         )
     }.stateIn(
         ioScope,
@@ -775,6 +784,13 @@ private const val SEARCH_DEBOUNCE_MS = 250L
 private data class ProcessedFeed(
     val articles: List<FeedItem>,
     val focusedSource: String?,
+    val categories: Set<String>,
+)
+
+/** The feed query's rows and the category chosen when it was asked. */
+private data class ScopedArticles(
+    val articles: List<FeedItem>,
+    val categories: Set<String>,
 )
 
 data class ArticleListState(
@@ -865,6 +881,12 @@ internal data class FeedScope(
     val focused: String?,
     val muted: Set<String>,
     val mutedTags: Set<String>,
+    /**
+     * The category chosen on the chip row, even while a search or a focused
+     * source sets [chips] aside. Carried with the rows so the screen can tell
+     * a list for this chip from the previous one; see articleListState.
+     */
+    val requested: Set<String> = chips,
 ) {
     /** Anything that picks sources; otherwise one plain query over them all. */
     val narrowsSources: Boolean

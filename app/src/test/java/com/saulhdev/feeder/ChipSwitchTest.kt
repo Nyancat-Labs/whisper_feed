@@ -1,0 +1,29 @@
+package com.saulhdev.feeder
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * Tapping a category chip showed the previous list for about a second, "113
+ * new" and all, before the chip's own (ADB run 12 December 2026, Szept 745).
+ * The timing needs a slow phone to show, so this pins the parts of the fix.
+ */
+class ChipSwitchTest {
+
+    private val vm = File("src/main/java/com/saulhdev/feeder/viewmodels/ArticleListViewModel.kt").readText()
+
+    @Test
+    fun `the rows carry the category they were asked for`() {
+        assertTrue(vm.contains("FeedScope(chips, searching, all, focused, muted, mutedTags, requested = categories)"))
+        assertTrue(vm.contains(".map { ScopedArticles(it, scope.requested) }"))
+        assertTrue(vm.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories)"))
+    }
+
+    @Test
+    fun `a list for another category is held back as not loaded`() {
+        assertTrue(vm.contains("val current = feed.categories == chosen"))
+        assertTrue(vm.contains("articles = if (current) feed.articles else emptyList()"))
+        assertTrue(vm.contains("loaded = current,"))
+    }
+}
