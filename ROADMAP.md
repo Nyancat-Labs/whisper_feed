@@ -3498,6 +3498,12 @@ person-checked ones as "Approved" (uk, ru; pl was checked by the owner in the
 app). Not "Needs editing": Weblate leaves those strings out of Android files.
 Glossary: one CSV per language, `docs/translations/<lang>.csv` (source,
 target, explanation). Steps in Szept 215.
+**12 December 2026 (owner): open on release day instead.** Nobody runs the
+previews, so nobody would review before a public release. 1.0.8 ships all
+ten languages at once with "Help translate Whisper" in About → Contact
+(Szept 570, links to the project), and Weblate opens for review the same
+day (215). Main and the session branch are now the same, so "switch back to
+main" below is simply pointing Weblate at main.
 **After 1.0.8 is on main:** switch the branch back to main, give Weblate a way
 to push (its GitHub app or pull requests, the owner's choice then), add the
 store listing (`fastlane/metadata/android/*`) as a component, and point

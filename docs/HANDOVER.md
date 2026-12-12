@@ -36,41 +36,26 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (9 December, evening): 112631d**, replacing 50ecf09. In
-  it since 50ecf09: Back in landscape closes the article (697); muted sources
-  narrow the feed query (698); chips and source list shared, ready after Back
-  (623); restore on the welcome screens survives a rotation (692, needs a
-  fresh install to check); Diagnostics keeps its counts during a sync (699
-  part 2). Device tests: docs/ADB_PLAN_112631d.md on either rig (test phone
-  after its 50ecf09 run, Szept 693), and the owner's build-test item for
-  112631d. Open: 699 part 1 (Save twice), warm start 76 → 100 ms (188).
-  Test rig helpers are in docs/adb/. Owner's test (Szept 700, 9 December):
-  697, 698 and 623 pass on the phone; turning the phone replayed the splash.
-- **On the session branch since 112631d (for the next preview):** the splash
-  no longer replays on rotation (701, 7117435c). Docs: the test phone may be
-  wiped (owner, 9 December; never the owner's own phones), Block F
-  fresh-install checks for 692 in ADB_PLAN_112631d, and an overnight sync
-  check from logs on a locked phone (runbook). Next preview after Saturday's
-  test-phone run (693), so its findings go in the same build. Also since
-  112631d (11 December, GitHub #33): feeds also on the sync server say so,
-  and deleting one asks first (712 part 1, 8a34d20a); the account page says
-  what syncs with FreshRSS and what doesn't (711, 1e7067fd). Both need lines
-  in the next preview's test plan. And (12 December, 721): a feed fetch has
-  a three-minute total limit and stops when the run stops; a run Android
-  stops says how long the phone slept. Test-plan line: a stopped run's
-  history line after a long sleep.
-- **Branch preview 8ca09fe (11 December), from `feature/freshrss-matching`,
-  not main** (GitHub #33). In it: matching new articles feed by feed, newest
-  first, also on mobile data (722); articles the sync server read before the
-  phone showed them stay out of the feed (710, database 33 → 34). Since the
-  build, on the branch: the account-page sentence from 711 rewritten to match
-  (727, 998511fb). Server side checked on FreshRSS 1.31 (724, all pass;
-  docs/FRESHRSS_SERVER_PLAN_722.md, docs/freshrss/match_probe.py). Installed
-  on the test phone; the device checks are the home-server session's (Szept
-  725), the owner's steps Szept 726, both Saturday 12 December. The branch
-  merges after 1.0.8; if main gains a database version first, renumber
-  MIGRATION_33_34. After 722/710: 716 (read never-fetching feeds from the
-  server, with 545).
+- **Current preview (12 December): 5c963cb, the 1.0.8 candidate**, main
+  with `feature/freshrss-matching` merged (fb3d9d74, database 33 → 34). In
+  it since 112631d: the splash no longer replays on rotation (701); feeds
+  also on the sync server say so and deleting one asks first (712 part 1);
+  account page on what syncs (711, then 727's wording); a feed fetch has a
+  three-minute limit and stops when the run stops, and a stopped run says
+  how long the phone slept (721); "Help translate Whisper" in About (570);
+  FreshRSS matching feed by feed, also on mobile data (722); articles the
+  server read before the phone showed them stay out (710). Owner's test
+  Szept 738: T1–T3 pass (upgrade kept the data); T4 a few days of use, then
+  the Sync history to Claude; T5 is "release 1.0.8". ADB: docs/ADB_PLAN_5c963cb.md,
+  laptop run on the owner's Pixel Sunday 13 December (736); the test phone
+  installs it after 693 (note on 693). Open: the full match's 3 MB per
+  Wi-Fi run (739), why a frozen run sat 6 hours (721 not-tested), 699 part
+  1, warm start (188). Versions still say 1.0.7: set 1.0.8 at release.
+- **Previous preview: bd5f59b** (12 December, main before the merge):
+  owner's T1–T4 passed (735), superseded by 5c963cb.
+- **Branch preview 8ca09fe** (11 December, FreshRSS branch): all device
+  checks passed on the test phone (725, handoff 737); merged.
+- **112631d** (9 December): passed (700).
 - **Previous preview: 50ecf09** (9 December), checked by the laptop ADB run
   the same evening (all its fixes passed; results on Szept 689). In it since
   5b5df7a: feed view models no longer leak (671); Sort by Source by the shown
