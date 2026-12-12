@@ -252,6 +252,15 @@ data class Article constructor(
      */
     @ColumnInfo(defaultValue = "NULL")
     val remoteId: String? = null,
+    /**
+     * Read on the sync server before this phone showed it: a FreshRSS filter
+     * that marks articles read, or a read on another device while this one
+     * was put away. Kept out of the feed whatever "Articles you have read"
+     * says (GitHub #33); one the reader marks unread again comes back, and
+     * one read here never has it. See ArticleRepository.applyServerRead.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val readOnServerFirst: Boolean = false,
 ) {
     fun updateFromParsedEntry(
         entry: Item,
@@ -378,6 +387,14 @@ data class ArticleIdWithLink(
 data class ArticleFeedUrl(
     val uuid: String,
     val url: String,
+)
+
+/** A feed's articles a sync server has not matched yet; see FeedArticleDao.unmatchedFeedsSince. */
+data class UnmatchedFeed(
+    val url: String,
+    val count: Int,
+    /** When the oldest of them arrived here, in epoch milliseconds. */
+    val oldest: Long,
 )
 
 /** A saved article, as much as keeping its pictures needs. */

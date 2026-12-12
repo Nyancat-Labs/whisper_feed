@@ -114,7 +114,7 @@ class FullTextWindowTest {
         assertTrue(line, line.contains("; match read 412 items in 2 pages, 4.8 MB"))
         val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
         assertTrue(service.contains("val match = step(\"matching\") {\n                mapRemoteIds(auth, maxPages ="))
-        assertTrue(service.contains("steps = steps, match = match)"))
+        assertTrue(service.contains("steps = steps, match = match, recent = recent)"))
     }
 
     @Test

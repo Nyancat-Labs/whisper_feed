@@ -469,7 +469,7 @@
     <string name="account_never_synced">Noch nicht synchronisiert</string>
     <string name="account_last_sync">Zuletzt synchronisiert: %1$s</string>
     <string name="account_what_syncs">Funktioniert mit FreshRSS, Miniflux, Inoreader und BazQux. Artikel werden weiterhin direkt von den Feeds geladen, daher funktioniert Whisper auch dann, wenn dein Server es nicht tut.</string>
-    <string name="account_server_limits">Vom Server kommen nur deine Abos, was du gelesen und was du gespeichert hast. Was er mit Artikeln macht, etwa Filter, und Feeds, die er abrufen kann, dieses Telefon aber nicht, etwa gescrapte Seiten oder reines http, kommen hier nicht an.</string>
+    <string name="account_server_limits">Vom Server kommen deine Abos, was du gelesen und was du gespeichert hast. Artikel, die seine Filter als gelesen markieren, bleiben aus deinem Feed heraus, auch wenn einer bis zur nächsten Synchronisierung zu sehen sein kann. Feeds, die er abrufen kann, dieses Telefon aber nicht, etwa gescrapte Seiten oder reines http, stehen unter Feeds, die nicht mehr funktionieren.</string>
     <string name="pref_learned">Was Whisper gelernt hat</string>
     <string name="pref_learned_summary">Jeder Wert, den der Feed aus deinem eigenen Verhalten ableitet, und wie du jeden davon zurücknimmst.</string>
     <string name="learned_explanation">Hier wird nichts geraten. Das sind Zählungen dessen, was du gedrückt hast, was auf deinen Bildschirm kam und was du geöffnet hast – und wie sich jedes davon darauf auswirkt, wie prominent eine Quelle erscheint. Ein geöffneter Artikel zählt sehr viel mehr als einer, an dem du vorbeigescrollt bist. Nichts davon verlässt dein Smartphone.</string>

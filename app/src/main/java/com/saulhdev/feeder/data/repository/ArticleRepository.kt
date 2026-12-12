@@ -19,6 +19,7 @@
 package com.saulhdev.feeder.data.repository
 
 import com.saulhdev.feeder.data.db.models.MappedArticle
+import com.saulhdev.feeder.data.db.models.UnmatchedFeed
 import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
@@ -652,6 +653,11 @@ class ArticleRepository(db: NeoFeedDb) {
         ids.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.feedUrlsOf(it) }.associate { it.uuid to it.url }
     }
 
+    /** See FeedArticleDao.unmatchedFeedsSince. */
+    suspend fun unmatchedFeedsSince(since: Long): List<UnmatchedFeed> = withContext(cc) {
+        articlesDao.unmatchedFeedsSince(since)
+    }
+
     suspend fun savedIds(): List<String> = withContext(cc) {
         articlesDao.getSavedArticleIdLinks().map { it.uuid }
     }
@@ -703,9 +709,15 @@ class ArticleRepository(db: NeoFeedDb) {
      * [onReadChanged]: it came from the server, and sending it back would be
      * an echo.
      */
-    suspend fun applyServerRead(read: List<String>, unread: List<String>) = withContext(cc) {
+    suspend fun applyServerRead(read: List<String>, unread: List<String>, seenAt: Long) = withContext(cc) {
         val now = System.currentTimeMillis()
-        read.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.markReadBatch(it, now) }
+        // First, while readAt still says which were unread here: what the
+        // server read before the reader saw it stays out of the feed (GitHub
+        // #33). The rest follow "Articles you have read" as before.
+        read.chunked(SQLITE_ARG_LIMIT).forEach {
+            articlesDao.markReadOnServerFirst(it, seenAt)
+            articlesDao.markReadBatch(it, now)
+        }
         unread.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.unmarkRead(it) }
     }
 

@@ -257,6 +257,7 @@ class ArticleListViewModel(
             query = query,
             hideRead = readVisibility == READ_HIDE,
             focusedSource = filter.focusedSource,
+            isFeed = true,
         ).also { FeedTrace.processed((System.nanoTime() - started) / 1_000) }
         // The narrowing travels with the list it produced rather than being
         // combined in beside it. Read separately, the screen can be handed a
@@ -586,6 +587,8 @@ class ArticleListViewModel(
         query: String = "",
         hideRead: Boolean = false,
         focusedSource: String? = null,
+        /** The feed, not Bookmarks: a saved article stays there whatever the server read. */
+        isFeed: Boolean = false,
     ): List<FeedItem> {
         val terms = query.trim().takeIf(String::isNotEmpty)
         // One pass rather than four. Each `let` here used to allocate a whole
@@ -616,7 +619,7 @@ class ArticleListViewModel(
                             item.feedTags.any { it in sfm.tagsFilter } -> false
 
                     // See hiddenAsRead.
-                    hiddenAsRead(hideRead, item.article.readAt, item.pinned) -> false
+                    hiddenAsRead(hideRead, item.article.readAt, item.pinned, isFeed && item.article.readOnServerFirst) -> false
 
                     else -> true
                 }
@@ -693,9 +696,13 @@ class ArticleListViewModel(
  * saved ones piled up at the bottom of the feed instead, and a reader asked on
  * 17 October 2026 for them to be only in Bookmarks. A saved article not yet
  * read is still unread, so it stays until it is.
+ *
+ * Read on the sync server before this phone showed it ([readOnServerFirst]),
+ * it is out whatever the setting: a FreshRSS filter that marks articles read
+ * is how its reader says "not this" (GitHub #33).
  */
-internal fun hiddenAsRead(hideRead: Boolean, readAt: Long, pinned: Boolean): Boolean =
-    hideRead && readAt != 0L && !pinned
+internal fun hiddenAsRead(hideRead: Boolean, readAt: Long, pinned: Boolean, readOnServerFirst: Boolean = false): Boolean =
+    (hideRead || readOnServerFirst) && readAt != 0L && !pinned
 
 /**
  * Whether an article answers a search: its source, headline or summary. See

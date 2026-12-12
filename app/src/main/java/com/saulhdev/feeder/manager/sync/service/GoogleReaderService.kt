@@ -34,6 +34,8 @@ import com.saulhdev.feeder.utils.normalizeFeedUrl
 import com.saulhdev.feeder.utils.isUnmetered
 import com.saulhdev.feeder.manager.sync.greader.AccountTally
 import com.saulhdev.feeder.manager.sync.greader.MatchStats
+import com.saulhdev.feeder.manager.sync.greader.RECENT_MATCH_WINDOW_MS
+import com.saulhdev.feeder.manager.sync.greader.planRecentMatch
 import com.saulhdev.feeder.utils.formatBytes
 import com.saulhdev.feeder.utils.StepTrace
 import com.saulhdev.feeder.manager.sync.greader.AccountTallyStore
@@ -57,6 +59,8 @@ import java.net.URL
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
+import com.saulhdev.feeder.data.content.FeedPreferences
+import org.koin.java.KoinJavaComponent
 
 /**
  * Whisper with a Google Reader account attached.
@@ -160,6 +164,9 @@ class GoogleReaderService(
                 )
             }
 
+            // What just arrived first, feed by feed, on mobile data too: the
+            // articles the reader is about to see. See planRecentMatch.
+            val recent = step("matching new") { matchRecent(auth) }
             val match = step("matching") {
                 mapRemoteIds(auth, maxPages = if (background) MAP_BACKGROUND_PAGES else MAP_MAX_PAGES)
             }
@@ -178,7 +185,7 @@ class GoogleReaderService(
             } else {
                 Log.w(TAG, "Changes not sent; the server's read state waits for the next sync")
             }
-            tally = tally.copy(matched = articles.mappedArticles().size, steps = steps, match = match)
+            tally = tally.copy(matched = articles.mappedArticles().size, steps = steps, match = match, recent = recent)
 
             account.lastSync = System.currentTimeMillis()
             AccountTallyStore.write(context, tally, account.lastSync)
@@ -480,6 +487,60 @@ class GoogleReaderService(
     }
 
     /**
+     * Matches the articles that arrived here in the last two days and the
+     * server has not matched yet, by asking each of their feeds on the
+     * server for its newest items. Runs on mobile data too, within a
+     * smaller budget; see planRecentMatch. Null when nothing was asked.
+     */
+    private suspend fun matchRecent(auth: String): MatchStats? {
+        val startedAt = System.currentTimeMillis()
+        val unmatched = articles.unmatchedFeedsSince(startedAt - RECENT_MATCH_WINDOW_MS)
+        val asks = planRecentMatch(
+            unmatched,
+            streamFor = { url -> runCatching { normalizeFeedUrl(URL(url)) }.getOrNull()?.let { serverStreams[it] } },
+            metered = !isUnmetered(context),
+            now = startedAt,
+        )
+        if (asks.isEmpty()) return null
+        val receivedBefore = api.receivedBytes
+        val before = articles.mappedArticles().mapTo(HashSet()) { it.uuid }
+        var seen = 0
+        var attached = 0
+        var queued = 0
+        var serverMs = 0L
+        var slowestMs = 0L
+        var linkMs = 0L
+        var queueMs = 0L
+        var asked = 0
+        for (ask in asks) {
+            val t0 = System.currentTimeMillis()
+            // One feed that fails is skipped, not the whole match.
+            val items = runCatching { api.contentsPage(auth, ask.stream, ask.limit, ask.since, null).first }
+                .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "Recent match: one feed failed: ${it.javaClass.simpleName}") }
+                .getOrNull() ?: continue
+            val waited = System.currentTimeMillis() - t0
+            asked++
+            serverMs += waited
+            slowestMs = maxOf(slowestMs, waited)
+            seen += items.size
+            val linking = System.currentTimeMillis()
+            attached += articles.attachRemoteIds(items.mapNotNull { it.mapping() })
+            val linked = System.currentTimeMillis()
+            linkMs += linked - linking
+            queued += queueNewlyMatched(before)
+            queueMs += System.currentTimeMillis() - linked
+        }
+        // Counts only: no link, title, feed or id reaches the log.
+        Log.i(TAG, "Recent match: ${unmatched.size} feeds waiting, asked $asked, $attached of $seen items matched, $queued queued")
+        return MatchStats(
+            pages = asked, items = seen, bytes = api.receivedBytes - receivedBefore, finished = true,
+            serverMs = serverMs, slowestPageMs = slowestMs,
+            attached = attached, queued = queued, linkMs = linkMs, queueMs = queueMs,
+            fromAgoMs = (startedAt - asks.minOf { it.since }).coerceAtLeast(0),
+        )
+    }
+
+    /**
      * Queues what the reader did here to articles matched since [before] was
      * taken, and adds them to it. Read in Whisper before the server knew it,
      * an article is sent up as read rather than marked unread by a server
@@ -679,7 +740,10 @@ class GoogleReaderService(
         val unread = page.items.toHashSet()
         val waiting = GoogleReaderState.outbox(context).pending
         val change = readChanges(articles.mappedArticles(), unread, page.complete, waiting)
-        articles.applyServerRead(read = change.first, unread = change.second)
+        // When the feed was last left: what arrived after it hasn't been seen.
+        val seenAt = runCatching { KoinJavaComponent.get<FeedPreferences>(FeedPreferences::class.java).feedSeenAt.getValue() }
+            .getOrDefault(Long.MAX_VALUE)
+        articles.applyServerRead(read = change.first, unread = change.second, seenAt = seenAt)
         Log.i(
             TAG,
             "Read state applied: ${change.first.size} read, ${change.second.size} unread, " +

@@ -480,7 +480,7 @@
     <string name="account_never_synced">Not synced yet</string>
     <string name="account_last_sync">Last synced %1$s</string>
     <string name="account_what_syncs">Works with FreshRSS, Miniflux, Inoreader and BazQux. Articles are still fetched from the feeds themselves, so Whisper keeps working when your server does not.</string>
-    <string name="account_server_limits">Only your subscriptions, what you have read and what you have saved come from the server. Anything it does to articles, such as filters, and feeds it can fetch but this phone can\'t, such as scraped pages or plain http, don\'t carry over.</string>
+    <string name="account_server_limits">Your subscriptions, what you have read and what you have saved come from the server. Articles its filters mark as read are kept out of your feed, though one may show until the next sync. Feeds it can fetch but this phone can\'t, such as scraped pages or plain http, appear under Feeds that stopped working.</string>
     <string name="pref_learned">What Whisper has learned</string>
     <string name="pref_learned_summary">Every score the feed reads from your own behaviour, and the way to undo any of it.</string>
     <string name="learned_explanation">Nothing here is guessed. These are counts of what you pressed, what reached your screen, and what you opened — and the effect each has on how prominently a source appears. An article you opened counts for a great deal more than one you scrolled past. None of it leaves your phone.</string>

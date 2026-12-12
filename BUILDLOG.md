@@ -2338,3 +2338,35 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 2026-12-11 – Wrap: handover for the FreshRSS matching branch
 - What: HANDOVER's "Where we are" now has branch preview 8ca09fe (feature/freshrss-matching: 722, 710, 727 since), the Saturday device checks (Szept 725, 726), the claude-handoff rule for notes between Claude sessions, and 712 part 1 and 711 as on main since 112631d. The branch's own BUILDLOG entries stay on the branch until it merges after 1.0.8.
 - Undo: revert the commit.
+## 2026-12-11 – Match new articles feed by feed (Szept 722, branch feature/freshrss-matching)
+- What: a new sync step, "matching new", before the full match. For each feed with articles from the last 48 hours the server hasn't matched, it asks that feed's stream on the server for its newest items (from 2 h before the oldest waiting; twice what's waiting plus 5, between 10 and 50). It runs on mobile data too, capped at about 100 items; on Wi-Fi at 40 feeds or 1,000 items. Feeds the server doesn't carry are skipped. The full oldest-first match is unchanged and still waits for Wi-Fi. The sync history gets "recent match read N items in K feeds, M matched".
+- Why: GitHub #33. With 97 server feeds, 64 of which Whisper can't fetch, every full match ended "more next time" with the newest articles unmatched (500 read, 0 matched), and on mobile data nothing was matched, so the server's read state and filters never reached new articles.
+- Tested: RecentMatchTest (10 cases: skipped feeds, per-feed limits, window, mobile and Wi-Fi caps, merged streams, history line, step order, query shape); full suite 1,576 tests, lint clean. Not tested: against a real FreshRSS server (on the test phone, with a branch preview).
+- Merge after 1.0.8. Undo: revert the commit.
+
+## 2026-12-11 – Server-side check for the new matching (Szept 722)
+- What: docs/FRESHRSS_SERVER_PLAN_722.md, a runbook for a Claude session on the server that runs the FreshRSS test server, and docs/freshrss/match_probe.py, which asks FreshRSS what the new step asks (each feed newest first from `ot`) plus one reading-list page, and reports counts, bytes and times with feeds named F1, F2… Also a fix to the step: the window now reaches back to an article's publication date when that is earlier than when the phone fetched it.
+- Why: the step assumes FreshRSS lists a feed newest first, filters `ot` on its own fetch time and gives every item a link; none of that has been checked. Writing the runbook showed the window bug: a phone off overnight fetches at nine what the server had at one, and `ot` from nine would miss it.
+- Tested: RecentMatchTest (one more check), full suite 1,576 tests, lint clean; the script compiles and refuses to run without its variables. Not run against a server yet.
+- Undo: revert the commit.
+
+## 2026-12-11 – Hide what the sync server read before this phone showed it (Szept 710, branch feature/freshrss-matching)
+- What: a new article column, readOnServerFirst (database 33 → 34, a plain ALTER TABLE). When the server's read state arrives, articles not read here that arrived after the feed was last left (feedSeenAt) are marked, then marked read as before. The feed leaves them out whatever "Articles you have read" says; pinned stay, Bookmarks is untouched, and marking one unread (here or on the server) clears it. Nothing already read is marked by the upgrade.
+- Why: GitHub #33. A FreshRSS filter marks articles read on the server; under the default Keep they stayed in Whisper's feed at full strength, so the filter did nothing. Hiding every read article was rejected (it also hides what the reader read here).
+- Limits: an article that arrives while the feed is open can show for the seconds until the same sync's read state lands. It needs the article matched first (Szept 722).
+- Tested: ReadOnServerFirstTest (6 cases, in-memory database, including 722's unmatched-feeds query), MigrationTest covers 34; full suite 1,582 tests, lint clean. Not tested on a device.
+- Merge after 1.0.8; if main gains a database version first, renumber this migration. Undo: revert the commit (Room then needs a destructive-safe downgrade: don't install an older build over it).
+
+## 2026-12-11 – Server check of the new matching, parts 1–3 (Szept 723, 724)
+- What: the home-server session ran the probe against FreshRSS 1.31.0 on a test user of its own (results in archive/files, counts only). All three assumptions hold: 100 of 100 feeds newest first; links on all 1,579 items; `ot` filters on the server's fetch time. FreshRSS also returns older items whose read or starred state changed since `ot`, sorted last; harmless for matching, now said in TargetedMatch.kt, the probe and the runbook.
+- Cost: about 5.1 KB per item, so the mobile-data cap of 100 items is about 0.5 MB a sync; 100 feeds took 15 s. Largest single feed answer 1.1 MB (16 items, a full-content feed).
+- Server side ready for parts 4–5: a test user with the owner's feeds plus 2 http-only feeds, a scraped page and an `intitle:` mark-as-read filter.
+
+## 2026-12-11 – Branch preview 8ca09fe (feature/freshrss-matching)
+- What: signed preview of the branch: #722 matching new articles feed by feed, #710 the hide rule, the ot notes. Full suite 1,582 tests, lint clean (scripts/preview.sh). Upgrades the database to 34, so it goes on the test phone only; back to main means uninstall, install, restore. Device checks handed to the home-server session (Szept 725); the owner's steps are Szept 726's build test.
+
+## 2026-12-11 – Account page: what syncs, now that filters work (Szept 727)
+- What: account_server_limits (all ten languages) no longer says filters don't carry over: articles a server filter marks read stay out of the feed, one may show until the next sync, and server-only feeds appear under Feeds that stopped working. Same in SYNC_SERVER_FRESHRSS.md, README and FEATURES. Each language uses its glossary word for the main feed.
+- Why: the home-server session spotted that preview 8ca09fe contradicted itself: #711's sentence (written for main) against #710 and #712 in the same build.
+- Merge note: main still has #711's wording, which is right for main. If Weblate changes that string on main before the merge, keep this branch's meaning and redo the translation.
+- Tested: full suite 1,582 tests, lint clean. Not in 8ca09fe; the next branch preview has it.

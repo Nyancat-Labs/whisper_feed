@@ -52,7 +52,7 @@ const val ID_ALL: Long = -1L
         Suggestion::class,
         ReadingTally::class,
     ],
-    version = 33,
+    version = 34,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(
@@ -233,6 +233,7 @@ abstract class NeoFeedDb : RoomDatabase() {
 }
 
 val allMigrations = arrayOf(
+    MIGRATION_33_34,
     MIGRATION_32_33,
     MIGRATION_31_32,
     MIGRATION_30_31,
@@ -262,6 +263,14 @@ val allMigrations = arrayOf(
     MIGRATION_12_13,
     MIGRATION_13_14,
 )
+
+@Suppress("ClassName")
+object MIGRATION_33_34 : Migration(33, 34) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Nothing already read is marked: only what the server reads from now on.
+        db.execSQL("ALTER TABLE Article ADD COLUMN readOnServerFirst INTEGER NOT NULL DEFAULT 0")
+    }
+}
 
 @Suppress("ClassName")
 object MIGRATION_32_33 : Migration(32, 33) {

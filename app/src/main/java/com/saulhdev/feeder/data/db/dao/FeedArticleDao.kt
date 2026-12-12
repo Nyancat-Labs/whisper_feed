@@ -31,6 +31,7 @@ import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
 import com.saulhdev.feeder.data.db.models.SavedArticleRef
 import com.saulhdev.feeder.data.db.models.ArticleFeedUrl
+import com.saulhdev.feeder.data.db.models.UnmatchedFeed
 import com.saulhdev.feeder.data.db.models.DayCount
 import com.saulhdev.feeder.data.db.models.HourCount
 import com.saulhdev.feeder.data.db.models.ReadingTime
@@ -346,8 +347,22 @@ interface FeedArticleDao {
     @Query("SELECT feedId, link FROM Article WHERE link IS NOT NULL AND link != ''")
     suspend fun loadFeedLinks(): List<FeedLink>
 
-    @Query("UPDATE Article SET readAt = 0 WHERE uuid IN (:ids)")
+    /** Unread again, from here or the server: back in the feed. See Article.readOnServerFirst. */
+    @Query("UPDATE Article SET readAt = 0, readOnServerFirst = 0 WHERE uuid IN (:ids)")
     suspend fun unmarkRead(ids: List<String>)
+
+    /**
+     * Of articles the server says are read, the ones not read here that
+     * arrived after the feed was last looked at: read there before this phone
+     * showed them. Run before they are marked read. See Article.readOnServerFirst.
+     */
+    @Query(
+        """
+        UPDATE Article SET readOnServerFirst = 1
+        WHERE uuid IN (:ids) AND readAt = 0 AND firstSyncedTime > :seenAt
+        """
+    )
+    suspend fun markReadOnServerFirst(ids: List<String>, seenAt: Long)
 
     /**
      * How many articles from each source have been read since [since].
@@ -518,6 +533,29 @@ interface FeedArticleDao {
         """
     )
     suspend fun feedUrlsOf(ids: List<String>): List<ArticleFeedUrl>
+
+    /**
+     * Feeds with articles a sync server has not matched yet, that arrived
+     * here since [since]: how many, and when the oldest came. The feed with
+     * the newest of them first. See GoogleReaderService.matchRecent.
+     *
+     * "When it came" is its publication date where that is earlier: the
+     * server may have fetched it hours before the phone did (a phone off
+     * overnight), and the server dates its items by its own fetch.
+     */
+    @Query(
+        """
+        SELECT Feeds.url AS url, COUNT(*) AS count,
+            MIN(CASE WHEN Article.pubDateV2 > 0 AND Article.pubDateV2 < Article.firstSyncedTime
+                THEN Article.pubDateV2 ELSE Article.firstSyncedTime END) AS oldest
+        FROM Article
+        JOIN Feeds ON Article.feedId = Feeds.id
+        WHERE Article.remoteId IS NULL AND Article.firstSyncedTime >= :since AND Feeds.removedAt = 0
+        GROUP BY Feeds.id
+        ORDER BY MAX(Article.firstSyncedTime) DESC
+        """
+    )
+    suspend fun unmatchedFeedsSince(since: Long): List<UnmatchedFeed>
 
     // Embedded FeedItem
     @Transaction

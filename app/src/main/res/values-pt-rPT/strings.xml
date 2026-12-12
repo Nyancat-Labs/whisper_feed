@@ -483,7 +483,7 @@
     <string name="account_never_synced">Ainda não sincronizado</string>
     <string name="account_last_sync">Última sincronização: %1$s</string>
     <string name="account_what_syncs">Funciona com FreshRSS, Miniflux, Inoreader e BazQux. Os artigos continuam a ser transferidos dos próprios feeds, por isso o Whisper continua a funcionar quando o teu servidor não funciona.</string>
-    <string name="account_server_limits">Do servidor vêm só as tuas subscrições, o que leste e o que guardaste. O que ele faz aos artigos, como filtros, e os feeds que ele consegue transferir mas este telemóvel não, como páginas extraídas ou http simples, não chegam aqui.</string>
+    <string name="account_server_limits">Do servidor vêm as tuas subscrições, o que leste e o que guardaste. Os artigos que os filtros dele marcam como lidos ficam fora das tuas notícias, embora algum possa aparecer até à próxima sincronização. Os feeds que ele consegue transferir mas este telemóvel não, como páginas extraídas ou http simples, aparecem em Feeds que deixaram de funcionar.</string>
     <string name="pref_learned">O que o Whisper aprendeu</string>
     <string name="pref_learned_summary">Cada pontuação que as notícias tiram do teu próprio comportamento, e como anular qualquer uma delas.</string>
     <string name="learned_explanation">Aqui nada é adivinhado. São contagens do que carregaste, do que chegou ao teu ecrã e do que abriste, e do efeito de cada coisa no destaque com que uma fonte aparece. Um artigo que abriste conta muito mais do que um que passaste à frente. Nada disto sai do teu telemóvel.</string>
