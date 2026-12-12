@@ -36,21 +36,24 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (12 December): 5c963cb, the 1.0.8 candidate**, main
-  with `feature/freshrss-matching` merged (fb3d9d74, database 33 → 34). In
-  it since 112631d: the splash no longer replays on rotation (701); feeds
-  also on the sync server say so and deleting one asks first (712 part 1);
-  account page on what syncs (711, then 727's wording); a feed fetch has a
-  three-minute limit and stops when the run stops, and a stopped run says
-  how long the phone slept (721); "Help translate Whisper" in About (570);
-  FreshRSS matching feed by feed, also on mobile data (722); articles the
-  server read before the phone showed them stay out (710). Owner's test
-  Szept 738: T1–T3 pass (upgrade kept the data); T4 a few days of use, then
-  the Sync history to Claude; T5 is "release 1.0.8". ADB: docs/ADB_PLAN_5c963cb.md,
-  laptop run on the owner's Pixel Sunday 13 December (736); the test phone
-  installs it after 693 (note on 693). Open: the full match's 3 MB per
-  Wi-Fi run (739), why a frozen run sat 6 hours (721 not-tested), 699 part
-  1, warm start (188). Versions still say 1.0.7: set 1.0.8 at release.
+- **Current preview (12 December evening): 7af124b, the 1.0.8 candidate**:
+  5c963cb plus the fixes from the test phone's run of 50ecf09/112631d
+  (handoff 741): OPML re-add keeps saved articles (742); a category chip no
+  longer shows the previous list (745); Your reading at larger text, fr Data
+  sources title (746); backups one at a time, no "(1)" files (747); Hide
+  source keeps a source out of All instead of switching it off (owner's
+  decision, 748). Owner's test Szept 749 (installing tonight, days of use,
+  then the Sync history; last step "release 1.0.8"). ADB:
+  docs/ADB_PLAN_7af124b.md, laptop run on the owner's Pixel Sunday 13
+  December (736); the test phone runs 5c963cb's plan first (upgrade on real
+  data, owner OK'd), then 7af124b's (693 comments 882, 883). Open: CBS Sports
+  stores 0 articles (743: parses fine here, needs the test phone's curl);
+  muted category vs the window (744: can't reproduce, needs a Chronological
+  check); card order at the bottom of All (748); the full match's 3 MB per
+  Wi-Fi run (739); 721 not-tested; warm start (188). Versions still say
+  1.0.7: set 1.0.8 at release.
+- **Previous preview: 5c963cb** (12 December, the FreshRSS merge, database
+  33 → 34): owner's T1–T3 passed (738, superseded by 749).
 - **Previous preview: bd5f59b** (12 December, main before the merge):
   owner's T1–T4 passed (735), superseded by 5c963cb.
 - **Branch preview 8ca09fe** (11 December, FreshRSS branch): all device
