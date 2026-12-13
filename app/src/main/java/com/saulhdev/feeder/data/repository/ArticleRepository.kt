@@ -512,10 +512,13 @@ class ArticleRepository(db: NeoFeedDb) {
         since: Long,
         /** Statistics pass true: a per-source reset forgets the learning, not the history. */
         allHistory: Boolean = false,
+        /** Statistics pass true: see FeedArticleDao.engagementPerSource. */
+        onScreenOnly: Boolean = false,
     ): Flow<Map<Long, SourceEngagement>> =
         articlesDao.engagementPerSource(
             since = since,
             allHistory = allHistory,
+            onScreenOnly = onScreenOnly,
             glancedMs = ArticleWeight.GLANCED_MS,
             heldMs = ArticleWeight.HELD_MS,
             readingMs = ArticleWeight.READING_MS,
