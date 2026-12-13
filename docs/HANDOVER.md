@@ -44,7 +44,11 @@ release day (215). The What's new card waits for 1.0.9 (404).
   notification permission and show a card when it's off (757); small fixes
   (758); a flaky test (770). Owner's test Szept 772; ADB:
   docs/ADB_PLAN_d702466.md (Pixel run Monday evening, 771). Release 1.0.8
-  next weekend.
+  next weekend. 772 is now the only build test: 768 and 769 were closed into
+  it (their overnight check is T5, "release 1.0.8" is T6); T1 passed 13
+  December 22:54. Szept upload key (774): saved on the cloud environment;
+  check it in the first new session with 774's step 3 (expect 400) before
+  using /drop to attach APKs.
 - **Previous preview (13 December late evening): f841866**: 708f6ce plus one fix from the owner's T4 note on 768: during
   a search, a chip switch no longer shows "Nothing matches" while the chip
   loads, and the no-results message keeps the chip row above it. Owner's
