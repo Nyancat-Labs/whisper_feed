@@ -83,4 +83,28 @@ class SyncHistoryTest {
         assertEquals("http 301", ImageTrace.reasonOf(RuntimeException("HTTP 301: Moved Permanently")))
         assertEquals("http 403", ImageTrace.reasonOf(RuntimeException("Unexpected code Response{code=403}")))
     }
+
+    /** Szept 762: runs a killed process left behind said "running" for good. */
+    @Test
+    fun `runs left running by a stopped process are marked interrupted`() {
+        val entries = listOf(
+            SyncEntry(start = 3_000, end = 0, origin = "panel", outcome = SyncHistory.RUNNING, phone = ""),
+            SyncEntry(start = 2_000, end = 0, origin = "full text", outcome = SyncHistory.RUNNING, phone = ""),
+            SyncEntry(start = 1_000, end = 1_500, origin = "scheduled", outcome = "ok", phone = ""),
+        )
+        val after = SyncHistory.interrupt(entries, before = 2_500)
+        assertEquals("this process's own run is left alone", SyncHistory.RUNNING, after[0].outcome)
+        assertEquals(SyncHistory.INTERRUPTED, after[1].outcome)
+        assertEquals("its end stays unknown", 0L, after[1].end)
+        assertEquals(entries[2], after[2])
+    }
+
+    /** Szept 762: the panel synced on every cold start, ten server calls in six minutes. */
+    @Test
+    fun `the panel syncs only when the feed is stale`() {
+        val overlay = File("src/main/java/com/saulhdev/feeder/manager/service/OverlayView.kt").readText()
+        val body = overlay.substringAfter("private fun syncWhenAllowed()").substringBefore("\n    }\n")
+        assertTrue(body.contains("if (openedSyncDue("))
+        assertTrue(body.indexOf("openedSyncDue(") < body.indexOf("syncAllFeedsWhenAllowed()"))
+    }
 }

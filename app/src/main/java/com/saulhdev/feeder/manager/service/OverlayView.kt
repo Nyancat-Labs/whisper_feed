@@ -74,6 +74,8 @@ import kotlinx.coroutines.plus
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.java.KoinJavaComponent.inject
+import kotlinx.coroutines.flow.first
+import com.saulhdev.feeder.utils.openedSyncDue
 
 class OverlayView(val context: Context) :
     OverlayController(context, R.style.AppTheme, R.style.WindowTheme),
@@ -764,9 +766,19 @@ class OverlayView(val context: Context) :
         syncWhenAllowed()
     }
 
+    /**
+     * Only when the feed is stale, by the rule the app uses when opened
+     * (openedSyncDue). The launcher recreates the panel on every cold start,
+     * and ten restarts in six minutes made ten server calls (Szept 762).
+     */
     private fun syncWhenAllowed() {
         syncScope.launch {
-            articles.syncAllFeedsWhenAllowed()
+            runCatching {
+                val newest = sourcesRepo.newestSync.first()
+                if (openedSyncDue(System.currentTimeMillis(), newest, prefs.syncFrequency.getValue())) {
+                    articles.syncAllFeedsWhenAllowed()
+                }
+            }
         }
     }
 

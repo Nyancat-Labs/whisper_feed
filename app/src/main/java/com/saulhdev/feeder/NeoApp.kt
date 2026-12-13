@@ -38,6 +38,7 @@ import coil.imageLoader
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import com.saulhdev.feeder.utils.MainThreadWatch
+import com.saulhdev.feeder.utils.SyncLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
@@ -199,6 +200,13 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
         reapRemovedSourcesOnUnsave()
         queueChangesForAccount()
         onAppStarted()
+        markInterruptedSyncs()
+    }
+
+    /** See SyncLog.markInterrupted. Off the main thread: it reads and writes preferences. */
+    private fun markInterruptedSyncs() {
+        val processStart = System.currentTimeMillis()
+        Thread { SyncLog.markInterrupted(this, processStart) }.start()
     }
 
     /**

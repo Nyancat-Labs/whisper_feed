@@ -87,13 +87,24 @@ object SyncLog {
     fun started(context: Context, origin: String): Long {
         val now = System.currentTimeMillis()
         val phone = deviceSnapshot(context)
-        update(context) { SyncHistory.start(it, SyncEntry(now, 0L, origin, "running", phone)) }
+        update(context) { SyncHistory.start(it, SyncEntry(now, 0L, origin, SyncHistory.RUNNING, phone)) }
         return now
     }
 
     fun finished(context: Context, id: Long, outcome: String) {
         val phone = deviceSnapshot(context)
         update(context) { SyncHistory.finish(it, id, System.currentTimeMillis(), outcome, phone) }
+    }
+
+    /**
+     * Relabels runs a killed process left "running", from before [processStart].
+     * A force-stop or Android ending the process gives a worker no chance to
+     * write its end, and those rows said "running" for good (Szept 762).
+     * Called at start-up; the time bound keeps a run this process has already
+     * begun out of it.
+     */
+    fun markInterrupted(context: Context, processStart: Long) {
+        update(context) { SyncHistory.interrupt(it, processStart) }
     }
 
     fun entries(context: Context): List<SyncEntry> = runCatching {
@@ -159,6 +170,18 @@ internal object SyncHistory {
         phoneAtEnd: String = "",
     ): List<SyncEntry> = entries.map {
         if (it.start == id && it.end == 0L) it.copy(end = end, outcome = outcome, phoneAtEnd = phoneAtEnd) else it
+    }
+
+    const val RUNNING = "running"
+    const val INTERRUPTED = "interrupted: app stopped"
+
+    /**
+     * Unfinished runs from before [before] become [INTERRUPTED]. Their end
+     * stays zero: nobody knows when they stopped, and the cut-off and resume
+     * rules only look at runs that ended.
+     */
+    fun interrupt(entries: List<SyncEntry>, before: Long): List<SyncEntry> = entries.map {
+        if (it.end == 0L && it.outcome == RUNNING && it.start < before) it.copy(outcome = INTERRUPTED) else it
     }
 
     fun encode(entries: List<SyncEntry>): String = entries.joinToString("\n") {
