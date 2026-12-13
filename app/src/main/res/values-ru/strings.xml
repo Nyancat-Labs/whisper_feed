@@ -22,6 +22,7 @@
     <string name="search_articles">Поиск статей</string>
     <string name="search_no_results">По запросу «%1$s» ничего не найдено</string>
     <string name="search_no_results_hint">Поиск идёт только по уже загруженным статьям.</string>
+    <string name="search_all_categories">Искать во всех категориях</string>
     <string name="more_options">Другие действия</string>
     <string name="more_like_this">Больше такого</string>
     <string name="less_like_this">Меньше такого</string>

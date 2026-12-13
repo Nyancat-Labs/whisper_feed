@@ -607,6 +607,58 @@ interface FeedArticleDao {
     )
     suspend fun loadAllEnabledFeedItems(limit: Int, everything: Boolean): List<FeedItem>
 
+    /**
+     * The newest [perSource] articles of every enabled source, for the feed
+     * sorted by source or by title (Szept 765).
+     *
+     * Those sorts were applied to the newest 500 rows of everything, and with
+     * a hundred and more sources 500 rows reach back only a few hours, so a
+     * source quiet for longer was missing from an A–Z list that looked
+     * complete. The repository adds these rows to the usual window.
+     *
+     * The cut-off is found once per source (its [perSource]th newest, or 0 if
+     * it has fewer), not once per article; no window functions, which the
+     * SQLite of Android 8 to 10 does not have.
+     */
+    @Transaction
+    @Query(
+        """
+    SELECT Article.* FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    JOIN (
+        SELECT f.id AS cutFeed, COALESCE((
+            SELECT a2.primarySortTime FROM Article a2
+            WHERE a2.feedId = f.id AND a2.hiddenAt = 0
+            ORDER BY a2.primarySortTime DESC LIMIT 1 OFFSET :perSource - 1
+        ), 0) AS cutTime
+        FROM Feeds f WHERE f.isEnabled = 1
+    ) AS cut ON cut.cutFeed = Article.feedId
+    WHERE Feeds.isEnabled = 1 AND (:everything OR Feeds.showInAll = 1)
+        AND Article.hiddenAt = 0 AND Article.primarySortTime >= cut.cutTime
+    """
+    )
+    suspend fun loadNewestPerSource(perSource: Int, everything: Boolean): List<FeedItem>
+
+    /** [loadNewestPerSource] for the sources in [feedIds]. */
+    @Transaction
+    @Query(
+        """
+    SELECT Article.* FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    JOIN (
+        SELECT f.id AS cutFeed, COALESCE((
+            SELECT a2.primarySortTime FROM Article a2
+            WHERE a2.feedId = f.id AND a2.hiddenAt = 0
+            ORDER BY a2.primarySortTime DESC LIMIT 1 OFFSET :perSource - 1
+        ), 0) AS cutTime
+        FROM Feeds f WHERE f.id IN (:feedIds)
+    ) AS cut ON cut.cutFeed = Article.feedId
+    WHERE Article.feedId IN (:feedIds) AND Feeds.isEnabled = 1
+        AND Article.hiddenAt = 0 AND Article.primarySortTime >= cut.cutTime
+    """
+    )
+    suspend fun loadNewestPerSourceByFeedIds(feedIds: List<Long>, perSource: Int): List<FeedItem>
+
     @Transaction
     @Query(
         """

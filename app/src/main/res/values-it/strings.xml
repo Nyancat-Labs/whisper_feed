@@ -18,6 +18,7 @@
     <string name="search_articles">Cerca articoli</string>
     <string name="search_no_results">Nessun risultato per «%1$s»</string>
     <string name="search_no_results_hint">La ricerca copre gli articoli già scaricati.</string>
+    <string name="search_all_categories">Cerca in tutte le categorie</string>
     <string name="more_options">Altre opzioni</string>
     <string name="more_like_this">Più cose così</string>
     <string name="less_like_this">Meno cose così</string>

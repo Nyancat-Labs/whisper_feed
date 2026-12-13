@@ -1,6 +1,7 @@
 package com.saulhdev.feeder
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -67,6 +68,15 @@ class SourceFilterTest {
         // both instructions said.
         assertTrue(
             "a category selection still narrows a focused source",
+            viewModel.contains("(if (focused != null) emptySet() else categories)"),
+        )
+    }
+
+    @Test
+    fun `a search keeps the selected category`() {
+        // Szept 764: the owner wants search results to follow the chip.
+        assertFalse(
+            "a search sets the chip aside again",
             viewModel.contains("(if (searching || focused != null) emptySet() else categories)"),
         )
     }

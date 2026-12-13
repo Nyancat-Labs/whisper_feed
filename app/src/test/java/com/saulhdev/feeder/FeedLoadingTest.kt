@@ -24,8 +24,8 @@ class FeedLoadingTest {
         val page = File("$src/ui/pages/ArticleListPage.kt").readText()
         val panel = File("$src/ui/overlay/FeedScaffold.kt").readText()
         val model = File("$src/viewmodels/ArticleListViewModel.kt").readText()
-        assertTrue(page.contains("frame.articles.isEmpty() && !state.loaded"))
-        assertTrue(panel.contains("frame.articles.isEmpty() && !isLoaded"))
+        assertTrue(page.contains("frame.articles.isEmpty() &&\n                                        (!state.loaded || state.articles.isNotEmpty())"))
+        assertTrue(panel.contains("frame.articles.isEmpty() && (!isLoaded || articles.isNotEmpty())"))
         // Loaded once the list is the one for the chosen category (Szept 745).
         assertTrue(model.contains("loaded = current,"))
     }

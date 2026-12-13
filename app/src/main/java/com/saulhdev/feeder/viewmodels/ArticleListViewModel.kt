@@ -20,6 +20,7 @@ package com.saulhdev.feeder.viewmodels
 
 import androidx.lifecycle.viewModelScope
 import com.saulhdev.feeder.data.content.FeedPreferences
+import com.saulhdev.feeder.ui.overlay.isNamedSort
 import com.saulhdev.feeder.ui.overlay.oneCategory
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
@@ -167,14 +168,16 @@ class ArticleListViewModel(
         // mutes (exclude) and is applied in processArticles. These were the same
         // preference read both ways, so any selection cancelled itself out.
         //
-        // A search deliberately ignores the selected category. "I know I read
-        // something about X" does not come with a memory of which category it
-        // was filed under, and a search that silently only covered the chip you
-        // happen to have selected would look like the article was gone.
+        // A search follows the selected chip (owner, 13 December 2026, Szept
+        // 764): it searched everything while the chip stayed lit, so a Misc
+        // article turned up under Cyber, News and Tech. With no chip it still
+        // covers every source, those kept out of All included, as the "Show
+        // in All" copy promises. The worry that made it ignore the chip, an
+        // article seeming gone because it sits in another category, is met
+        // by "Search all categories" on the no-results message.
         //
-        // Focusing one source bypasses them for the same reason, and a sharper
-        // one: the tap named a source, not a source within whichever chip
-        // happens to be selected. Left in force, tapping a Tech source while
+        // Focusing one source bypasses the chip: the tap named a source, not
+        // a source within whichever chip happens to be selected. Left in force, tapping a Tech source while
         // the News chip was active would open an empty screen that had
         // obediently done what both instructions said.
         combine(
@@ -187,8 +190,9 @@ class ArticleListViewModel(
             // thinned the newest 500 rows of everything, so with most sources
             // muted the rest showed only their last few hours (ADB run
             // 9 December 2026: 13 sources left, three hours of articles).
-            sortFilterState.map { it.sourcesFilter to it.tagsFilter }.distinctUntilChanged(),
-        ) { categories, searching, focused, (muted, mutedTags) ->
+            sortFilterState.map { Triple(it.sourcesFilter, it.tagsFilter, isNamedSort(it.sort)) }
+                .distinctUntilChanged(),
+        ) { categories, searching, focused, (muted, mutedTags, named) ->
             // The searching flag travels with the categories rather than being
             // read again inside flatMapLatest. distinctUntilChanged below
             // compares whatever comes through here, and with only the
@@ -199,8 +203,11 @@ class ArticleListViewModel(
             // All itself - no chip, no search, no focus - is the one view that
             // leaves out the sources kept out of it. See Feed.showInAll.
             val all = categories.isEmpty() && !searching && focused == null
-            val chips = (if (searching || focused != null) emptySet() else categories)
-            FeedScope(chips, searching, all, focused, muted, mutedTags, requested = categories)
+            val chips = (if (focused != null) emptySet() else categories)
+            FeedScope(
+                chips, searching, all, focused, muted, mutedTags, requested = categories,
+                perSource = if (named && !searching && focused == null) NAMED_SORT_PER_SOURCE else 0,
+            )
         }
             .distinctUntilChanged()
             .flatMapLatest { scope ->
@@ -209,8 +216,8 @@ class ArticleListViewModel(
                 // make that quietly untrue for older articles.
                 val limit = if (scope.searching) Int.MAX_VALUE else FEED_WINDOW
                 val source =
-                    if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit) { feed -> scope.admits(feed) }
-                    else articleRepo.getEnabledFeedItems(limit, everything = !scope.all)
+                    if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit, scope.perSource) { feed -> scope.admits(feed) }
+                    else articleRepo.getEnabledFeedItems(limit, everything = !scope.all, perSource = scope.perSource)
                 // The debounce that used to live here has moved into the
                 // repository, onto the invalidation signal itself — see
                 // ArticleRepository.whenChanged. Debouncing here dropped lists
@@ -873,6 +880,13 @@ internal fun spreadSources(articles: List<FeedItem>): List<FeedItem> {
     return result
 }
 
+/**
+ * Sorted by source or by title, each source's newest this many come on top of
+ * the 500-row window, so an A–Z list has every source in it (Szept 765). Ten
+ * is a screenful per source; with 127 sources it adds at most 1,270 rows.
+ */
+internal const val NAMED_SORT_PER_SOURCE = 10
+
 /** Dismissals from one source in a week that add up to one "Less like this". */
 internal const val DISMISSALS_PER_LESS = 3
 
@@ -894,6 +908,8 @@ internal data class FeedScope(
      * a list for this chip from the previous one; see articleListState.
      */
     val requested: Set<String> = chips,
+    /** Above 0: each source's newest this many as well; see NAMED_SORT_PER_SOURCE. */
+    val perSource: Int = 0,
 ) {
     /** Anything that picks sources; otherwise one plain query over them all. */
     val narrowsSources: Boolean

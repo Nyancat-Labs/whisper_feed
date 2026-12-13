@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +41,15 @@ import com.saulhdev.feeder.R
  * has not synced yet genuinely is not here to find.
  */
 @Composable
-fun SearchEmptyState(query: String, modifier: Modifier = Modifier) {
+fun SearchEmptyState(
+    query: String,
+    modifier: Modifier = Modifier,
+    /**
+     * Set while a category chip is selected: a search covers that chip only
+     * (Szept 764), so nothing found may just mean it is filed elsewhere.
+     */
+    onSearchAll: (() -> Unit)? = null,
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -60,5 +69,10 @@ fun SearchEmptyState(query: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        if (onSearchAll != null) {
+            TextButton(onClick = onSearchAll) {
+                Text(stringResource(R.string.search_all_categories))
+            }
+        }
     }
 }

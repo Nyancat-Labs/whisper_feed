@@ -17,6 +17,7 @@
     <string name="search_articles">Szukaj artykułów</string>
     <string name="search_no_results">Nic nie pasuje do „%1$s”</string>
     <string name="search_no_results_hint">Wyszukiwanie obejmuje już pobrane artykuły.</string>
+    <string name="search_all_categories">Szukaj we wszystkich kategoriach</string>
     <string name="more_options">Więcej opcji</string>
     <string name="more_like_this">Więcej takich</string>
     <string name="less_like_this">Mniej takich</string>

@@ -180,8 +180,17 @@ class ArticleRepository(db: NeoFeedDb) {
      * of it (Feed.showInAll). Search and a focused source pass true: both are
      * the reader looking for something by name, and it is there.
      */
-    fun getEnabledFeedItems(limit: Int = FEED_WINDOW, everything: Boolean = true): Flow<List<FeedItem>> =
-        whenChanged { articlesDao.loadAllEnabledFeedItems(limit, everything) }
+    fun getEnabledFeedItems(
+        limit: Int = FEED_WINDOW,
+        everything: Boolean = true,
+        /** Above 0: also each source's newest this many. See [withEverySource]. */
+        perSource: Int = 0,
+    ): Flow<List<FeedItem>> =
+        whenChanged {
+            withEverySource(articlesDao.loadAllEnabledFeedItems(limit, everything), perSource) {
+                articlesDao.loadNewestPerSource(perSource, everything)
+            }
+        }
 
     /**
      * Articles from every source carrying any of [tags].
@@ -210,14 +219,41 @@ class ArticleRepository(db: NeoFeedDb) {
      * rather than getting its share of the newest 500 of everything.
      */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    fun getFeedItemsFromSources(limit: Int = FEED_WINDOW, admits: (Feed) -> Boolean): Flow<List<FeedItem>> =
+    fun getFeedItemsFromSources(
+        limit: Int = FEED_WINDOW,
+        perSource: Int = 0,
+        admits: (Feed) -> Boolean,
+    ): Flow<List<FeedItem>> =
         feedsDao.getEnabledFeeds()
             .map { feeds -> feeds.filter(admits).map(Feed::id) }
             .distinctUntilChanged()
             .flatMapLatest { ids ->
                 if (ids.isEmpty()) flowOf(emptyList())
-                else whenChanged { articlesDao.loadFeedItemsByFeedIds(ids, limit) }
+                else whenChanged {
+                    withEverySource(articlesDao.loadFeedItemsByFeedIds(ids, limit), perSource) {
+                        articlesDao.loadNewestPerSourceByFeedIds(ids, perSource)
+                    }
+                }
             }
+
+    /**
+     * The window plus each source's newest [perSource], once each, for the
+     * feed sorted by source or by title (Szept 765). The window alone is the
+     * newest 500 of everything, which leaves out any source quiet for a few
+     * hours; an A–Z list is read as complete, so every source has to be in it.
+     * Newest first, as the window is.
+     */
+    private suspend fun withEverySource(
+        window: List<FeedItem>,
+        perSource: Int,
+        newest: suspend () -> List<FeedItem>,
+    ): List<FeedItem> {
+        if (perSource <= 0) return window
+        val have = window.mapTo(HashSet()) { it.id }
+        val extra = newest().filter { it.id !in have }
+        if (extra.isEmpty()) return window
+        return (window + extra).sortedByDescending { it.article.primarySortTime }
+    }
 
     /**
      * Persists articles, then writes their bodies to disk *outside* the database

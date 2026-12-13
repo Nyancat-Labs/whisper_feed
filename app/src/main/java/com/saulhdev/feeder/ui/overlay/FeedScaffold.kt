@@ -470,10 +470,16 @@ fun FeedScaffold(
                     onDwell = onArticleDwell,
                     onLeave = onDwellFlush,
                 )
-                if (isSearching && searchQuery.isNotBlank() && frame.articles.isEmpty()) {
-                    SearchEmptyState(searchQuery)
-                } else if (frame.articles.isEmpty() && !isLoaded) {
+                if (isSearching && searchQuery.isNotBlank() && frame.articles.isEmpty() && articles.isEmpty()) {
+                    SearchEmptyState(
+                        searchQuery,
+                        onSearchAll = if (selectedCategories.isNotEmpty()) {
+                            { onCategoriesChange(emptySet()) }
+                        } else null,
+                    )
+                } else if (frame.articles.isEmpty() && (!isLoaded || articles.isNotEmpty())) {
                     // Still loading: say nothing rather than "Nothing came back".
+                    // Also while the rows wait for their frame (Szept 759, 760).
                     // Empty all the same, so the bar comes back as below.
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
                     header()

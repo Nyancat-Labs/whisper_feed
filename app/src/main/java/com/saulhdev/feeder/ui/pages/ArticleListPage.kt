@@ -801,13 +801,26 @@ fun ArticleListPage(
                                     // One decision for every layout, made once.
                                     val emphasis = frame.emphasis
                                     if (searching && searchQuery.isNotBlank() &&
-                                        frame.articles.isEmpty()
+                                        frame.articles.isEmpty() && state.articles.isEmpty()
                                     ) {
-                                        SearchEmptyState(searchQuery)
-                                    } else if (frame.articles.isEmpty() && !state.loaded) {
+                                        SearchEmptyState(
+                                            searchQuery,
+                                            onSearchAll = if (selectedCategories.isNotEmpty()) {
+                                                { prefs.categoryFilter.set(emptySet()) }
+                                            } else null,
+                                        )
+                                    } else if (frame.articles.isEmpty() &&
+                                        (!state.loaded || state.articles.isNotEmpty())
+                                    ) {
                                         // Still loading: say nothing rather
                                         // than "Nothing came back". Empty all
                                         // the same, so the bar comes back.
+                                        // Also while the rows have arrived but
+                                        // their frame is still being built: a
+                                        // chip switch empties the list (745),
+                                        // and in that gap the empty-state
+                                        // message flashed, "first fetch"
+                                        // during a sync (Szept 759, 760).
                                         LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
                                         header()
                                     } else if (frame.articles.isEmpty()) {

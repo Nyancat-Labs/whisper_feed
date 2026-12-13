@@ -15,7 +15,7 @@ class ChipSwitchTest {
 
     @Test
     fun `the rows carry the category they were asked for`() {
-        assertTrue(vm.contains("FeedScope(chips, searching, all, focused, muted, mutedTags, requested = categories)"))
+        assertTrue(vm.contains("chips, searching, all, focused, muted, mutedTags, requested = categories,"))
         assertTrue(vm.contains(".map { ScopedArticles(it, scope.requested) }"))
         assertTrue(vm.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories)"))
     }
@@ -25,5 +25,15 @@ class ChipSwitchTest {
         assertTrue(vm.contains("val current = feed.categories == chosen"))
         assertTrue(vm.contains("articles = if (current) feed.articles else emptyList()"))
         assertTrue(vm.contains("loaded = current,"))
+    }
+
+    private val page = File("src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt").readText()
+
+    @Test
+    fun `no empty-state message while the rows wait for their frame`() {
+        // Szept 759, 760: the rows had arrived, the frame was still empty,
+        // and "Nothing matches" (or "first fetch" during a sync) flashed.
+        assertTrue(page.contains("(!state.loaded || state.articles.isNotEmpty())"))
+        assertTrue(page.contains("frame.articles.isEmpty() && state.articles.isEmpty()"))
     }
 }

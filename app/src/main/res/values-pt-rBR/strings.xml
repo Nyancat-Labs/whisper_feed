@@ -19,6 +19,7 @@
     <string name="search_articles">Pesquisar artigos</string>
     <string name="search_no_results">Nada corresponde a “%1$s”</string>
     <string name="search_no_results_hint">A pesquisa abrange os artigos já baixados.</string>
+    <string name="search_all_categories">Pesquisar em todas as categorias</string>
     <string name="more_options">Mais opções</string>
     <string name="more_like_this">Mais disso</string>
     <string name="less_like_this">Menos disso</string>
