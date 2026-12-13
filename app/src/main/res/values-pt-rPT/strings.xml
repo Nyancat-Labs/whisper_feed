@@ -230,7 +230,7 @@
     <string name="about_contact_issues">Comunicar um erro no GitHub</string>
     <string name="about_contact_issues_summary">Abre a página de problemas do Whisper</string>
     <string name="about_translate">Ajuda a traduzir o Whisper</string>
-    <string name="about_translate_summary">Abre o Whisper no Weblate para corrigir uma frase ou acrescentar uma língua</string>
+    <string name="about_translate_summary">Corrigir uma frase ou acrescentar uma língua no Weblate</string>
     <string name="about_contact_report_summary">Envia um relatório com o diagnóstico anexado, por email ou guardado em Transferências</string>
     <string name="about_summary">Versão, contacto e licenças</string>
     <string name="about_support">Apoiar o Whisper</string>
@@ -550,7 +550,7 @@
     <string name="source_not_in_all">Fora de Tudo</string>
     <string name="source_show_in_all_summary">Desativado, fica fora de Tudo. Continua a atualizar e aparece nas suas categorias e na pesquisa.</string>
     <string name="source_show_in_all_no_category">Ainda não tem categoria, por isso, por agora, só aparece na pesquisa. Escolhe uma abaixo.</string>
-    <string name="source_enabled_summary">Desativada, desaparece das tuas notícias e deixa de transferir coisas novas. Os artigos já recolhidos ficam, e o que guardaste dela também.</string>
+    <string name="source_enabled_summary">Desativada, desaparece das tuas notícias e deixa de transferir coisas novas. Os artigos dela são apagados ao fim de um dia; o que guardaste ou afixaste dela fica.</string>
     <string name="sources_import_opml">Importar feeds de OPML</string>
     <string name="sources_export_opml">Exportar feeds para OPML</string>
     <string name="failed_to_import_OPML">"Não foi possível importar o OPML"</string>

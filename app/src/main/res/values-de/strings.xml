@@ -220,7 +220,7 @@
     <string name="about_contact_issues">Fehler auf GitHub melden</string>
     <string name="about_contact_issues_summary">Öffnet die Issues-Seite von Whisper</string>
     <string name="about_translate">Hilf, Whisper zu übersetzen</string>
-    <string name="about_translate_summary">Öffnet Whisper auf Weblate, um eine Formulierung zu korrigieren oder eine Sprache hinzuzufügen</string>
+    <string name="about_translate_summary">Auf Weblate Texte verbessern oder eine Sprache ergänzen</string>
     <string name="about_contact_report_summary">Sende einen Bericht mit angehängter Diagnose, per E-Mail oder in Downloads gespeichert</string>
     <string name="about_summary">Version, Kontakt und Lizenzen</string>
     <string name="about_support">Whisper unterstützen</string>
@@ -534,7 +534,7 @@
     <string name="source_not_in_all">Nicht in Alle</string>
     <string name="source_show_in_all_summary">Aus hält sie aus Alle heraus. Sie wird weiter aktualisiert und erscheint unter ihren Kategorien und in der Suche.</string>
     <string name="source_show_in_all_no_category">Sie hat noch keine Kategorie, daher erscheint sie vorerst nur in der Suche. Wähle unten eine aus.</string>
-    <string name="source_enabled_summary">Aus blendet sie in deinem Feed aus und lädt nichts Neues mehr. Bereits gesammelte Artikel bleiben, ebenso alles, was du daraus gespeichert hast.</string>
+    <string name="source_enabled_summary">Aus blendet sie in deinem Feed aus und lädt nichts Neues mehr. Ihre Artikel verschwinden nach einem Tag; was du daraus gespeichert oder angeheftet hast, bleibt.</string>
     <string name="sources_import_opml">Feeds aus OPML importieren</string>
     <string name="sources_export_opml">Feeds als OPML exportieren</string>
     <string name="failed_to_import_OPML">"OPML-Import fehlgeschlagen"</string>

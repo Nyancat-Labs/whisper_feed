@@ -239,7 +239,7 @@
     <string name="about_contact_issues">Zgłoś błąd na GitHubie</string>
     <string name="about_contact_issues_summary">Otwiera stronę zgłoszeń Whispera</string>
     <string name="about_translate">Pomóż przetłumaczyć Whispera</string>
-    <string name="about_translate_summary">Otwiera Whispera w Weblate, by poprawić tłumaczenie lub dodać język</string>
+    <string name="about_translate_summary">Popraw tłumaczenie lub dodaj język w Weblate</string>
     <string name="about_contact_report_summary">Wyślij zgłoszenie z dołączoną diagnostyką, e-mailem lub zapisane w Pobranych</string>
     <string name="about_summary">Wersja, kontakt i licencje</string>
     <string name="about_support">Wesprzyj Whispera</string>
@@ -566,7 +566,7 @@
     <string name="source_not_in_all">Nie we „Wszystko”</string>
     <string name="source_show_in_all_summary">Wyłączone nie trafia do „Wszystko”. Nadal się aktualizuje i pokazuje w swoich kategoriach oraz w wyszukiwaniu.</string>
     <string name="source_show_in_all_no_category">Nie ma jeszcze kategorii, więc na razie pojawi się tylko w wyszukiwaniu. Wybierz ją poniżej.</string>
-    <string name="source_enabled_summary">Wyłączone znika z aktualności i przestaje pobierać nowe artykuły. Już zebrane artykuły zostają, podobnie jak wszystko, co z niego zapisano.</string>
+    <string name="source_enabled_summary">Wyłączone znika z aktualności i przestaje pobierać nowe artykuły. Jego artykuły znikają po dniu; to, co z niego zapisano lub przypięto, zostaje.</string>
     <string name="sources_import_opml">Importuj kanały z OPML</string>
     <string name="sources_export_opml">Eksportuj kanały do OPML</string>
     <string name="failed_to_import_OPML">"Nie udało się zaimportować OPML"</string>

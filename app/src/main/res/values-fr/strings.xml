@@ -230,7 +230,7 @@
     <string name="about_contact_issues">Signaler un bug sur GitHub</string>
     <string name="about_contact_issues_summary">Ouvre la page des tickets de Whisper</string>
     <string name="about_translate">Aider à traduire Whisper</string>
-    <string name="about_translate_summary">Ouvre Whisper sur Weblate pour corriger une phrase ou ajouter une langue</string>
+    <string name="about_translate_summary">Corriger une phrase ou ajouter une langue sur Weblate</string>
     <string name="about_contact_report_summary">Envoyer un rapport avec le diagnostic joint, par e-mail ou enregistré dans Téléchargements</string>
     <string name="about_summary">Version, contact et licences</string>
     <string name="about_support">Soutenir Whisper</string>
@@ -551,7 +551,7 @@
     <string name="source_not_in_all">Pas dans Tout</string>
     <string name="source_show_in_all_summary">Désactivé, elle n’apparaît pas dans Tout. Elle s’actualise toujours et s’affiche dans ses catégories et dans la recherche.</string>
     <string name="source_show_in_all_no_category">Elle n’a pas encore de catégorie, elle n’apparaîtra donc pour l’instant que dans la recherche. Choisissez-en une ci-dessous.</string>
-    <string name="source_enabled_summary">Désactivée, elle disparaît de votre fil et ne récupère plus rien de nouveau. Les articles déjà récupérés restent, tout comme ce que vous en avez enregistré.</string>
+    <string name="source_enabled_summary">Désactivée, elle disparaît de votre fil et ne récupère plus rien de nouveau. Ses articles sont supprimés au bout d’un jour. Ce que vous en avez enregistré ou épinglé reste.</string>
     <string name="sources_import_opml">Importer des flux depuis un OPML</string>
     <string name="sources_export_opml">Exporter les flux en OPML</string>
     <string name="failed_to_import_OPML">Échec de l’import OPML</string>

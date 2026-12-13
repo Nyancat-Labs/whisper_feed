@@ -226,7 +226,7 @@
     <string name="about_contact_issues">Report a bug on GitHub</string>
     <string name="about_contact_issues_summary">Opens Whisper\'s issues page</string>
     <string name="about_translate">Help translate Whisper</string>
-    <string name="about_translate_summary">Opens Whisper on Weblate, to fix a phrase or add a language</string>
+    <string name="about_translate_summary">Fix a phrase or add a language on Weblate</string>
     <string name="about_contact_report_summary">Send a report with diagnostics attached, by email or saved to Downloads</string>
     <string name="about_summary">Version, contact us and licences</string>
     <string name="about_support">Support Whisper</string>
@@ -547,7 +547,7 @@
     <string name="source_not_in_all">Not in All</string>
     <string name="source_show_in_all_summary">Off keeps it out of All. It still updates, and shows under its categories and in search.</string>
     <string name="source_show_in_all_no_category">It has no category yet, so for now it will only show in search. Pick one below.</string>
-    <string name="source_enabled_summary">Off hides it from your feed and stops it fetching anything new. Articles already collected stay, and so does anything you saved from it.</string>
+    <string name="source_enabled_summary">Off hides it from your feed and stops it fetching anything new. Its articles go after a day; anything you saved or pinned from it stays.</string>
     <string name="sources_import_opml">Import feeds from OPML</string>
     <string name="sources_export_opml">Export feeds to OPML</string>
     <string name="failed_to_import_OPML">"Failed to import OPML"</string>

@@ -244,7 +244,7 @@
     <string name="about_contact_issues">Повідомити про помилку на GitHub</string>
     <string name="about_contact_issues_summary">Відкриває сторінку проблем Whisper</string>
     <string name="about_translate">Допомогти з перекладом Whisper</string>
-    <string name="about_translate_summary">Відкриває Whisper на Weblate, щоб виправити переклад або додати мову</string>
+    <string name="about_translate_summary">Виправити переклад або додати мову на Weblate</string>
     <string name="about_contact_report_summary">Надіслати звіт із діагностикою електронною поштою або зберегти в Downloads</string>
     <string name="about_summary">Версія, контакти й ліцензії</string>
     <string name="about_support">Підтримати Whisper</string>
@@ -569,7 +569,7 @@
     <string name="source_not_in_all">Не в «Усе»</string>
     <string name="source_show_in_all_summary">Якщо вимкнено, джерело не потрапляє в «Усе». Воно й далі оновлюється й показується у своїх категоріях і в пошуку.</string>
     <string name="source_show_in_all_no_category">У нього ще немає категорії, тож поки воно буде лише в пошуку. Обери категорію нижче.</string>
-    <string name="source_enabled_summary">Якщо вимкнено, джерело зникає зі стрічки й перестає завантажувати нове. Уже зібрані статті лишаються, як і все збережене з нього.</string>
+    <string name="source_enabled_summary">Якщо вимкнено, джерело зникає зі стрічки й перестає завантажувати нове. Його статті видаляються за день; збережене й закріплене з нього лишається.</string>
     <string name="sources_import_opml">Імпортувати канали з OPML</string>
     <string name="sources_export_opml">Експортувати канали в OPML</string>
     <string name="failed_to_import_OPML">"Не вдалося імпортувати OPML"</string>

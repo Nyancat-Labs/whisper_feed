@@ -345,7 +345,7 @@ fun ArticleCard(
                 ),
             )
 
-            val summary = item.article.description
+            val summary = remember(item.article.description) { cardSummary(item.article.description) }
             if (showSummary && summary.isNotBlank()) {
                 Text(
                     text = summary,
@@ -688,7 +688,7 @@ fun ArticleMosaicTile(
                 overflow = TextOverflow.Ellipsis,
             )
             if (large && showSummary) {
-                val summary = item.article.description
+                val summary = remember(item.article.description) { cardSummary(item.article.description) }
                 if (summary.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -1161,3 +1161,12 @@ val CARD_ACTIONS_EDGE = 13.dp
 
 /** How much closer the two glyphs sit than two buttons side by side would put them. */
 val CARD_ACTIONS_OVERLAP = 12.dp
+
+private val RUNS_OF_SPACE = Regex("\\s+")
+
+/**
+ * A card's summary on one flowing line: tabs, newlines and runs of spaces as
+ * single spaces. Some feeds indent their descriptions with tabs, drawn as a
+ * wide blank on the card (Archaeology Magazine, Szept 758).
+ */
+internal fun cardSummary(text: String): String = text.replace(RUNS_OF_SPACE, " ").trim()

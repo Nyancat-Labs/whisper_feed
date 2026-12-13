@@ -178,7 +178,10 @@ fun AboutPage() {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = BuildConfig.APPLICATION_ID,
+                                    // A break allowed after each dot only: at
+                                    // larger text on a narrow phone it split
+                                    // as "whisper.de / v" (Szept 758).
+                                    text = BuildConfig.APPLICATION_ID.replace(".", ".\u200B"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

@@ -217,13 +217,15 @@ object Diagnostics : KoinComponent {
             // Every subscription, switched on or not. This used to ask
             // getAllSources, which is the sync's question - enabled and not
             // removed - so "Enabled" matched "Sources" by construction and a
-            // feed that had been switched off or hidden (hiding switches a
-            // source off) could not appear in the report at all. A reader
+            // feed that had been switched off or hidden could not appear in the report at all. A reader
             // subscribed to 140-odd saw 120 and was right to query it.
             val sources = get<SourcesRepository>().getAllSourcesFlow().first()
             appendLine("Sources:           ${sources.size}")
             appendLine("Enabled:           ${sources.count { it.isEnabled }}")
-            appendLine("Switched off:      ${sources.count { !it.isEnabled }} (hidden sources count here)")
+            appendLine("Switched off:      ${sources.count { !it.isEnabled }}")
+            // Hide source keeps a source on and only out of All since Szept
+            // 748, so those are counted on their own (758).
+            appendLine("Kept out of All:   ${sources.count { it.isEnabled && !it.showInAll }}")
 
             // Counted over all of them, not just the ones printed below. A
             // sample of twenty is how the last round of this was noticed at
