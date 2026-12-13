@@ -8,6 +8,42 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 13 December 2026 (late night) — Preview d702466: the six small fixes for 1.0.8
+
+The owner chose to fix the remaining small bugs before releasing 1.0.8 next
+weekend, rather than release now.
+
+- **Statistics count only what reached the screen** (761). The per-source
+  list counted every article with a read time, and mark all read and reads
+  from a sync server set one too: a source showed 1,328 seen against 620 in
+  all. It now counts articles with time on screen or an open. What Whisper
+  learns still counts them all, as before.
+- **The panel syncs on a cold start only when the feed is stale** (762). The
+  launcher recreates the panel on every start, and each made a server call:
+  ten restarts in six minutes, ten calls. It now uses the rule the app uses
+  when opened (one interval, at least 15 minutes). Syncs cut short by a
+  force-stop said "running" for ever; from the next start they say
+  "interrupted: app stopped". Their end stays empty, so the cut-off and
+  resume rules, which look only at runs that ended, are unchanged.
+- **Switch rows are one toggleable control** (763). Role and spoken state
+  were already set, but Android reported the rows as not checkable. The row
+  is now `toggleable`, and the switch inside it no longer takes taps of its
+  own; the source editor's and sort sheet's rows had two targets until now.
+- **Breaking-news alerts ask for notifications** (757). Switching them on
+  asks Android (13 and later). While on with notifications off, a card says
+  so and opens Android's notification page; it is checked again on every
+  return to the screen. Three strings in ten languages.
+- **Small fixes** (758): the switch-off copy says articles go after a day;
+  a shorter "Help translate" line; the package name on About breaks at its
+  dots; card summaries lose tab and space runs; Diagnostics counts sources
+  kept out of All.
+- **A flaky test** (770): SourceRemovalTest's undo started a sync after the
+  test ended and broke the next one; the test now waits for it.
+
+The first preview-script run failed only on the icon index (the new card's
+gear icon); regenerated. 1,618 tests pass. Preview d702466, build test 772,
+docs/ADB_PLAN_d702466.md (replaces f841866's).
+
 ## 13 December 2026 (night) — Preview f841866: search keeps the chips
 
 The owner's build test of 708f6ce passed T1–T4 (768) with one note: with a

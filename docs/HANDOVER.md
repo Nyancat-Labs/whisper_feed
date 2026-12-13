@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 708f6ce (13 December), owner's T1–T4 passed (768) | f841866 sent 13 December late evening: 708f6ce plus the search chip-switch fix; build test 769 (overnight check, then release 1.0.8) |
-| Test phone (home server, ADB) | 5c963cb (13 December, handoff 753; Block B overnight) | 7af124b's test-phone-only steps, then 708f6ce and its plan |
+| Owner's Pixel 10 | f841866 (13 December), build test 769 (overnight check) | d702466 sent 13 December late night: f841866 plus six fixes (761, 762, 763, 757, 758, 770); build test 772; ADB run Monday evening (771); release 1.0.8 next weekend |
+| Test phone (home server, ADB) | 5c963cb (13 December, handoff 753; Block B overnight) | d702466 and ADB_PLAN_d702466 (its A7 and Block B are test phone only) |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -36,8 +36,16 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (13 December late evening): f841866, the 1.0.8
-  candidate**: 708f6ce plus one fix from the owner's T4 note on 768: during
+- **Current preview (13 December late night): d702466, the 1.0.8
+  candidate**: f841866 plus six fixes the owner chose for 1.0.8: Statistics
+  count only what reached the screen (761); the panel syncs on a cold start
+  only when stale, and cut-short syncs read "interrupted" (762); switch rows
+  are toggleable for screen readers (763); breaking-news alerts ask for the
+  notification permission and show a card when it's off (757); small fixes
+  (758); a flaky test (770). Owner's test Szept 772; ADB:
+  docs/ADB_PLAN_d702466.md (Pixel run Monday evening, 771). Release 1.0.8
+  next weekend.
+- **Previous preview (13 December late evening): f841866**: 708f6ce plus one fix from the owner's T4 note on 768: during
   a search, a chip switch no longer shows "Nothing matches" while the chip
   loads, and the no-results message keeps the chip row above it. Owner's
   test Szept 769; ADB: docs/ADB_PLAN_f841866.md (replaces 708f6ce's, never
