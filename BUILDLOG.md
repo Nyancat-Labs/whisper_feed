@@ -8,6 +8,22 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 13 December 2026 (evening) — Pixel run of 7af124b
+
+The laptop session ran ADB_PLAN_7af124b on the owner's Pixel (handoff Szept
+766): every step it could run passed, no crashes, and the numbers improved
+on 50ecf09 (warm start 72 ms from 100, idle memory 226–237 MB from 349,
+scrolling P99 during a sync 7–8 ms from 14). Seven new items (759–765).
+
+Two causes found here. The empty-state flash on a chip switch (759, and 760
+during a sync) comes from Saturday's chip fix (745): when the chip's rows
+arrive, the screen still draws the previous, empty frame while the new one
+is built, and the "still loading" check only looks at the state, not the
+frame. Sort by Source missing quiet sources (765) is the 500-row window
+being cut before the sort; that window dates from 8 November, so 1.0.7 has
+it too. Whether to cut one more preview for the first is the owner's call
+(767).
+
 ## 13 December 2026 — Test phone on 5c963cb; Pixel plan extended
 
 The test phone's handoff (Szept 753): overnight background syncs ran on time
