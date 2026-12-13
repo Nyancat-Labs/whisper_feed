@@ -8,6 +8,21 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 13 December 2026 (night) — Preview f841866: search keeps the chips
+
+The owner's build test of 708f6ce passed T1–T4 (768) with one note: with a
+search open, switching chips showed "Nothing matches" before the results
+came. Two causes, both from making search follow the chip (764): the search
+no-results message didn't wait for the chip's rows to load, and it took the
+place of the header, so the chip row disappeared and only "Search all
+categories" led back. Now it waits for the load and sits under the header,
+in the app and the launcher panel. The wait itself remains (a search loads
+every article of the chip), so the ADB plan measures it.
+
+One preview-script run failed on a leak from SourceRemovalTest (an undo that
+starts a sync after its test ends); the rerun passed, 1607 tests. Filed as
+770. Preview f841866, build test 769, docs/ADB_PLAN_f841866.md.
+
 ## 13 December 2026 (late evening) — Preview 708f6ce: every source in A–Z, search follows the chip
 
 The owner chose to fix all of the Pixel run's feed bugs in 1.0.8 (767).

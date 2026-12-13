@@ -12,7 +12,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 7af124b (12 December), laptop ADB run 13 December passed (766) | 708f6ce sent 13 December evening: the 1.0.8 candidate (7af124b plus 759/760, 764, 765, owner's decision 767); build test and an ADB run |
+| Owner's Pixel 10 | 708f6ce (13 December), owner's T1–T4 passed (768) | f841866 sent 13 December late evening: 708f6ce plus the search chip-switch fix; build test 769 (overnight check, then release 1.0.8) |
 | Test phone (home server, ADB) | 5c963cb (13 December, handoff 753; Block B overnight) | 7af124b's test-phone-only steps, then 708f6ce and its plan |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
@@ -36,7 +36,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (13 December evening): 708f6ce, the 1.0.8 candidate**:
+- **Current preview (13 December late evening): f841866, the 1.0.8
+  candidate**: 708f6ce plus one fix from the owner's T4 note on 768: during
+  a search, a chip switch no longer shows "Nothing matches" while the chip
+  loads, and the no-results message keeps the chip row above it. Owner's
+  test Szept 769; ADB: docs/ADB_PLAN_f841866.md (replaces 708f6ce's, never
+  run). A chip switch during a search still waits for every article of that
+  chip to load; A4b measures it.
+- **Previous preview: 708f6ce** (13 December evening):
   7af124b plus the fixes from the Pixel run (handoff 766), all in 1.0.8 by
   the owner's decision (767): Sort by Source/Title adds each source's newest
   10 to the 500-row window, so quiet sources are listed (765); a search
