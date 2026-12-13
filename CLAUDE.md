@@ -13,6 +13,7 @@ Project: Whisper. What it is: an Android RSS reader that shows why it placed eac
 - Ask before deleting files, installing packages, force-pushing, pushing to main, or anything irreversible.
 - Exception for this repo: push to main without asking (and keep the session branch in step), but only after the full test suite passes.
 - Use Irish/UK English.
+- "Brother" means another Claude session of yours (the laptop session, the home-server test-phone session), never a person: "your brother" from the owner is Claude's brother. Say "my brother" or "the laptop session".
 - This repo is public. Never put personal details in tracked files, commit messages, issues or PRs: no names (say "the owner"), email addresses, personal domains, hostnames, home-network or device details, or routines. Example addresses use example.org. Screenshots and files the owner sends stay in archive/ (gitignored). Before each commit, check the staged diff and the message for these.
 
 ## Project documents (top of the repo)

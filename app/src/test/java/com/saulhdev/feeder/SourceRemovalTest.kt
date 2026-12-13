@@ -6,11 +6,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.saulhdev.feeder.data.content.FeedPreferences.Companion.prefsModule
+import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.SWITCHED_OFF_GRACE_MS
+import com.saulhdev.feeder.manager.sync.oneTimeSyncName
 import com.saulhdev.feeder.manager.sync.purgeSwitchedOff
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -130,6 +132,14 @@ class SourceRemovalTest {
         assertEquals(2, listed().size)
         assertTrue(1L in listed())
         assertEquals(2, count("Feeds"))
+        // The undo queues a sync after restoring the rows. Waited for here,
+        // or it ran after stopKoin and failed whichever test came next
+        // ("KoinApplication has not been started", Szept 770).
+        val work = WorkManager.getInstance(ApplicationProvider.getApplicationContext<Application>())
+        while (work.getWorkInfosForUniqueWork(oneTimeSyncName(ID_ALL)).get().isEmpty() &&
+            System.currentTimeMillis() < deadline
+        ) Thread.sleep(20)
+        assertTrue(work.getWorkInfosForUniqueWork(oneTimeSyncName(ID_ALL)).get().isNotEmpty())
     }
 
     @Test
