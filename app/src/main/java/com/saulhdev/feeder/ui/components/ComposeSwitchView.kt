@@ -11,6 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import com.saulhdev.feeder.R
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -46,15 +48,18 @@ fun ComposeSwitchView(
             check(!checked)
             onCheckedChange(!checked)
         },
+        // One target that says which way it is set, as SwitchPreference
+        // (Szept 763).
+        role = Role.Switch,
+        stateDescription = stringResource(if (checked) R.string.switch_on else R.string.switch_off),
+        checked = checked,
         endWidget = {
             Switch(
                 modifier = Modifier
                     .height(24.dp),
                 checked = checked,
-                onCheckedChange = {
-                    check(it)
-                    onCheckedChange(it)
-                },
+                // Not independently focusable; the row carries the action.
+                onCheckedChange = null,
                 enabled = isEnabled,
             )
         }

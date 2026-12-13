@@ -19,6 +19,7 @@ package com.saulhdev.feeder.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,6 +64,13 @@ fun BasePreference(
     role: Role? = null,
     /** Its current state, in words: a screen reader cannot see the switch. */
     stateDescription: String? = null,
+    /**
+     * Set for a switch row: the row becomes toggleable, so Android reports it
+     * as checkable and checked or not. Role and words alone left it
+     * "checkable=false" in the accessibility tree, whatever its state
+     * (Szept 763).
+     */
+    checked: Boolean? = null,
 ) {
     ListItem(
         modifier = modifier
@@ -70,8 +78,16 @@ fun BasePreference(
             .clip(
                 groupItemShape(index, groupSize - 1)
             )
-            .addIf(onClick != null) {
+            .addIf(onClick != null && checked == null) {
                 clickable(enabled = isEnabled, onClick = onClick!!)
+            }
+            .addIf(onClick != null && checked != null) {
+                toggleable(
+                    value = checked!!,
+                    enabled = isEnabled,
+                    role = role ?: Role.Switch,
+                    onValueChange = { onClick!!() },
+                )
             }
             .addIf(role != null || stateDescription != null) {
                 semantics {

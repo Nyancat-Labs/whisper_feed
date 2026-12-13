@@ -53,6 +53,7 @@ fun SwitchPreference(
         // for one setting: a "button" with no state and a bare "switch" with
         // no name. The row is the switch now, and it says which way it is set.
         role = Role.Switch,
+        checked = checked,
         stateDescription = stringResource(
             if (checked) R.string.switch_on else R.string.switch_off
         ),
