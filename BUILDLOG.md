@@ -8,6 +8,18 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 13 December 2026 (23:00) — New cloud session set up
+
+- What: no code changes. Szept upload key checked (774 step 3: 400, key
+  accepted); the release key was uploaded again (SHA-256 starts
+  d45452456c89, as scripts/preview.sh expects) and keystore.properties points
+  at it; `./gradlew :app:compileDebugKotlin` passes. Szept 740 now waits on
+  772 and 771 instead of 7af124b.
+- Note: the Bash tool's shell doesn't read /etc/profile.d, so ANDROID_HOME is
+  unset there; local.properties and preview.sh's default cover it.
+- Next: the owner's 772 results and diagnostics; the Pixel ADB run (771),
+  Monday morning.
+
 ## 13 December 2026 (late night) — Preview d702466: the six small fixes for 1.0.8
 
 The owner chose to fix the remaining small bugs before releasing 1.0.8 next
