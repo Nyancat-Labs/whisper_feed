@@ -19,6 +19,7 @@
 package com.saulhdev.feeder.ui.components
 
 import androidx.compose.runtime.Composable
+import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.BooleanPref
 import com.saulhdev.feeder.data.content.FloatPref
 import com.saulhdev.feeder.data.content.StringPref
@@ -30,7 +31,11 @@ val PreferenceBuilder =
     @Composable { pref: Any, onDialogPref: (Any) -> Unit, index: Int, size: Int ->
         when (pref) {
             is BooleanPref ->
-                SwitchPreference(pref = pref, index = index, groupSize = size)
+                if (pref.titleId == R.string.pref_breaking_alerts) {
+                    BreakingAlertsPreference(pref = pref, index = index, groupSize = size)
+                } else {
+                    SwitchPreference(pref = pref, index = index, groupSize = size)
+                }
 
             is StringSetPref ->
                 StringSetPreference(pref = pref, index = index, groupSize = size)

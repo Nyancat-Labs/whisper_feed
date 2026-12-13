@@ -196,6 +196,9 @@
     <string name="background_data_blocked_title">As sincronizações em segundo plano não podem usar dados móveis</string>
     <string name="background_data_blocked_body">O Android não deixa o Whisper usar dados móveis quando não está no ecrã, por isso as sincronizações agendadas esperam pelo Wi-Fi. Puxar para atualizar continua a funcionar. Para as sincronizações agendadas usarem dados móveis, ativa Utilização de dados móveis sem restrições para o Whisper.</string>
     <string name="background_data_blocked_action">Abrir definições de dados móveis</string>
+    <string name="notifications_off_title">As notificações do Whisper estão desativadas</string>
+    <string name="notifications_off_body">Os alertas de última hora só chegam quando as notificações do Whisper estiverem permitidas nas definições do Android.</string>
+    <string name="notifications_off_action">Abrir definições de notificações</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_role">Programador</string>
     <string name="about_team">Baseado em</string>

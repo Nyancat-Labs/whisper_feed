@@ -196,6 +196,9 @@
     <string name="background_data_blocked_title">Les synchronisations en arrière-plan ne peuvent pas utiliser les données mobiles</string>
     <string name="background_data_blocked_body">Android empêche Whisper d’utiliser les données mobiles quand il n’est pas à l’écran, donc les synchronisations programmées attendent le Wi-Fi. Tirer pour actualiser fonctionne toujours. Pour qu’elles utilisent les données mobiles, activez Utilisation des données mobiles sans restriction pour Whisper.</string>
     <string name="background_data_blocked_action">Ouvrir les paramètres des données mobiles</string>
+    <string name="notifications_off_title">Les notifications de Whisper sont désactivées</string>
+    <string name="notifications_off_body">Les alertes d’actualité urgente ne peuvent pas arriver tant que les notifications de Whisper ne sont pas autorisées dans les paramètres d’Android.</string>
+    <string name="notifications_off_action">Ouvrir les paramètres de notification</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_role">Développeur</string>
     <string name="about_team">Basé sur</string>

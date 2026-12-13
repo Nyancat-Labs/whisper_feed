@@ -205,6 +205,9 @@
     <string name="background_data_blocked_title">Synchronizacja w tle nie może używać danych komórkowych</string>
     <string name="background_data_blocked_body">Android nie pozwala Whisperowi korzystać z danych komórkowych, gdy nie jest na ekranie, więc zaplanowane synchronizacje czekają na Wi-Fi. Odświeżanie pociągnięciem nadal działa. Aby zaplanowane synchronizacje mogły używać danych komórkowych, włącz dla Whispera Nieograniczone użycie danych komórkowych.</string>
     <string name="background_data_blocked_action">Otwórz ustawienia danych komórkowych</string>
+    <string name="notifications_off_title">Powiadomienia Whispera są wyłączone</string>
+    <string name="notifications_off_body">Alerty o pilnych wiadomościach nie dotrą, dopóki powiadomienia Whispera nie zostaną dozwolone w ustawieniach Androida.</string>
+    <string name="notifications_off_action">Otwórz ustawienia powiadomień</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_role">Twórca</string>
     <string name="about_team">Zbudowane na</string>

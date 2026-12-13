@@ -210,6 +210,9 @@
     <string name="background_data_blocked_title">Фоновая синхронизация не может использовать мобильные данные</string>
     <string name="background_data_blocked_body">Android не даёт Whisper мобильные данные, когда его нет на экране, поэтому запланированные синхронизации ждут Wi-Fi. Обновление жестом вниз работает. Чтобы запланированные синхронизации могли использовать мобильные данные, включи для Whisper неограниченную передачу мобильных данных.</string>
     <string name="background_data_blocked_action">Открыть настройки мобильных данных</string>
+    <string name="notifications_off_title">Уведомления Whisper отключены</string>
+    <string name="notifications_off_body">Оповещения о срочных новостях не придут, пока уведомления Whisper не разрешены в настройках Android.</string>
+    <string name="notifications_off_action">Открыть настройки уведомлений</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_role">Разработчик</string>
     <string name="about_team">Создано на основе</string>

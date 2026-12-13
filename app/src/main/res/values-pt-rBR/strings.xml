@@ -197,6 +197,9 @@
     <string name="background_data_blocked_title">As sincronizações em segundo plano não podem usar dados móveis</string>
     <string name="background_data_blocked_body">O Android não deixa o Whisper usar dados móveis quando ele não está na tela, então as sincronizações programadas esperam o Wi-Fi. Puxar para atualizar continua funcionando. Para as sincronizações programadas usarem dados móveis, ative Uso irrestrito de dados móveis para o Whisper.</string>
     <string name="background_data_blocked_action">Abrir configurações de dados móveis</string>
+    <string name="notifications_off_title">As notificações do Whisper estão desativadas</string>
+    <string name="notifications_off_body">Os alertas de últimas notícias só chegam quando as notificações do Whisper estiverem permitidas nas configurações do Android.</string>
+    <string name="notifications_off_action">Abrir configurações de notificação</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_role">Desenvolvedor</string>
     <string name="about_team">Baseado em</string>

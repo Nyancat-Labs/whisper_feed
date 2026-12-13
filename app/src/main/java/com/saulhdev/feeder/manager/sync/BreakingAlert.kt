@@ -157,7 +157,8 @@ object BreakingAlert {
         }
     }
 
-    private fun canNotify(context: Context): Boolean {
+    /** Whether a notification from Whisper would be shown at all. Also read by BreakingAlertsPreference. */
+    fun canNotify(context: Context): Boolean {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==

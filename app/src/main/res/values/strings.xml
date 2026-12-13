@@ -189,6 +189,9 @@
     <string name="background_data_blocked_title">Background syncs can\'t use mobile data</string>
     <string name="background_data_blocked_body">Android keeps Whisper off mobile data when it isn\'t on screen, so scheduled syncs wait for Wi-Fi. Pull to refresh still works. To let scheduled syncs use mobile data, turn on Unrestricted mobile data usage for Whisper.</string>
     <string name="background_data_blocked_action">Open mobile data settings</string>
+    <string name="notifications_off_title">Notifications are off for Whisper</string>
+    <string name="notifications_off_body">Breaking news alerts can\'t arrive until Whisper\'s notifications are allowed in Android\'s settings.</string>
+    <string name="notifications_off_action">Open notification settings</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_author" translatable="false">Nyancat Labs</string>
     <string name="about_whisper_role">Developer</string>

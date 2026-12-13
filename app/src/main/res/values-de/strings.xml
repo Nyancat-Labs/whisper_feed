@@ -186,6 +186,9 @@
     <string name="background_data_blocked_title">Hintergrund-Synchronisierungen können keine mobilen Daten nutzen</string>
     <string name="background_data_blocked_body">Android hält Whisper von mobilen Daten fern, wenn es nicht auf dem Bildschirm ist, daher warten geplante Synchronisierungen auf WLAN. Zum Aktualisieren ziehen funktioniert weiterhin. Damit geplante Synchronisierungen mobile Daten nutzen, schalte für Whisper die uneingeschränkte Nutzung mobiler Daten ein.</string>
     <string name="background_data_blocked_action">Einstellungen für mobile Daten öffnen</string>
+    <string name="notifications_off_title">Benachrichtigungen für Whisper sind aus</string>
+    <string name="notifications_off_body">Eilmeldungen können erst ankommen, wenn Whispers Benachrichtigungen in den Android-Einstellungen erlaubt sind.</string>
+    <string name="notifications_off_action">Benachrichtigungseinstellungen öffnen</string>
     <string name="about_whisper_team">Whisper</string>
     <string name="about_whisper_role">Entwickler</string>
     <string name="about_team">Basiert auf</string>
