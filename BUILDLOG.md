@@ -8,6 +8,30 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 13 December 2026 (late evening) — Preview 708f6ce: every source in A–Z, search follows the chip
+
+The owner chose to fix all of the Pixel run's feed bugs in 1.0.8 (767).
+
+- **Sort by Source or Title lists every source** (765). Those sorts kept
+  the newest-500 window, which with 127 sources reaches back a few hours. Now
+  each source's newest 10 are added (NAMED_SORT_PER_SOURCE, at most 1,270
+  extra rows with 127 sources). The cut-off is worked out once per source in
+  SQL without window functions, which Android 8 to 10's SQLite lacks; date
+  order keeps the plain window.
+- **A search follows the selected chip** (764, the owner's choice). It used
+  to search everything while the chip stayed lit, so a Misc article showed
+  under every chip. The reason it ignored the chip, an article seeming gone
+  because it's filed elsewhere, is met by a "Search all categories" button
+  on the no-results message (ten languages). With no chip it still covers
+  every source, those kept out of All included.
+- **No empty-state flash on a chip switch** (759, 760): the "still loading"
+  check now also covers rows that have arrived while their frame is built,
+  in the app and the launcher panel, and the search no-results message waits
+  for the same.
+
+NamedSortWindowTest (6) covers the window and the chip search. Preview
+708f6ce with docs/ADB_PLAN_708f6ce.md.
+
 ## 13 December 2026 (evening) — Pixel run of 7af124b
 
 The laptop session ran ADB_PLAN_7af124b on the owner's Pixel (handoff Szept

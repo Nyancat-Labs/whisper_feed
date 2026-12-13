@@ -8,12 +8,12 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Devices and builds (12 December 2026).** Update this table with every new build.
+**Devices and builds (13 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 5c963cb (12 December), T1–T3 passed (738) | 7af124b sent 12 December evening: the new 1.0.8 candidate (5c963cb plus the fixes from the test-phone run); build test and laptop ADB run Sunday |
-| OnePlus 6 test phone (home server, ADB) | 112631d (693 runs, 12 December) | Sunday: finish 693, then 5c963cb (owner's OK) and its plan, then 7af124b over it |
+| Owner's Pixel 10 | 7af124b (12 December), laptop ADB run 13 December passed (766) | 708f6ce sent 13 December evening: the 1.0.8 candidate (7af124b plus 759/760, 764, 765, owner's decision 767); build test and an ADB run |
+| Test phone (home server, ADB) | 5c963cb (13 December, handoff 753; Block B overnight) | 7af124b's test-phone-only steps, then 708f6ce and its plan |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -36,7 +36,15 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Current preview (12 December evening): 7af124b, the 1.0.8 candidate**:
+- **Current preview (13 December evening): 708f6ce, the 1.0.8 candidate**:
+  7af124b plus the fixes from the Pixel run (handoff 766), all in 1.0.8 by
+  the owner's decision (767): Sort by Source/Title adds each source's newest
+  10 to the 500-row window, so quiet sources are listed (765); a search
+  follows the selected chip, with "Search all categories" on no results
+  (764); no empty-state flash while a chip's frame is built (759, 760). Owner's test Szept 768 (T5 carries on from 749). ADB:
+  docs/ADB_PLAN_708f6ce.md. Still open from 766: 761, 762, 763 (after 1.0.8);
+  a "hidden from All" marker in Sources is a 1.0.9 idea.
+- **Previous preview: 7af124b** (12 December evening):
   5c963cb plus the fixes from the test phone's run of 50ecf09/112631d
   (handoff 741): OPML re-add keeps saved articles (742); a category chip no
   longer shows the previous list (745); Your reading at larger text, fr Data

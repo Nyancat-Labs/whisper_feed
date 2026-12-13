@@ -28,8 +28,8 @@ The full list. The [README](../README.md) has the short version.
   and whether several sources are covering one story
 - **Today**, **Yesterday** and the days before as headings, with the time of
   the last update beside the first
-- Search over headlines, sources and summaries, offline; tap a source's name
-  to see only that source
+- Search over headlines, sources and summaries, offline, within the selected
+  category or across all of them; tap a source's name to see only that source
 - Mark read on scroll, with read articles dimmed or hidden as you prefer
 - Mark as read from the filter sheet — everything, or only what is older than
   1, 24 or 48 hours — with Undo straight away
