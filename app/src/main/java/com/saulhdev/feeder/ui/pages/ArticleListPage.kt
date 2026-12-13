@@ -801,8 +801,17 @@ fun ArticleListPage(
                                     // One decision for every layout, made once.
                                     val emphasis = frame.emphasis
                                     if (searching && searchQuery.isNotBlank() &&
-                                        frame.articles.isEmpty() && state.articles.isEmpty()
+                                        frame.articles.isEmpty() && state.articles.isEmpty() && state.loaded
                                     ) {
+                                        // Not before the chip's rows have
+                                        // loaded, and with the chips above:
+                                        // a search follows the chip (764), so
+                                        // switching chips mid-search flashed
+                                        // "Nothing matches" and the message
+                                        // took the chip row away (owner,
+                                        // 13 December, Szept 768).
+                                        LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
+                                        header()
                                         SearchEmptyState(
                                             searchQuery,
                                             onSearchAll = if (selectedCategories.isNotEmpty()) {

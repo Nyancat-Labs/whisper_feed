@@ -470,7 +470,11 @@ fun FeedScaffold(
                     onDwell = onArticleDwell,
                     onLeave = onDwellFlush,
                 )
-                if (isSearching && searchQuery.isNotBlank() && frame.articles.isEmpty() && articles.isEmpty()) {
+                if (isSearching && searchQuery.isNotBlank() && frame.articles.isEmpty() && articles.isEmpty() && isLoaded) {
+                    // After the chip's rows have loaded, with the chips above
+                    // (Szept 768); see ArticleListPage.
+                    LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
+                    header()
                     SearchEmptyState(
                         searchQuery,
                         onSearchAll = if (selectedCategories.isNotEmpty()) {

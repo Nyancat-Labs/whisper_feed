@@ -34,6 +34,18 @@ class ChipSwitchTest {
         // Szept 759, 760: the rows had arrived, the frame was still empty,
         // and "Nothing matches" (or "first fetch" during a sync) flashed.
         assertTrue(page.contains("(!state.loaded || state.articles.isNotEmpty())"))
-        assertTrue(page.contains("frame.articles.isEmpty() && state.articles.isEmpty()"))
+        assertTrue(page.contains("frame.articles.isEmpty() && state.articles.isEmpty() && state.loaded"))
+    }
+
+    @Test
+    fun `a search with no results waits for the chip and keeps the chips`() {
+        // Szept 768: switching chips mid-search flashed "Nothing matches",
+        // and the message replaced the chip row.
+        val panel = File("src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt").readText()
+        assertTrue(panel.contains("frame.articles.isEmpty() && articles.isEmpty() && isLoaded"))
+        for (src in listOf(page, panel)) {
+            val at = src.indexOf("SearchEmptyState(")
+            assertTrue(src.lastIndexOf("header()", at) > src.lastIndexOf("} else", at))
+        }
     }
 }
