@@ -8,6 +8,18 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 13 December 2026 — Test phone on 5c963cb; Pixel plan extended
+
+The test phone's handoff (Szept 753): overnight background syncs ran on time
+on 112631d; under simulated Doze one ran 70 min late, which is normal
+Android behaviour. 5c963cb installed over 112631d with every count kept
+(database 33 → 34) and passed its plan apart from the FreshRSS steps (no
+account there). Two new items: breaking-news alerts can be on with
+notifications denied and nothing says so (757), and four small polish
+points (758). Memory during a sync looked higher than on 112631d but the
+scroll pattern differed, so ADB_PLAN_7af124b now measures it the same way
+each time (Block C) and checks the polish points on the Pixel (A9).
+
 ## 12 December 2026 (afternoon, later) — FreshRSS branch merged for 1.0.8
 
 The home-server session's checks of 8ca09fe on the test phone all passed

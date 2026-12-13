@@ -88,6 +88,16 @@ sheet → sort Chronological, scroll to the bottom. Expect: FeedTrace's
 emission size is 500 (or all there is); the oldest card is older than the
 newest-500-of-everything cut-off. Record both times. Unmute, sort back.
 
+A9. From the test phone's 5c963cb run (Szept 753), read-only:
+- At `FontScale 1.3`, About: does the header split the package name
+  ("whisper.de / v")? Screenshot. Settings → About → "Help translate
+  Whisper" in de and uk: how many lines is the summary (plan says 2)?
+- `adb shell dumpsys package com.nyancatlabs.whisper.dev | grep POST_NOTIFICATIONS`:
+  granted true/false, and whether "Notify me of
+  breaking news" is on. Report only; don't change the permission.
+- If Archaeology Magazine is among the sources, does its card snippet show
+  a wide blank indent at the start? Screenshot.
+
 ## Block B – carried over from ADB_PLAN_5c963cb
 Its A5 (feed time limit) and A6 (FreshRSS), if not already passed on this
 phone with 5c963cb. On the test phone, its Block B (overnight locked) is
@@ -97,6 +107,13 @@ run on 5c963cb; here only if 5c963cb's was skipped.
 Cold and warm start (5 each, median), scrolling P50/P99 during a sync, as
 in ADB_PLAN_112631d Block B. Compare with 5c963cb on the same phone; flag
 warm start over 100 ms (Szept 188).
+
+Also memory, because the test phone saw more during a sync on 5c963cb (PSS
+291 MB / Java heap 89 MB, against 207 / 52 on 112631d; Szept 753, 188):
+`adb shell dumpsys meminfo com.nyancatlabs.whisper.dev` idle on the feed,
+then again mid-sync while scrolling (pull to refresh, scroll steadily for
+20 s, take it at about 15 s). Three of each; report TOTAL PSS and Java Heap,
+and keep the scroll pattern the same each time.
 
 ## Block D – put back
 Rotation (`PhoneNormal` gives auto-rotate back), font scale, locale, night
