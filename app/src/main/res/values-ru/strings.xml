@@ -422,6 +422,8 @@
     <string name="backup_restore_what">Выбери, что вернуть, а затем папку с копией. Источники и сохранённые статьи добавляются к уже имеющимся.</string>
     <string name="backup_change">Выбрать другую папку</string>
     <string name="backup_now">Создать копию сейчас</string>
+    <string name="backup_stop">Остановить автоматические копии</string>
+    <string name="backup_stopped">Автоматические копии остановлены. Копии, уже сохранённые в папке, остаются.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">Восстановлена %1$d сохранённая статья</item>
         <item quantity="few">Восстановлено %1$d сохранённые статьи</item>

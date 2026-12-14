@@ -422,6 +422,8 @@
     <string name="backup_restore_what">Обери, що повернути, а потім папку з копією. Джерела й збережені статті додаються до вже наявних.</string>
     <string name="backup_change">Обрати іншу папку</string>
     <string name="backup_now">Створити копію зараз</string>
+    <string name="backup_stop">Зупинити автоматичні копії</string>
+    <string name="backup_stopped">Автоматичні копії зупинено. Копії, вже збережені в теці, залишаються.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">Відновлено %1$d збережену статтю</item>
         <item quantity="few">Відновлено %1$d збережені статті</item>

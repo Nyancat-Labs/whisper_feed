@@ -408,6 +408,8 @@
     <string name="backup_restore_what">Elige qué recuperar y luego la carpeta donde está tu copia. Las fuentes y los artículos guardados se suman a los que ya tienes.</string>
     <string name="backup_change">Elegir otra carpeta</string>
     <string name="backup_now">Hacer copia ahora</string>
+    <string name="backup_stop">Detener copias automáticas</string>
+    <string name="backup_stopped">Copias automáticas detenidas. Las copias que ya están en la carpeta siguen ahí.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">%1$d artículo guardado restaurado</item>
         <item quantity="many">%1$d artículos guardados restaurados</item>

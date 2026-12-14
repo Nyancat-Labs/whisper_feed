@@ -405,6 +405,8 @@
     <string name="backup_restore_what">Pick what to bring back, then the folder your backup is in. Sources and saved articles are added to what you already have.</string>
     <string name="backup_change">Choose a different folder</string>
     <string name="backup_now">Back up now</string>
+    <string name="backup_stop">Stop automatic backups</string>
+    <string name="backup_stopped">Automatic backups stopped. The backups already in the folder are still there.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">Restored %1$d saved article</item>
         <item quantity="other">Restored %1$d saved articles</item>

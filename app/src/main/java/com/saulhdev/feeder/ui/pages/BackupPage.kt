@@ -69,6 +69,8 @@ import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.manager.backup.BackupStore
 import com.saulhdev.feeder.manager.backup.BackupWorker
 import com.saulhdev.feeder.manager.backup.backupFolderIsOnDevice
+import com.saulhdev.feeder.manager.backup.stopAutomaticBackup
+import com.saulhdev.feeder.ui.icons.phosphor.Prohibit
 import com.saulhdev.feeder.ui.components.ActionButton
 import com.saulhdev.feeder.ui.components.OutlinedActionButton
 import com.saulhdev.feeder.ui.components.SwitchPreference
@@ -366,6 +368,25 @@ fun BackupPage(
                                 val outcome = store.backUp(folder.toUri())
                                 report(outcome, context) { say(it) }
                                 stamp(outcome, prefs)
+                            }
+                        },
+                    )
+                }
+            }
+
+            // Shown for a folder that can no longer be written to as well:
+            // that is exactly when somebody wants out (Szept 787).
+            if (folder.isNotEmpty()) {
+                item {
+                    OutlinedActionButton(
+                        text = stringResource(R.string.backup_stop),
+                        icon = Phosphor.Prohibit,
+                        modifier = Modifier.fillMaxWidth(),
+                        positive = false,
+                        onClick = {
+                            scope.launch(Dispatchers.IO) {
+                                stopAutomaticBackup(context, prefs)
+                                say(context.getString(R.string.backup_stopped))
                             }
                         },
                     )

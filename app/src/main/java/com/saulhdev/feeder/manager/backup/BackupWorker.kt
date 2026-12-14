@@ -18,6 +18,7 @@
 package com.saulhdev.feeder.manager.backup
 
 import android.content.Context
+import android.content.Intent
 import androidx.core.net.toUri
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -143,3 +144,32 @@ private val ON_DEVICE_PROVIDERS = setOf(
 fun backupFolderIsOnDevice(folder: String): Boolean =
     runCatching { java.net.URI(folder).authority }.getOrNull() in ON_DEVICE_PROVIDERS
 
+
+/**
+ * Stops automatic backups: the daily job, the folder and Whisper's access to it.
+ *
+ * Szept 787: once a folder was chosen there was no way back. The Backup page
+ * could change the folder but not clear it, and the app re-stated the daily
+ * job on every start, so somebody who tried a backup once was writing one a
+ * day for good. The backups already written stay where they are, to restore
+ * from; only the schedule and the grant go. Access is given up as well,
+ * since a folder Whisper no longer writes to is not one it should still be
+ * able to open, and choosing a folder again asks afresh.
+ */
+suspend fun stopAutomaticBackup(context: Context, prefs: FeedPreferences) {
+    val folder = prefs.backupFolder.getValue()
+    BackupWorker.cancel(context)
+    prefs.backupFolder.setValue("")
+    prefs.backupLastRun.setValue("")
+    // Stopped on purpose is not "Backups have stopped": that warning is for
+    // a folder Whisper lost, and would otherwise sit in Settings for good.
+    prefs.backupStoppedAt.setValue(0L)
+    if (folder.isNotEmpty()) {
+        runCatching {
+            context.contentResolver.releasePersistableUriPermission(
+                folder.toUri(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }
+    }
+}

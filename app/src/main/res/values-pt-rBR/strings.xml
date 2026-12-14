@@ -409,6 +409,8 @@
     <string name="backup_restore_what">Escolha o que trazer de volta e depois a pasta onde está seu backup. As fontes e os artigos salvos são somados aos que você já tem.</string>
     <string name="backup_change">Escolher outra pasta</string>
     <string name="backup_now">Fazer backup agora</string>
+    <string name="backup_stop">Parar backups automáticos</string>
+    <string name="backup_stopped">Backups automáticos parados. Os backups que já estão na pasta continuam lá.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">%1$d artigo salvo restaurado</item>
         <item quantity="many">%1$d artigos salvos restaurados</item>

@@ -408,6 +408,8 @@
     <string name="backup_restore_what">Choisissez ce qu’il faut rétablir, puis le dossier de votre sauvegarde. Les sources et articles enregistrés s’ajoutent à ce que vous avez déjà.</string>
     <string name="backup_change">Choisir un autre dossier</string>
     <string name="backup_now">Sauvegarder maintenant</string>
+    <string name="backup_stop">Arrêter les sauvegardes automatiques</string>
+    <string name="backup_stopped">Sauvegardes automatiques arrêtées. Les sauvegardes déjà dans le dossier y restent.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">%1$d article enregistré restauré</item>
         <item quantity="many">%1$d articles enregistrés restaurés</item>

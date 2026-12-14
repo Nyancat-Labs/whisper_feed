@@ -409,6 +409,8 @@
     <string name="backup_restore_what">Scegli cosa recuperare, poi la cartella in cui si trova il backup. Fonti e articoli salvati si aggiungono a quelli che hai già.</string>
     <string name="backup_change">Scegli un’altra cartella</string>
     <string name="backup_now">Esegui backup ora</string>
+    <string name="backup_stop">Interrompi i backup automatici</string>
+    <string name="backup_stopped">Backup automatici interrotti. I backup già nella cartella restano lì.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">%1$d articolo salvato ripristinato</item>
         <item quantity="many">%1$d articoli salvati ripristinati</item>

@@ -419,6 +419,8 @@
     <string name="backup_restore_what">Wybierz, co przywrócić, a potem folder z kopią. Źródła i zapisane artykuły zostaną dodane do tych, które już masz.</string>
     <string name="backup_change">Wybierz inny folder</string>
     <string name="backup_now">Utwórz kopię teraz</string>
+    <string name="backup_stop">Zatrzymaj automatyczne kopie</string>
+    <string name="backup_stopped">Automatyczne kopie zatrzymane. Kopie już zapisane w folderze pozostają.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">Przywrócono %1$d zapisany artykuł</item>
         <item quantity="few">Przywrócono %1$d zapisane artykuły</item>

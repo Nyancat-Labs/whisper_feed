@@ -397,6 +397,8 @@
     <string name="backup_restore_what">Wähle, was zurückkommen soll, dann den Ordner mit deiner Sicherung. Quellen und gespeicherte Artikel kommen zu dem hinzu, was du schon hast.</string>
     <string name="backup_change">Anderen Ordner wählen</string>
     <string name="backup_now">Jetzt sichern</string>
+    <string name="backup_stop">Automatische Sicherung beenden</string>
+    <string name="backup_stopped">Automatische Sicherung beendet. Die Sicherungen im Ordner bleiben erhalten.</string>
     <plurals name="backup_saved_restored">
         <item quantity="one">%1$d gespeicherter Artikel wiederhergestellt</item>
         <item quantity="other">%1$d gespeicherte Artikel wiederhergestellt</item>
