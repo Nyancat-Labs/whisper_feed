@@ -422,13 +422,11 @@ class GoogleReaderService(
         val since = matchSince(last, startedAt)
         // After the targeted match, often nothing here is left without an
         // id, and reading the server's whole list would match nothing; see
-        // fullMatchNeeded. Where it got to moves on, as if it had run.
-        val waiting = articles.unmatchedFeedsSince(since)
-        if (!fullMatchNeeded(waiting, serverStreams.isNotEmpty(), ::serverStreamFor)) {
-            GoogleReaderState.setMappedAt(context, startedAt)
-            Log.i(TAG, "Full match skipped: every article here since then is matched")
-            return MatchStats(pages = 0, items = 0, bytes = 0, finished = true, nothingWaiting = true)
-        }
+        // fullMatchNeeded. Skipped, it counts as finished, so where it got
+        // to moves on as if it had run.
+        val nothingWaiting = !fullMatchNeeded(
+            articles.unmatchedFeedsSince(since), serverStreams.isNotEmpty(), ::serverStreamFor,
+        )
         // Oldest first, and where it got to saved after every page. Newest
         // first, with the time saved only at the end, a run Android stopped
         // left nothing behind: one morning three syncs on the charger each
@@ -440,12 +438,13 @@ class GoogleReaderService(
         var continuation: String? = null
         val pagesSeen = HashSet<String>()
         var pages = 0
-        var finished = false
+        var finished = nothingWaiting
         var serverMs = 0L
         var slowestPageMs = 0L
         var linkMs = 0L
         var queueMs = 0L
         while (pages < maxPages) {
+            if (nothingWaiting) break
             val asked = System.currentTimeMillis()
             val bytesBefore = api.receivedBytes
             val (items, next) = api.contentsPage(
@@ -487,9 +486,14 @@ class GoogleReaderService(
         // instead, it starts from the last page's newest, saved above, and
         // the next sync carries on.
         if (finished) GoogleReaderState.setMappedAt(context, startedAt)
-        Log.i(TAG, "Mapped $attached of $seen server items in $pages pages, $newly newly${if (finished) "" else ", more next time"}")
+        Log.i(
+            TAG,
+            if (nothingWaiting) "Full match skipped: every article here since then is matched"
+            else "Mapped $attached of $seen server items in $pages pages, $newly newly${if (finished) "" else ", more next time"}",
+        )
         return MatchStats(
             pages = pages, items = seen, bytes = api.receivedBytes - receivedBefore, finished = finished,
+            nothingWaiting = nothingWaiting,
             serverMs = serverMs, slowestPageMs = slowestPageMs,
             attached = attached, queued = newly, linkMs = linkMs, queueMs = queueMs,
             fromAgoMs = (startedAt - since).coerceAtLeast(0),

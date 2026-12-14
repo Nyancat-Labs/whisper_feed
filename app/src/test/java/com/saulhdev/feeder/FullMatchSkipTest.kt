@@ -73,7 +73,9 @@ class FullMatchSkipTest {
         val wifi = body.indexOf("waitingForWifi = true")
         val skip = body.indexOf("fullMatchNeeded(")
         assertTrue(wifi in 0 until skip)
-        val skipped = body.substring(skip, body.indexOf("nothingWaiting = true"))
-        assertTrue(skipped.contains("setMappedAt(context, startedAt)"))
+        // Skipped counts as finished, so the one end-time write moves it on.
+        assertTrue(body.contains("var finished = nothingWaiting"))
+        assertTrue(body.contains("while (pages < maxPages) {\n            if (nothingWaiting) break"))
+        assertTrue(body.contains("nothingWaiting = nothingWaiting,"))
     }
 }
