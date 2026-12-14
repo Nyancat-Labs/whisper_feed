@@ -94,3 +94,18 @@ fun planRecentMatch(
     }
     return asks
 }
+
+/**
+ * Whether the full match has anything left to do once the targeted one has
+ * run (Szept 739).
+ *
+ * The full match exists to give articles here their server ids. When none in
+ * its window is still without one, in a feed the server carries, it would
+ * only read the server's whole reading list to match nothing: 2,000 items and
+ * 3 MB on every Wi-Fi sync on the test server, all from feeds Whisper has
+ * nothing of. Articles of feeds the server lacks can never match, so they
+ * don't count. With no streams known (the subscriptions step failed), it runs
+ * as before rather than guess.
+ */
+fun fullMatchNeeded(unmatched: List<UnmatchedFeed>, streamsKnown: Boolean, streamFor: (String) -> String?): Boolean =
+    !streamsKnown || unmatched.any { streamFor(it.url) != null }

@@ -35,6 +35,7 @@ import com.saulhdev.feeder.utils.isUnmetered
 import com.saulhdev.feeder.manager.sync.greader.AccountTally
 import com.saulhdev.feeder.manager.sync.greader.MatchStats
 import com.saulhdev.feeder.manager.sync.greader.RECENT_MATCH_WINDOW_MS
+import com.saulhdev.feeder.manager.sync.greader.fullMatchNeeded
 import com.saulhdev.feeder.manager.sync.greader.planRecentMatch
 import com.saulhdev.feeder.utils.formatBytes
 import com.saulhdev.feeder.utils.StepTrace
@@ -419,6 +420,15 @@ class GoogleReaderService(
         // feeds' week was fifty megabytes. Older articles simply keep their
         // read state to themselves.
         val since = matchSince(last, startedAt)
+        // After the targeted match, often nothing here is left without an
+        // id, and reading the server's whole list would match nothing; see
+        // fullMatchNeeded. Where it got to moves on, as if it had run.
+        val waiting = articles.unmatchedFeedsSince(since)
+        if (!fullMatchNeeded(waiting, serverStreams.isNotEmpty(), ::serverStreamFor)) {
+            GoogleReaderState.setMappedAt(context, startedAt)
+            Log.i(TAG, "Full match skipped: every article here since then is matched")
+            return MatchStats(pages = 0, items = 0, bytes = 0, finished = true, nothingWaiting = true)
+        }
         // Oldest first, and where it got to saved after every page. Newest
         // first, with the time saved only at the end, a run Android stopped
         // left nothing behind: one morning three syncs on the charger each
@@ -497,7 +507,7 @@ class GoogleReaderService(
         val unmatched = articles.unmatchedFeedsSince(startedAt - RECENT_MATCH_WINDOW_MS)
         val asks = planRecentMatch(
             unmatched,
-            streamFor = { url -> runCatching { normalizeFeedUrl(URL(url)) }.getOrNull()?.let { serverStreams[it] } },
+            streamFor = ::serverStreamFor,
             metered = !isUnmetered(context),
             now = startedAt,
         )
@@ -577,6 +587,10 @@ class GoogleReaderService(
      */
     /** Each of our feeds' stream on the server, by our key; set by syncSubscriptions. */
     private var serverStreams: Map<String, String> = emptyMap()
+
+    /** The server's stream for a feed address here, or null if it doesn't carry it. */
+    private fun serverStreamFor(url: String): String? =
+        runCatching { normalizeFeedUrl(URL(url)) }.getOrNull()?.let { serverStreams[it] }
 
     /** See GoogleReaderState.savesRequeued. */
     private suspend fun requeueSavesOnce() {

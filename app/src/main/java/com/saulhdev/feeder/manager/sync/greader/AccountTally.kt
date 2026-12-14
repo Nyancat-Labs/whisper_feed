@@ -81,6 +81,8 @@ data class MatchStats(
     val finished: Boolean,
     /** Not run: matching waits for Wi-Fi. See mapRemoteIds. */
     val waitingForWifi: Boolean = false,
+    /** Not run: every article here in its window was already matched. See fullMatchNeeded. */
+    val nothingWaiting: Boolean = false,
     /**
      * Of the match's time, how much went on fetching the server's pages -
      * asking, downloading and reading each answer - and the longest single
@@ -105,7 +107,8 @@ data class MatchStats(
  * The history's words for [m]: "412 items in 2 pages, 4.8 MB, server 12s (slowest page 8.1s)".
  * [unit] is what each request read: a page of the reading list, or one feed.
  */
-fun matchSummary(m: MatchStats, unit: String = "page"): String = if (m.waitingForWifi) "nothing, waiting for Wi-Fi" else listOfNotNull(
+fun matchSummary(m: MatchStats, unit: String = "page"): String = if (m.waitingForWifi) "nothing, waiting for Wi-Fi"
+else if (m.nothingWaiting) "nothing, all matched" else listOfNotNull(
     "${m.items} items in ${m.pages} ${if (m.pages == 1) unit else unit + "s"}",
     m.bytes?.let(::formatBytes),
     if (m.fromAgoMs > 0) "from ${agoHours(m.fromAgoMs)} ago" else null,
