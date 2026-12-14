@@ -55,6 +55,7 @@ import com.saulhdev.feeder.utils.FeedTrace
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlin.math.abs
 
 class ArticleListViewModel(
     private val articleRepo: ArticleRepository,
@@ -686,7 +687,12 @@ class ArticleListViewModel(
 
         // Sorting by source is a request to see one source's articles
         // together, so spreading them would be undoing what was asked.
-        return if (sfm.sort == SORT_SOURCE) sorted else spreadSources(sorted)
+        return when (sfm.sort) {
+            SORT_SOURCE -> sorted
+            // An A-Z list isn't in time order, so there is no gap to keep to.
+            SORT_TITLE -> spreadSources(sorted)
+            else -> spreadSources(sorted, maxGapMs = SPREAD_MAX_GAP_MS)
+        }
     }
 
     /**
@@ -841,7 +847,7 @@ data class BookmarksState(
  * a pin survives it can be tested directly. It is a pure function over a list
  * and never needed the view model's state.
  */
-internal fun spreadSources(articles: List<FeedItem>): List<FeedItem> {
+internal fun spreadSources(articles: List<FeedItem>, maxGapMs: Long = 0): List<FeedItem> {
     if (articles.size < MAX_CONSECUTIVE_FROM_SOURCE + 1) return articles
 
     val result = ArrayList<FeedItem>(articles.size)
@@ -865,6 +871,15 @@ internal fun spreadSources(articles: List<FeedItem>): List<FeedItem> {
             take(item)
             return@forEach
         }
+        // Held back, but not past an article this much older (or newer, in an
+        // oldest-first feed): the spreading moves an article a little, it
+        // doesn't bury it. Without this the tail of All, where articles are
+        // days apart, had a 3-day-old card below 6-day-old ones (Szept 748).
+        if (maxGapMs > 0) {
+            while (deferred.isNotEmpty() && abs(deferred.first().timeMillis - item.timeMillis) > maxGapMs) {
+                take(deferred.removeFirst())
+            }
+        }
         // Anything held back that would break the current run goes first:
         // the whole point is to fill the gap rather than to leave one.
         val released = deferred.firstOrNull { it.sourceId != lastSource || run < MAX_CONSECUTIVE_FROM_SOURCE }
@@ -886,6 +901,13 @@ internal fun spreadSources(articles: List<FeedItem>): List<FeedItem> {
  * is a screenful per source; with 127 sources it adds at most 1,270 rows.
  */
 internal const val NAMED_SORT_PER_SOURCE = 10
+
+/**
+ * How far out of time order spreadSources may move an article: six hours.
+ * Near the top that is dozens of cards, so the spreading works as before; at
+ * the sparse tail it stops a held-back article landing days down the list.
+ */
+internal const val SPREAD_MAX_GAP_MS = 6 * 60 * 60_000L
 
 /** Dismissals from one source in a week that add up to one "Less like this". */
 internal const val DISMISSALS_PER_LESS = 3
