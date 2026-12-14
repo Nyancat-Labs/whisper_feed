@@ -74,7 +74,7 @@ fun feedDigest(body: ByteArray, settings: String): String {
 
 /** Everything that decides which of a feed's articles are kept. */
 fun parseSettingsKey(maxItems: Int, days: Int, blockedWords: Collection<String>): String =
-    "$maxItems|$days|" + blockedWords.map { it.lowercase().trim() }.filter { it.isNotEmpty() }.sorted()
+    "$maxItems|$days|${BlockedWords.RULE}|" + blockedWords.map { it.lowercase().trim() }.filter { it.isNotEmpty() }.sorted()
         .joinToString("\u0000")
 
 /**

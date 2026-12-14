@@ -45,6 +45,7 @@ import com.saulhdev.feeder.utils.deleteArticleFiles
 import com.saulhdev.feeder.utils.ByteCounter
 import com.saulhdev.feeder.utils.dueByPace
 import com.saulhdev.feeder.utils.FeedFetch
+import com.saulhdev.feeder.utils.BlockedWords
 import com.saulhdev.feeder.utils.FeedHistory
 import com.saulhdev.feeder.utils.newDetail
 import com.saulhdev.feeder.utils.FetchKind
@@ -763,21 +764,11 @@ internal suspend fun purgeSwitchedOff(
 class ResponseFailure(val code: Int, message: String?) : Exception(message)
 
 fun List<Pair<Article, String>>.filterBlockedWords(): List<Pair<Article, String>> {
-    val blocked = prefs.blockedWords.getValue()
-        .map { it.lowercase() }
-        .filter { it.isNotBlank() }
-    if (blocked.isEmpty()) return this
-    return filter { (article, text) ->
-        val haystack = buildString {
-            append(article.title)
-            append(article.plainTitle)
-            append(article.description)
-            append(article.plainSnippet)
-            article.author?.let { append(it) }
-            article.link?.let { append(it) }
-            append(text)
-        }.lowercase()
-        blocked.none { haystack.contains(it) }
+    val blocked = BlockedWords(prefs.blockedWords.getValue())
+    if (blocked.isEmpty) return this
+    // What the reader sees of an article, and nothing else: see BlockedWords.
+    return filter { (article, _) ->
+        !blocked.blocks(article.plainTitle, article.plainSnippet, article.author)
     }
 }
 
