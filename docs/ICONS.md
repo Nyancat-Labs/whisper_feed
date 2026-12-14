@@ -18,7 +18,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - File: `Archive.kt`
 - Source: unchecked
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:361`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:363`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SettingsSection.kt:81`
 
 ### Phosphor.ArrowCounterClockwise
@@ -26,7 +26,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Source: unchecked
 - Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:938`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:380`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:401`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:121`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LearnedPage.kt:182`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BrokenFeedsPage.kt:301`
@@ -251,7 +251,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:229`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:394`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:415`
 
 ### Phosphor.EnvelopeSimple
 - File: `EnvelopeSimple.kt`
@@ -290,7 +290,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - File: `Folder.kt`
 - Source: unchecked
 - Used in (2):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:350`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:352`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:493`
 
 ### Phosphor.FunnelSimple
@@ -354,7 +354,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Used in (15):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:157`
   - `app/src/main/java/com/saulhdev/feeder/ui/navigation/NavigationManager.kt:196`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:288`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:290`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LauncherPage.kt:178`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:497`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/AboutPage.kt:477`
@@ -486,10 +486,11 @@ compares each drawing number for number with Phosphor's, in every weight.
 ### Phosphor.Prohibit
 - File: `Prohibit.kt`
 - Source: Phosphor (says so)
-- Used in (6):
+- Used in (7):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:156`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:163`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:922`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:383`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SuggestionsPage.kt:193`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:703`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:930`
@@ -600,7 +601,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - File: `UploadSimple.kt`
 - Source: unchecked
 - Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:403`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt:424`
 
 ### Phosphor.UserCircle
 - File: `UserCircle.kt`
