@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (16:15) — Test rounds simplified
+- What: owner, 14 December: from the build after 961098f, one build per round, frozen once sent; one Szept card per build with the owner's quick visual steps and the test phone's deep steps (reported on that card); no ADB plan on the owner's phone unless asked; the round ends when both pass. Written into CLAUDE.md and docs/HANDOVER.md. Tonight (961098f) still runs as planned: the Pixel ADB run (771), build test 782, test phone 785.
+- Why: today the candidate changed four times (d702466, 3eae8ef, f025904, 961098f) before either tester finished, across five cards; too much to keep track of.
+- Undo: revert the commit.
+
 ## 14 December 2026 (16:30) — Preview 961098f, the new 1.0.8 candidate
 - What: (787) Backup page: "Stop automatic backups", shown whenever a folder is set. It cancels the daily job, forgets the folder, gives up access to it and clears the "Backups have stopped" warning; backups already written stay. Owner, 14 December: in 1.0.8. (743) The feed history names what was dropped before storing: "new 0 · 36 blocked", "· N too old". The cause of CBS Sports' 0 articles was the owner's blocked word "sport": blocked words are matched as substrings of the link too, and every cbssports.com link holds it. (789) Owner, 14 December, before the release: blocked words now match whole words (with a plural or possessive) in the title, summary and author; links and full text no longer count, so "sport" no longer takes "transport" or "passport" stories, or every article from a site with "sport" in its address. The rule is part of the parse-settings key, so each feed is read once more. Signed preview of main, docs/ADB_PLAN_961098f.md (A11-A13 new). The APK is stamped 961098f, a docs-only commit on top of a72730b made while it built. f025904 was built first and never sent out.
 - Tested: StopBackupTest, DroppedItemsHistoryTest, BlockedWordsTest; full suite 1,641 tests, picture tests, lint clean (scripts/preview.sh). Not tested on a device.

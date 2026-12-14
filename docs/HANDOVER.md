@@ -222,8 +222,28 @@ Neo Feed).
   new items take no board number. ROADMAP holds plans and ideas: Szept
   writes the open items into its "Open in Szept" block nightly, so never
   hand-copy them.
+- **One build, one card, two testers (owner, 14 December 2026; from the
+  build after 961098f).** Each preview is one round:
+  1. **One build per round, frozen.** Once a preview is sent, nothing joins
+     it. New fixes wait for the next build unless they are urgent (crash,
+     data loss, security); say which when proposing one, and say that it
+     restarts testing.
+  2. **One Szept card per build**, "Test build <hash> – <what>", tag
+     build-test. Two sections in its steps: the owner's quick visual checks
+     (about 5, T1 is "About ends in <hash>"), then the rig's deep checks
+     (R1, R2 ...: "the OnePlus session runs ADB_PLAN_<hash> Blocks ..."). The
+     home-server session reports on that same card (a comment per block, and
+     results.md attached), not on a separate handoff item.
+  3. **The owner's phone gets no ADB plan.** Deep testing is the rig's job;
+     the owner's steps are only what the rig can't check (their own
+     accounts, how it looks to them, a day of normal use).
+  4. **The round ends when both sections pass.** Then the next build, or the
+     release.
+  14 December evening was the last exception: a Pixel ADB run (771) with
+  #782 and the rig's #785 as separate cards.
 - **Device tests run over ADB from the owner's laptop (7 December 2026,
-  Szept 673/674).** A Claude Code session on the owner's Windows 11 laptop
+  Szept 673/674; from the build after 961098f only for a one-off the owner
+  asks for, see "One build, one card" above).** A Claude Code session on the owner's Windows 11 laptop
   (repo clone in C:\whisper-test\whisper_feed, output in C:\whisper-test\run)
   drives the phone over wireless debugging. Kept for every future preview:
   with each preview, write `docs/ADB_PLAN_<hash>.md` (copy the last plan's
