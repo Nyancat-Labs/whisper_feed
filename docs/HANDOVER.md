@@ -184,7 +184,9 @@ Neo Feed).
 - **Never commit `keystore.properties` or the `.p12`.**
 - **No user's name or address in the repository.** It is public. "A
   reader" in files; names only in Szept (private).
-- **Commits:** no model names in messages or pushed files. Update the README
+- **Commits:** no model names in messages or pushed files; no
+  Co-Authored-By or Claude-Session lines, author is the owner's GitHub
+  noreply identity (CLAUDE.md, 14 December 2026). Update the README
   test-count badge when the test count changes.
 - **Writing:** release notes and replies should sound human, with little bold.
 - **Tools (20 November 2026):** `scripts/preview.sh` builds a checked,

@@ -8,6 +8,16 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (13:15) — Commit authorship
+
+- What: commits from cloud sessions are now authored with the owner's GitHub
+  noreply identity, and messages no longer carry Co-Authored-By or session
+  lines. The README says once, under Licence, that Whisper is developed with
+  AI coding assistance. Rule in CLAUDE.md and HANDOVER.
+- Why: keep vendor mentions out of the public history while still saying
+  plainly how the app is made. Earlier commits keep their author (no
+  history rewrite).
+
 ## 14 December 2026 (12:15) — d702466 APK attached for the test phone
 
 - What: no code changes. Read the home-server handoff (776, closes 753):

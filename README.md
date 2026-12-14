@@ -150,6 +150,9 @@ correct them and add languages on
 [HomeFeeder](https://github.com/iTaysonLab/HomeFeeder), whose launcher
 integration it keeps. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 
+Whisper is developed by Nyancat Labs with AI coding assistance; every change
+is reviewed and tested before release.
+
 ## Support
 
 Whisper is free, carries no adverts and collects nothing, and that won't
