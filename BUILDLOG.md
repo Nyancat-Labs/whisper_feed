@@ -8,10 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
-## 14 December 2026 (16:00) — Preview f025904, the new 1.0.8 candidate
-- What: (787) Backup page: "Stop automatic backups", shown whenever a folder is set. It cancels the daily job, forgets the folder, gives up access to it and clears the "Backups have stopped" warning; backups already written stay. Owner, 14 December: in 1.0.8. (743) The feed history names what was dropped before storing: "new 0 · 36 blocked", "· N too old". The cause of CBS Sports' 0 articles was the owner's blocked word "sport": blocked words are matched as substrings of the link too, and every cbssports.com link holds it. Changing that rule is a separate decision (Szept 789). Signed preview of main, docs/ADB_PLAN_f025904.md (A11, A12 new).
-- Tested: StopBackupTest, DroppedItemsHistoryTest; full suite 1,635 tests, picture tests, lint clean (scripts/preview.sh). Not tested on a device.
-- Undo: revert f025904 and 15ecfe4 (and the icon index 117722f), rebuild.
+## 14 December 2026 (16:30) — Preview a72730b, the new 1.0.8 candidate
+- What: (787) Backup page: "Stop automatic backups", shown whenever a folder is set. It cancels the daily job, forgets the folder, gives up access to it and clears the "Backups have stopped" warning; backups already written stay. Owner, 14 December: in 1.0.8. (743) The feed history names what was dropped before storing: "new 0 · 36 blocked", "· N too old". The cause of CBS Sports' 0 articles was the owner's blocked word "sport": blocked words are matched as substrings of the link too, and every cbssports.com link holds it. (789) Owner, 14 December, before the release: blocked words now match whole words (with a plural or possessive) in the title, summary and author; links and full text no longer count, so "sport" no longer takes "transport" or "passport" stories, or every article from a site with "sport" in its address. The rule is part of the parse-settings key, so each feed is read once more. Signed preview of main, docs/ADB_PLAN_a72730b.md (A11-A13 new). f025904 was built first and never sent out.
+- Tested: StopBackupTest, DroppedItemsHistoryTest, BlockedWordsTest; full suite 1,641 tests, picture tests, lint clean (scripts/preview.sh). Not tested on a device.
+- Undo: revert a72730b, f025904 and 15ecfe4 (and the icon index 117722f), rebuild.
 
 ## 14 December 2026 (15:00) — Test-phone run of d702466 read (Szept 783)
 - What: the OnePlus 6 ran ADB_PLAN_d702466: everything passes except 743 (CBS Sports still stores 0). 744 closed as measured (a muted category reaches further back, so the mute is applied before the 500-row cut). Minor findings filed in Szept: search on All 2.4–2.9 s to first results, no off switch for automatic backup, German "Help translate" 3 lines at font 1.3, a memory data point for 188.

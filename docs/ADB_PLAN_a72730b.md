@@ -1,8 +1,8 @@
-# Device test plan: preview f025904, the 1.0.8 candidate (ADB run)
+# Device test plan: preview a72730b, the 1.0.8 candidate (ADB run)
 
 For whichever rig runs it (docs/ADB_TESTING.md, "Test rigs"): `git pull`,
 read the runbook (helpers and ground rules), then this file. Output to the
-rig's `run/<date>-f025904` folder, never inside the repo.
+rig's `run/<date>-a72730b` folder, never inside the repo.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
 On the owner's phone, ask before deleting or switching off any of the
@@ -12,9 +12,9 @@ skipped on the owner's phone ("skipped: owner's phone").
 **Database 34**, as d702466. It installs over d702466, 5c963cb, f841866,
 708f6ce, 7af124b or 3eae8ef with the data kept. Replaces ADB_PLAN_3eae8ef
 as the 1.0.8 candidate (owner, 14 December): 3eae8ef plus a Stop button for
-automatic backups (787) and a feed-history line for dropped items (743).
-A rig that already ran ADB_PLAN_d702466 on d702466 need not redo Blocks B
-and C; A1 and the new A9-A12 run on f025904.
+automatic backups (787), a feed-history line for dropped items (743) and
+whole-word blocked words (789). A rig that already ran ADB_PLAN_d702466 on
+d702466 need not redo Blocks B and C; A1 and the new A9-A13 run on a72730b.
 
 ## New since 3eae8ef (owner, 14 December: both in 1.0.8)
 - Backup page: "Stop automatic backups", shown whenever a folder is set. It
@@ -25,6 +25,10 @@ and C; A1 and the new A9-A12 run on f025904.
   before storing: "new 0 · 36 blocked" for blocked words, "· N too old"
   for the sync range. CBS Sports' "new 0" was the blocked word "sport",
   which every cbssports.com link holds (743).
+- Blocked words match whole words (with a plural or possessive) in the
+  title, summary and author only; links and full text no longer count.
+  "sport" takes "Sports" and "sport's", not "transport" or "passport".
+  Every feed is read once more after the update (789).
 
 ## In 3eae8ef since d702466 (owner, 14 December: both in 1.0.8)
 - The full FreshRSS match is skipped when nothing here is waiting for it:
@@ -60,13 +64,13 @@ and C; A1 and the new A9-A12 run on f025904.
   them back.
 - Crash watch in its own window (errors.txt). `PhoneQuiet`. On the charger.
 
-## Install f025904
+## Install a72730b
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-`adb install -r` the APK. `OpenApp`; versionName ends in **f025904**, else
+`adb install -r` the APK. `OpenApp`; versionName ends in **a72730b**, else
 stop. Counts unchanged (articles may differ by a sync's worth).
 
 ## Block A – the fixes in this build
-A1. About → version ends in f025904. Font scale 1.3: the package name
+A1. About → version ends in a72730b. Font scale 1.3: the package name
 breaks only at dots (no "com.nyancatlabs.whispe" / "r.dev" split); the
 "Help translate" line fits in two lines in en, de and uk. Font scale back.
 
@@ -144,15 +148,27 @@ set. Don't tap it unless the owner says so.
 A12. Dropped items in the feed history (743). Settings → Blocked words:
 note the list. **Test phone:** make sure "sport" is on it, add CBS Sports
 from the library (Sports), pull to refresh, Export diagnostics. Expect the
-CBS line "new 0 · 36 blocked" (the count is whatever the feed holds), not a
-bare "new 0". Then remove CBS Sports. **Owner's phone:** don't add sources;
+CBS line "new N · M blocked": since 789 only items whose title, summary or
+author says sport/sports are blocked, so some CBS articles now arrive (a
+Manchester City appeal story, for instance) and M is the rest. Not a bare
+"new 0". Then remove CBS Sports. **Owner's phone:** don't add sources;
 look through the feed history in a fresh export for any "· N blocked" or
 "· N too old" line and note one if present (none is not a fail).
 
+A13. Whole-word blocked words (789). Note the list first. **Test phone:**
+add the word "port" (if absent). After the next sync: no article whose
+title says "port"/"ports" as a word is new, but an article whose title
+holds "transport", "passport" or "sport" (not as "port") still arrives;
+search the feed (uiautomator or the search box) for "transport" or
+"passport" in titles synced after the install. Remove "port" afterwards.
+Both phones: the first sync after the install reads every feed in full
+once (Sync history: few "same", most "new"); note its duration and data
+used. Not a fail unless it errors.
+
 ## Block O – the owner's build-test steps, owner's phone only
 On the owner's Pixel these run on d702466 before the install (owner, 14
-December; see the comment on Szept 771), then f025904 is installed and only
-A1, A9-A12 run on it.
+December; see the comment on Szept 771), then a72730b is installed and only
+A1, A9-A13 run on it.
 Run with the owner beside the phone; report each as #<item> T<n> pass or
 fail on the build-test item, and the owner ticks it.
 - 782 T1 (TalkBack): after A6, read the current
