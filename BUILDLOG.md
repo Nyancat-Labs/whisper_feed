@@ -8,6 +8,21 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (14:20) — Preview 3eae8ef, the new 1.0.8 candidate
+
+- What: the owner put 739 (skip the full FreshRSS match when nothing waits
+  for it) and 748 (card order at the bottom of the feed) into 1.0.8, once
+  it was clear both test phones can be signed in to FreshRSS, so 739 can be
+  checked before the release. 3eae8ef = d702466 + those two; main
+  fast-forwarded to it after the full suite (1,627 tests, picture tests,
+  lint) and scripts/preview.sh (release-key signature checked).
+- Testing: build test Szept 782 (replaces 772; T1 again, T2–T6 carried
+  over, T7 new: a read in FreshRSS reaches Whisper). docs/ADB_PLAN_3eae8ef.md
+  adds A9 (match), A10 (card order) and Block O (the owner's T2–T4 over ADB
+  tonight, 771). Test phone: 781, signed in to the FreshRSS test server.
+  APK attached to 782 through /drop. MobSF (637) is due on this APK before
+  the release.
+
 ## 14 December 2026 (14:00) — After-1.0.8 work on the session branch
 
 Not on main: main stays the 1.0.8 candidate (d702466 code) until the tag.

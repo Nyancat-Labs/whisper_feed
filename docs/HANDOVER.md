@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | f841866 (13 December), build test 769 (overnight check) | d702466 sent 13 December late night: f841866 plus six fixes (761, 762, 763, 757, 758, 770); build test 772; ADB run Monday evening (771); release 1.0.8 next weekend |
-| Test phone (home server, ADB) | 5c963cb (13 December; Block B overnight and the 614 clean-up passed, handoff 776) | d702466: APK attached to Szept 772 on 14 December; the home-server session installs it and runs ADB_PLAN_d702466 (its A7 and Block B are test phone only) |
+| Owner's Pixel 10 | f841866 (13 December), build test 769 (overnight check) | d702466 (13 December); 3eae8ef (d702466 + 739 + 748) from 14 December evening: build test 782, ADB run 771 tonight; release 1.0.8 next weekend |
+| Test phone (home server, ADB) | 5c963cb (13 December; Block B overnight and the 614 clean-up passed, handoff 776) | 3eae8ef: APK on Szept 782; the home-server session installs it, signs in to the FreshRSS test server and runs ADB_PLAN_3eae8ef (781) |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -36,13 +36,13 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
-- **Session branch ahead of main (14 December): after-1.0.8 work.** 739
-  (skip the full match when nothing waits) and 748 (card order at the
-  tail) are committed on the session branch only. Main stays the 1.0.8
-  candidate: don't push the branch to main, or build the release from
-  it, until 1.0.8 is tagged; then merge, run the suite, and build the
-  next preview.
-- **Current preview (13 December late night): d702466, the 1.0.8
+- **Current preview (14 December): 3eae8ef, the 1.0.8 candidate**:
+  d702466 plus 739 (full FreshRSS match skipped when nothing waits for it)
+  and 748 (card order at the bottom of the feed), owner's call. Build test
+  782 (replaces 772), ADB plan docs/ADB_PLAN_3eae8ef.md, Pixel run 771
+  tonight with the owner's T2–T4 (Block O), test phone 781, MobSF 637
+  before the release. APK attached to 782.
+- **Previous preview** (13 December late night): d702466, the 1.0.8
   candidate**: f841866 plus six fixes the owner chose for 1.0.8: Statistics
   count only what reached the screen (761); the panel syncs on a cold start
   only when stale, and cut-short syncs read "interrupted" (762); switch rows
