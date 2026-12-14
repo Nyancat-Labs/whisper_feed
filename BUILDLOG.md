@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (19:30) — 1.0.9 planned; tonight's Pixel run trimmed
+- What: ROADMAP gains a 1.0.9 section (What's new card, sources gone from the server, plain http per feed and for a home FreshRSS server, the memory thresholds moved up from "before 1.1.0", small fixes). Nothing added to 1.0.8: the round is frozen (test rounds rule, 14 December). Tonight's Pixel run (771) trimmed to Block O, A1 and the owner's-phone lines, since the OnePlus passed A1 and A9-A13 on 961098f (Szept 792); 743 and 787 closed on that evidence.
+- Why: anything added now restarts both testers and risks Saturday's release.
+- Undo: revert the commit.
+
 ## 14 December 2026 (16:15) — Test rounds simplified
 - What: owner, 14 December: from the build after 961098f, one build per round, frozen once sent; one Szept card per build with the owner's quick visual steps and the test phone's deep steps (reported on that card); no ADB plan on the owner's phone unless asked; the round ends when both pass. Written into CLAUDE.md and docs/HANDOVER.md. Tonight (961098f) still runs as planned: the Pixel ADB run (771), build test 782, test phone 785.
 - Why: today the candidate changed four times (d702466, 3eae8ef, f025904, 961098f) before either tester finished, across five cards; too much to keep track of.

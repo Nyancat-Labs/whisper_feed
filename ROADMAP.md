@@ -246,6 +246,32 @@ is ready in time.
 
 ---
 
+## 1.0.9 (planned 14 December 2026, about mid-January)
+
+A small release after 1.0.8, built on its own branch while 1.0.8 is under
+test, so main stays the 1.0.8 candidate until the tag. Open items are in
+Szept; this is the plan and the reasons.
+
+- **What's new after an update** (Szept 404): held from 1.0.8 on 12
+  December so 1.0.9 has something to announce. Design under *After 1.0.6*.
+- **Sources gone from the server** (Szept 417, GitHub #14): opt-in; after a
+  sync, list the sources no longer on the FreshRSS server and ask before
+  removing them.
+- **Plain http** (Szept 716, owner Yes; a GitHub #33 user has 64 such
+  feeds): allow it per feed. With it, plain http for a FreshRSS server on
+  the home network (Szept 641, built on `feature/freshrss-home-http`).
+  First check what happens to feeds only the server can fetch (Szept 712).
+- **Memory and code-optimisation thresholds** (Szept 188, Google's deadline
+  February 2027): measure here, not "before 1.1.0" as first planned. The
+  redesign is unlikely to ship before February, and the measurements may
+  ask for fixes.
+- **Small fixes:** the full-text wording in Sync history (777), German
+  "Help translate" at large text (788), search speed on All (786), the
+  leftovers from the 9 December run (696).
+
+After it: **1.1.0** the Expressive redesign (§19e) with foldables, keyboard
+and pointer, new store screenshots and the website; **1.2.0** AI summaries.
+
 ## After 1.0.6
 
 - **New store screenshots** (132): phone and tablet, once the Material 3 Expressive overhaul (§19e) is finished (owner, 22 November), so one shoot shows the final look. The owner takes them from a list, Claude frames them and adds them to fastlane, the owner uploads to Play.
@@ -355,7 +381,7 @@ which is private; here they are "a user". Item numbers are the sheet's.
   permission. Decided 29 October: not supported; a clear message when one
   fails. Before 1.0.6 ships.
 - **Memory and code-optimisation thresholds** (74): deadline February 2027;
-  measure Whisper against them before 1.1.0.
+  measure Whisper against them in 1.0.9 (moved 14 December 2026).
 - **Foldables** (65): from 2027 Play gives well-adapted apps more
   visibility; criteria to come. Nothing may be lost when a phone folds or
   unfolds (tests in batch 3); the reader off the hinge in 1.1.0; keyboard,
