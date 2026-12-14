@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (15:00) — Test-phone run of d702466 read (Szept 783)
+- What: the OnePlus 6 ran ADB_PLAN_d702466: everything passes except 743 (CBS Sports still stores 0). 744 closed as measured (a muted category reaches further back, so the mute is applied before the 500-row cut). Minor findings filed in Szept: search on All 2.4–2.9 s to first results, no off switch for automatic backup, German "Help translate" 3 lines at font 1.3, a memory data point for 188.
+- 743: the sync parser gives correct ids, links and dates for the CBS feed, so "new 0" with 36 items means every item was dropped before the insert: by blocked words (matched against the link too, so "sport", "cbs" or "news" drop every CBS item) or by already being stored. Logcat showed nothing because release builds strip Log.d/i. The test phone checks its blocked words next (Szept 785), together with the 3eae8ef parts of the plan (A1, A9 FreshRSS, A10).
+- Tested: no code change. Not tested: syncFeed end to end with a database.
+- Undo: nothing to undo.
+
 ## 14 December 2026 (14:20) — Preview 3eae8ef, the new 1.0.8 candidate
 
 - What: the owner put 739 (skip the full FreshRSS match when nothing waits
