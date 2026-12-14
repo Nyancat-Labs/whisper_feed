@@ -13,7 +13,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 | Device | Build | Next |
 |---|---|---|
 | Owner's Pixel 10 | f841866 (13 December), build test 769 (overnight check) | d702466 sent 13 December late night: f841866 plus six fixes (761, 762, 763, 757, 758, 770); build test 772; ADB run Monday evening (771); release 1.0.8 next weekend |
-| Test phone (home server, ADB) | 5c963cb (13 December, handoff 753; Block B overnight) | d702466 and ADB_PLAN_d702466 (its A7 and Block B are test phone only) |
+| Test phone (home server, ADB) | 5c963cb (13 December; Block B overnight and the 614 clean-up passed, handoff 776) | d702466: APK attached to Szept 772 on 14 December; the home-server session installs it and runs ADB_PLAN_d702466 (its A7 and Block B are test phone only) |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
