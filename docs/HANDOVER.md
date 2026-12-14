@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | f841866 (13 December), build test 769 (overnight check) | d702466 (13 December); 961098f (3eae8ef + 787 Stop backups + 743 history line + 789 whole-word blocked words) from 14 December evening: build test 782, ADB run 771 tonight; release 1.0.8 next weekend |
-| Test phone (home server, ADB) | 5c963cb (13 December; Block B overnight and the 614 clean-up passed, handoff 776) | d702466 (14 December, ADB_PLAN_d702466 passed, handoff 783) | 961098f: APK on Szept 782; the home-server session installs it, signs in to the FreshRSS test server and runs ADB_PLAN_961098f A1, A9-A13 (785) |
+| Owner's Pixel 10 | 961098f (14 December evening, trimmed ADB run 771: 782 T1-T5 pass, handoff 798) | T6 diagnostics export 15 December (802), T7 a day of reading; release 1.0.8 on 19 December if the memory gate (801) passes |
+| Test phone (home server, ADB) | 961098f (14 December: A1, A9-A13 pass, handoff 792; Block C and MobSF done) | Overnight check and memory repeat 15 December 09:30 (796), report on 801 and 785 |
 | Owner's other two devices | 1.0.7 from Google Play | Nothing |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -36,6 +36,17 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
+- **Evening of 14 December: 961098f tested.** Pixel (trimmed run 771,
+  handoff 798): 782 T1-T5 pass. OnePlus (792 and the follow-up): A1,
+  A9-A13 pass, Block C fine (warm start 44 ms), but the mid-sync memory
+  peak has risen across builds to 859 MB (native, not Java heap). Owner:
+  that is a release gate (801): normal syncs under about 600 MB in
+  tomorrow's repeat (796), or find the cause first. MobSF (637): 58/100,
+  0 high, nothing real; option 800 for diagnostics on Android 8-9.
+  "match read nothing, all matched" rarely shows because Whisper usually
+  has a fresh article before FreshRSS crawls it; the match reads one small
+  page instead (739). Left for 1.0.8: T6 (802), T7, 796, 801. 1.0.9 is
+  planned in ROADMAP and starts only once 1.0.8 is ready (owner).
 - **Current preview (14 December, 16:45): 961098f, the 1.0.8 candidate**:
   3eae8ef plus 787 (a "Stop automatic backups" button), 743 (the feed
   history says "new 0 · 36 blocked"; CBS Sports' 0 articles was the
