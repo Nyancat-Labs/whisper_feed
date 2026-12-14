@@ -48,7 +48,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   it (their overnight check is T5, "release 1.0.8" is T6); T1 passed 13
   December 22:54. Szept upload key (774): works in cloud sessions
   (checked 13 December 23:00: 400), so /drop can attach APKs to build-test
-  items (773). The signing key was uploaded again on 13 December and sits
+  items (773); first real upload 14 December: d702466 on 772 (file 55)
+  for the OnePlus run. The signing key was uploaded again on 13 December and sits
   in this session's scratchpad; check it before any build.
 - **Previous preview (13 December late evening): f841866**: 708f6ce plus one fix from the owner's T4 note on 768: during
   a search, a chip switch no longer shows "Nothing matches" while the chip

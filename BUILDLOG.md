@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (12:15) — d702466 APK attached for the test phone
+
+- What: no code changes. Read the home-server handoff (776, closes 753):
+  on 5c963cb, Block B overnight passed (deep Doze from 16:38, syncs every
+  2–6 h, all 10 Sync history rows ok, longest run 85 s, no crashes) and the
+  #614 clean-up passed (switched-off feeds down to their saved article).
+  Rebuilt d702466 from its commit (`assemblePreview` in a worktree), checked
+  the release-key signature and attached it to 772 through Szept /drop: the
+  first real upload this way (773).
+- Watch: the full-text queue ("N for the next runs") grew 1738 → 2499
+  overnight on the OnePlus while each run fetched 37–49. To be checked in
+  the Pixel's T5 export (772) before calling it a bug.
+
 ## 13 December 2026 (23:00) — New cloud session set up
 
 - What: no code changes. Szept upload key checked (774 step 3: 400, key
