@@ -17,9 +17,10 @@ and Google Play builds on two other devices.
   Rebuilt d702466 from its commit (`assemblePreview` in a worktree), checked
   the release-key signature and attached it to 772 through Szept /drop: the
   first real upload this way (773).
-- Watch: the full-text queue ("N for the next runs") grew 1738 → 2499
-  overnight on the OnePlus while each run fetched 37–49. To be checked in
-  the Pixel's T5 export (772) before calling it a bug.
+- The full-text queue ("N for the next runs") grew 1738 → 2499 overnight
+  on the OnePlus while each run fetched 37–49. Not a backlog: only unread
+  articles from the last 2 days are queued (FULL_TEXT_WINDOW_MS), and ~1,600
+  arrived in 19 h from 124 feeds. Only the wording overstates it (777).
 
 ## 13 December 2026 (23:00) — New cloud session set up
 
