@@ -248,8 +248,8 @@ is ready in time.
 
 ## 1.0.9 (planned 14 December 2026, about mid-January)
 
-A small release after 1.0.8, built on its own branch while 1.0.8 is under
-test, so main stays the 1.0.8 candidate until the tag. Open items are in
+A small release after 1.0.8. Work starts once 1.0.8 has passed its tests
+and is ready to launch, not alongside them (owner, 14 December). Open items are in
 Szept; this is the plan and the reasons.
 
 - **What's new after an update** (Szept 404): held from 1.0.8 on 12
