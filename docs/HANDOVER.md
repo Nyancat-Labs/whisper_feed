@@ -36,6 +36,12 @@ release day (215). The What's new card waits for 1.0.9 (404).
   either is gone, ask the owner to upload them again.
 - **Szept** is the one list. At the start of a session: `list_questions`,
   then `project_summary("Whisper")`.
+- **Session branch ahead of main (14 December): after-1.0.8 work.** 739
+  (skip the full match when nothing waits) and 748 (card order at the
+  tail) are committed on the session branch only. Main stays the 1.0.8
+  candidate: don't push the branch to main, or build the release from
+  it, until 1.0.8 is tagged; then merge, run the suite, and build the
+  next preview.
 - **Current preview (13 December late night): d702466, the 1.0.8
   candidate**: f841866 plus six fixes the owner chose for 1.0.8: Statistics
   count only what reached the screen (761); the panel syncs on a cold start

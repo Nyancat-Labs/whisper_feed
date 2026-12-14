@@ -8,6 +8,28 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (14:00) — After-1.0.8 work on the session branch
+
+Not on main: main stays the 1.0.8 candidate (d702466 code) until the tag.
+Merge these after it.
+
+- **Full FreshRSS match skipped when nothing waits for it (739).** After
+  the targeted match, the full oldest-first match read 2,000 items and 3 MB
+  on every Wi-Fi sync and matched nothing. It now runs only while an
+  article in its window is still unmatched in a feed the server carries;
+  otherwise it counts as finished and the history says "match read
+  nothing, all matched". FullMatchSkipTest.
+- **Card order at the tail of All (748).** spreadSources put a held-back
+  article at the very end, so at the sparse tail a 3-day-old card sat below
+  6-day-old ones. It now goes back in before any card more than 6 hours
+  away from it (SPREAD_MAX_GAP_MS); A-Z unchanged. SpreadGapTest.
+- **743 and 744: no code change.** An empty answer already counts as a
+  failure, and a source shows as stopped working after 3 in a row, so a
+  new source is quiet at first; the code for muted categories is
+  consistent. Both need the test phone: checks E1 and E2 on Szept 781,
+  with the d702466 run.
+- Tests: 1,627 passing, picture tests and lint clean.
+
 ## 14 December 2026 (13:15) — Commit authorship
 
 - What: commits from cloud sessions are now authored with the owner's GitHub
