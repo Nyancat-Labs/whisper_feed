@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 14 December 2026 (16:00) — Preview f025904, the new 1.0.8 candidate
+- What: (787) Backup page: "Stop automatic backups", shown whenever a folder is set. It cancels the daily job, forgets the folder, gives up access to it and clears the "Backups have stopped" warning; backups already written stay. Owner, 14 December: in 1.0.8. (743) The feed history names what was dropped before storing: "new 0 · 36 blocked", "· N too old". The cause of CBS Sports' 0 articles was the owner's blocked word "sport": blocked words are matched as substrings of the link too, and every cbssports.com link holds it. Changing that rule is a separate decision (Szept 789). Signed preview of main, docs/ADB_PLAN_f025904.md (A11, A12 new).
+- Tested: StopBackupTest, DroppedItemsHistoryTest; full suite 1,635 tests, picture tests, lint clean (scripts/preview.sh). Not tested on a device.
+- Undo: revert f025904 and 15ecfe4 (and the icon index 117722f), rebuild.
+
 ## 14 December 2026 (15:00) — Test-phone run of d702466 read (Szept 783)
 - What: the OnePlus 6 ran ADB_PLAN_d702466: everything passes except 743 (CBS Sports still stores 0). 744 closed as measured (a muted category reaches further back, so the mute is applied before the 500-row cut). Minor findings filed in Szept: search on All 2.4–2.9 s to first results, no off switch for automatic backup, German "Help translate" 3 lines at font 1.3, a memory data point for 188.
 - 743: the sync parser gives correct ids, links and dates for the CBS feed, so "new 0" with 36 items means every item was dropped before the insert: by blocked words (matched against the link too, so "sport", "cbs" or "news" drop every CBS item) or by already being stored. Logcat showed nothing because release builds strip Log.d/i. The test phone checks its blocked words next (Szept 785), together with the 3eae8ef parts of the plan (A1, A9 FreshRSS, A10).
