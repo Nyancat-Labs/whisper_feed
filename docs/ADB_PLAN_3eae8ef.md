@@ -119,9 +119,12 @@ is more than 6 hours newer than the card above it (no "3d" below "6d").
 Put sort and filters back.
 
 ## Block O – the owner's build-test steps, owner's phone only
+On the owner's Pixel these run on d702466 before the install (owner, 14
+December; see the comment on Szept 771), then 3eae8ef is installed and only
+A1, A9 and A10 run on it.
 Run with the owner beside the phone; report each as #<item> T<n> pass or
 fail on the build-test item, and the owner ticks it.
-- T2 (TalkBack): after A6, read the current
+- 782 T1 (TalkBack): after A6, read the current
   `settings get secure enabled_accessibility_services` and
   `accessibility_enabled`. Turn TalkBack on (add
   `com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService`,
@@ -129,10 +132,10 @@ fail on the build-test item, and the owner ticks it.
   news": the owner says what TalkBack announces (name, "switch", on/off);
   double tap; it announces the new state; put it back. The same on "Show in
   All" in a source's editor, leave without saving. Restore both settings.
-- T3: alerts on, notifications allowed: no "Notifications are off" card
+- 782 T2: alerts on, notifications allowed: no "Notifications are off" card
   (A7's owner's-phone line). Don't revoke anything.
-- T4: A5, with its screenshot.
-- T5 can't finish tonight: the phone stays locked overnight as normal; the
+- 782 T3: A5, with its screenshot.
+- 782 T6 can't finish tonight: the phone stays locked overnight as normal; the
   owner exports diagnostics the next day (or `adb pull` from Download/).
 
 ## Block B – carried over
