@@ -1,8 +1,8 @@
-# Device test plan: preview a72730b, the 1.0.8 candidate (ADB run)
+# Device test plan: preview 961098f, the 1.0.8 candidate (ADB run)
 
 For whichever rig runs it (docs/ADB_TESTING.md, "Test rigs"): `git pull`,
 read the runbook (helpers and ground rules), then this file. Output to the
-rig's `run/<date>-a72730b` folder, never inside the repo.
+rig's `run/<date>-961098f` folder, never inside the repo.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
 On the owner's phone, ask before deleting or switching off any of the
@@ -14,7 +14,7 @@ skipped on the owner's phone ("skipped: owner's phone").
 as the 1.0.8 candidate (owner, 14 December): 3eae8ef plus a Stop button for
 automatic backups (787), a feed-history line for dropped items (743) and
 whole-word blocked words (789). A rig that already ran ADB_PLAN_d702466 on
-d702466 need not redo Blocks B and C; A1 and the new A9-A13 run on a72730b.
+d702466 need not redo Blocks B and C; A1 and the new A9-A13 run on 961098f.
 
 ## New since 3eae8ef (owner, 14 December: both in 1.0.8)
 - Backup page: "Stop automatic backups", shown whenever a folder is set. It
@@ -64,13 +64,13 @@ d702466 need not redo Blocks B and C; A1 and the new A9-A13 run on a72730b.
   them back.
 - Crash watch in its own window (errors.txt). `PhoneQuiet`. On the charger.
 
-## Install a72730b
+## Install 961098f
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-`adb install -r` the APK. `OpenApp`; versionName ends in **a72730b**, else
+`adb install -r` the APK. `OpenApp`; versionName ends in **961098f**, else
 stop. Counts unchanged (articles may differ by a sync's worth).
 
 ## Block A – the fixes in this build
-A1. About → version ends in a72730b. Font scale 1.3: the package name
+A1. About → version ends in 961098f. Font scale 1.3: the package name
 breaks only at dots (no "com.nyancatlabs.whispe" / "r.dev" split); the
 "Help translate" line fits in two lines in en, de and uk. Font scale back.
 
@@ -167,7 +167,7 @@ used. Not a fail unless it errors.
 
 ## Block O – the owner's build-test steps, owner's phone only
 On the owner's Pixel these run on d702466 before the install (owner, 14
-December; see the comment on Szept 771), then a72730b is installed and only
+December; see the comment on Szept 771), then 961098f is installed and only
 A1, A9-A13 run on it.
 Run with the owner beside the phone; report each as #<item> T<n> pass or
 fail on the build-test item, and the owner ticks it.
