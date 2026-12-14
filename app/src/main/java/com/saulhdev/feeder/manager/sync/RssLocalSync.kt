@@ -46,6 +46,7 @@ import com.saulhdev.feeder.utils.ByteCounter
 import com.saulhdev.feeder.utils.dueByPace
 import com.saulhdev.feeder.utils.FeedFetch
 import com.saulhdev.feeder.utils.FeedHistory
+import com.saulhdev.feeder.utils.newDetail
 import com.saulhdev.feeder.utils.FetchKind
 import com.saulhdev.feeder.utils.countsAgainstSource
 import com.saulhdev.feeder.utils.errorKind
@@ -373,7 +374,7 @@ internal suspend fun syncFeeds(
                                             if (fetched.itemsInFeed == 0) {
                                                 FeedFetch(at, FetchKind.Failed, FeedHistory.EMPTY, counter.bytes)
                                             } else {
-                                                FeedFetch(at, FetchKind.New, "${fetched.newArticles}", counter.bytes)
+                                                FeedFetch(at, FetchKind.New, newDetail(fetched.newArticles, fetched.blocked, fetched.tooOld), counter.bytes)
                                             }
                                     },
                                 )
@@ -589,7 +590,7 @@ private suspend fun syncFeed(
     // written, and the setting that was supposed to cap it at 25 capped
     // nothing. Feeds are newest-first by convention, so the newest are taken
     // and then reversed, since insertion goes oldest first.
-    val articles =
+    val built =
         items?.take(maxFeedItemCount)
             ?.reversed()
             ?.map { item ->
@@ -600,11 +601,15 @@ private suspend fun syncFeed(
                 ) ?: Article(firstSyncedTime = downloadTime))
                     .updateFromParsedEntry(item, itemGuid, feed, syncedFeed.id)
                 article to (item.content_html ?: item.content_text ?: "")
-            }
-            ?.filter { (article, _) ->
-                article.pubDate !in 1..<minKeptPubDate
-            }
-            ?.filterBlockedWords() ?: emptyList()
+            } ?: emptyList()
+    // Kept in two steps so the history can say what each one dropped. CBS
+    // Sports showed "new 0" sync after sync with 36 items in the feed, and
+    // nothing on the phone said that a blocked word ("sport", which every
+    // cbssports.com link holds) had taken all of them (Szept 743).
+    val recent = built.filter { (article, _) ->
+        article.pubDate !in 1..<minKeptPubDate
+    }
+    val articles = recent.filterBlockedWords()
 
     Log.d(
         TAG,
@@ -665,6 +670,8 @@ private suspend fun syncFeed(
     return FeedFetchResult.Parsed(
         articles.count { (article, _) -> article.firstSyncedTime == downloadTime },
         itemsInFeed = items?.size ?: 0,
+        tooOld = built.size - recent.size,
+        blocked = recent.size - articles.size,
     )
 }
 
@@ -678,7 +685,16 @@ internal sealed interface FeedFetchResult {
 
     /** Read and stored; [newArticles] of its articles were new to Whisper. */
     /** [itemsInFeed]: how many entries the feed held at all, new or not. */
-    data class Parsed(val newArticles: Int, val itemsInFeed: Int = -1) : FeedFetchResult
+    /**
+     * [tooOld]: entries older than the sync range; [blocked]: entries a
+     * blocked word took. Both dropped before anything was stored.
+     */
+    data class Parsed(
+        val newArticles: Int,
+        val itemsInFeed: Int = -1,
+        val tooOld: Int = 0,
+        val blocked: Int = 0,
+    ) : FeedFetchResult
 }
 
 /**

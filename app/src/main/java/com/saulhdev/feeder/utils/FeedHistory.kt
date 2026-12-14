@@ -107,6 +107,19 @@ object FeedHistory {
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }
 
+/**
+ * What a fetch with a body brought: "3", or "0 · 36 blocked · 2 too old" when
+ * entries were dropped before being stored. A bare "new 0" read as a feed
+ * with nothing new while a blocked word was taking all 36 of its items
+ * (Szept 743).
+ */
+fun newDetail(new: Int, blocked: Int, tooOld: Int): String =
+    listOfNotNull(
+        "$new",
+        blocked.takeIf { it > 0 }?.let { "$it blocked" },
+        tooOld.takeIf { it > 0 }?.let { "$it too old" },
+    ).joinToString(" · ")
+
 /** The pure half: how a feed's fetches are kept, stored and written out. */
 internal object FeedHistoryCodec {
     private const val FIELD = '\t'

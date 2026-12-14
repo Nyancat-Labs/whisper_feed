@@ -206,7 +206,7 @@ class FeedHistoryTest {
         val sync = source("manager/sync/RssLocalSync.kt")
         assertTrue(sync.contains(".eventListenerFactory(ByteCounter.factory)"))
         assertTrue(sync.contains("getResponse(url = feedSql.url, forceNetwork = forceNetwork, byteCounter = counter)"))
-        assertTrue(sync.contains("FetchKind.New, \"\${fetched.newArticles}\", counter.bytes"))
+        assertTrue(sync.contains("FetchKind.New, newDetail(fetched.newArticles, fetched.blocked, fetched.tooOld), counter.bytes"))
         assertTrue(sync.contains("FetchKind.Unchanged, bytes = counter.bytes"))
         assertTrue(sync.contains("FetchKind.Same, bytes = counter.bytes"))
         val parser = source("manager/models/FeedParser.kt")
