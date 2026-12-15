@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.ui.views
 
+import com.saulhdev.feeder.manager.bookmarks.webPageOverHttps
 import android.annotation.SuppressLint
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -155,6 +156,13 @@ fun ComposeWebView(
                                 request: WebResourceRequest,
                             ): Boolean {
                                 val target = request.url.toString()
+                                // Cleartext is allowed app-wide for the sync
+                                // server (Szept 641), so a page's http link is
+                                // upgraded here rather than loaded in the clear.
+                                if (request.isForMainFrame && target.startsWith("http://", ignoreCase = true)) {
+                                    view.loadUrl(webPageOverHttps(target))
+                                    return true
+                                }
                                 if (isBrowsable(target)) return false
                                 // A tel:, mailto: or market: link is a real
                                 // link and belongs to whichever app handles
@@ -193,7 +201,7 @@ fun ComposeWebView(
 
                         webView.value = this
                         loaded.value = pageUrl
-                        loadUrl(pageUrl)
+                        loadUrl(webPageOverHttps(pageUrl))
                     }
                 },
                 // Only when the screen is pointed at a different address —
@@ -201,7 +209,7 @@ fun ComposeWebView(
                 update = { view ->
                     if (loaded.value != pageUrl) {
                         loaded.value = pageUrl
-                        view.loadUrl(pageUrl)
+                        view.loadUrl(webPageOverHttps(pageUrl))
                     }
                 },
                 onRelease = { view ->

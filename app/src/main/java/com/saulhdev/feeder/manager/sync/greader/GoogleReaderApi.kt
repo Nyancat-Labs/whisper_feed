@@ -30,6 +30,7 @@ import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import com.saulhdev.feeder.manager.bookmarks.plainHttpOnlyAtHome
 import com.saulhdev.feeder.utils.ByteCounter
 import okhttp3.Request
 import okhttp3.Response
@@ -409,6 +410,8 @@ class GoogleReaderApi(
                 // where they can see it happen, at sign-in, rather than
                 // silently on the way to the socket.
                 .allowingPrivateNetworks()
+                // Plain http only to a server inside the home network (Szept 641).
+                .plainHttpOnlyAtHome()
                 .build()
         }
 

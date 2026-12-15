@@ -16,6 +16,11 @@ Unreleased
   cut-off is left for next time, and full articles wait until the sync ends.
   A run stopped at eight minutes now says whether Android refused it the
   foreground.
+- A FreshRSS server at home can be signed in to over plain `http://`: only a
+  home address or home name (192.168.x, 10.x, 172.16–31.x, *.local, *.lan,
+  *.home.arpa and the like) keeps http, with a red warning that the password
+  and what you read cross the home network unencrypted. Every other address is still corrected to
+  https, and feeds, articles and images are still fetched over https only.
 
 1.0.8 — 15 December 2026
 ------------------------

@@ -47,3 +47,4 @@ Ko-fi,Ko-fi,Never translated.
 you (addressing the reader),tú,"Informal throughout, as the owner asked (not usted). Imperatives in the tú form: Añade, Elige, Desliza."
 quotation marks,« »,Spanish quotes: «así».
 sync server,servidor de sincronización,"The account's server (FreshRSS and the like), where Whisper also says ""server"" alone."
+plain http,http sin cifrar,"Unencrypted http, as opposed to https."

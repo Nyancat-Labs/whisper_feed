@@ -8,9 +8,11 @@ sets one up with Docker.
 You need:
 
 - a machine that is always on, with Docker and Docker Compose
-- an **https** address for it: Whisper won't send a password over plain http.
-  A Cloudflare Tunnel, Tailscale Funnel, or a reverse proxy with a certificate
-  all work.
+- an **https** address for it: Whisper won't send a password over plain http
+  to the internet. A Cloudflare Tunnel, Tailscale Funnel, or a reverse proxy
+  with a certificate all work. (Only for a server on your home network, at an
+  address like `192.168.1.50` or `nas.local`, Whisper accepts `http://`, with
+  a warning: your password then crosses your Wi-Fi unencrypted.)
 
 Throughout, `rss.example.com` stands for your own address.
 
