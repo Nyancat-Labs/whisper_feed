@@ -254,12 +254,15 @@ Szept; this is the plan and the reasons.
 
 - **What's new after an update** (Szept 404): held from 1.0.8 on 12
   December so 1.0.9 has something to announce. Design under *After 1.0.6*.
-- **Sources gone from the server** (Szept 417, GitHub #14): opt-in; after a
-  sync, list the sources no longer on the FreshRSS server and ask before
-  removing them.
-- **Plain http** (Szept 716, owner Yes; a GitHub #33 user has 64 such
-  feeds): allow it per feed. With it, plain http for a FreshRSS server on
-  the home network (Szept 641, built on `feature/freshrss-home-http`).
+- **Sources gone from the server** (Szept 417, GitHub #14): done 15
+  December. No setting (owner's choice): the account screen's "Removed on
+  the server" list has "Remove them here…", which asks feed by feed. Offered
+  only when the server answered with feeds; a sync still never removes.
+- **Feeds only the server can fetch** (Szept 716, owner chose option 1 on
+  11 December; a GitHub #33 user has 64 plain-http feeds): read their
+  articles from the sync server, with GitHub #23 / Szept 545; the phone
+  stays https-only. Plain http for a FreshRSS server at home (Szept 641) is
+  on main since 15 December.
   First check what happens to feeds only the server can fetch (Szept 712).
 - **Memory and code-optimisation thresholds** (Szept 188, Google's deadline
   February 2027): measure here, not "before 1.1.0" as first planned. The
@@ -1326,7 +1329,7 @@ any of this, and it should be built before the rest of it.
   ~~**Unverified against a real server.**~~ Proven on FreshRSS; see below.
 - **Removals on the server are not applied here.** A feed the server no
   longer lists is kept, and listed as removed on the server so the reader can
-  decide. Deleting somebody's subscriptions because of a partial response or
+  decide; since 1.0.9 they can remove the ones they tick from that list. Deleting somebody's subscriptions because of a partial response or
   the wrong account is unrecoverable, and those are exactly the failure modes a
   first version meets. A feed removed *here* is removed from the server: that
   is what the reader did, on purpose.

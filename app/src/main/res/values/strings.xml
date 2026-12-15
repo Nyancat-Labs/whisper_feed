@@ -471,6 +471,10 @@
     <string name="account_phone_only_admin">If you run the server, giving it a browser-like user agent usually fixes this.</string>
     <string name="account_removed_there_title">Removed on the server: %1$d</string>
     <string name="account_removed_there_explained">These were removed from the server but are kept here. Remove them here too if you no longer want them.</string>
+    <string name="account_removed_there_remove">Remove them here…</string>
+    <string name="account_removed_there_dialog_title">Remove from this phone\?</string>
+    <string name="account_removed_there_dialog_text">Ticked feeds are removed from this phone too. Articles you saved stay.</string>
+    <string name="account_removed_there_confirm">Remove (%1$d)</string>
     <string name="account_no_write_title">Not sent to the server: %1$d</string>
     <string name="account_no_write_explained">The server did not allow changes, so these were not added. Check the account has permission to edit subscriptions.</string>
     <string name="account_server_hint">The address you open in your browser. For FreshRSS, Whisper adds /api/greader.php if it is needed.</string>

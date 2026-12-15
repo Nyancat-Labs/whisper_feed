@@ -35,6 +35,7 @@ import com.saulhdev.feeder.manager.sync.greader.DayTotals
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderApi
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import com.saulhdev.feeder.manager.sync.greader.MissingFeed
+import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.greader.serverCandidates
 import com.saulhdev.feeder.manager.sync.greader.signInAtAny
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
@@ -74,6 +75,7 @@ class AccountViewModel(
     /** The application, never a screen: this outlives the account screen's own. */
     private val app: Application,
     private val account: SyncAccount,
+    private val sources: SourcesRepository,
 ) : NeoViewModel() {
     private val ioScope = viewModelScope.plus(Dispatchers.IO)
 
@@ -122,6 +124,24 @@ class AccountViewModel(
                         detail = result.detail,
                     )
             }
+        }
+    }
+
+    /**
+     * Removes here the feeds the reader ticked from those removed on the
+     * server (GitHub #14), by the same rule as any delete: saved articles
+     * stay. Nothing goes to the server, which no longer has them; the next
+     * sync forgets them as feeds it had.
+     */
+    fun removeHere(feedIds: Set<Long>) {
+        if (feedIds.isEmpty()) return
+        ioScope.launch {
+            sources.deleteSources(feedIds)
+            GoogleReaderState.setNotOnServer(
+                app,
+                GoogleReaderState.notOnServer(app).filterNot { it.feedId in feedIds },
+            )
+            _state.value = read().copy(busy = _state.value.busy)
         }
     }
 

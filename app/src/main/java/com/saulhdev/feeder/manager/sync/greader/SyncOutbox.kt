@@ -396,19 +396,23 @@ object GoogleReaderState {
 
     /**
      * Whisper's feeds the server did not have at the last sync, for the
-     * account screen and the report. Titles only, never addresses.
+     * account screen and the report. Titles and Whisper's own row ids, never
+     * addresses: the id is what lets the account screen remove one here.
      */
     fun notOnServer(context: Context): List<MissingFeed> =
         prefs(context).getStringSet(NOT_ON_SERVER, null).orEmpty().mapNotNull { entry ->
             val parts = entry.split('\t')
             val kind = parts.getOrNull(1)?.let { k -> MissingKind.entries.firstOrNull { it.name == k } }
                 ?: return@mapNotNull null
-            MissingFeed(parts[0], kind, parts.getOrNull(2)?.toIntOrNull() ?: 0)
+            MissingFeed(
+                parts[0], kind, parts.getOrNull(2)?.toIntOrNull() ?: 0,
+                feedId = parts.getOrNull(3)?.toLongOrNull() ?: 0L,
+            )
         }.sortedBy { it.title.lowercase() }
 
     fun setNotOnServer(context: Context, feeds: List<MissingFeed>) {
         prefs(context).edit {
-            putStringSet(NOT_ON_SERVER, feeds.mapTo(HashSet()) { "${it.title}\t${it.kind.name}\t${it.status}" })
+            putStringSet(NOT_ON_SERVER, feeds.mapTo(HashSet()) { "${it.title}\t${it.kind.name}\t${it.status}\t${it.feedId}" })
         }
     }
 
@@ -544,7 +548,29 @@ enum class MissingKind {
     NO_WRITE,
 }
 
-data class MissingFeed(val title: String, val kind: MissingKind, val status: Int = 0)
+data class MissingFeed(
+    val title: String,
+    val kind: MissingKind,
+    val status: Int = 0,
+    /** Whisper's id for the feed; 0 when written by a version that kept titles only. */
+    val feedId: Long = 0L,
+)
+
+/**
+ * Feeds removed on the server that the account screen may offer to remove
+ * here too (GitHub #14).
+ *
+ * Never applied by a sync: a partial answer or the wrong account would take
+ * somebody's feeds. So the reader is asked, feed by feed, and only when the
+ * last sync's server answered with at least one feed: an empty answer makes
+ * every feed look removed, and offering the lot would invite exactly that
+ * loss. A sign-in clears what was known, so a different account never shows
+ * the last one's feeds as removed. Entries from before ids were kept are
+ * left out until the next sync writes them again.
+ */
+fun removableHere(notOnServer: List<MissingFeed>, serverFeeds: Int): List<MissingFeed> =
+    if (serverFeeds <= 0) emptyList()
+    else notOnServer.filter { it.kind == MissingKind.REMOVED_THERE && it.feedId > 0L }
 
 /** The last time the server refused a feed, and what it answered. */
 data class Refusal(val at: Long, val status: Int)

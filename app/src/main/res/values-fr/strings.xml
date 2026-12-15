@@ -474,6 +474,10 @@
     <string name="account_phone_only_admin">Si vous gérez le serveur, lui donner un user agent de navigateur règle en général le problème.</string>
     <string name="account_removed_there_title">Retirés sur le serveur : %1$d</string>
     <string name="account_removed_there_explained">Ils ont été retirés du serveur mais sont gardés ici. Retirez-les ici aussi si vous n’en voulez plus.</string>
+    <string name="account_removed_there_remove">Les retirer ici…</string>
+    <string name="account_removed_there_dialog_title">Retirer de ce téléphone \?</string>
+    <string name="account_removed_there_dialog_text">Les flux cochés sont aussi retirés de ce téléphone. Les articles que vous avez enregistrés restent.</string>
+    <string name="account_removed_there_confirm">Retirer (%1$d)</string>
     <string name="account_no_write_title">Non envoyés au serveur : %1$d</string>
     <string name="account_no_write_explained">Le serveur n’a pas autorisé de modifications, ils n’ont donc pas été ajoutés. Vérifiez que le compte a le droit de modifier les abonnements.</string>
     <string name="account_server_hint">L’adresse que vous ouvrez dans votre navigateur. Pour FreshRSS, Whisper ajoute /api/greader.php si besoin.</string>

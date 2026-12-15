@@ -109,8 +109,8 @@ class AccountRecoveryTest {
     @Test
     fun `the report says which feeds the server lacks, and why`() {
         assertTrue(service.contains("val missing = (localKeys - remoteAs.keys - subscribed).map { key ->"))
-        assertTrue(service.contains("key !in plan.subscribe -> MissingFeed(title, MissingKind.REMOVED_THERE)"))
-        assertTrue(service.contains("else -> MissingFeed(title, MissingKind.REFUSED, refusals[key]?.status ?: 0)"))
+        assertTrue(service.contains("key !in plan.subscribe -> MissingFeed(feed.title, MissingKind.REMOVED_THERE, feedId = feed.id)"))
+        assertTrue(service.contains("else -> MissingFeed(feed.title, MissingKind.REFUSED, refusals[key]?.status ?: 0, feedId = feed.id)"))
         val diagnostics = source("utils/Diagnostics.kt")
         assertTrue(diagnostics.contains("appendLine(\"Not on the server: \${missing.size}\")"))
         assertTrue(diagnostics.contains("MissingKind.REFUSED -> \"refused by the server\" + refusalCode(feed.status) + \", kept on this phone\""))

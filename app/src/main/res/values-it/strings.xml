@@ -475,6 +475,10 @@
     <string name="account_phone_only_admin">Se gestisci il server, di solito basta dargli uno user agent da browser.</string>
     <string name="account_removed_there_title">Rimossi sul server: %1$d</string>
     <string name="account_removed_there_explained">Sono stati rimossi dal server ma restano qui. Rimuovili anche qui se non li vuoi più.</string>
+    <string name="account_removed_there_remove">Rimuovili qui…</string>
+    <string name="account_removed_there_dialog_title">Rimuovere da questo telefono\?</string>
+    <string name="account_removed_there_dialog_text">I feed spuntati vengono rimossi anche da questo telefono. Gli articoli che hai salvato restano.</string>
+    <string name="account_removed_there_confirm">Rimuovi (%1$d)</string>
     <string name="account_no_write_title">Non inviati al server: %1$d</string>
     <string name="account_no_write_explained">Il server non ha permesso modifiche, quindi non sono stati aggiunti. Controlla che l’account abbia il permesso di modificare le iscrizioni.</string>
     <string name="account_server_hint">L’indirizzo che apri nel browser. Per FreshRSS, Whisper aggiunge /api/greader.php se serve.</string>

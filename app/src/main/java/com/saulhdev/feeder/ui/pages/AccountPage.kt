@@ -17,6 +17,15 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import com.saulhdev.feeder.manager.sync.greader.removableHere
 import androidx.compose.foundation.layout.wrapContentWidth
 
 import com.saulhdev.feeder.ui.components.WhisperLoading
@@ -170,7 +179,14 @@ fun AccountPage(
                     }
                 }
                 state.tally?.let { tally ->
-                    item { SyncTally(tally, state.today, state.notOnServer) }
+                    item {
+                        SyncTally(
+                            tally = tally,
+                            today = state.today,
+                            notOnServer = state.notOnServer,
+                            onRemoveHere = viewModel::removeHere,
+                        )
+                    }
                 }
                 item {
                     ActionButton(
@@ -481,7 +497,12 @@ private fun accountProblemText(problem: AccountProblem, detail: String?): String
  * zeros, because "0 sent" is itself the confirmation.
  */
 @Composable
-private fun SyncTally(tally: AccountTally, today: DayTotals?, notOnServer: List<MissingFeed>) {
+private fun SyncTally(
+    tally: AccountTally,
+    today: DayTotals?,
+    notOnServer: List<MissingFeed>,
+    onRemoveHere: (Set<Long>) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             stringResource(R.string.account_tally_title),
@@ -524,6 +545,7 @@ private fun SyncTally(tally: AccountTally, today: DayTotals?, notOnServer: List<
             heading = R.string.account_removed_there_title,
             explanation = R.string.account_removed_there_explained,
         )
+        RemoveHere(removableHere(notOnServer, tally.serverFeeds), onRemoveHere)
         MissingGroup(
             feeds = notOnServer.filter { it.kind == MissingKind.NO_WRITE },
             heading = R.string.account_no_write_title,
@@ -559,6 +581,63 @@ private fun MissingGroup(
         feeds.forEach { Text("\u2022 ${it.title}", style = MaterialTheme.typography.bodySmall) }
         footnote?.let { TallyLine(stringResource(it)) }
     }
+}
+
+/**
+ * "Remove them here…" under the feeds removed on the server (GitHub #14).
+ *
+ * Asks feed by feed, every one ticked to start with: a sync never applies a
+ * removal from the server, so this is the only way one reaches the phone,
+ * and the reader sees exactly which feeds go before any does.
+ */
+@Composable
+private fun RemoveHere(feeds: List<MissingFeed>, onRemove: (Set<Long>) -> Unit) {
+    if (feeds.isEmpty()) return
+    var asking by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { asking = true }) {
+        Text(stringResource(R.string.account_removed_there_remove))
+    }
+    if (!asking) return
+    var ticked by remember(feeds) { mutableStateOf(feeds.map { it.feedId }.toSet()) }
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(R.string.account_removed_there_dialog_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.account_removed_there_dialog_text))
+                feeds.forEach { feed ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = feed.feedId in ticked,
+                                role = Role.Checkbox,
+                                onValueChange = { on -> ticked = if (on) ticked + feed.feedId else ticked - feed.feedId },
+                            )
+                            .padding(vertical = 4.dp),
+                    ) {
+                        Checkbox(checked = feed.feedId in ticked, onCheckedChange = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(feed.title, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = ticked.isNotEmpty(),
+                onClick = { asking = false; onRemove(ticked) },
+            ) {
+                Text(stringResource(R.string.account_removed_there_confirm, ticked.size))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { asking = false }) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable

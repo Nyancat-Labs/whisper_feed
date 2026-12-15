@@ -21,6 +21,10 @@ Unreleased
   *.home.arpa and the like) keeps http, with a red warning that the password
   and what you read cross the home network unencrypted. Every other address is still corrected to
   https, and feeds, articles and images are still fetched over https only.
+- Feeds removed on your sync server can be removed here too: under "Removed
+  on the server" on the account screen, "Remove them here…" lists them with a
+  tick box each. Nothing is removed until you confirm, articles you saved
+  stay, and a sync still never removes a feed by itself (GitHub #14).
 
 1.0.8 — 15 December 2026
 ------------------------

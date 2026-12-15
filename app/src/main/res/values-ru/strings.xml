@@ -491,6 +491,10 @@
     <string name="account_phone_only_admin">Если сервер твой, обычно помогает дать ему user agent, похожий на браузер.</string>
     <string name="account_removed_there_title">Удалено на сервере: %1$d</string>
     <string name="account_removed_there_explained">Их удалили с сервера, но здесь они остались. Удали их и здесь, если они тебе больше не нужны.</string>
+    <string name="account_removed_there_remove">Убрать их здесь…</string>
+    <string name="account_removed_there_dialog_title">Убрать с этого телефона\?</string>
+    <string name="account_removed_there_dialog_text">Отмеченные каналы будут убраны и с этого телефона. Сохранённые статьи останутся.</string>
+    <string name="account_removed_there_confirm">Убрать (%1$d)</string>
     <string name="account_no_write_title">Не отправлено на сервер: %1$d</string>
     <string name="account_no_write_explained">Сервер не разрешил изменения, поэтому они не добавлены. Проверь, есть ли у аккаунта право редактировать подписки.</string>
     <string name="account_server_hint">Адрес, который ты открываешь в браузере. Для FreshRSS Whisper сам добавит /api/greader.php, если нужно.</string>

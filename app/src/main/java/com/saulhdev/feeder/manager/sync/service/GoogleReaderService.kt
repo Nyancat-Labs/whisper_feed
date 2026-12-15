@@ -314,11 +314,11 @@ class GoogleReaderService(
         // Ours that the server still lacks, and why: a count alone said four
         // were missing and nothing about which.
         val missing = (localKeys - remoteAs.keys - subscribed).map { key ->
-            val title = localByKey.getValue(key).title
+            val feed = localByKey.getValue(key)
             when {
-                key !in plan.subscribe -> MissingFeed(title, MissingKind.REMOVED_THERE)
-                token == null -> MissingFeed(title, MissingKind.NO_WRITE)
-                else -> MissingFeed(title, MissingKind.REFUSED, refusals[key]?.status ?: 0)
+                key !in plan.subscribe -> MissingFeed(feed.title, MissingKind.REMOVED_THERE, feedId = feed.id)
+                token == null -> MissingFeed(feed.title, MissingKind.NO_WRITE, feedId = feed.id)
+                else -> MissingFeed(feed.title, MissingKind.REFUSED, refusals[key]?.status ?: 0, feedId = feed.id)
             }
         }
         GoogleReaderState.setNotOnServer(context, missing)

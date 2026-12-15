@@ -488,6 +488,10 @@
     <string name="account_phone_only_admin">Jeśli to twój serwer, zwykle pomaga ustawienie mu user agenta jak w przeglądarce.</string>
     <string name="account_removed_there_title">Usunięte na serwerze: %1$d</string>
     <string name="account_removed_there_explained">Zostały usunięte z serwera, ale tutaj są zachowane. Usuń je też tutaj, jeśli już ich nie chcesz.</string>
+    <string name="account_removed_there_remove">Usuń je tutaj…</string>
+    <string name="account_removed_there_dialog_title">Usunąć z tego telefonu\?</string>
+    <string name="account_removed_there_dialog_text">Zaznaczone kanały zostaną usunięte także z tego telefonu. Zapisane artykuły zostają.</string>
+    <string name="account_removed_there_confirm">Usuń (%1$d)</string>
     <string name="account_no_write_title">Niewysłane na serwer: %1$d</string>
     <string name="account_no_write_explained">Serwer nie pozwolił na zmiany, więc ich nie dodano. Sprawdź, czy konto ma uprawnienia do edycji subskrypcji.</string>
     <string name="account_server_hint">Adres, który otwierasz w przeglądarce. W przypadku FreshRSS Whisper sam doda /api/greader.php, jeśli trzeba.</string>

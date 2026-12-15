@@ -475,6 +475,10 @@
     <string name="account_phone_only_admin">Se você mantém o servidor, dar a ele um user agent de navegador costuma resolver.</string>
     <string name="account_removed_there_title">Removidos no servidor: %1$d</string>
     <string name="account_removed_there_explained">Eles foram removidos do servidor, mas continuam aqui. Remova aqui também se não quiser mais.</string>
+    <string name="account_removed_there_remove">Remover aqui…</string>
+    <string name="account_removed_there_dialog_title">Remover deste celular\?</string>
+    <string name="account_removed_there_dialog_text">Os feeds marcados também são removidos deste celular. Os artigos que você salvou continuam.</string>
+    <string name="account_removed_there_confirm">Remover (%1$d)</string>
     <string name="account_no_write_title">Não enviados ao servidor: %1$d</string>
     <string name="account_no_write_explained">O servidor não permitiu alterações, então eles não foram adicionados. Confira se a conta tem permissão para editar assinaturas.</string>
     <string name="account_server_hint">O endereço que você abre no navegador. Para o FreshRSS, o Whisper adiciona /api/greader.php se for preciso.</string>

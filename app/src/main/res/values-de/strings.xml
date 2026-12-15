@@ -460,6 +460,10 @@
     <string name="account_phone_only_admin">Wenn du den Server betreibst, hilft meist ein browserähnlicher User-Agent.</string>
     <string name="account_removed_there_title">Auf dem Server entfernt: %1$d</string>
     <string name="account_removed_there_explained">Diese wurden vom Server entfernt, bleiben aber hier. Entferne sie auch hier, wenn du sie nicht mehr willst.</string>
+    <string name="account_removed_there_remove">Hier auch entfernen…</string>
+    <string name="account_removed_there_dialog_title">Von diesem Smartphone entfernen\?</string>
+    <string name="account_removed_there_dialog_text">Angehakte Feeds werden auch von diesem Smartphone entfernt. Gespeicherte Artikel bleiben.</string>
+    <string name="account_removed_there_confirm">Entfernen (%1$d)</string>
     <string name="account_no_write_title">Nicht an den Server gesendet: %1$d</string>
     <string name="account_no_write_explained">Der Server hat keine Änderungen erlaubt, daher wurden diese nicht hinzugefügt. Prüfe, ob das Konto Abos bearbeiten darf.</string>
     <string name="account_server_hint">Die Adresse, die du im Browser öffnest. Bei FreshRSS ergänzt Whisper /api/greader.php, falls nötig.</string>
