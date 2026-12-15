@@ -265,6 +265,14 @@ Szept; this is the plan and the reasons.
   February 2027): measure here, not "before 1.1.0" as first planned. The
   redesign is unlikely to ship before February, and the measurements may
   ask for fixes.
+- **Background syncs on the charger** (Szept 808, from 807; owner, 15
+  December: release 1.0.8, fix here): Android 12+ won't let a sync started
+  in the background become a foreground task, so overnight runs stay slow and
+  hit eight minutes again and again without matching or sending. Make the
+  background run cheaper instead: matching new carries over between runs, the
+  matched set is built once per run, the feed cutoff also stops downloads
+  already under way, full text waits for the sync, and the eight-minute line
+  says whether the foreground was refused.
 - **Small fixes:** the full-text wording in Sync history (777), German
   "Help translate" at large text (788), search speed on All (786), the
   leftovers from the 9 December run (696).
