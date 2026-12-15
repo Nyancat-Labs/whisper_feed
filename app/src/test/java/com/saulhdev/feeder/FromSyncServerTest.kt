@@ -9,6 +9,13 @@ import com.saulhdev.feeder.manager.sync.greader.asItem
 import com.saulhdev.feeder.manager.sync.greader.planServerFill
 import com.saulhdev.feeder.manager.sync.greader.serverFeed
 import com.saulhdev.feeder.manager.sync.greader.serverGuid
+import com.saulhdev.feeder.manager.sync.greader.serverReadFrom
+import com.saulhdev.feeder.manager.sync.greader.shareOut
+import com.saulhdev.feeder.manager.sync.greader.newestFirst
+import com.saulhdev.feeder.manager.sync.greader.lastTakenIn
+import com.saulhdev.feeder.manager.sync.greader.ServerArticle
+import com.saulhdev.feeder.manager.sync.greader.ServerOrigin
+import com.saulhdev.feeder.manager.sync.greader.SERVER_READ_OVERLAP_MS
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -102,5 +109,86 @@ class FromSyncServerTest {
         val res = File("src/main/res")
         res.listFiles()!!.filter { it.name.startsWith("values") }.map { File(it, "strings.xml") }.filter { it.exists() && it.readText().contains("broken_on_server") }
             .forEach { assertTrue(it.path, it.readText().contains("name=\"broken_from_server\"")) }
+    }
+
+    // Articles from the server by default (owner, 15 December, Szept 837).
+
+    @Test
+    fun `the reading list starts an hour back, never before the sync range`() {
+        val now = 100L * 24 * 60 * 60_000
+        val week = now - 7L * 24 * 60 * 60_000
+        assertEquals(week, serverReadFrom(0L, now, 7))
+        assertEquals(now - 60_000 - SERVER_READ_OVERLAP_MS, serverReadFrom(now - 60_000, now, 7))
+        assertEquals(week, serverReadFrom(week - 1, now, 7))
+    }
+
+    @Test
+    fun `the reading list is shared out by feed, leaving out feeds not here or switched off`() {
+        val on = feed(1, 0); val off = feed(2, 0, on = false)
+        val items = listOf(
+            ServerArticle(id = "a", origin = ServerOrigin("feed/1")),
+            ServerArticle(id = "b", origin = ServerOrigin("feed/2")),
+            ServerArticle(id = "c", origin = ServerOrigin("feed/9")),
+            ServerArticle(id = "d", origin = ServerOrigin("feed/1")),
+        )
+        val shared = shareOut(items) { mapOf("feed/1" to on, "feed/2" to off)[it] }
+        assertEquals(setOf(on), shared.keys)
+        assertEquals(listOf("a", "d"), shared[on]!!.map { it.id })
+    }
+
+    @Test
+    fun `newest first, so the cap keeps the newest, and the read goes on from the latest taken in`() {
+        val items = listOf(
+            ServerArticle(id = "old", published = 10, crawlTimeMsec = "20000"),
+            ServerArticle(id = "new", published = 30, crawlTimeMsec = "40000"),
+        )
+        assertEquals(listOf("new", "old"), items.newestFirst().map { it.id })
+        assertEquals(40_000L, items.lastTakenIn())
+    }
+
+    @Test
+    fun `on by default, on the Account page, first in What's new`() {
+        val prefs = File("src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt").readText()
+        val pref = prefs.substringAfter("var articlesFromServer = BooleanPref(").substringBefore(")")
+        assertTrue(pref.contains("defaultValue = true"))
+        val page = File("src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt").readText()
+        assertTrue(page.contains("SwitchPreference(pref = prefs.articlesFromServer)"))
+        val card = File("src/main/java/com/saulhdev/feeder/ui/components/WhatsNewCard.kt").readText()
+        assertTrue(card.substringAfter("val WHATS_NEW_NOTES = listOf(").substringBefore(")").trim().lines()
+            .first { it.trim().startsWith("R.string") }.contains("whats_new_4"))
+    }
+
+    @Test
+    fun `the server's feeds aren't fetched twice, and a server that fails still leaves the news`() {
+        val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
+        assertTrue(service.contains("skipFeeds = read?.served.orEmpty(),"))
+        // Read failed: null, so every feed is fetched here.
+        assertTrue(service.contains("if (pages == 0) return null"))
+        // Failed before the feeds: fetched in the catch, except for a revoked token.
+        assertTrue(service.contains("if (!feedsFetched && t.message?.contains(\"401\") != true) {"))
+    }
+
+    @Test
+    fun `the server's whole article is kept as the full text, a summary isn't`() {
+        val sync = File("src/main/java/com/saulhdev/feeder/manager/sync/RssLocalSync.kt").readText()
+        assertTrue(sync.contains("if (article.description.length >= SERVER_FULL_TEXT_MIN_CHARS) {"))
+    }
+
+    @Test
+    fun `the history says where the articles came from`() {
+        val line = accountSummary(AccountTally(fromServer = ServerFill(feeds = 40, newArticles = 212, whole = true)))
+        assertTrue(line, line.contains("articles from the server: 40 feeds with new, 212 new"))
+        assertTrue(accountSummary(AccountTally(fromServer = ServerFill(0, 0, whole = true))).contains("articles from the server: 0 feeds"))
+    }
+
+    @Test
+    fun `the switch and the What's new line are in every language`() {
+        File("src/main/res").listFiles()!!.filter { it.name.startsWith("values") }
+            .map { File(it, "strings.xml") }.filter { it.exists() && it.readText().contains("whats_new_3") }
+            .forEach { f ->
+                val t = f.readText()
+                listOf("whats_new_4", "pref_articles_from_server", "pref_articles_from_server_summary")
+                    .forEach { assertTrue("${f.path} $it", t.contains("name=\"$it\"")) }
+            }
     }
 }

@@ -965,4 +965,7 @@
     <string name="whats_new_1">FreshRSS: um servidor na sua rede doméstica pode usar http simples.</string>
     <string name="whats_new_2">Feeds removidos no seu servidor de sincronização também podem ser removidos aqui, depois de confirmar.</string>
     <string name="whats_new_3">As sincronizações noturnas no carregador terminam com mais frequência.</string>
+    <string name="whats_new_4">Com um servidor de sincronização, os artigos agora vêm dele, com seus filtros. Você pode mudar isso na página da conta.</string>
+    <string name="pref_articles_from_server">Artigos do seu servidor de sincronização</string>
+    <string name="pref_articles_from_server_summary">Os artigos, o texto deles, seus filtros e o que você leu vêm do seu servidor. Se ele não estiver acessível, o Whisper baixa os feeds por conta própria. Desativado: o Whisper baixa cada feed, e só os feeds que ele não consegue baixar vêm do servidor.</string>
 </resources>

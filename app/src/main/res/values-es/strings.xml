@@ -964,4 +964,7 @@
     <string name="whats_new_1">FreshRSS: un servidor de tu red doméstica puede usar http sin cifrar.</string>
     <string name="whats_new_2">Los canales quitados en tu servidor de sincronización también se pueden quitar aquí, tras preguntarte.</string>
     <string name="whats_new_3">Las sincronizaciones nocturnas con el cargador terminan más a menudo.</string>
+    <string name="whats_new_4">Con un servidor de sincronización, los artículos llegan ahora de él, con tus filtros incluidos. Puedes cambiarlo en la página de la cuenta.</string>
+    <string name="pref_articles_from_server">Artículos de tu servidor de sincronización</string>
+    <string name="pref_articles_from_server_summary">Los artículos, su texto, tus filtros y lo que has leído llegan de tu servidor. Si no se puede conectar, Whisper descarga los canales por sí mismo. Desactivado: Whisper descarga cada canal, y solo los canales que no puede descargar llegan del servidor.</string>
 </resources>

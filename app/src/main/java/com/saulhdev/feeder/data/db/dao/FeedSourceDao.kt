@@ -209,6 +209,14 @@ interface FeedSourceDao {
     )
     suspend fun recordFailure(feedId: Long, now: Long)
 
+    /**
+     * Fetched by the sync server for this phone (Szept 716/837): as fresh as a
+     * fetch here, so not "Not updating" and not among the feeds that stopped
+     * working while the server serves it.
+     */
+    @Query("UPDATE Feeds SET lastSync = :now, consecutiveFailures = 0, failingSince = 0 WHERE id IN (:feedIds)")
+    suspend fun fetchedByServer(feedIds: List<Long>, now: Instant)
+
     /** A success wipes the record: one bad afternoon is not a dead feed. */
     @Query("UPDATE Feeds SET consecutiveFailures = 0, failingSince = 0 WHERE id = :feedId")
     suspend fun clearFailures(feedId: Long)

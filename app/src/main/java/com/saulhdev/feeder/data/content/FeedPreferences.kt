@@ -378,6 +378,23 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
     )
 
     /**
+     * With a sync account: articles come from the server (on) or the phone
+     * fetches each feed itself (off). Each falls back to the other - the
+     * server's articles for a feed the phone can't fetch; the phone's own
+     * fetch when the server can't be reached. On by default, for everyone
+     * signed in, as other readers with a sync account do (owner, 15
+     * December 2026, Szept 837).
+     */
+    var articlesFromServer = BooleanPref(
+        titleId = R.string.pref_articles_from_server,
+        summaryId = R.string.pref_articles_from_server_summary,
+        icon = Phosphor.CloudArrowDown,
+        key = ARTICLES_FROM_SERVER,
+        dataStore = dataStore,
+        defaultValue = true
+    )
+
+    /**
      * Whether full articles are downloaded in advance over mobile data too.
      *
      * Off by default. The advance download is the heaviest thing Whisper
@@ -1455,6 +1472,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
 
         val FULL_TEXT_ALL_FEEDS = booleanKey("pref_full_text_all_feeds")
         val FULL_TEXT_ON_MOBILE = booleanKey("pref_full_text_on_mobile")
+        val ARTICLES_FROM_SERVER = booleanKey("pref_articles_from_server")
         val SHOW_BOOKMARKS = booleanKey("pref_show_bookmarks")
         val SYNC_ON_WIFI = booleanKey("pref_sync_only_wifi")
         val SYNC_ONLY_CHARGING = booleanKey("pref_sync_only_charging")

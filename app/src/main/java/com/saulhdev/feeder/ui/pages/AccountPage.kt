@@ -17,6 +17,9 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import com.saulhdev.feeder.ui.components.SwitchPreference
+import org.koin.compose.koinInject
+import com.saulhdev.feeder.data.content.FeedPreferences
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.foundation.selection.toggleable
@@ -97,6 +100,7 @@ fun AccountPage(
     viewModel: AccountViewModel = koinNeoViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val prefs: FeedPreferences = koinInject()
 
     // Saveable, like the step below: Android may rebuild the screen while
     // the reader is away in their password manager, and the step came back
@@ -187,6 +191,10 @@ fun AccountPage(
                             onRemoveHere = viewModel::removeHere,
                         )
                     }
+                }
+                // Where articles come from (Szept 837); beside the sync it shapes.
+                item {
+                    SwitchPreference(pref = prefs.articlesFromServer)
                 }
                 item {
                     ActionButton(

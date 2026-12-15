@@ -924,4 +924,7 @@
     <string name="whats_new_1">FreshRSS: Ein Server in deinem Heimnetz kann reines http nutzen.</string>
     <string name="whats_new_2">Feeds, die auf deinem Sync-Server entfernt wurden, kannst du nach einer Rückfrage auch hier entfernen.</string>
     <string name="whats_new_3">Nächtliche Synchronisierungen am Ladegerät werden öfter fertig.</string>
+    <string name="whats_new_4">Mit einem Sync-Server kommen Artikel jetzt von dort, samt deinen Filtern. Ändern kannst du das auf der Kontoseite.</string>
+    <string name="pref_articles_from_server">Artikel von deinem Sync-Server</string>
+    <string name="pref_articles_from_server_summary">Artikel, ihr Text, deine Filter und was du gelesen hast kommen von deinem Server. Ist er nicht erreichbar, ruft Whisper die Feeds selbst ab. Aus: Whisper ruft jeden Feed selbst ab, und nur Feeds, die es nicht abrufen kann, kommen vom Server.</string>
 </resources>

@@ -951,4 +951,7 @@
     <string name="whats_new_1">FreshRSS: a server on your home network can use plain http.</string>
     <string name="whats_new_2">Feeds removed on your sync server can be removed here too, after asking.</string>
     <string name="whats_new_3">Overnight syncs on the charger finish more often.</string>
+    <string name="whats_new_4">With a sync server, articles now come from it, filters and all. You can change this on the Account page.</string>
+    <string name="pref_articles_from_server">Articles from your sync server</string>
+    <string name="pref_articles_from_server_summary">Articles, their text, your filters and what you\'ve read come from your server. If it can\'t be reached, Whisper fetches the feeds itself. Off: Whisper fetches each feed, and only feeds it can\'t fetch come from the server.</string>
 </resources>

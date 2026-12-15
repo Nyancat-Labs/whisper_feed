@@ -30,6 +30,11 @@ Unreleased
   articles from your FreshRSS server, instead of showing only its name
   (GitHub #33). The phone still fetches everything else itself, over https
   only; when the site works again, it takes over without doubles.
+- With a sync server, articles now come from it: what your FreshRSS filters
+  hide stays hidden, and a feed set to full content on the server isn't
+  fetched again. The phone fetches any feed the server doesn't carry, and all
+  of them when the server can't be reached. "Articles from your sync server"
+  on the Account page turns it off (GitHub #23, #33).
 - Changing a source and pressing Save during a sync no longer loses the
   change: a switch flicked while the source was still loading was undone, so
   "Keep this source on" could need two tries.

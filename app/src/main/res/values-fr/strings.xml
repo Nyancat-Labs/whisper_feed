@@ -979,4 +979,7 @@
     <string name="whats_new_1">FreshRSS : un serveur sur votre réseau domestique peut utiliser http simple.</string>
     <string name="whats_new_2">Les flux retirés de votre serveur de synchronisation peuvent aussi être retirés ici, après confirmation.</string>
     <string name="whats_new_3">Les synchronisations de nuit sur le chargeur aboutissent plus souvent.</string>
+    <string name="whats_new_4">Avec un serveur de synchronisation, les articles viennent désormais de lui, filtres compris. Vous pouvez changer cela sur la page du compte.</string>
+    <string name="pref_articles_from_server">Articles de votre serveur de synchronisation</string>
+    <string name="pref_articles_from_server_summary">Les articles, leur texte, vos filtres et ce que vous avez lu viennent de votre serveur. S\'il est injoignable, Whisper récupère les flux lui-même. Désactivé : Whisper récupère chaque flux, et seuls les flux qu\'il ne peut pas récupérer viennent du serveur.</string>
 </resources>

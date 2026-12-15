@@ -297,6 +297,7 @@ object GoogleReaderState {
     private const val FOLDERS = "folders_v1"
     private const val RECENT_ASKS = "recent_asks"
     private const val SERVER_FILLED = "server_filled"
+    private const val SERVER_READ_SINCE = "server_read_since"
 
     private val lock = Any()
 
@@ -379,6 +380,16 @@ object GoogleReaderState {
 
     fun setServerFilled(context: Context, ids: Set<Long>) {
         prefs(context).edit { putStringSet(SERVER_FILLED, ids.mapTo(HashSet()) { it.toString() }) }
+    }
+
+    /**
+     * How far the reading list has been read from the server, in milliseconds
+     * (Szept 837): the next read starts a little before it. 0 before the first.
+     */
+    fun serverReadSince(context: Context): Long = prefs(context).getLong(SERVER_READ_SINCE, 0L)
+
+    fun setServerReadSince(context: Context, at: Long) {
+        prefs(context).edit { putLong(SERVER_READ_SINCE, at) }
     }
 
     /** Each feed's categories as both sides held them at the last sync. See planFolders. */

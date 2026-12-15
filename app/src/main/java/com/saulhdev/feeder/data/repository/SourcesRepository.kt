@@ -245,6 +245,11 @@ class SourcesRepository(private val db: NeoFeedDb) {
         feedsDao.recordFailure(feedId, System.currentTimeMillis())
     }
 
+    /** See FeedSourceDao.fetchedByServer. In chunks, under SQLite's parameter limit. */
+    suspend fun fetchedByServer(feedIds: Collection<Long>, now: kotlin.time.Instant) = withContext(jcc) {
+        feedIds.chunked(500).forEach { feedsDao.fetchedByServer(it, now) }
+    }
+
     /** A success wipes the record. */
     suspend fun clearFailures(feedId: Long) = withContext(jcc) {
         feedsDao.clearFailures(feedId)

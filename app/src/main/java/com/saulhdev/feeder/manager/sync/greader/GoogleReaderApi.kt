@@ -299,14 +299,31 @@ class GoogleReaderApi(
         stream: String,
         limit: Int,
         since: Long?,
-    ): List<ServerArticle> = withContext(Dispatchers.IO) {
+    ): List<ServerArticle> = articlesPage(auth, stream, limit, since, null).items
+
+    /**
+     * One page of a stream's articles, text and all: a feed's, or the whole
+     * reading list when articles come from the server (Szept 837). Oldest
+     * first when asked, so a read stopped partway can carry on from the last
+     * page it stored.
+     */
+    suspend fun articlesPage(
+        auth: String,
+        stream: String,
+        limit: Int,
+        since: Long?,
+        continuation: String?,
+        oldestFirst: Boolean = false,
+    ): ServerArticlePage = withContext(Dispatchers.IO) {
         val params = buildList {
             add("n" to limit.toString())
             add("output" to "json")
             since?.let { add("ot" to (it / 1000).toString()) }
+            if (oldestFirst) add("r" to "o")
+            continuation?.let { add("c" to it) }
         }
         val json = getString(auth, "reader/api/0/stream/contents/" + stream, *params.toTypedArray())
-        serverArticlesAdapter.fromJson(json)?.items.orEmpty()
+        serverArticlesAdapter.fromJson(json) ?: ServerArticlePage()
     }
 
     /**

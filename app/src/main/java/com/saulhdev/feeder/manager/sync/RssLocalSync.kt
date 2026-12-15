@@ -33,6 +33,8 @@ import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.entity.JsonFeed
 import com.saulhdev.feeder.manager.sync.greader.serverGuid
+import com.saulhdev.feeder.manager.sync.greader.SERVER_FULL_TEXT_MIN_CHARS
+import com.saulhdev.feeder.utils.blobFullOutputStream
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.viewmodels.STATS_WINDOW_DAYS
@@ -170,6 +172,8 @@ suspend fun syncFeeds(
     minFeedAgeMinutes: Int = 5,
     /** No feed is started after this moment; see the internal syncFeeds. */
     feedDeadlineMs: Long? = null,
+    /** See the internal syncFeeds. */
+    skipFeeds: Set<Long> = emptySet(),
 ): SyncResult {
     // When this was asked for, before any wait for the lock. A forced sync
     // that had to queue behind another only needs what that one did not
@@ -187,6 +191,7 @@ suspend fun syncFeeds(
                 minFeedAgeMinutes = minFeedAgeMinutes,
                 freshSince = if (forceNetwork && waited) requestedAt else null,
                 feedDeadlineMs = feedDeadlineMs,
+                skipFeeds = skipFeeds,
             )
         }
     }
@@ -238,6 +243,8 @@ internal suspend fun syncFeeds(
      * wait, oldest first, so the account half always has its time.
      */
     feedDeadlineMs: Long? = null,
+    /** Feeds the sync server has just served (Szept 837): not fetched here as well. */
+    skipFeeds: Set<Long> = emptySet(),
 ): SyncResult {
     var result = SyncResult(due = 0)
     // Feeds not started because the deadline came first.
@@ -304,7 +311,7 @@ internal suspend fun syncFeeds(
                     // Selection only: a queued forced sync picks by staleness
                     // like any other. The fetch itself is still forced.
                     forceNetwork = forceNetwork && freshSince == null
-                )
+                ).filter { it.id !in skipFeeds }
 
                 // Slow feeds rest between checks; see recheckAfterMs. Only
                 // for the whole-list syncs nobody asked for at that moment:
@@ -757,6 +764,11 @@ internal suspend fun storeServerArticles(
     articleRepo.updateOrInsertArticle(articles) { article, text ->
         withContext(Dispatchers.IO) {
             blobOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
+            // The whole article already (FreshRSS's full-content rules, GitHub
+            // #23): kept as the full text, so it isn't fetched again here.
+            if (article.description.length >= SERVER_FULL_TEXT_MIN_CHARS) {
+                blobFullOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
+            }
         }
     }
     agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))

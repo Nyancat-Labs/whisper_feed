@@ -81,11 +81,14 @@ data class ServerFill(
     val stoppedEarly: Boolean = false,
     /** Articles of these feeds their clean-up deleted, as "aged out" counts the phone's own. */
     val agedOut: Int = 0,
+    /** Every feed's articles from the server (the default), not only those failing here. */
+    val whole: Boolean = false,
 )
 
 /** The history's words for a [ServerFill]. */
 internal fun serverFillSummary(f: ServerFill): String = buildString {
-    append("from the server ${f.feeds} ${if (f.feeds == 1) "feed" else "feeds"} the phone couldn't fetch, ${f.newArticles} new")
+    if (f.whole) append("articles from the server: ${f.feeds} ${if (f.feeds == 1) "feed" else "feeds"} with new, ${f.newArticles} new")
+    else append("from the server ${f.feeds} ${if (f.feeds == 1) "feed" else "feeds"} the phone couldn't fetch, ${f.newArticles} new")
     if (f.agedOut > 0) append(", ${f.agedOut} aged out")
     if (f.failed > 0) append(", ${f.failed} not answered")
     if (f.stoppedEarly) append(", rest next time")
@@ -173,7 +176,7 @@ fun accountSummary(t: AccountTally): String {
         if (t.changesKept > 0) "${t.changesKept} changes kept" else null,
         if (t.savesNotFound > 0) "${t.savesNotFound} saves not on the server" else null,
         down?.let { "received $it" },
-        t.fromServer?.takeIf { it.feeds > 0 }?.let(::serverFillSummary),
+        t.fromServer?.takeIf { it.feeds > 0 || it.whole }?.let(::serverFillSummary),
         t.recent?.let { "recent match read ${matchSummary(it, unit = "feed")}" },
         t.match?.let { "match read ${matchSummary(it)}" },
         t.steps.takeIf { it.isNotEmpty() }

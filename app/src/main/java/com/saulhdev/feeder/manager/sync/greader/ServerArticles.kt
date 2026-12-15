@@ -61,7 +61,12 @@ data class ServerArticle(
     val content: ServerText? = null,
     val author: String? = null,
     val enclosure: List<ServerEnclosure> = emptyList(),
+    /** Which of the server's feeds it belongs to; how the reading list is shared out. */
+    val origin: ServerOrigin? = null,
 )
+
+@JsonClass(generateAdapter = true)
+data class ServerOrigin(val streamId: String? = null)
 
 @JsonClass(generateAdapter = true)
 data class ServerText(val content: String? = null)
@@ -134,3 +139,42 @@ fun planServerFill(feeds: List<Feed>, streamFor: (String) -> String?): List<Serv
         .mapNotNull { f -> streamFor(f.url.toString())?.let { ServerFillAsk(f, it) } }
         .sortedBy { it.feed.failingSince.takeIf { since -> since > 0 } ?: Long.MAX_VALUE }
         .toList()
+
+/**
+ * The reading list shared out by feed: each article under the feed here
+ * whose server stream it came from. Articles of feeds this phone doesn't
+ * have, or has switched off, are left out.
+ */
+fun shareOut(items: List<ServerArticle>, feedFor: (String) -> Feed?): Map<Feed, List<ServerArticle>> =
+    items.groupBy { it.origin?.streamId.orEmpty() }
+        .mapNotNull { (stream, articles) -> feedFor(stream)?.takeIf { it.isEnabled }?.let { it to articles } }
+        .toMap()
+
+/**
+ * When the server's text is the whole article rather than a summary: then it
+ * is kept as the full article too, so Whisper doesn't fetch the page again
+ * and FreshRSS's own full-content rules are what the reader sees (GitHub
+ * #23). Below this many characters of text it is taken for a summary, and
+ * the source's "Fetch full articles" works as without an account.
+ */
+const val SERVER_FULL_TEXT_MIN_CHARS = 1_500
+
+/**
+ * Where a read of the reading list starts: an hour before the last one got
+ * to, so an article the server took in late is not missed, but never before
+ * the sync range. From the sync range on the first read.
+ */
+fun serverReadFrom(last: Long, now: Long, rangeDays: Int): Long {
+    val range = now - rangeDays * 24L * 60 * 60_000
+    return if (last <= 0L) range else maxOf(last - SERVER_READ_OVERLAP_MS, range)
+}
+
+const val SERVER_READ_OVERLAP_MS = 60 * 60_000L
+
+/** Newest first, as a feed is read: the cap keeps the newest. */
+fun List<ServerArticle>.newestFirst(): List<ServerArticle> =
+    sortedByDescending { it.published ?: it.crawlTimeMsec?.toLongOrNull()?.div(1000) ?: 0L }
+
+/** When the server took the latest of these in, in milliseconds, or null. */
+fun List<ServerArticle>.lastTakenIn(): Long? =
+    mapNotNull { it.crawlTimeMsec?.toLongOrNull() }.maxOrNull()

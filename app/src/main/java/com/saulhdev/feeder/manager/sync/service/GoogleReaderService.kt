@@ -64,6 +64,10 @@ import com.saulhdev.feeder.manager.sync.greader.serverFeed
 import com.saulhdev.feeder.manager.sync.greader.link
 import com.saulhdev.feeder.manager.sync.storeServerArticles
 import com.saulhdev.feeder.utils.getSyncDays
+import com.saulhdev.feeder.manager.sync.greader.serverReadFrom
+import com.saulhdev.feeder.manager.sync.greader.shareOut
+import com.saulhdev.feeder.manager.sync.greader.newestFirst
+import com.saulhdev.feeder.manager.sync.greader.lastTakenIn
 import java.net.URL
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -134,6 +138,9 @@ class GoogleReaderService(
         background: Boolean = false,
     ): SyncOutcome {
         val accountStarted = System.currentTimeMillis()
+        // Whether the feeds were fetched before anything went wrong; if not,
+        // they are fetched here after all (see the catch below).
+        var feedsFetched = false
         return try {
             // The order is the design. Feeds first, both ways, so the
             // articles fetched next come from the right list. Then the
@@ -166,26 +173,39 @@ class GoogleReaderService(
             val early = step("sending matched") { pushChanges(auth, token, matchedOnly = true) }
             var tally = step("subscriptions") { syncSubscriptions(auth, token, retryRefused) }
 
-            // Articles still come from the feeds themselves; see the note above.
-            // ID_ALL rather than the default, so a feed fetched in the last
-            // few minutes is left alone unless the reader forced it, as it is
-            // without an account.
+            // Articles from the server, when the reader keeps the default
+            // (Szept 837): the whole reading list since the last read, shared
+            // out by feed. Null when the server couldn't give it; then every
+            // feed is fetched here instead.
+            val fromServerMode = prefs.articlesFromServer.getValue()
+            val read = if (fromServerMode) step("from server") {
+                readFromServer(auth, stopAt = System.currentTimeMillis() +
+                    if (background) SERVER_READ_BACKGROUND_MS else SERVER_READ_MS)
+            } else null
+
+            // The feeds the server didn't serve are fetched here: all of them
+            // when articles come from the phone or the read failed; otherwise
+            // only those the server doesn't carry. ID_ALL rather than the
+            // default, so a feed fetched in the last few minutes is left alone
+            // unless the reader forced it, as it is without an account.
             val feeds = step("feeds") {
                 syncFeeds(
                     context = context,
                     feedId = ID_ALL,
                     forceNetwork = forceNetwork,
                     feedDeadlineMs = backgroundFeedDeadline(background),
+                    skipFeeds = read?.served.orEmpty(),
                 )
             }
+            feedsFetched = true
 
-            // Feeds the phone couldn't fetch, read from the server instead
-            // (Szept 716), before the matching so their articles are matched
-            // in the same run.
-            val fromServer = step("from server") {
+            // Fetching here: a feed the phone couldn't fetch is read from the
+            // server instead (Szept 716), before the matching so its articles
+            // are matched in the same run.
+            val fromServer = read?.fill ?: if (!fromServerMode) step("from server") {
                 fillFromServer(auth, stopAt = System.currentTimeMillis() +
                     if (background) SERVER_FILL_BACKGROUND_MS else SERVER_FILL_MS)
-            }
+            } else null
 
             // What just arrived first, feed by feed, on mobile data too: the
             // articles the reader is about to see. See planRecentMatch.
@@ -221,6 +241,16 @@ class GoogleReaderService(
             throw e
         } catch (t: Throwable) {
             Log.e(TAG, "Sync failed", t)
+            // The server failed before the feeds were fetched: fetch them here
+            // anyway, so a server that is down still leaves the reader with
+            // their news (Szept 837). Not for a revoked token, which needs the
+            // reader. The sync still reports the server's failure.
+            if (!feedsFetched && t.message?.contains("401") != true) {
+                runCatching {
+                    syncFeeds(context = context, feedId = ID_ALL, forceNetwork = forceNetwork,
+                        feedDeadlineMs = backgroundFeedDeadline(background))
+                }.onFailure { if (it is CancellationException) throw it }
+            }
             // A 401 means the token has been revoked server-side, which needs
             // the reader rather than a retry. Anything else is worth retrying
             // quietly — a server being down is not a reason to log someone out.
@@ -535,6 +565,76 @@ class GoogleReaderService(
      * server for its newest items. Runs on mobile data too, within a
      * smaller budget; see planRecentMatch. Null when nothing was asked.
      */
+    private val prefs: FeedPreferences by lazy { KoinJavaComponent.get(FeedPreferences::class.java) }
+
+    /** What a read of the reading list gave: the history's counts, and the feeds it served. */
+    private class ServerRead(val fill: ServerFill, val served: Set<Long>)
+
+    /**
+     * Articles from the server (Szept 837): the reading list since the last
+     * read, oldest page first, each article stored under the feed it came
+     * from, as any feed's are (storeServerArticles). Every feed the server
+     * carries then counts as fetched, and is not fetched here as well. Saved
+     * as it goes, so a read stopped partway carries on next time.
+     *
+     * Null when the server couldn't give the list: the phone fetches every
+     * feed instead, so nobody is left without their news.
+     */
+    private suspend fun readFromServer(auth: String, stopAt: Long): ServerRead? {
+        val feeds = sources.getAllSubscriptions()
+        val byStream = feeds.mapNotNull { f -> serverStreamFor(f.url.toString())?.let { it to f } }.toMap()
+        val carried = byStream.values.filter { it.isEnabled }.map { it.id }.toSet()
+        if (carried.isEmpty()) return null
+        val cap = prefs.itemsPerFeed.getValue().toInt()
+        val now = System.currentTimeMillis()
+        val since = serverReadFrom(GoogleReaderState.serverReadSince(context), now, getSyncDays(prefs))
+        val downloadTime = kotlin.time.Clock.System.now()
+        val agedOut = java.util.concurrent.atomic.AtomicInteger()
+        val gave = mutableSetOf<Long>()
+        var fresh = 0
+        var pages = 0
+        var stoppedEarly = false
+        var continuation: String? = null
+        try {
+            do {
+                if (pages > 0 && System.currentTimeMillis() > stopAt) { stoppedEarly = true; break }
+                val page = api.articlesPage(auth, GoogleReaderIds.STREAM_READING_LIST, SERVER_READ_PAGE,
+                    since, continuation, oldestFirst = true)
+                pages++
+                for ((feed, items) in shareOut(page.items) { byStream[it] }) {
+                    val newest = items.newestFirst()
+                    fresh += storeServerArticles(articles, feed,
+                        serverFeed(feed.title, feed.url.toString(), newest),
+                        context.filesDir, cap, downloadTime, agedOut)
+                    articles.attachRemoteIds(newest.mapNotNull { item ->
+                        val link = item.link() ?: return@mapNotNull null
+                        GoogleReaderIds.itemId(item.id)?.let { link to it }
+                    })
+                    gave += feed.id
+                }
+                page.items.lastTakenIn()?.let { GoogleReaderState.setServerReadSince(context, it) }
+                continuation = page.continuation?.takeIf { it.isNotBlank() }
+            } while (continuation != null && pages < SERVER_READ_MAX_PAGES)
+            if (continuation != null && !stoppedEarly) stoppedEarly = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Counts and the kind only: no address reaches the log.
+            Log.w(TAG, "From server: reading list failed after $pages pages: ${e.javaClass.simpleName}")
+            if (pages == 0) return null
+            stoppedEarly = true
+        }
+        // A read that finished means every carried feed is as fresh as the
+        // server; a partial one, only those it reached. Either way served.
+        if (!stoppedEarly) GoogleReaderState.setServerReadSince(context, now)
+        sources.fetchedByServer(if (stoppedEarly) gave else carried, downloadTime)
+        Log.i(TAG, "From server: $pages pages, ${gave.size} feeds with articles, $fresh new")
+        return ServerRead(
+            ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut.get(), whole = true),
+            served = carried,
+        )
+    }
+
     /**
      * Reads from the server the feeds whose fetch failed here; see
      * planServerFill and storeServerArticles. Each feed on its own: one the
@@ -549,7 +649,6 @@ class GoogleReaderService(
             GoogleReaderState.setServerFilled(context, emptySet())
             return null
         }
-        val prefs: FeedPreferences = KoinJavaComponent.get(FeedPreferences::class.java)
         val cap = prefs.itemsPerFeed.getValue().toInt()
         val since = System.currentTimeMillis() - getSyncDays(prefs) * 24 * 60 * 60_000L
         val downloadTime = kotlin.time.Clock.System.now()
@@ -974,6 +1073,12 @@ class GoogleReaderService(
         /** How long reading failing feeds from the server may take, on screen and in the background. */
         const val SERVER_FILL_MS = 2 * 60_000L
         const val SERVER_FILL_BACKGROUND_MS = 60_000L
+
+        /** Reading the whole reading list (Szept 837): time, page size and pages per sync. */
+        const val SERVER_READ_MS = 3 * 60_000L
+        const val SERVER_READ_BACKGROUND_MS = 2 * 60_000L
+        const val SERVER_READ_PAGE = 200
+        const val SERVER_READ_MAX_PAGES = 50
 
         /** How far into one feed's stream a waiting save is looked for: 1,000 items. */
         const val SAVE_LOOKUP_PAGES = 4

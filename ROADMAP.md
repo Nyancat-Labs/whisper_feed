@@ -268,9 +268,14 @@ Szept; this is the plan and the reasons.
   First check what happens to feeds only the server can fetch (Szept 712).
   Built 15 December: a "from server" step reads a failing feed's articles
   from the server, only while the phone's own fetch fails, with no doubles
-  either way. Automatic; whether to offer "FreshRSS only" as a setting is
-  Szept 837 (recommended after 1.0.9, with #545). Needs the test server's
-  PG essays and HN XPath feeds on the next build.
+  either way. Needs the test server's PG essays and HN XPath feeds on the
+  next build.
+- **Articles from the sync server** (Szept 837, owner 15 December; GitHub
+  #23, #33): built 15 December. A switch on the Account page, on by default:
+  articles come from the server's reading list, the phone fetches what the
+  server doesn't carry, and everything when the server can't be reached. Off
+  is the old way plus the fallback above. A per-source choice only if users
+  ask. Checked with the #23 commenter (Szept 838).
 - **Memory and code-optimisation thresholds** (Szept 188, Google's deadline
   February 2027): measure here, not "before 1.1.0" as first planned. The
   redesign is unlikely to ship before February, and the measurements may
@@ -1297,7 +1302,13 @@ only, so anything the server does to articles does not reach Whisper. #33 is
 the first report: FreshRSS filters mark articles read on the server, and
 Whisper still shows them.
 
-The decision above stands. Taking articles from the server would cost the
+**Changed 15 December 2026 (Szept 837):** for sync-account users the server
+is now the source of articles by default, with the phone as fallback; see the
+1.0.9 list. The server's whole text is kept as the full article, so the cost
+named below does not arise for full-content feeds. The paragraphs below are
+the earlier reasoning, kept as history.
+
+The decision above stood. Taking articles from the server would cost the
 full text, image and summary, or mean fetching twice, and would split the app
 into two modes. Instead the gaps are closed one at a time, and the division is
 said out loud where users meet it:

@@ -78,6 +78,9 @@ const val WHATS_NEW_NAME = "1.0.9"
 
 /** 3-5 short lines for the release; the full list is the changelog. */
 val WHATS_NEW_NOTES = listOf(
+    // First: it changes where a FreshRSS reader's articles come from, and
+    // says where to change it back: owner, 15 December, Szept 837.
+    R.string.whats_new_4,
     R.string.whats_new_1,
     R.string.whats_new_2,
     R.string.whats_new_3,
