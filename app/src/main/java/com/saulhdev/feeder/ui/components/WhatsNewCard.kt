@@ -53,7 +53,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.ui.icons.Phosphor
@@ -61,6 +60,7 @@ import com.saulhdev.feeder.ui.icons.phosphor.X
 import com.saulhdev.feeder.ui.overlay.CARD_MARGIN
 import com.saulhdev.feeder.ui.overlay.CARD_PANEL_GAP
 import com.saulhdev.feeder.ui.overlay.LIST_PICTURE_SIZE
+import com.saulhdev.feeder.ui.overlay.leadPictureHeight
 import com.saulhdev.feeder.utils.LAYOUT_LIST
 import com.saulhdev.feeder.utils.LAYOUT_LIST_PICTURES
 import com.saulhdev.feeder.utils.LAYOUT_MOSAIC
@@ -129,8 +129,9 @@ fun whatsNewShape(layout: String): WhatsNewShape = when (layout) {
  * would be marked read on scroll, count in the reading statistics and in what
  * Whisper learns, turn up in search and offer Save and Share, none of which
  * fit news about the app. The picture is drawn here, so nothing is fetched
- * and nothing needs translating. A tap opens the changelog; the × puts it
- * away for this release.
+ * and nothing needs translating. A tap opens the changelog and, like a story
+ * read, the card is gone when the reader comes back; the × puts it away
+ * without opening anything. Either is for this release.
  */
 @Composable
 fun WhatsNewItem(
@@ -150,11 +151,11 @@ fun WhatsNewItem(
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(open),
         ) {
-            // A lead story's picture: four by three, never taller than half the window.
+            // A lead story's picture, by the stories' own rule, so the two
+            // can't drift apart.
             val window = LocalWindowInfo.current.containerSize.height
-            val halfWindow = with(LocalDensity.current) { (window / 2).toDp() }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val height = if (window > 0) min(maxWidth * 0.75f, halfWindow) else maxWidth * 0.75f
+                val height = with(LocalDensity.current) { leadPictureHeight(constraints.maxWidth, window).toDp() }
                 ReleasePicture(Modifier.fillMaxWidth().height(height), onClose = onClose)
             }
             Column(Modifier.padding(horizontal = CARD_MARGIN, vertical = 12.dp)) {

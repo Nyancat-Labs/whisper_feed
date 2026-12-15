@@ -673,7 +673,12 @@ fun ArticleListPage(
                                     if (!showBookmarks && showWhatsNew(whatsNewSeen, onboardingSeen, BuildConfig.VERSION_CODE)) {
                                         WhatsNewItem(
                                             layout = layout,
-                                            onOpen = { navController.navigate(NavRoute.Changelog) },
+                                            // Opened is read, as with a story: gone when the
+                                            // reader comes back (owner, 15 December).
+                                            onOpen = {
+                                                scope.launch(Dispatchers.IO) { prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong()) }
+                                                navController.navigate(NavRoute.Changelog)
+                                            },
                                             onClose = {
                                                 scope.launch(Dispatchers.IO) { prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong()) }
                                             },

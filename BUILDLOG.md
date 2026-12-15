@@ -12,6 +12,8 @@ and Google Play builds on two other devices.
 - What: the plain card became an article at the top of the feed, in the shape a top story takes in the reader's layout: a lead card on its panel in Cards and Magazine (picture four by three, capped at half the window), a tile across both columns in Mosaic (two by one), a row like the others in List, with a 56 dp picture in List with pictures. The byline is Whisper's icon, "UPDATES · Whisper" (whats_new_category in all ten languages); the notes show in full on the card and tile; the rows show the headline only. A tap opens the changelog; the × (white on the picture, at the row's end in the lists) closes it for the release. The picture is drawn, not fetched or made per release: Whisper's waves large in the middle on the brand blue, the version bottom right (owner's choice).
 - Why: owner, 15 December, from mocks on their own feed screenshot (archive, not in the repo): like a standard article until dismissed, prominent in every view; category Updates, provider Whisper.
 - Not an article in the database, so reading stats, Learned, search and sort are untouched.
+- Later the same evening (owner): a tap also puts it away, like a story read; the × still closes it without opening the changelog.
+- The lead picture now takes its height from the stories' own rule (leadPictureHeight) rather than a copy of it, so the two can't drift apart.
 - Tested: WhatsNewTest (one more: the shape per layout), ScreensInEveryLanguageTest with the lead card (no cut-off or English left, pictures re-recorded), all four shapes rendered and looked at in dark theme; ICONS.md regenerated; full suite 1,677 tests, picture tests, lint clean. Not tested on a device.
 - Undo: revert the commit; the plain card returns.
 

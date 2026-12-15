@@ -27,8 +27,9 @@ Unreleased
   stay, and a sync still never removes a feed by itself (GitHub #14).
 - After an update, the release's news is the first story in your feed, in
   your language: a lead card in Cards and Magazine, a wide tile in Mosaic, a
-  row in the lists, under "Updates · Whisper". Tap it for all changes; the ×
-  puts it away. Once per version, never after a fresh install.
+  row in the lists, under "Updates · Whisper". Tap it for all changes, after
+  which it's gone, or put it away with the ×. Once per version, never after a
+  fresh install.
 
 1.0.8 — 15 December 2026
 ------------------------

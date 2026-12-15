@@ -112,7 +112,12 @@ class WhatsNewTest {
     fun `the feed shows it outside saved, and closing remembers the release`() {
         val page = File("src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt").readText()
         assertTrue(page.contains("if (!showBookmarks && showWhatsNew(whatsNewSeen, onboardingSeen, BuildConfig.VERSION_CODE))"))
-        assertTrue(page.contains("prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong())"))
+        // Both the tap and the × put it away for the release.
+        val wiring = page.substringAfter("WhatsNewItem(").substringBefore("modifier = ").let { page.substringAfter("WhatsNewItem(").substringBefore("\n                                        )") }
+        val open = wiring.substringAfter("onOpen = {").substringBefore("onClose = {")
+        assertTrue(open.contains("prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong())"))
+        assertTrue(open.contains("navController.navigate(NavRoute.Changelog)"))
+        assertTrue(wiring.substringAfter("onClose = {").contains("prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong())"))
         // No flash before the stored value arrives.
         assertTrue(page.contains("prefs.whatsNewSeen.get().collectAsState(initial = Long.MAX_VALUE)"))
         val app = File("src/main/java/com/saulhdev/feeder/NeoApp.kt").readText()
