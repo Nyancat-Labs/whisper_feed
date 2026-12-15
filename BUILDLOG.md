@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — Rig watcher specified (810, 811)
+- What: owner, 15 December: the home server should pick up rig jobs by itself. docs/RIG_WATCHER.md describes it: Szept items tagged rig-run, a 10-minute systemd timer, headless Claude Code with a fixed preamble and a narrow allowlist, one run at a time, 6 a day, quiet hours 23:00-07:30, "needs owner" steps skipped and handed to the owner. HANDOVER links it. The home-server session builds it (811), then runs #796 (overnight check and memory gate) through it.
+- Why: #796 sat overdue because nobody started the home-server session; the owner was relaying between sessions.
+- Tested: nothing yet (spec only). Not tested: the watcher itself (811 has a dry run).
+- Undo: revert the commit; on the rig, disable the timer.
+
 ## 15 December 2026 — Overnight charger syncs investigated (807)
 - What: the Pixel's T6 export (782) passes the card's checks, but from 04:40 to 06:28 on the charger six scheduled syncs in a row stopped at eight minutes, and the full match and sending never ran (last matched 22:01). Very likely cause: Android 12+ refuses to start a foreground task from the background, so the charger rule in FeedSyncer never takes effect overnight; the lines read "background, working", not "visible". The loop comes from "matching new" starting over each retry (107-169 s), queueNewlyMatched reloading every matched article per feed asked, a 180 s feed timeout running past the 4-minute feed cutoff, and a full-text run alongside each sync. The eight-minute line leaves out the foreground note, so the export couldn't show the refusal.
 - Why: owner asked whether it holds 1.0.8. It's not a regression (same code as d702466) and nothing is lost; recommendation on 807 is to release and fix in 1.0.9.

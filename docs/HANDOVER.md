@@ -252,6 +252,11 @@ Neo Feed).
      release.
   14 December evening was the last exception: a Pixel ADB run (771) with
   #782 and the rig's #785 as separate cards.
+- **Rig watcher (owner, 15 December 2026, Szept 810).** Rig jobs are Szept
+  items tagged `rig-run`; a timer on the home server picks them up, runs them
+  headless and reports on the item, so the owner no longer starts the
+  home-server session per job. Spec: [`RIG_WATCHER.md`](RIG_WATCHER.md).
+  Until it is built (Szept 811), rig jobs still need a manual start.
 - **Device tests run over ADB from the owner's laptop (7 December 2026,
   Szept 673/674; from the build after 961098f only for a one-off the owner
   asks for, see "One build, one card" above).** A Claude Code session on the owner's Windows 11 laptop
