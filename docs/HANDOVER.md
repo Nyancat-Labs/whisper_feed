@@ -306,6 +306,11 @@ The owner holds `nyancatlabs-whisper-release.p12` and `keystore.properties`.
 Put the `.p12` somewhere in the new container and set `storeFile` in
 `keystore.properties` (repo root, gitignored) to its absolute path.
 
+Stays this way (owner, 15 December 2026): releases are built and signed in
+the cloud session. Signing on the laptop was considered and declined (the
+laptop isn't to hand all day), as were builds on the home server (too old
+and slow). Don't propose moving it again unless the owner asks.
+
 - **Our key (SHA-256):** `D4:54:52:45:6C:89:FE:AF:2D:D5:A4:90:10:EF:14:93:70:A4:09:B6:3A:15:31:02:7B:D4:CA:A8:2F:88:B1:64`
 - **F-Droid signs with its own key:** `A8:DD:E0:89:…:71:6B`. Both are
   registered with Android developer verification.
