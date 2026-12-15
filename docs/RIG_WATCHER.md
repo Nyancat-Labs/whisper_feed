@@ -50,6 +50,9 @@ only side that can poll.
   `git pull`, `sqlite3` on the app database copy, `curl` to Szept's local API
   only, and the Szept connector. No `--dangerously-skip-permissions`, no
   network beyond Szept and the FreshRSS test server, no git push.
+- **Never close the owner's items** (owner, 15 December 2026): a run closes
+  only the `rig-run` item it was started for. Items of kind `mine`, and
+  decisions, stay open for the owner; a run reports on them with a comment.
 - **One run at a time** (`flock`), **6 runs a day**, **90 minutes each**.
 - **Quiet hours** 23:00-07:30 unless the item says overnight; phone alerts
   held as the existing overnight watch does.
@@ -62,7 +65,8 @@ only side that can poll.
 > You are the Whisper test-rig session, started by the rig watcher for Szept
 > item #<id>. Read CLAUDE.md, docs/ADB_TESTING.md and docs/RIG_WATCHER.md.
 > Run only what the item asks, from the plans in the repo. Report on the item
-> as docs/RIG_WATCHER.md says, close it, and stop. Anything that needs the
+> as docs/RIG_WATCHER.md says, close it (and no other item: the owner's
+> items and decisions only get comments), and stop. Anything that needs the
 > owner: mark it "needs owner", skip it, add a mine item. Never push to git.
 
 ## What stays local to the rig
