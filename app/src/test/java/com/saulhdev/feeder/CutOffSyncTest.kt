@@ -106,8 +106,11 @@ class CutOffSyncTest {
     }
 
     @Test
-    fun `the history says how many wait for the next runs`() {
-        assertEquals("ok (50 fetched, 360 for the next runs, 4.0 MB)", fullTextOutcome(50, 0, 4_000_000, held = 360))
+    fun `the history says how many wait, and that older ones come when opened`() {
+        assertEquals(
+            "ok (50 fetched, 360 more waiting (older than 2 days are fetched when opened), 4.0 MB)",
+            fullTextOutcome(50, 0, 4_000_000, held = 360),
+        )
         assertEquals("ok (5 fetched)", fullTextOutcome(5, 0, null))
     }
 

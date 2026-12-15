@@ -65,4 +65,18 @@ class ImageFailureReasonTest {
         assertEquals("IllegalStateException", ImageTrace.reasonOf(IllegalStateException()))
         assertEquals("unknown", ImageTrace.reasonOf(null))
     }
+    @Test
+    fun `a picture that would not decode says what the server called it`() {
+        val t = IllegalStateException("BitmapFactory returned a null bitmap. Often this means BitmapFactory could not decode the image data read from the image source.")
+        val reason = ImageTrace.reasonOf(t, servedAs = "text/html; charset=utf-8")
+        assertTrue(reason, reason.startsWith("IllegalStateException: BitmapFactory returned a null bitmap"))
+        assertTrue(reason, reason.endsWith(" (served as html)"))
+        assertEquals("IllegalStateException (served as avif)", ImageTrace.reasonOf(IllegalStateException(), servedAs = "image/avif"))
+    }
+
+    @Test
+    fun `no fetch, or an http refusal, carries no format`() {
+        assertEquals("IllegalStateException", ImageTrace.reasonOf(IllegalStateException(), servedAs = null))
+        assertEquals("http 404", ImageTrace.reasonOf(RuntimeException("HTTP 404: Not Found"), servedAs = "text/html"))
+    }
 }

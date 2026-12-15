@@ -121,7 +121,7 @@ class ImageTrace private constructor() : EventListener {
      * needed to tell a refusal from a timeout from a bad address.
      */
     override fun onError(request: ImageRequest, result: ErrorResult) {
-        FeedTrace.imageFailed(reasonOf(result.throwable), surfaceOf(request))
+        FeedTrace.imageFailed(reasonOf(result.throwable, mimeType), surfaceOf(request))
     }
 
     /**
@@ -163,7 +163,18 @@ class ImageTrace private constructor() : EventListener {
          * exactly; anything else is identified by its class, which separates
          * a timeout from a refused host from a decode that gave up.
          */
-        internal fun reasonOf(t: Throwable?): String {
+        internal fun reasonOf(t: Throwable?, servedAs: String? = null): String =
+            baseReason(t).let { reason ->
+                // The bytes arrived but would not decode (Szept 563): say what
+                // the server called them, so an HTML page, an AVIF and a broken
+                // JPEG stop looking alike. The format only, never the address;
+                // set only once a fetch has returned, so a refused or timed-out
+                // request never carries one.
+                if (servedAs.isNullOrBlank() || reason.startsWith("http ")) reason
+                else "$reason (served as ${shortFormat(servedAs)})"
+            }
+
+        private fun baseReason(t: Throwable?): String {
             if (t == null) return "unknown"
             val status = HTTP_STATUS.find(t.message.orEmpty())
             if (status != null) {

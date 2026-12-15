@@ -193,6 +193,9 @@ fun fullTextOutcome(
         if (failed > 0) "$failed failed" else null,
         if (unreached > 0) "$unreached left for later, no network" else null,
         if (noAnswer > 0) "$noAnswer left for later, no site answering" else null,
-        if (held > 0) "$held for the next runs" else null,
+        // Not "for the next runs" (Szept 777): that read as a backlog that
+        // would all be fetched. Only the last two days' unread are tried
+        // again; the older ones age out and come when opened.
+        if (held > 0) "$held more waiting (older than 2 days are fetched when opened)" else null,
         bytes?.let(::formatBytes),
     ).joinToString(", ") + ")"

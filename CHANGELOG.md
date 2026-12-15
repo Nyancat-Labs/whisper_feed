@@ -25,6 +25,9 @@ Unreleased
   on the server" on the account screen, "Remove them here…" lists them with a
   tick box each. Nothing is removed until you confirm, articles you saved
   stay, and a sync still never removes a feed by itself (GitHub #14).
+- Changing a source and pressing Save during a sync no longer loses the
+  change: a switch flicked while the source was still loading was undone, so
+  "Keep this source on" could need two tries.
 - After an update, the release's news is the first story in your feed, in
   your language: a lead card in Cards and Magazine, a wide tile in Mosaic, a
   row in the lists, under "Updates · Whisper". Tap it for all changes, after

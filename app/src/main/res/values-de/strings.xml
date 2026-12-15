@@ -223,7 +223,7 @@
     <string name="about_contact_issues">Fehler auf GitHub melden</string>
     <string name="about_contact_issues_summary">Öffentlich, ohne Diagnose. Für einen privaten Bericht: Problem melden</string>
     <string name="about_translate">Hilf, Whisper zu übersetzen</string>
-    <string name="about_translate_summary">Auf Weblate Texte verbessern oder eine Sprache ergänzen</string>
+    <string name="about_translate_summary">Auf Weblate übersetzen oder Texte verbessern</string>
     <string name="about_contact_report_summary">Sende einen Bericht mit angehängter Diagnose, per E-Mail oder in Downloads gespeichert</string>
     <string name="about_summary">Version, Kontakt und Lizenzen</string>
     <string name="about_support">Whisper unterstützen</string>

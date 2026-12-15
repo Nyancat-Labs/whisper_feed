@@ -79,6 +79,7 @@ import com.saulhdev.feeder.R
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.entity.SourceEditViewState
+import com.saulhdev.feeder.data.entity.keepEdits
 import com.saulhdev.feeder.ui.components.ActionButton
 import com.saulhdev.feeder.ui.components.ComposeSwitchView
 import com.saulhdev.feeder.ui.components.OutlinedActionButton
@@ -122,14 +123,19 @@ fun SourceEditPage(
     }
     var hasLoaded by remember { mutableStateOf(false) }
     var hasEdited by remember { mutableStateOf(false) }
+    // What the form held before the reader touched it, so a late load keeps
+    // their changes (keepEdits); and whether this source's own row has
+    // arrived, without which Save could write another source's values.
+    var started by remember(feedId) { mutableStateOf(editState.value) }
+    var loadedHere by remember(feedId) { mutableStateOf(false) }
     val showDialog = remember { mutableStateOf(false) }
 
     LaunchedEffect(feedId) {
         viewModel.setFeedId(feedId)
-        if (!hasEdited && feedId != -1L) {
+        if (feedId != -1L) {
             val freshFeed = viewModel.loadFeed(feedId)
             if (freshFeed != null) {
-                editState.value = SourceEditViewState(
+                val fresh = SourceEditViewState(
                     title = freshFeed.title,
                     url = freshFeed.url.toString(),
                     tag = freshFeed.tag,
@@ -139,7 +145,12 @@ fun SourceEditPage(
                     showInAll = freshFeed.showInAll,
                     openMode = freshFeed.openMode,
                 )
+                // Asked after the load, not before it: the reader may have
+                // changed something while it was on its way.
+                editState.value = if (hasEdited) keepEdits(started, editState.value, fresh) else fresh
+                started = fresh
                 hasLoaded = true
+                loadedHere = true
             }
         }
     }
@@ -147,6 +158,7 @@ fun SourceEditPage(
     LaunchedEffect(viewState) {
         if (!hasLoaded && !hasEdited && viewState.url.isNotBlank()) {
             editState.value = viewState
+            started = viewState
             hasLoaded = true
         }
     }
@@ -190,6 +202,7 @@ fun SourceEditPage(
                         icon = Phosphor.Check,
                         modifier = Modifier.weight(1f),
                         positive = true,
+                        enabled = loadedHere || feedId == -1L,
                     ) {
                         // A category typed but not committed with the + button
                         // is still a category the reader asked for. Losing it

@@ -284,7 +284,12 @@ Szept; this is the plan and the reasons.
   "1 blocked" (Lifehacker) is by design from 743; left to the owner.
 - **Small fixes:** the full-text wording in Sync history (777), German
   "Help translate" at large text (788), search speed on All (786), the
-  leftovers from the 9 December run (696).
+  leftovers from the 9 December run (696). Done 15 December except 786:
+  777 and 788 reworded, a picture that won't decode now says what it was
+  served as (563), and a source's Save no longer loses a change made while
+  it was loading (696). For 786 the next build's rig run measures which half
+  of a search costs the time (the load of every article, or the filtering)
+  before the fix is chosen.
 
 After it: **1.1.0** the Expressive redesign (§19e) with foldables, keyboard
 and pointer, new store screenshots and the website; **1.2.0** AI summaries.

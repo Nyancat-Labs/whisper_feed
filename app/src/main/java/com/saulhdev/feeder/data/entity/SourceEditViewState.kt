@@ -34,3 +34,28 @@ data class SourceEditViewState(
     /** "" follows Settings; otherwise reader or browser (sheet 113). */
     val openMode: String = "",
 )
+
+/**
+ * The source as just loaded, with the reader's changes kept (Szept 696, item 5).
+ *
+ * The load lands after the form is drawn, slowly while a sync holds the
+ * database. It used to replace the form whole, so a switch flicked in that gap
+ * was undone and Save stored the old value: "Keep this source on" needed two
+ * tries on the 9 December run. Whatever differs from what the form started
+ * with is the reader's; everything else comes from [fresh], which matters
+ * because the form can start with the previous source's values.
+ */
+fun keepEdits(
+    started: SourceEditViewState,
+    edited: SourceEditViewState,
+    fresh: SourceEditViewState,
+): SourceEditViewState = SourceEditViewState(
+    title = if (edited.title != started.title) edited.title else fresh.title,
+    url = if (edited.url != started.url) edited.url else fresh.url,
+    tag = if (edited.tag != started.tag) edited.tag else fresh.tag,
+    fullTextByDefault = if (edited.fullTextByDefault != started.fullTextByDefault) edited.fullTextByDefault else fresh.fullTextByDefault,
+    fullTextOff = if (edited.fullTextOff != started.fullTextOff) edited.fullTextOff else fresh.fullTextOff,
+    isEnabled = if (edited.isEnabled != started.isEnabled) edited.isEnabled else fresh.isEnabled,
+    showInAll = if (edited.showInAll != started.showInAll) edited.showInAll else fresh.showInAll,
+    openMode = if (edited.openMode != started.openMode) edited.openMode else fresh.openMode,
+)
