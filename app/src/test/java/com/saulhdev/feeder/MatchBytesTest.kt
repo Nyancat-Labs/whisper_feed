@@ -65,7 +65,7 @@ class MatchBytesTest {
     @Test
     fun `the match reads its size from the server's counter`() {
         val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
-        val map = service.substring(service.indexOf("private suspend fun mapRemoteIds("), service.indexOf("private suspend fun queueNewlyMatched"))
+        val map = service.substring(service.indexOf("private suspend fun mapRemoteIds("), service.indexOf("private fun queueNewlyMatched"))
         assertTrue(map.contains("val receivedBefore = api.receivedBytes"))
         assertTrue(map.contains("bytes = api.receivedBytes - receivedBefore"))
         assertFalse("Android's whole-app count again", map.contains("receivedBytes()"))

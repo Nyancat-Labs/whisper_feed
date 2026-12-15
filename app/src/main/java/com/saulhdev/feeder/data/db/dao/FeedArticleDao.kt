@@ -40,6 +40,7 @@ import com.saulhdev.feeder.data.db.models.SourcePace
 import com.saulhdev.feeder.data.db.models.SourceReadCount
 import com.saulhdev.feeder.data.db.models.FeedLink
 import com.saulhdev.feeder.data.db.models.MappedArticle
+import com.saulhdev.feeder.data.db.models.UnmappedArticle
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
 import kotlinx.coroutines.flow.Flow
@@ -797,6 +798,10 @@ interface FeedArticleDao {
      */
     @Query("UPDATE Article SET remoteId = :remoteId WHERE link = :link AND remoteId IS NULL")
     suspend fun attachRemoteId(link: String, remoteId: String): Int
+
+    /** The articles at these links no server has claimed yet; see ArticleRepository.attachRemoteIds. */
+    @Query("SELECT uuid, link, readAt, bookmarked FROM Article WHERE remoteId IS NULL AND link IN (:links)")
+    suspend fun unmappedAt(links: List<String>): List<UnmappedArticle>
 
     /** The server's id for one article, for pushing a change back. */
     @Query("SELECT remoteId FROM Article WHERE uuid = :uuid")

@@ -451,6 +451,14 @@ data class MappedArticle(
     val bookmarked: Boolean,
 )
 
+/** An article at a link no server has claimed yet, before a match attaches an id to it. */
+data class UnmappedArticle(
+    val uuid: String,
+    val link: String,
+    val readAt: Long,
+    val bookmarked: Boolean,
+)
+
 /** Which source an article came through, and its address. See sameArticleGroups. */
 data class FeedLink(
     val feedId: Long,

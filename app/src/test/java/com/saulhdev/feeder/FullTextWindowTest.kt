@@ -144,7 +144,7 @@ class FullTextWindowTest {
         val loop = service.substring(service.indexOf("private suspend fun mapRemoteIds"))
         assertTrue(loop.indexOf("val asked = System.currentTimeMillis()") < loop.indexOf("api.contentsPage("))
         assertTrue(loop.indexOf("api.contentsPage(") < loop.indexOf("serverMs += waited"))
-        assertTrue(loop.indexOf("linkMs += linked - linking") < loop.indexOf("queueNewlyMatched(before)"))
+        assertTrue(loop.indexOf("linkMs += linked - linking") < loop.indexOf("queueNewlyMatched(pageMatched)"))
         assertTrue(loop.contains("serverMs = serverMs, slowestPageMs = slowestPageMs"))
         assertTrue(loop.contains("attached = attached, queued = newly, linkMs = linkMs, queueMs = queueMs"))
         // The per-page log line carries counts and times, never what was matched.

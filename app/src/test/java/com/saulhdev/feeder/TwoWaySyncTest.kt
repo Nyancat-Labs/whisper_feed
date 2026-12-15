@@ -256,8 +256,8 @@ class TwoWaySyncTest {
     fun `newly matched articles keep what the reader did here`() {
         val service = source("manager/sync/service/GoogleReaderService.kt")
         val map = service.substring(service.indexOf("private suspend fun mapRemoteIds(")).substringBefore("\n    }\n")
-        val queue = service.substring(service.indexOf("private suspend fun queueNewlyMatched(")).substringBefore("\n    }\n")
-        assertTrue("queued page by page", map.contains("val pageQueued = queueNewlyMatched(before)\n            newly += pageQueued"))
+        val queue = service.substring(service.indexOf("private fun queueNewlyMatched(")).substringBefore("\n    }\n")
+        assertTrue("queued page by page", map.contains("val pageQueued = queueNewlyMatched(pageMatched)\n            newly += pageQueued"))
         assertTrue(queue.contains("val read = newlyMapped.filter { it.readAt != 0L && it.uuid !in outbox.unread }"))
         assertTrue(queue.contains(".withRead(read, true)"))
         assertTrue(queue.contains("acc.withStar(a.uuid, true)"))

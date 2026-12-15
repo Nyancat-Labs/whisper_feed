@@ -119,7 +119,7 @@ class RecentMatchTest {
     fun `the recent match runs before the full one, and is not held back by mobile data`() {
         val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
         assertTrue(service.indexOf("step(\"matching new\")") in 0 until service.indexOf("step(\"matching\")"))
-        val body = service.substringAfter("private suspend fun matchRecent").substringBefore("private suspend fun queueNewlyMatched")
+        val body = service.substringAfter("private suspend fun matchRecent").substringBefore("private fun queueNewlyMatched")
         assertTrue(body.contains("metered = !isUnmetered(context)"))
         assertTrue(!body.contains("waitingForWifi"))
     }

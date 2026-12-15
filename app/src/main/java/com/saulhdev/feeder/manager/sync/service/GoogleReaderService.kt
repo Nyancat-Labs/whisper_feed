@@ -23,6 +23,7 @@ import android.content.Context
 import android.util.Log
 import com.saulhdev.feeder.data.content.SyncAccount
 import com.saulhdev.feeder.data.db.models.Feed
+import com.saulhdev.feeder.data.db.models.MappedArticle
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderApi
@@ -399,7 +400,6 @@ class GoogleReaderService(
         val startedAt = System.currentTimeMillis()
         // This server's own bytes; see GoogleReaderApi.receivedBytes.
         val receivedBefore = api.receivedBytes
-        val before = articles.mappedArticles().mapTo(HashSet()) { it.uuid }
         val last = GoogleReaderState.mappedAt(context)
         // The first match brings the server's copy of every article in the
         // window, which after signing in with a hundred feeds is tens of
@@ -457,14 +457,15 @@ class GoogleReaderService(
             seen += items.size
             val linking = System.currentTimeMillis()
             // The whole page in one commit; see attachRemoteIds.
-            val pageAttached = articles.attachRemoteIds(items.mapNotNull { it.mapping() })
+            val pageMatched = articles.attachRemoteIds(items.mapNotNull { it.mapping() })
+            val pageAttached = pageMatched.size
             attached += pageAttached
             val linked = System.currentTimeMillis()
             linkMs += linked - linking
             // What this page matched is queued now, not at the end: an
             // article matched by a run that is then stopped is "already
             // matched" to the next, which would never queue it.
-            val pageQueued = queueNewlyMatched(before)
+            val pageQueued = queueNewlyMatched(pageMatched)
             newly += pageQueued
             queueMs += System.currentTimeMillis() - linked
             // Counts and times only: no link, title or id reaches the log.
@@ -517,7 +518,6 @@ class GoogleReaderService(
         )
         if (asks.isEmpty()) return null
         val receivedBefore = api.receivedBytes
-        val before = articles.mappedArticles().mapTo(HashSet()) { it.uuid }
         var seen = 0
         var attached = 0
         var queued = 0
@@ -538,10 +538,11 @@ class GoogleReaderService(
             slowestMs = maxOf(slowestMs, waited)
             seen += items.size
             val linking = System.currentTimeMillis()
-            attached += articles.attachRemoteIds(items.mapNotNull { it.mapping() })
+            val matched = articles.attachRemoteIds(items.mapNotNull { it.mapping() })
+            attached += matched.size
             val linked = System.currentTimeMillis()
             linkMs += linked - linking
-            queued += queueNewlyMatched(before)
+            queued += queueNewlyMatched(matched)
             queueMs += System.currentTimeMillis() - linked
         }
         // Counts only: no link, title, feed or id reaches the log.
@@ -555,13 +556,15 @@ class GoogleReaderService(
     }
 
     /**
-     * Queues what the reader did here to articles matched since [before] was
-     * taken, and adds them to it. Read in Whisper before the server knew it,
-     * an article is sent up as read rather than marked unread by a server
-     * that has simply not heard yet. The same for saved.
+     * Queues what the reader did here to articles a page has just matched.
+     * Read in Whisper before the server knew it, an article is sent up as
+     * read rather than marked unread by a server that has simply not heard
+     * yet. The same for saved.
+     *
+     * Given the page's matches rather than reading every matched article
+     * back to find them: see ArticleRepository.attachRemoteIds.
      */
-    private suspend fun queueNewlyMatched(before: MutableSet<String>): Int {
-        val newlyMapped = articles.mappedArticles().filter { it.uuid !in before }
+    private fun queueNewlyMatched(newlyMapped: List<MappedArticle>): Int {
         if (newlyMapped.isEmpty()) return 0
         // What is actually going up, not how many were newly matched: the
         // history said "1172 matched (1172 to send)" while 14 were waiting.
@@ -574,7 +577,6 @@ class GoogleReaderService(
                 .withRead(read, true)
                 .let { o -> starred.fold(o) { acc, a -> acc.withStar(a.uuid, true) } }
         }
-        newlyMapped.mapTo(before) { it.uuid }
         return queued
     }
 

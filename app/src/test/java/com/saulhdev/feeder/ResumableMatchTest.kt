@@ -112,7 +112,7 @@ class ResumableMatchTest {
         val atEnd = map.indexOf("if (finished) GoogleReaderState.setMappedAt(context, startedAt)")
         assertTrue(perPage > 0 && atEnd > perPage)
         assertEquals("the end time is written in one place only", 1, Regex("setMappedAt\\(context, startedAt\\)").findAll(map).count())
-        assertTrue(map.indexOf("newly += queueNewlyMatched(before)") < perPage)
+        assertTrue(map.indexOf("val pageQueued = queueNewlyMatched(pageMatched)") < perPage)
     }
 
     @Test

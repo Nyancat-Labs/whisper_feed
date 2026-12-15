@@ -722,11 +722,22 @@ class ArticleRepository(db: NeoFeedDb) {
      * was) and each telling every open screen the articles had changed. The
      * server answered a match in 2.5s and the phone took 60s to file it; one
      * evening 171s.
+     *
+     * Returns the articles this page matched, with what the reader did to
+     * them here, so the match can queue it without reading back every
+     * article the server has ever claimed. It used to, after every page and
+     * after every feed the targeted match asked: forty feeds was forty reads
+     * of tens of thousands of rows, at the slow end of the phone (Szept 807).
+     * The same link twice on a page: the first id wins, as one at a time.
      */
-    suspend fun attachRemoteIds(pairs: List<Pair<String, String>>): Int = withContext(cc) {
-        if (pairs.isEmpty()) return@withContext 0
+    suspend fun attachRemoteIds(pairs: List<Pair<String, String>>): List<MappedArticle> = withContext(cc) {
+        if (pairs.isEmpty()) return@withContext emptyList()
+        val idFor = LinkedHashMap<String, String>()
+        for ((link, remoteId) in pairs) idFor.putIfAbsent(link, remoteId)
         db.withTransaction {
-            pairs.sumOf { (link, remoteId) -> articlesDao.attachRemoteId(link, remoteId) }
+            val waiting = idFor.keys.toList().chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.unmappedAt(it) }
+            for ((link, remoteId) in idFor) articlesDao.attachRemoteId(link, remoteId)
+            waiting.map { MappedArticle(it.uuid, idFor.getValue(it.link), it.readAt, it.bookmarked) }
         }
     }
 
