@@ -310,7 +310,7 @@ and pointer, new store screenshots and the website; **1.2.0** AI summaries.
 
 - **What's new after an update** (131): ~~a one-off card at the top of the feed~~ built 15 December for 1.0.9 (Szept 404); see the 1.0.9 list.
 
-- **Native debug symbols for Play** (22 November): Play warns that the bundle has native code without a symbol file. The code is only two AndroidX libraries (graphics path, DataStore counter), so it is harmless; adding `ndk.debugSymbolLevel` to the release build would quieten it and make any crash in them readable.
+- **Native debug symbols for Play** (22 November): Play warns that the bundle has native code without a symbol file. The code is only two AndroidX libraries (graphics path, DataStore counter), so it is harmless. ~~Adding `ndk.debugSymbolLevel`~~ Not done (checked 15 December 2026): both libraries come from Google already stripped, with no symbol table or debug sections, so a symbol file could add nothing Play doesn't already read from the library itself, and making one needs the NDK on whichever machine builds the bundle. The warning stays and is expected; nothing to do unless Whisper gets native code of its own.
 
 - [ ] **Breaking news, from readers (GitHub #21 and #22, 25-26 November;
   Szept 508, 509).** A choice of daily notification limit (today 3 a day, 1

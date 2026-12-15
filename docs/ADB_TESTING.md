@@ -218,8 +218,28 @@ locked phone: no unlocking, no owner in the morning.
   a few hours in deep sleep are normal. None at all overnight means the sync
   is being postponed.
   Report the times, the bucket and the gaps.
+- On USB power the phone barely enters deep sleep, so a quiet night here
+  proves less than one on battery (Szept 793); report which it was.
 - The in-app Diagnostics export needs the screen unlocked; it's an extra,
   not the evidence.
+
+## Writing a build's plan (repo session)
+Lessons from the 961098f run (Szept 792, 793), for every ADB_PLAN_<hash>.md:
+- Quote what the app says, from the strings file or the code that builds the
+  line, never from memory. 961098f's plan expected "match read nothing, all
+  matched" (the app says "match read 0–1 items in 1 page") and a "Choose a
+  folder" button (the app says "Choose where backups go"); both steps passed
+  but read as failures.
+- "Wait until the sync is done" means poll: read Sync history (or WorkManager)
+  until no row says "running". A fixed wait isn't enough.
+- After a diagnostics export, opening the app comes back to the Report page:
+  normal Android (the task resumes where it was left), not a bug. Start with
+  `am start -S` (stops the app first) or press Home, then open the feed.
+- A Pixel block run by the laptop session with the owner uses the trimmed
+  order agreed on 14 December (Szept 771), not the full list.
+- On USB power a phone barely enters deep sleep, so the rig's overnight
+  check proves less than the owner's phone on battery; say so in the plan
+  next to that step.
 
 ## What stays with the owner
 Steps that need a day, the real network, or a person's judgement: the
