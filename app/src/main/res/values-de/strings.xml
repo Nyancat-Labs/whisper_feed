@@ -221,7 +221,7 @@
     <string name="update_channel_description">Wenn es auf GitHub ein neueres Whisper gibt. Nur für von GitHub installierte Kopien.</string>
     <string name="about_contact_email">E-Mail an uns</string>
     <string name="about_contact_issues">Fehler auf GitHub melden</string>
-    <string name="about_contact_issues_summary">Öffnet die Issues-Seite von Whisper</string>
+    <string name="about_contact_issues_summary">Öffentlich, ohne Diagnose. Für einen privaten Bericht: Problem melden</string>
     <string name="about_translate">Hilf, Whisper zu übersetzen</string>
     <string name="about_translate_summary">Auf Weblate Texte verbessern oder eine Sprache ergänzen</string>
     <string name="about_contact_report_summary">Sende einen Bericht mit angehängter Diagnose, per E-Mail oder in Downloads gespeichert</string>

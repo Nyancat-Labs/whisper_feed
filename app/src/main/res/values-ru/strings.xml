@@ -245,7 +245,7 @@
     <string name="update_channel_description">Когда на GitHub есть более новый Whisper. Только для копий, установленных с GitHub.</string>
     <string name="about_contact_email">Написать нам</string>
     <string name="about_contact_issues">Сообщить об ошибке на GitHub</string>
-    <string name="about_contact_issues_summary">Открывает страницу проблем Whisper</string>
+    <string name="about_contact_issues_summary">Публично, без диагностики. Для личного отчёта: Сообщить о проблеме</string>
     <string name="about_translate">Помочь с переводом Whisper</string>
     <string name="about_translate_summary">Исправить перевод или добавить язык на Weblate</string>
     <string name="about_contact_report_summary">Отправить отчёт с диагностикой по почте или сохранить в Downloads</string>

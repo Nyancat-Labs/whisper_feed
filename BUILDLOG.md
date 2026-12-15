@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — About: the GitHub row says it is public (805)
+- What: owner, 15 December, for the next build (not 961098f, frozen): the summary under "Report a bug on GitHub" now reads "Public, no diagnostics. For a private report, use Report a problem", in all ten languages. Nothing else changes; Report a problem still emails the report or saves it to Downloads, with no GitHub option.
+- Why: the two report rows in About looked alike. The diagnostics hold the feed list, settings, account counts and log, so they belong in a private email, never in a public issue.
+- Tested: full unit suite and picture tests. Not tested: lint, on a device.
+- Undo: revert the commit.
+
 ## 14 December 2026 (21:15) — 961098f tested on both phones; MobSF; memory gate
 - What: Pixel trimmed ADB run (771, handoff 798): 782 T1-T5 pass, first full sync after the install 91 s and 11.7 MB, 48 feeds show "· N blocked / too old". OnePlus (792 and follow-up): A1, A9-A13 pass; Block C cold 424 ms, warm 44 ms, scrolling 0.4 % janky; mid-sync memory peak 291 → 344 → 567 → 859 MB across builds, native memory, Java heap 35-47 MB. MobSF 4.7.2 on 961098f (637): 58/100, 0 high, 13 warnings, none real (the exported overlay service checks its caller by kernel uid; the rest deliberate or library noise). Closed 743, 787 (verified), 795 (IT Security Guru blocks readers: the site's issue, kept). New: 800 (option: diagnostics on Android 8-9 to the app's own folder), 801 (owner: memory repeat is a 1.0.8 release gate), 802 (T6 export reminder), 793 (plan wording and rig notes).
 - Why "match read nothing, all matched" didn't show: the full match is skipped only when nothing since its last point is unmatched in a server feed (fullMatchNeeded); Whisper usually fetches an article before FreshRSS does, so it reads one small page instead. 739's goal (no 3 MB reads) is met.

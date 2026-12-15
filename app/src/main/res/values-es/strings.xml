@@ -230,7 +230,7 @@
     <string name="update_channel_description">Cuando hay un Whisper más nuevo en GitHub. Solo para copias instaladas desde GitHub.</string>
     <string name="about_contact_email">Escríbenos</string>
     <string name="about_contact_issues">Informar de un error en GitHub</string>
-    <string name="about_contact_issues_summary">Abre la página de incidencias de Whisper</string>
+    <string name="about_contact_issues_summary">Público, sin diagnóstico. Para un informe privado, usa Informar de un problema</string>
     <string name="about_translate">Ayuda a traducir Whisper</string>
     <string name="about_translate_summary">Corregir una frase o añadir un idioma en Weblate</string>
     <string name="about_contact_report_summary">Envía un informe con el diagnóstico adjunto, por correo o guardado en Descargas</string>
