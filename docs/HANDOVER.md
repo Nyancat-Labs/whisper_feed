@@ -335,7 +335,7 @@ November): detail goes in `docs/FEATURES.md`, `docs/LAUNCHER.md`,
 when `versionName` is bumped until the README and a CHANGELOG section match,
 so it cannot be forgotten; the tests badge and the feature list are by hand.
 
-The "What's new" card at the top of the feed (Szept 404) is part of the same
+The "What's new" story at the top of the feed (Szept 404, 836) is part of the same
 release commit: `WHATS_NEW_FOR` (the new versionCode), `WHATS_NEW_NAME` and
 `WHATS_NEW_NOTES` in `ui/components/WhatsNewCard.kt`, with 3-5 short
 `whats_new_N` strings in all ten languages, taken from the store notes.

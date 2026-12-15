@@ -946,6 +946,7 @@
     </plurals>
     <string name="whats_new_title">New in Whisper %1$s</string>
     <string name="whats_new_all_changes">All changes</string>
+    <string name="whats_new_category">Updates</string>
     <string name="whats_new_1">FreshRSS: a server on your home network can use plain http.</string>
     <string name="whats_new_2">Feeds removed on your sync server can be removed here too, after asking.</string>
     <string name="whats_new_3">Overnight syncs on the charger finish more often.</string>

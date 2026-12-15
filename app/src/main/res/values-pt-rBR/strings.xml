@@ -960,6 +960,7 @@
     </plurals>
     <string name="whats_new_title">Novidades do Whisper %1$s</string>
     <string name="whats_new_all_changes">Todas as mudanças</string>
+    <string name="whats_new_category">Atualizações</string>
     <string name="whats_new_1">FreshRSS: um servidor na sua rede doméstica pode usar http simples.</string>
     <string name="whats_new_2">Feeds removidos no seu servidor de sincronização também podem ser removidos aqui, depois de confirmar.</string>
     <string name="whats_new_3">As sincronizações noturnas no carregador terminam com mais frequência.</string>

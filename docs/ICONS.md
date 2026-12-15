@@ -622,7 +622,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Used in (8):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:219`
   - `app/src/main/java/com/saulhdev/feeder/ui/components/FeedSearchBar.kt:133`
-  - `app/src/main/java/com/saulhdev/feeder/ui/components/WhatsNewCard.kt:104`
+  - `app/src/main/java/com/saulhdev/feeder/ui/components/WhatsNewCard.kt:260`
   - `app/src/main/java/com/saulhdev/feeder/ui/components/SourceFilterBar.kt:111`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ActiveFilters.kt:157`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:432`
@@ -826,7 +826,9 @@ name says otherwise. Each density folder holds a copy of the same image.
 
 ### mipmap/ic_launcher_foreground
 - Files: `mipmap-hdpi/ic_launcher_foreground.png`, `mipmap-mdpi/ic_launcher_foreground.png`, `mipmap-xhdpi/ic_launcher_foreground.png`, `mipmap-xxhdpi/ic_launcher_foreground.png`, `mipmap-xxxhdpi/ic_launcher_foreground.png`
-- Used in (2):
+- Used in (4):
+  - `app/src/main/java/com/saulhdev/feeder/ui/components/WhatsNewCard.kt:240`
+  - `app/src/main/java/com/saulhdev/feeder/ui/components/WhatsNewCard.kt:276`
   - `app/src/main/res/mipmap-anydpi/ic_launcher_round.xml:4`
   - `app/src/main/res/mipmap-anydpi/ic_launcher.xml:4`
 

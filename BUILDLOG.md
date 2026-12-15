@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — What's new as the feed's first story (Szept 836)
+- What: the plain card became an article at the top of the feed, in the shape a top story takes in the reader's layout: a lead card on its panel in Cards and Magazine (picture four by three, capped at half the window), a tile across both columns in Mosaic (two by one), a row like the others in List, with a 56 dp picture in List with pictures. The byline is Whisper's icon, "UPDATES · Whisper" (whats_new_category in all ten languages); the notes show in full on the card and tile; the rows show the headline only. A tap opens the changelog; the × (white on the picture, at the row's end in the lists) closes it for the release. The picture is drawn, not fetched or made per release: Whisper's waves large in the middle on the brand blue, the version bottom right (owner's choice).
+- Why: owner, 15 December, from mocks on their own feed screenshot (archive, not in the repo): like a standard article until dismissed, prominent in every view; category Updates, provider Whisper.
+- Not an article in the database, so reading stats, Learned, search and sort are untouched.
+- Tested: WhatsNewTest (one more: the shape per layout), ScreensInEveryLanguageTest with the lead card (no cut-off or English left, pictures re-recorded), all four shapes rendered and looked at in dark theme; ICONS.md regenerated; full suite 1,677 tests, picture tests, lint clean. Not tested on a device.
+- Undo: revert the commit; the plain card returns.
+
 ## 15 December 2026 — What's new card after an update (Szept 404, board 131)
 - What: a card at the top of the feed (not in Saved) with "New in Whisper 1.0.9", three translated lines, "All changes" (the in-app changelog) and an ×. Shown when the welcome has been seen, the notes are for this build or the coming release, and the reader hasn't closed them for that release (pref_whats_new_seen, a version code). A fresh install, told apart by Android's install and update times (1.0.8 kept nothing to go by), starts as seen, so the card only ever follows an update. Previews of 1.0.9 (still version code 9) show 1.0.9's card once; the release then doesn't repeat it.
 - Why: owner, 12 December: held from 1.0.8 so its text ships translated. The design said the store notes; those are English only, so the lines are strings in all ten languages instead, and HANDOVER's release section says to set them with each release.

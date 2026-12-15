@@ -5,6 +5,13 @@ import com.saulhdev.feeder.ui.components.WHATS_NEW_NAME
 import com.saulhdev.feeder.ui.components.WHATS_NEW_NOTES
 import com.saulhdev.feeder.ui.components.seenOnFreshInstall
 import com.saulhdev.feeder.ui.components.showWhatsNew
+import com.saulhdev.feeder.ui.components.WhatsNewShape
+import com.saulhdev.feeder.ui.components.whatsNewShape
+import com.saulhdev.feeder.utils.LAYOUT_CARDS
+import com.saulhdev.feeder.utils.LAYOUT_LIST
+import com.saulhdev.feeder.utils.LAYOUT_LIST_PICTURES
+import com.saulhdev.feeder.utils.LAYOUT_MAGAZINE
+import com.saulhdev.feeder.utils.LAYOUT_MOSAIC
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -76,7 +83,7 @@ class WhatsNewTest {
     fun `three to five lines, each in every language`() {
         assertTrue(WHATS_NEW_NOTES.size in 3..5)
         val res = File("src/main/res")
-        val names = listOf("whats_new_title", "whats_new_all_changes") +
+        val names = listOf("whats_new_title", "whats_new_all_changes", "whats_new_category") +
             (1..WHATS_NEW_NOTES.size).map { "whats_new_$it" }
         res.listFiles { f -> f.name == "values" || f.name.startsWith("values-") }!!
             .map { File(it, "strings.xml") }
@@ -89,6 +96,16 @@ class WhatsNewTest {
                     assertTrue("$n missing in ${file.parentFile.name}", text.contains("<string name=\"$n\">"))
                 }
             }
+    }
+
+    @Test
+    fun `a prominent story in every layout`() {
+        assertEquals(WhatsNewShape.Lead, whatsNewShape(LAYOUT_CARDS))
+        assertEquals(WhatsNewShape.Lead, whatsNewShape(LAYOUT_MAGAZINE))
+        // Across both columns: the header is a full-line item in the grid.
+        assertEquals(WhatsNewShape.Tile, whatsNewShape(LAYOUT_MOSAIC))
+        assertEquals(WhatsNewShape.Row, whatsNewShape(LAYOUT_LIST))
+        assertEquals(WhatsNewShape.RowWithPicture, whatsNewShape(LAYOUT_LIST_PICTURES))
     }
 
     @Test

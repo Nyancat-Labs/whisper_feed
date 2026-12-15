@@ -25,10 +25,10 @@ Unreleased
   on the server" on the account screen, "Remove them here…" lists them with a
   tick box each. Nothing is removed until you confirm, articles you saved
   stay, and a sync still never removes a feed by itself (GitHub #14).
-- After an update, a small "What's new" card at the top of the feed says
-  what the release brought, in your language, with a link to all changes.
-  It shows once per version, never after a fresh install, and the × puts it
-  away.
+- After an update, the release's news is the first story in your feed, in
+  your language: a lead card in Cards and Magazine, a wide tile in Mosaic, a
+  row in the lists, under "Updates · Whisper". Tap it for all changes; the ×
+  puts it away. Once per version, never after a fresh install.
 
 1.0.8 — 15 December 2026
 ------------------------

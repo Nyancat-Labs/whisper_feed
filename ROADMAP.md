@@ -252,9 +252,10 @@ A small release after 1.0.8. Work starts once 1.0.8 has passed its tests
 and is ready to launch, not alongside them (owner, 14 December). Open items are in
 Szept; this is the plan and the reasons.
 
-- **What's new after an update** (Szept 404): built 15 December for
-  1.0.9. The lines are translated strings, not the store notes, so every
-  language gets them; the release step is in HANDOVER.
+- **What's new after an update** (Szept 404, 836): built 15 December for
+  1.0.9, as the feed's first story in every layout (owner's design). The
+  lines are translated strings, not the store notes, so every language gets
+  them; the release step is in HANDOVER.
 - **Sources gone from the server** (Szept 417, GitHub #14): done 15
   December. No setting (owner's choice): the account screen's "Removed on
   the server" list has "Remove them here…", which asks feed by feed. Offered

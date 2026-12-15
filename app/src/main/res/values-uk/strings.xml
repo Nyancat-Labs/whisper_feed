@@ -1003,6 +1003,7 @@
     </plurals>
     <string name="whats_new_title">Нове у Whisper %1$s</string>
     <string name="whats_new_all_changes">Усі зміни</string>
+    <string name="whats_new_category">Оновлення</string>
     <string name="whats_new_1">FreshRSS: сервер у домашній мережі може працювати через простий http.</string>
     <string name="whats_new_2">Канали, видалені на сервері синхронізації, тепер можна прибрати й тут — після підтвердження.</string>
     <string name="whats_new_3">Нічні синхронізації на зарядці частіше доходять до кінця.</string>

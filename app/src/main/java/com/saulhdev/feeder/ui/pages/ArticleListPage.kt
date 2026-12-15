@@ -20,7 +20,7 @@ package com.saulhdev.feeder.ui.pages
 
 import com.saulhdev.feeder.BuildConfig
 import com.saulhdev.feeder.ui.components.WHATS_NEW_FOR
-import com.saulhdev.feeder.ui.components.WhatsNewCard
+import com.saulhdev.feeder.ui.components.WhatsNewItem
 import com.saulhdev.feeder.ui.components.showWhatsNew
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -668,14 +668,15 @@ fun ArticleListPage(
                                     // feed is rather than inside the sheet
                                     // that set it.
                                     ActiveFilterBar()
-                                    // Once after an update, until closed (Szept 404).
+                                    // Once after an update, until closed, drawn as a top story in this
+                                    // layout (Szept 404, 836).
                                     if (!showBookmarks && showWhatsNew(whatsNewSeen, onboardingSeen, BuildConfig.VERSION_CODE)) {
-                                        WhatsNewCard(
-                                            onAllChanges = { navController.navigate(NavRoute.Changelog) },
+                                        WhatsNewItem(
+                                            layout = layout,
+                                            onOpen = { navController.navigate(NavRoute.Changelog) },
                                             onClose = {
                                                 scope.launch(Dispatchers.IO) { prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong()) }
                                             },
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                                         )
                                     }
                                     // Beside the first day heading when the
