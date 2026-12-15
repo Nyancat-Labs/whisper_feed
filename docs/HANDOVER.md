@@ -317,7 +317,8 @@ and slow). Don't propose moving it again unless the owner asks.
 
 **Builds:**
 - Preview APK: `./gradlew :app:assemblePreview`, then copy to `out/preview/`
-  and send to the owner. It installs over the Play build.
+  and send to the owner. It installs over the previous preview (the `.dev` app),
+  not over the Play build, which Google signs.
 - Tests: `./gradlew :app:testDebugUnitTest`. 1439 tests passing on 25 November 2026 (with lint and the
   Roborazzi picture tests: `:app:verifyRoborazziDebug :app:lintDebug`).
 

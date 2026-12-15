@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Preview builds only (the .dev app): let the test rig's shell profile the
+  app's memory with Perfetto (heapprofd) and take start-up traces, as a
+  debug build allows, without making it debuggable. Szept 188: the native
+  heap peaks during a sync need naming before they can be fixed. Release
+  and F-Droid builds don't have this.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <profileable
+            android:shell="true"
+            tools:targetApi="29" />
+    </application>
+</manifest>
