@@ -248,6 +248,10 @@ Neo Feed).
   3. **The owner's phone gets no ADB plan.** Deep testing is the rig's job;
      the owner's steps are only what the rig can't check (their own
      accounts, how it looks to them, a day of normal use).
+     Where a step does need the owner's Pixel 10 (owner, 15 December 2026),
+     the laptop session runs it over wireless ADB with the owner, as on
+     14 December (#771), and reports on the same build card. The rig's
+     part goes through the rig watcher (RIG_WATCHER.md).
   4. **The round ends when both sections pass.** Then the next build, or the
      release.
   14 December evening was the last exception: a Pixel ADB run (771) with

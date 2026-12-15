@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — Pixel steps via the laptop session
+- What: owner, 15 December: where a test step needs the Pixel 10, the laptop session drives it over wireless ADB with the owner (as #771) and reports on the build card. Written into CLAUDE.md and HANDOVER ("One build, one card").
+- Why: the rig watcher covers the OnePlus only; the owner's phone still needs a way in for steps the rig can't do.
+- Undo: revert the commit.
+
 ## 15 December 2026 (13:40) — Rig watcher live; memory gate settled (801, 812, 814)
 - What: the watcher runs (811, 810 closed): every 10 minutes the oldest open Whisper claude item tagged rig-run (not rig-failed) runs headless on the OnePlus 6. RIG_WATCHER.md gains due times, clearing rig-failed, and the lapsed-sign-in note. #814 on the rig: d702466 peaks 747/713/782 MB, 961098f 650/683/866, so not a regression; the earlier rising peaks were sparse sampling. #812 heap dump: bitmaps 47.6 MB of 579 MB native, so not pictures (SQLite, parsing or buffers; to #188 for 1.0.9). Handoffs 790 and 799 closed; 790's E2 contradicts 744's close, now #826.
 - Why: owner asked to investigate before releasing; the answer is release 1.0.8, memory in 1.0.9, pending the owner's word.
