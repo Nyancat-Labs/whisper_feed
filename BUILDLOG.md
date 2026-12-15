@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 (14:10) — Release 1.0.8 (build 9)
+- What: owner, 15 December: "release 1.0.8". Released from 961098f, the tested build, on branch release-1.0.8: version 1.0.8 / 9, a full CHANGELOG section (the Unreleased list had missed the 34 commits since 1.0.7: blocked words, Sync history's dropped counts, Stop backups, FreshRSS matching, Hide source, alerts, Statistics and more), Play notes fastlane changelogs/9.txt (448 of 500 characters), README (badge, status, What's new, Translations: ten languages), FEATURES (blocked words, stop backups), F-Droid metadata 1.0.8 / 9. Release commit 07258aca, merged into main. The About wording change (805, on main after 961098f) is not in 1.0.8; it goes in the next build.
+- Signed AAB and APK built from the release commit; both verify with the release key (SHA-256 d45452456c89…). SHA-256: APK d536113e…66f4, AAB 4e7e550a…041b (out/release/SHA256SUMS.txt).
+- Tested: full suite 1,641 tests, picture tests, lint (10 warnings, no errors) on the release branch and again on merged main; F-Droid (fdroidserver 2.4.6, scratchpad venv): remove_signing_keys + scan_source 0 problems, keyless assembleRelease builds, scan_binary 0 problems. Not tested: fdroid lint (metadata only changed in its version lines); the signed APK on a phone (same code as 961098f, which both testers passed).
+- Left for the owner: Play upload, GitHub release with tag v1.0.8 on 07258aca (this environment can't push tags), then Weblate (215), the French user (180), GitHub #33 (779).
+- Undo: before Play/GitHub, nothing is public: revert the merge on main. After: a 1.0.9 with the fix.
+
 ## 15 December 2026 — Pixel steps via the laptop session
 - What: owner, 15 December: where a test step needs the Pixel 10, the laptop session drives it over wireless ADB with the owner (as #771) and reports on the build card. Written into CLAUDE.md and HANDOVER ("One build, one card").
 - Why: the rig watcher covers the OnePlus only; the owner's phone still needs a way in for steps the rig can't do.
