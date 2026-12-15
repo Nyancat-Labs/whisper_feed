@@ -1,0 +1,7 @@
+- Whisper in ten languages: French, German, Italian, Polish, Portuguese, Russian, Spanish, Ukrainian and English. Help translate from About.
+- Blocked words match whole words only.
+- Sync history says what a feed dropped (blocked, too old).
+- Stop automatic backups on the Backup page.
+- FreshRSS: reads reach the server sooner, also on mobile data.
+- Hide source keeps it out of All instead of switching it off.
+- Faster start-up, and many fixes.

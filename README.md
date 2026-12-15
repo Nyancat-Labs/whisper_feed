@@ -11,7 +11,7 @@ A private RSS newsreader that learns what you read and builds your feed around
 you.
 
 [![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
-![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-informational)
+![Version 1.0.8](https://img.shields.io/badge/version-1.0.8-informational)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-brightgreen)
 [![Tests](https://github.com/Nyancat-Labs/whisper_feed/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Nyancat-Labs/whisper_feed/actions/workflows/android.yml)
 ![No trackers](https://img.shields.io/badge/trackers-none-success)
@@ -36,18 +36,18 @@ it whenever you like.
 
 ## What's new
 
-**Version 1.0.7, released 29 November 2026**, on Google Play, F-Droid and
+**Version 1.0.8, released 15 December 2026**, on Google Play, F-Droid and
 GitHub.
 
-**What's new in 1.0.7:**
-- **Open articles with: In-app** — a browser tab inside Whisper, beside Reader
-  and Browser, for all sources or one at a time
-- **One category at a time** — the category buttons work like tabs
-- **Leave one source out** of full-article downloads
-- **On Lawnchair**, closing an article returns to Whisper's feed, and the feed
-  and the launcher page keep the same place
-- Fixes for "Fade" resetting to "Keep", Back to top in Mosaic, "[IMG]"
-  summaries and the feed jumping after Settings
+**What's new in 1.0.8:**
+- **Ten languages**: French, German, Italian, Polish, Portuguese (Brazil and
+  Portugal), Russian, Spanish and Ukrainian, as well as English
+- **Blocked words match whole words**, so "sport" no longer hides transport
+  stories
+- **Sync history says what a feed dropped** (blocked, too old)
+- **Stop automatic backups** on the Backup page
+- **FreshRSS**: reads and saves reach the server sooner, on mobile data too
+- Faster start-up and many fixes
 
 Every release is in the [changelog](CHANGELOG.md).
 
@@ -126,10 +126,11 @@ hosted or redistributed here ([Disclaimer](DISCLAIMER.md)). It is published by
 
 ## Translations
 
-English for now. French, Spanish, Italian, German, Polish and Portuguese
-(Brazil and Portugal) are planned for 1.0.8. After that, native speakers can
-correct them and add languages on
-[Hosted Weblate](https://hosted.weblate.org/projects/whisper/).
+Whisper speaks English, French, German, Italian, Polish, Portuguese (Brazil
+and Portugal), Russian, Spanish and Ukrainian. Most of these haven't yet been
+read by a native speaker: correct them, or add a language, on
+[Hosted Weblate](https://hosted.weblate.org/projects/whisper/)
+(**About → Help translate Whisper**).
 
 ## More
 
