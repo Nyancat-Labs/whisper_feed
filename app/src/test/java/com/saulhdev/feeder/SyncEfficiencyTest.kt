@@ -79,6 +79,7 @@ class SyncEfficiencyTest {
     fun `the record says when a run queued or ran in the foreground`() {
         assertTrue(syncer.contains("val queued = syncMutex.isLocked"))
         assertTrue(syncer.contains("if (queued) \"queued\" else null"))
-        assertTrue(syncer.contains("if (inForeground) \"foreground\" else null"))
+        assertTrue(syncer.contains("if (foreground) \"foreground\" else null"))
+        assertTrue(syncer.contains("val notes = runNotes(queued, inForeground, foregroundRefused)"))
     }
 }

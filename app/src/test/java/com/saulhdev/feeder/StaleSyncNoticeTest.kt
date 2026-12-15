@@ -112,7 +112,7 @@ class StaleSyncNoticeTest {
         val syncer = File("src/main/java/com/saulhdev/feeder/manager/sync/FeedSyncer.kt").readText()
         val doWork = syncer.substring(syncer.indexOf("override suspend fun doWork()"))
         assertTrue(doWork.substring(0, doWork.indexOf("private suspend fun sync()"))
-            .contains("finally {\n        if (inForeground) SyncNoticeCheck.schedule(applicationContext)"))
+            .contains("} finally {\n            syncsRunning.decrementAndGet()\n            if (inForeground) SyncNoticeCheck.schedule(applicationContext)"))
         assertTrue(File("src/main/java/com/saulhdev/feeder/manager/service/OverlayView.kt").readText()
             .contains("runCatching { clearStaleSyncNotice(context.applicationContext) }"))
     }

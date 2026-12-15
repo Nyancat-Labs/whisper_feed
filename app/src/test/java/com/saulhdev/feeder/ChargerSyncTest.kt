@@ -81,7 +81,8 @@ class ChargerSyncTest {
         val service = source("manager/sync/service/GoogleReaderService.kt")
         val body = service.substringAfter("private suspend fun matchRecent").substringBefore("\n    }\n")
         assertTrue(body.contains("askedAt = askedAt,"))
-        assertTrue(body.indexOf("askedAt[ask.stream] = t0") < body.indexOf("GoogleReaderState.setRecentAsks(context, askedAt)\n            val linking"))
+        assertTrue(body.contains("askedAt[ask.stream] = t0\n            GoogleReaderState.setRecentAsks(context, askedAt)\n"))
+        assertTrue("before the page is filed", body.indexOf("askedAt[ask.stream] = t0") < body.indexOf("articles.attachRemoteIds("))
     }
 
     @Test
