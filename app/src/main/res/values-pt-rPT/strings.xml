@@ -957,4 +957,9 @@
         <item quantity="many">%1$s · %2$d artigos no feed</item>
         <item quantity="other">%1$s · %2$d artigos no feed</item>
     </plurals>
+    <string name="whats_new_title">Novidades do Whisper %1$s</string>
+    <string name="whats_new_all_changes">Todas as alterações</string>
+    <string name="whats_new_1">FreshRSS: um servidor na tua rede doméstica pode usar http simples.</string>
+    <string name="whats_new_2">Os feeds removidos no teu servidor de sincronização também podem ser removidos aqui, depois de confirmares.</string>
+    <string name="whats_new_3">As sincronizações noturnas no carregador terminam mais vezes.</string>
 </resources>

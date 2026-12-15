@@ -1251,6 +1251,17 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         defaultValue = 0L,
     )
 
+    /**
+     * The release whose "What's new" card the reader has closed, by version
+     * code (Szept 404). A fresh install starts at its own version, so the
+     * card only ever follows an update.
+     */
+    var whatsNewSeen = LongPref(
+        key = WHATS_NEW_SEEN,
+        dataStore = dataStore,
+        defaultValue = 0L,
+    )
+
     var learnedResetAt = LongPref(
         key = LEARNED_RESET_AT,
         dataStore = dataStore,
@@ -1465,6 +1476,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         val CATEGORY_ORDER = stringKey("pref_category_order")
         val HIDDEN_SOURCES = stringSetKey("pref_hidden_sources")
         val LEARNED_RESET_AT = longKey("pref_learned_reset_at")
+        val WHATS_NEW_SEEN = longKey("pref_whats_new_seen")
         val FEED_SEEN_AT = longKey("pref_feed_seen_at")
         val UPDATE_CHECK = booleanKey("pref_update_check")
         val UPDATE_LATEST = stringKey("pref_update_latest")

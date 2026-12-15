@@ -69,8 +69,8 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Used in (4):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:480`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SortFilterSheet.kt:208`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1290`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1299`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1301`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1310`
 
 ### Phosphor.Article
 - File: `Article.kt`
@@ -145,8 +145,8 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:709`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:602`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1317`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:608`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1328`
 
 ### Phosphor.ChatCircle
 - File: `ChatCircle.kt`
@@ -164,8 +164,8 @@ compares each drawing number for number with Phosphor's, in every weight.
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:900`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:1004`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:190`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:277`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:363`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:301`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:396`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:497`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:621`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceAddPage.kt:658`
@@ -208,7 +208,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - File: `CloudArrowDown.kt`
 - Source: unchecked
 - Used in (3):
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:170`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:194`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:374`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:393`
 
@@ -308,7 +308,7 @@ compares each drawing number for number with Phosphor's, in every weight.
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:377`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/LauncherPage.kt:142`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:469`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:570`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:576`
 
 ### Phosphor.GithubLogo
 - File: `GithubLogo.kt`
@@ -364,9 +364,9 @@ compares each drawing number for number with Phosphor's, in every weight.
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:632`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:961`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1104`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1262`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1270`
-  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1307`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1273`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1281`
+  - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:1318`
 
 ### Phosphor.Lifebuoy
 - File: `Lifebuoy.kt`
@@ -406,7 +406,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Used in (6):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:347`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceEditPage.kt:328`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:530`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:536`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/BookmarkImportPage.kt:160`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/InsecureFeedsPage.kt:123`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/InsecureFeedsPage.kt:246`
@@ -480,7 +480,7 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Source: unchecked
 - Used in (3):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:917`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:179`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt:203`
   - `app/src/main/java/com/saulhdev/feeder/data/content/FeedPreferences.kt:894`
 
 ### Phosphor.Prohibit
@@ -523,14 +523,14 @@ compares each drawing number for number with Phosphor's, in every weight.
 - Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:356`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:538`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:544`
 
 ### Phosphor.SlidersHorizontalFill
 - File: `SlidersHorizontalFill.kt`
 - Source: unchecked
 - Used in (2):
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:356`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:537`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:543`
 
 ### Phosphor.SortAscending
 - File: `SortAscending.kt`
@@ -619,9 +619,10 @@ compares each drawing number for number with Phosphor's, in every weight.
 ### Phosphor.X
 - File: `X.kt`
 - Source: unchecked
-- Used in (7):
+- Used in (8):
   - `app/src/main/java/com/saulhdev/feeder/ui/components/PictureViewer.kt:219`
   - `app/src/main/java/com/saulhdev/feeder/ui/components/FeedSearchBar.kt:133`
+  - `app/src/main/java/com/saulhdev/feeder/ui/components/WhatsNewCard.kt:104`
   - `app/src/main/java/com/saulhdev/feeder/ui/components/SourceFilterBar.kt:111`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ActiveFilters.kt:157`
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SourceListPage.kt:432`
@@ -742,7 +743,7 @@ name says otherwise. Each density folder holds a copy of the same image.
   - `app/src/main/java/com/saulhdev/feeder/manager/update/UpdateCheckWorker.kt:203`
   - `app/src/main/java/com/saulhdev/feeder/manager/sync/BreakingAlert.kt:143`
   - `app/src/main/java/com/saulhdev/feeder/manager/sync/SyncWatchdog.kt:290`
-  - `app/src/main/java/com/saulhdev/feeder/manager/sync/FeedSyncer.kt:406`
+  - `app/src/main/java/com/saulhdev/feeder/manager/sync/FeedSyncer.kt:414`
 
 ### drawable/ic_splash_mark
 - Files: `drawable-hdpi/ic_splash_mark.png`, `drawable-mdpi/ic_splash_mark.png`, `drawable-xhdpi/ic_splash_mark.png`, `drawable-xxhdpi/ic_splash_mark.png`, `drawable-xxxhdpi/ic_splash_mark.png`
@@ -756,7 +757,7 @@ name says otherwise. Each density folder holds a copy of the same image.
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt:362`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleCard.kt:730`
   - `app/src/main/java/com/saulhdev/feeder/ui/overlay/ArticleMenu.kt:149`
-  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:556`
+  - `app/src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt:562`
 
 ### drawable/ic_wordmark_light
 - Files: `drawable-hdpi/ic_wordmark_light.png`, `drawable-mdpi/ic_wordmark_light.png`, `drawable-xhdpi/ic_wordmark_light.png`, `drawable-xxhdpi/ic_wordmark_light.png`, `drawable-xxxhdpi/ic_wordmark_light.png`

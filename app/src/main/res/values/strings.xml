@@ -944,4 +944,9 @@
         <item quantity="one">%1$s · %2$d article in the feed</item>
         <item quantity="other">%1$s · %2$d articles in the feed</item>
     </plurals>
+    <string name="whats_new_title">New in Whisper %1$s</string>
+    <string name="whats_new_all_changes">All changes</string>
+    <string name="whats_new_1">FreshRSS: a server on your home network can use plain http.</string>
+    <string name="whats_new_2">Feeds removed on your sync server can be removed here too, after asking.</string>
+    <string name="whats_new_3">Overnight syncs on the charger finish more often.</string>
 </resources>

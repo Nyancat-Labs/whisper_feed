@@ -997,4 +997,9 @@
         <item quantity="many">%1$s · %2$d artykułów w kanale</item>
         <item quantity="other">%1$s · %2$d artykułu w kanale</item>
     </plurals>
+    <string name="whats_new_title">Nowości w Whisper %1$s</string>
+    <string name="whats_new_all_changes">Wszystkie zmiany</string>
+    <string name="whats_new_1">FreshRSS: serwer w sieci domowej może używać zwykłego http.</string>
+    <string name="whats_new_2">Kanały usunięte na serwerze synchronizacji można po potwierdzeniu usunąć także tutaj.</string>
+    <string name="whats_new_3">Nocne synchronizacje podczas ładowania częściej się kończą.</string>
 </resources>

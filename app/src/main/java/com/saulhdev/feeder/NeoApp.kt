@@ -1,5 +1,7 @@
 package com.saulhdev.feeder
 
+import com.saulhdev.feeder.ui.components.isFreshInstall
+import com.saulhdev.feeder.ui.components.seenOnFreshInstall
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import com.saulhdev.feeder.data.content.SyncAccount
 import android.app.Activity
@@ -159,6 +161,12 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
     private fun stampOnboardingForExistingInstalls() {
         applicationCoroutineScope.launch(Dispatchers.IO) {
             val prefs: FeedPreferences = get()
+            // A new install has had no release to be told about. Read from
+            // Android, not from the welcome: 1.0.8 kept nothing for this, so
+            // an update from it looks like a new install to the app itself.
+            if (prefs.whatsNewSeen.getValue() == 0L && isFreshInstall(this@NeoApp)) {
+                prefs.whatsNewSeen.setValue(seenOnFreshInstall(BuildConfig.VERSION_CODE))
+            }
             if (prefs.onboardingSeen.getValue()) return@launch
             val sources: SourcesRepository = get()
             if (sources.getAllSources().isNotEmpty()) {

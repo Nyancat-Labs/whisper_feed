@@ -252,8 +252,9 @@ A small release after 1.0.8. Work starts once 1.0.8 has passed its tests
 and is ready to launch, not alongside them (owner, 14 December). Open items are in
 Szept; this is the plan and the reasons.
 
-- **What's new after an update** (Szept 404): held from 1.0.8 on 12
-  December so 1.0.9 has something to announce. Design under *After 1.0.6*.
+- **What's new after an update** (Szept 404): built 15 December for
+  1.0.9. The lines are translated strings, not the store notes, so every
+  language gets them; the release step is in HANDOVER.
 - **Sources gone from the server** (Szept 417, GitHub #14): done 15
   December. No setting (owner's choice): the account screen's "Removed on
   the server" list has "Remove them here…", which asks feed by feed. Offered
@@ -291,7 +292,7 @@ and pointer, new store screenshots and the website; **1.2.0** AI summaries.
 
 - **New store screenshots** (132): phone and tablet, once the Material 3 Expressive overhaul (§19e) is finished (owner, 22 November), so one shoot shows the final look. The owner takes them from a list, Claude frames them and adds them to fastlane, the owner uploads to Play.
 
-- **What's new after an update** (131): a one-off card at the top of the feed, 3-5 lines from the store notes (`changelogs/<build>.txt`), a link to the full changelog, an ×. Once per version, not on a fresh install. Aim for 1.0.8, so the translations are announced.
+- **What's new after an update** (131): ~~a one-off card at the top of the feed~~ built 15 December for 1.0.9 (Szept 404); see the 1.0.9 list.
 
 - **Native debug symbols for Play** (22 November): Play warns that the bundle has native code without a symbol file. The code is only two AndroidX libraries (graphics path, DataStore counter), so it is harmless; adding `ndk.debugSymbolLevel` to the release build would quieten it and make any crash in them readable.
 
@@ -433,9 +434,6 @@ which is private; here they are "a user". Item numbers are the sheet's.
   drafts a design with full context, then has fresh reviewers with none
   check it. Worth trying for the bigger features (widget, AI summaries,
   audio) rather than for fixes.
-- **A "What's new" window** after store updates, not after a fresh
-  install (where the welcome screens are). Proposed for batch 4; owner's
-  decision pending.
 
 ## Reported bugs
 

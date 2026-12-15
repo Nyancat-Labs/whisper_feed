@@ -20,6 +20,7 @@ import com.saulhdev.feeder.ui.components.BasePreference
 import com.saulhdev.feeder.ui.components.BookmarksEmptyState
 import com.saulhdev.feeder.ui.components.SearchEmptyState
 import com.saulhdev.feeder.ui.components.SourceItem
+import com.saulhdev.feeder.ui.components.WhatsNewCard
 import com.saulhdev.feeder.ui.overlay.ArticleCard
 import com.saulhdev.feeder.ui.overlay.CategoryChipRow
 import com.saulhdev.feeder.ui.overlay.DayHeading
@@ -41,7 +42,8 @@ import kotlin.time.Instant
 
 /**
  * The parts of the main screens, in every language and at normal and larger
- * text: the Settings list, category chips, day headings, an article card, a
+ * text: the Settings list, category chips, the What's new card, day
+ * headings, an article card, a
  * source row and the empty states (owner, 7 December 2026: the device
  * checklists for languages were too monotonous to keep doing by hand).
  *
@@ -125,6 +127,7 @@ class ScreensInEveryLanguageTest(private val language: String, private val fontS
                         selected = emptySet(),
                         onSelectedChange = {},
                     )
+                    WhatsNewCard(onAllChanges = {}, onClose = {})
                     DayHeading(day = today, first = true, today = today)
                     ArticleCard(item = item, onClick = {}, onBookmark = {}, onShare = {})
                     DayHeading(day = today.minusDays(1), today = today)

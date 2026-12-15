@@ -335,6 +335,15 @@ November): detail goes in `docs/FEATURES.md`, `docs/LAUNCHER.md`,
 when `versionName` is bumped until the README and a CHANGELOG section match,
 so it cannot be forgotten; the tests badge and the feature list are by hand.
 
+The "What's new" card at the top of the feed (Szept 404) is part of the same
+release commit: `WHATS_NEW_FOR` (the new versionCode), `WHATS_NEW_NAME` and
+`WHATS_NEW_NOTES` in `ui/components/WhatsNewCard.kt`, with 3-5 short
+`whats_new_N` strings in all ten languages, taken from the store notes.
+`WhatsNewTest` fails when `versionName` reaches a release the card doesn't
+name, or when the card is older than the versionCode. Set the notes for the
+next release as soon as its work starts: previews then show them once, which
+is how the owner checks them.
+
 ## Translations (owner, 30 November 2026)
 
 French is in (values-fr, 30 November); Spanish, Italian, German, Portuguese

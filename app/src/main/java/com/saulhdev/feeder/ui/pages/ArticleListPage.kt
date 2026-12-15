@@ -18,6 +18,10 @@
 
 package com.saulhdev.feeder.ui.pages
 
+import com.saulhdev.feeder.BuildConfig
+import com.saulhdev.feeder.ui.components.WHATS_NEW_FOR
+import com.saulhdev.feeder.ui.components.WhatsNewCard
+import com.saulhdev.feeder.ui.components.showWhatsNew
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
@@ -301,6 +305,8 @@ fun ArticleListPage(
     // flashes over the feed for a frame on every launch of an app that has
     // already shown both.
     val onboardingSeen by prefs.onboardingSeen.get().collectAsState(initial = true)
+    // Until read, as if closed: no card flashing up before the real value.
+    val whatsNewSeen by prefs.whatsNewSeen.get().collectAsState(initial = Long.MAX_VALUE)
     val tourSeen by prefs.tourSeen.get().collectAsState(initial = true)
     // Movement the reader has not switched off. Everything below asks this
     // rather than assuming; somebody who has set the animation scale to zero
@@ -662,6 +668,16 @@ fun ArticleListPage(
                                     // feed is rather than inside the sheet
                                     // that set it.
                                     ActiveFilterBar()
+                                    // Once after an update, until closed (Szept 404).
+                                    if (!showBookmarks && showWhatsNew(whatsNewSeen, onboardingSeen, BuildConfig.VERSION_CODE)) {
+                                        WhatsNewCard(
+                                            onAllChanges = { navController.navigate(NavRoute.Changelog) },
+                                            onClose = {
+                                                scope.launch(Dispatchers.IO) { prefs.whatsNewSeen.setValue(WHATS_NEW_FOR.toLong()) }
+                                            },
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                        )
+                                    }
                                     // Beside the first day heading when the
                                     // feed opens on one; on its own line when
                                     // it does not (saved, searching, another

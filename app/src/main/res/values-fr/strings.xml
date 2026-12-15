@@ -972,4 +972,9 @@
         <item quantity="many">%1$s · %2$d articles dans le flux</item>
         <item quantity="other">%1$s · %2$d articles dans le flux</item>
     </plurals>
+    <string name="whats_new_title">Nouveautés de Whisper %1$s</string>
+    <string name="whats_new_all_changes">Toutes les modifications</string>
+    <string name="whats_new_1">FreshRSS : un serveur sur votre réseau domestique peut utiliser http simple.</string>
+    <string name="whats_new_2">Les flux retirés de votre serveur de synchronisation peuvent aussi être retirés ici, après confirmation.</string>
+    <string name="whats_new_3">Les synchronisations de nuit sur le chargeur aboutissent plus souvent.</string>
 </resources>
