@@ -1,4 +1,4 @@
-# Rig watcher (Szept 810, owner, 15 December 2026)
+# Rig watcher (Szept 810, owner, 15 December 2026; live since 15 December)
 
 The test rig (the always-on home server with the OnePlus 6 on USB) runs test
 jobs by itself. The app session posts a job in Szept; the rig picks it up,
@@ -14,7 +14,10 @@ only side that can poll.
    claude, tag `rig-run`. Its opening line (claude_prompt) is the whole
    instruction, e.g. "Whisper: run docs/ADB_PLAN_<hash>.md Blocks A-C on the
    OnePlus 6 and report on #<card>". For a build, the job is the build-test
-   card's R-steps.
+   card's R-steps: attach the APK to the build-test card, then post the
+   `rig-run` item naming the card and its plan. Untimed items run at the next
+   check; an item with a due time waits for it. Items tagged `rig-failed` are
+   skipped.
 2. **A systemd user timer** on the rig runs `watch.sh` every 10 minutes.
 3. **watch.sh** (local to the rig, not committed; see below) asks Szept for
    open Whisper items tagged `rig-run`, oldest first, and takes one. It:
@@ -36,8 +39,12 @@ only side that can poll.
 5. If the run fails, times out, or ends with exit 0 but leaves its item
    open, watch.sh comments "Rig run failed: <exit code / timeout / item left
    open>, see the rig log" on the item and adds the tag `rig-failed`, so an
-   item can't loop every 10 minutes. It doesn't retry the item; the app
-   session re-tags it.
+   item can't loop every 10 minutes. It doesn't retry the item: fix the
+   cause, then remove `rig-failed` to run it again.
+6. Helpers come from docs/adb/toolbox.sh on main at each run, so a helper
+   pushed today is usable at the next run.
+7. If a job sits untouched past its time, the likely cause is the rig's
+   Claude sign-in having lapsed: tell the owner rather than re-posting.
 
 ## Guards
 

@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 (13:40) — Rig watcher live; memory gate settled (801, 812, 814)
+- What: the watcher runs (811, 810 closed): every 10 minutes the oldest open Whisper claude item tagged rig-run (not rig-failed) runs headless on the OnePlus 6. RIG_WATCHER.md gains due times, clearing rig-failed, and the lapsed-sign-in note. #814 on the rig: d702466 peaks 747/713/782 MB, 961098f 650/683/866, so not a regression; the earlier rising peaks were sparse sampling. #812 heap dump: bitmaps 47.6 MB of 579 MB native, so not pictures (SQLite, parsing or buffers; to #188 for 1.0.9). Handoffs 790 and 799 closed; 790's E2 contradicts 744's close, now #826.
+- Why: owner asked to investigate before releasing; the answer is release 1.0.8, memory in 1.0.9, pending the owner's word.
+- Tested: rig measurements as above. Not tested: a native heap profile.
+- Undo: revert the commit.
+
 ## 15 December 2026 — Rig watcher: doc fixes from the build (820), memory plan (814)
 - What: the home-server session built the watcher (two dry runs, #815 and #817, picked up by themselves) and sent eight doc points (#820), all now in docs/RIG_WATCHER.md: helpers through a one-helper-per-call `rig` wrapper (Claude Code refuses `source` and compound blocks in permission checks); `--add-dir` and `Edit(...)` rules for the run folder; one-off jobs get their own ADB_PLAN file before tagging; manual runs take the same lock; an item left open after exit 0 counts as failed; hooks off in headless runs; `claude setup-token` for unattended sign-in; the device check named. New toolbox helpers for unattended runs: DeviceCheck, InstallOver, PullRefresh, ScrollFor, MemSample, MemPeak, MemRound. New docs/ADB_PLAN_memory-compare.md turns #814 into a plan the watcher may run.
 - Why: as written, the watcher would have had to refuse #814 (its steps were only in the item), and couldn't write results.
