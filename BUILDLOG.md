@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — Rig watcher: doc fixes from the build (820), memory plan (814)
+- What: the home-server session built the watcher (two dry runs, #815 and #817, picked up by themselves) and sent eight doc points (#820), all now in docs/RIG_WATCHER.md: helpers through a one-helper-per-call `rig` wrapper (Claude Code refuses `source` and compound blocks in permission checks); `--add-dir` and `Edit(...)` rules for the run folder; one-off jobs get their own ADB_PLAN file before tagging; manual runs take the same lock; an item left open after exit 0 counts as failed; hooks off in headless runs; `claude setup-token` for unattended sign-in; the device check named. New toolbox helpers for unattended runs: DeviceCheck, InstallOver, PullRefresh, ScrollFor, MemSample, MemPeak, MemRound. New docs/ADB_PLAN_memory-compare.md turns #814 into a plan the watcher may run.
+- Why: as written, the watcher would have had to refuse #814 (its steps were only in the item), and couldn't write results.
+- Tested: bash -n on toolbox.sh; MemSample's awk on a sample meminfo block. Not tested: the helpers on the phone (the rig's first run will).
+- Undo: revert the commit.
+
 ## 15 December 2026 — Rig watcher specified (810, 811)
 - What: owner, 15 December: the home server should pick up rig jobs by itself. docs/RIG_WATCHER.md describes it: Szept items tagged rig-run, a 10-minute systemd timer, headless Claude Code with a fixed preamble and a narrow allowlist, one run at a time, 6 a day, quiet hours 23:00-07:30, "needs owner" steps skipped and handed to the owner. HANDOVER links it. The home-server session builds it (811), then runs #796 (overnight check and memory gate) through it.
 - Why: #796 sat overdue because nobody started the home-server session; the owner was relaying between sessions.

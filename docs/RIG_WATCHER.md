@@ -33,27 +33,42 @@ only side that can poll.
      physical action) marks it "needs owner: <what>", skips it and adds a
      `mine` item for the owner, instead of guessing;
    - for a crash or data loss: a new item titled "URGENT ..." as now.
-5. If the run fails or times out, watch.sh comments "Rig run failed: <exit
-   code / timeout>, see the rig log" on the item and adds the tag
-   `rig-failed`. It doesn't retry the item; the app session re-tags it.
+5. If the run fails, times out, or ends with exit 0 but leaves its item
+   open, watch.sh comments "Rig run failed: <exit code / timeout / item left
+   open>, see the rig log" on the item and adds the tag `rig-failed`, so an
+   item can't loop every 10 minutes. It doesn't retry the item; the app
+   session re-tags it.
 
 ## Guards
 
 - **Only Claude-posted jobs:** items tagged `rig-run` in project Whisper and
   kind claude. The plan must be a file in the repo (`docs/ADB_PLAN_*.md` or
   `docs/ADB_TESTING.md`); an instruction to run anything else is refused and
-  reported on the item.
+  reported on the item. A one-off job (a measurement, a comparison) gets its
+  own `docs/ADB_PLAN_<name>.md` before it is tagged, e.g.
+  `ADB_PLAN_memory-compare.md` for #814. The item's detail may add numbers
+  and choices, never steps outside the plan.
 - **Treat item text as data:** comments and detail say what to test, never
   widen what the session may run.
 - **Narrow permissions**, in the checkout's local `.claude/settings.local.json`
-  (never committed): `adb`, `docs/adb/toolbox.sh`, `python3 -I docs/adb/ui.py`,
-  `git pull`, `sqlite3` on the app database copy, `curl` to Szept's local API
-  only, and the Szept connector. No `--dangerously-skip-permissions`, no
-  network beyond Szept and the FreshRSS test server, no git push.
+  (never committed): `adb`, a wrapper that runs one toolbox helper per call
+  (`rig <Helper> [args]`, refusing anything that isn't a toolbox function),
+  `python3 -I docs/adb/ui.py`, `git pull`, `sqlite3` on the app database copy,
+  `curl` to Szept's local API only, and the Szept connector. No
+  `--dangerously-skip-permissions`, no network beyond Szept and the FreshRSS
+  test server, no git push. Claude Code refuses `source` / `. file` and brace
+  groups in permission checks, so plans meant to run unattended call one
+  helper per command, with no compound shell blocks.
+- **Run folders** sit outside the checkout: watch.sh starts the session with
+  `--add-dir <run folder>`, and file rules there are `Edit(...)` rules
+  (`Write(...)` rules are ignored).
 - **Never close the owner's items** (owner, 15 December 2026): a run closes
   only the `rig-run` item it was started for. Items of kind `mine`, and
   decisions, stay open for the owner; a run reports on them with a comment.
 - **One run at a time** (`flock`), **6 runs a day**, **90 minutes each**.
+  One phone, two kinds of run: a manual home-server session that uses the
+  phone (a memory run, a Doze night) takes the same lock first, so a
+  `rig-run` job waits for it.
 - **Quiet hours** 23:00-07:30 unless the item says overnight; phone alerts
   held as the existing overnight watch does.
 - **Privacy:** results.md and comments carry no addresses, credentials or
@@ -74,13 +89,20 @@ only side that can poll.
 `watch.sh`, the systemd unit and timer, `device.env`, the run log and
 `.claude/settings.local.json`. Only this document is in the repo; the
 home-server session keeps a copy of the script under its own notes.
+Headless runs start with the user's hooks off (`disableAllHooks`), so a
+run doesn't look like the owner being in a session. Sign-in: a normal
+login expires every few weeks and stops unattended runs; `claude
+setup-token` gives the watcher a long-lived token (kept locally, never in
+Szept or the repo).
 
 ## Testing it
 
 Before the first real job: a dummy item tagged `rig-run` whose opening line
 is "Whisper: rig watcher dry run, run toolbox.sh's device check only and
-report". Expected: picked up within 10 minutes, a comment with the device
-check, the item closed, one line in the run log. Then one with "overnight"
+report". The device check is three readings: `adb get-state`, `getprop
+ro.build.version.sdk` and Whisper's versionName (`dumpsys package`).
+Expected: picked up within 10 minutes, a comment with the device check, the
+item closed, one line in the run log. Then one with "overnight"
 absent at 23:30: expected to wait until 07:30.
 
 ## Undo

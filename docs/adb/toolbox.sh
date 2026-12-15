@@ -71,3 +71,47 @@ PullDiag() {
 # Feed logs while loading: FeedLog (starts in background), FeedLogStop
 FeedLog()     { adb logcat -c; adb logcat -s FeedTrace ReadGate > feedtrace.txt & _FL=$!; echo "logging to feedtrace.txt"; }
 FeedLogStop() { [ -n "$_FL" ] && kill $_FL && unset _FL; }
+
+# --- For unattended runs (rig watcher, docs/RIG_WATCHER.md): one helper per call ---
+
+# Device check: adb state, Android SDK level, installed Whisper version
+DeviceCheck() {
+  echo "adb: $(adb get-state 2>&1)"
+  echo "sdk: $(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+  adb shell dumpsys package $P | grep -m1 versionName | sed 's/^ *//'
+}
+
+# Install an APK over what is there, data kept; -d allows an older build back
+InstallOver() { [ -f "$1" ] || { echo "no file: $1"; return 1; }; adb install -r -d "$1"; }
+
+_size() { adb shell wm size | tail -1 | sed 's/.*: //;s/\r//'; }
+# Pull to refresh on the feed, and scroll it for N seconds
+PullRefresh() { local w h; IFS=x read w h <<<"$(_size)"; adb shell input swipe $((w/2)) $((h*25/100)) $((w/2)) $((h*70/100)) 400; }
+ScrollFor() {
+  local w h end=$((SECONDS+${1:-20})); IFS=x read w h <<<"$(_size)"
+  while [ $SECONDS -lt $end ]; do adb shell input swipe $((w/2)) $((h*75/100)) $((w/2)) $((h*30/100)) 250; done
+}
+
+# Memory every ~0.25 s for N seconds into a CSV: seconds,total,native,graphics,java (MB)
+MemSample() {
+  local secs=${1:-120} out=${2:-mem.csv} t0=$SECONDS
+  echo "s,total_mb,native_mb,graphics_mb,java_mb" > "$out"
+  while [ $((SECONDS-t0)) -lt "$secs" ]; do
+    adb shell dumpsys meminfo $P | tr -d '\r' | awk -v s=$((SECONDS-t0)) '
+      /^ *Java Heap:/ {j=$3} /^ *Native Heap:/ {n=$3} /^ *Graphics:/ {g=$2}
+      /^ *TOTAL PSS:/ {t=$3} /^ *TOTAL:/ && !t {t=$2}
+      END { if (t) printf "%d,%d,%d,%d,%d\n", s, t/1024, n/1024, g/1024, j/1024 }' >> "$out"
+    sleep 0.25
+  done
+}
+# The highest total in a MemSample file, with its row
+MemPeak() { sort -t, -k2 -n "${1:-mem.csv}" | tail -1 | awk -F, '{print "peak "$2" MB (native "$3", graphics "$4", java "$5") at "$1" s"}'; }
+
+# One memory round as in #801: restart, settle, pull, scroll 20 s while sampling
+MemRound() {
+  local name=${1:-round} secs=${2:-240}
+  Restart; sleep 200
+  MemSample "$secs" "$name.csv" & local pid=$!
+  sleep 1; PullRefresh; sleep 3; ScrollFor 20
+  wait $pid; MemPeak "$name.csv"
+}
