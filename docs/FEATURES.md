@@ -30,6 +30,8 @@ The full list. The [README](../README.md) has the short version.
   the last update beside the first
 - Search over headlines, sources and summaries, offline, within the selected
   category or across all of them; tap a source's name to see only that source
+- Blocked words hide articles whose headline, summary or author contains one,
+  as a whole word ("sport" doesn't catch "transport")
 - Mark read on scroll, with read articles dimmed or hidden as you prefer
 - Mark as read from the filter sheet — everything, or only what is older than
   1, 24 or 48 hours — with Undo straight away
@@ -77,7 +79,8 @@ The full list. The [README](../README.md) has the short version.
   take, with the reason
 - Hourly by default, with Wi-Fi-only and charging-only options; pull down or
   tap **Sync now** to go at once
-- OPML and settings backup to a folder you choose, on a schedule
+- OPML and settings backup to a folder you choose, on a schedule, with a
+  button to stop it
 - Android backup, off by default and asked separately for cloud and for
   phone-to-phone transfer
 

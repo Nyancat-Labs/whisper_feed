@@ -9,37 +9,59 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
-- **Whisper in French.** The whole app, on a phone set to French, or for
-  Whisper alone in Android's per-app language setting (Android 13 and
-  later). More languages follow.
-- **Whisper in Polish**, in the same way.
-- **Whisper in Spanish**, in the same way.
-- **Whisper in Portuguese (Portugal)**, in the same way.
-- **Whisper in German**, in the same way.
-- **Whisper in Portuguese (Brazil)**, in the same way.
-- **Whisper in Italian**, in the same way.
-- **Whisper in Ukrainian and Russian**, in the same way.
-- The feed beside your launcher's home screen follows Whisper's language too,
-  not only the phone's.
-- Adding library feeds you already follow says "Nothing added" instead of
-  "Added 0 sources".
-- Sorting by date starts with the newest first, and by title or source with
-  A–Z, instead of keeping whichever way round the last sort was.
-- Whisper opens faster: about a fifth quicker to its first screen, from a
-  start-up profile recorded on a real phone.
+1.0.8 — 15 December 2026
+------------------------
+
+- **Whisper in ten languages.** French, German, Italian, Polish, Portuguese
+  (Brazil and Portugal), Russian, Spanish and Ukrainian join English: the
+  whole app, on a phone set to one of them, or for Whisper alone in
+  Android's per-app language setting (Android 13 and later). The feed beside
+  your launcher's home screen follows Whisper's language too, and changes as
+  soon as you change it. Corrections are welcome on Weblate: **About → Help
+  translate Whisper**.
+- **Blocked words match whole words** in the headline, summary and author.
+  "sport" no longer hides stories about transport or passports, or every
+  article from a site with "sport" in its address.
+- **Sync history says what a feed dropped**: "new 0 · 36 blocked" or
+  "· 3 too old", instead of a bare "new 0".
+- **Stop automatic backups** on the Backup page: cancels the daily backup and
+  forgets the folder; backups already written stay.
+- **FreshRSS:** new articles are matched feed by feed, on mobile data too, so
+  reads and saves reach the server sooner; the full match is skipped when
+  nothing waits for it; articles the server already marked read, or a server
+  filter marks read, stay out of your feed. Whisper says what syncs with
+  FreshRSS and what doesn't, and warns before you delete a feed the server
+  also has.
+- **Hide source** keeps the source out of All instead of switching it off.
+- **Breaking-news alerts** ask for the notification permission, and a card
+  says when notifications are off.
+- **Statistics** count only articles that actually reached the screen.
 - **Sources you switch off are cleared after a day.** Their articles, apart
   from saved and pinned ones, go 24 hours after switching off (or hiding the
   source from an article). A deleted source's articles go at once, and its
   line in Statistics with them.
 - Deleting several sources at once keeps the articles you saved from them,
-  as deleting one always did.
+  as deleting one always did. Importing an OPML file puts a deleted source
+  back with its saved articles.
+- Whisper opens faster: about a fifth quicker to its first screen, from a
+  start-up profile recorded on a real phone.
+- Sorting by date starts with the newest first, and by title or source with
+  A–Z; sort by source lists every source. Search follows the selected
+  category, and no "Nothing matches" flashes while a category loads.
+- Screen readers hear switches as one control, with their state.
 - The feed no longer sits empty, saying "Nothing came back", while it is
-  updating or loading.
+  updating or loading, and a run of one source's articles no longer pushes a
+  card days down the feed.
+- A feed that hangs is given up after three minutes instead of holding the
+  sync, and the launcher panel syncs only when the feed is out of date.
 - When full articles can't be fetched because the connection is down, the
   articles keep their tries for the next run instead of using them up.
-- Weather and sunrise labels above the feed shrink to fit rather than being
-  cut off, in every language.
-- The launcher page changes language as soon as you change Whisper's.
+- Adding library feeds you already follow says "Nothing added" instead of
+  "Added 0 sources".
+- Fixes: weather and sunrise labels shrink to fit in every language; turning
+  the phone no longer replays the splash screen; Back in landscape closes the
+  article; backups no longer leave "(1)" copies; Your reading's legends wrap
+  at larger text sizes.
 
 1.0.7 — 29 November 2026
 ------------------------
