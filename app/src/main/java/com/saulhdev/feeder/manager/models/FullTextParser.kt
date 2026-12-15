@@ -6,6 +6,7 @@ import org.koin.java.KoinJavaComponent
 import com.saulhdev.feeder.utils.stripPageChrome
 import android.content.Context
 import android.util.Log
+import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.Constraints
@@ -16,6 +17,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.saulhdev.feeder.manager.sync.syncsRunning
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
 import com.saulhdev.feeder.data.repository.ArticleRepository
@@ -65,6 +67,7 @@ fun scheduleFullTextParse() {
     val workRequest = OneTimeWorkRequestBuilder<FullTextWorker>()
         .addTag("FullTextWorker")
         .setConstraints(fullTextConstraints())
+        .setBackoffCriteria(BackoffPolicy.LINEAR, FULL_TEXT_BACKOFF_MS, TimeUnit.MILLISECONDS)
         .keepResultsForAtLeast(1, TimeUnit.MINUTES)
     val workManager: WorkManager by inject(WorkManager::class.java)
     enqueueUnlessWaiting(workManager, FULL_TEXT_WORK, workRequest.build())
@@ -120,6 +123,7 @@ fun scheduleSavedFullText() {
         .addTag("FullTextWorker")
         .setConstraints(fullTextConstraints())
         .setInputData(workDataOf(SAVED_ONLY to true))
+        .setBackoffCriteria(BackoffPolicy.LINEAR, FULL_TEXT_BACKOFF_MS, TimeUnit.MILLISECONDS)
         .keepResultsForAtLeast(1, TimeUnit.MINUTES)
         .build()
     val workManager: WorkManager by inject(WorkManager::class.java)
@@ -158,6 +162,12 @@ private fun fullTextConstraints(): Constraints {
  */
 internal const val FULL_TEXT_PER_RUN = 50
 
+/** How long after a sync was found running a full-text run looks again, a minute more each time. */
+internal const val FULL_TEXT_BACKOFF_MS = 60_000L
+
+/** Whether a full-text run waits: while any sync is running. */
+internal fun waitsForSync(syncs: Int): Boolean = syncs > 0
+
 /** How long a full-text run goes on before it stops between pages. See SYNC_TIME_BUDGET_MS. */
 internal const val FULL_TEXT_TIME_BUDGET_MS = 8 * 60_000L
 
@@ -186,6 +196,11 @@ class FullTextWorker(
 
     override suspend fun doWork(): Result {
         Log.i("FeederFullText", "Parsing full texts for articles if missing")
+        // Not alongside a sync. Every sync asks for this as its feeds end,
+        // while the account's matching still has minutes to go, and the two
+        // shared the slow end of the phone on the charger at night (Szept
+        // 807). Tried again a minute or so later; see FULL_TEXT_BACKOFF_MS.
+        if (waitsForSync(syncsRunning.get())) return Result.retry()
         // Asked again here, not only in the constraint: work enqueued before
         // the switch changed still carries the old one. And off Wi-Fi with
         // Android keeping Whisper off mobile data in the background, a run

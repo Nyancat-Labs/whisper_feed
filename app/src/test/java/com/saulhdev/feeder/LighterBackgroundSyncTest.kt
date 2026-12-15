@@ -46,11 +46,13 @@ class LighterBackgroundSyncTest {
     }
 
     @Test
-    fun `a background run matches a quarter as much`() {
+    fun `a background run matches half as much, and stops in time to send`() {
         val service = source("manager/sync/service/GoogleReaderService.kt")
-        assertTrue(service.contains("const val MAP_BACKGROUND_PAGES = 2"))
+        assertTrue(service.contains("const val MAP_BACKGROUND_PAGES = 4"))
+        assertTrue(service.contains("const val MAP_BACKGROUND_STOP_MS = 6 * 60_000L"))
         assertTrue(service.contains("const val MAP_MAX_PAGES = 8"))
-        assertTrue(service.contains("mapRemoteIds(auth, maxPages = if (background) MAP_BACKGROUND_PAGES else MAP_MAX_PAGES)"))
+        assertTrue(service.contains("mapRemoteIds(auth, maxPages = if (background) MAP_BACKGROUND_PAGES else MAP_MAX_PAGES,"))
+        assertTrue(service.contains("stopAt = if (background) accountStarted + MAP_BACKGROUND_STOP_MS else null)"))
         assertTrue(service.contains("while (pages < maxPages) {"))
     }
 

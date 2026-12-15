@@ -80,10 +80,16 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
      * resume nor the six-hourly watchdog had looked. Every way out of the
      * run - finished, failed, out of time, stopped - goes through here.
      */
-    override suspend fun doWork(): Result = try {
-        sync()
-    } finally {
-        if (inForeground) SyncNoticeCheck.schedule(applicationContext)
+    override suspend fun doWork(): Result {
+        // Counted for the whole run, account half included, so the advance
+        // download waits for it; see FullTextWorker.
+        syncsRunning.incrementAndGet()
+        return try {
+            sync()
+        } finally {
+            syncsRunning.decrementAndGet()
+            if (inForeground) SyncNoticeCheck.schedule(applicationContext)
+        }
     }
 
     private suspend fun sync(): Result {
@@ -285,10 +291,16 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                     SystemClock.elapsedRealtime() - sinceBoot,
                     SystemClock.uptimeMillis() - awake,
                 )
+                // With how it ran, as a finished run's line has it: the night
+                // runs that reached eight minutes could not say whether
+                // Android had refused them the foreground (Szept 807).
                 SyncLog.finished(
                     applicationContext,
                     run,
-                    withSleep(withTrace(OUT_OF_TIME_OUTCOME, trace), asleep),
+                    withNotes(
+                        withSleep(withTrace(OUT_OF_TIME_OUTCOME, trace), asleep),
+                        runNotes(queued, inForeground, foregroundRefused),
+                    ),
                 )
                 // Retried soon for the syncs nobody asked for, which pick up
                 // where this stopped. A forced one would start again from the
@@ -325,11 +337,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
             Log.e(TAG, "Failure during sync", e)
         }
 
-        val notes = listOfNotNull(
-            if (queued) "queued" else null,
-            if (inForeground) "foreground" else null,
-            if (foregroundRefused) "foreground refused" else null,
-        )
+        val notes = runNotes(queued, inForeground, foregroundRefused)
         result = result.copy(bytes = bytesSince(receivedBefore))
         SyncLog.finished(
             applicationContext,
@@ -571,6 +579,18 @@ fun asleepMinutes(totalMs: Long, awakeMs: Long): Long = ((totalMs - awakeMs) / 6
 /** A stopped run's line, saying how much of it the phone slept through, if a minute or more. */
 fun withSleep(line: String, asleepMinutes: Long): String =
     if (asleepMinutes > 0) "$line; phone asleep for $asleepMinutes min of it" else line
+
+/** How a run ran, for the end of its history line: queued, in the foreground, or refused it. */
+fun runNotes(queued: Boolean, foreground: Boolean, foregroundRefused: Boolean): List<String> =
+    listOfNotNull(
+        if (queued) "queued" else null,
+        if (foreground) "foreground" else null,
+        if (foregroundRefused) "foreground refused" else null,
+    )
+
+/** A stopped run's line with [notes] after it, as a finished run's line has them. */
+fun withNotes(line: String, notes: List<String>): String =
+    if (notes.isEmpty()) line else "$line; ${notes.joinToString(", ")}"
 
 fun withTrace(stopped: String, trace: StepTrace): String =
     trace.describe()?.let { "$stopped; $it" } ?: stopped

@@ -36,6 +36,7 @@ import com.saulhdev.feeder.utils.isUnmetered
 import com.saulhdev.feeder.manager.sync.greader.AccountTally
 import com.saulhdev.feeder.manager.sync.greader.MatchStats
 import com.saulhdev.feeder.manager.sync.greader.RECENT_MATCH_WINDOW_MS
+import com.saulhdev.feeder.manager.sync.greader.RECENT_MATCH_REASK_MS
 import com.saulhdev.feeder.manager.sync.greader.fullMatchNeeded
 import com.saulhdev.feeder.manager.sync.greader.planRecentMatch
 import com.saulhdev.feeder.utils.formatBytes
@@ -121,6 +122,7 @@ class GoogleReaderService(
         trace: StepTrace?,
         background: Boolean = false,
     ): SyncOutcome {
+        val accountStarted = System.currentTimeMillis()
         return try {
             // The order is the design. Feeds first, both ways, so the
             // articles fetched next come from the right list. Then the
@@ -170,7 +172,8 @@ class GoogleReaderService(
             // articles the reader is about to see. See planRecentMatch.
             val recent = step("matching new") { matchRecent(auth) }
             val match = step("matching") {
-                mapRemoteIds(auth, maxPages = if (background) MAP_BACKGROUND_PAGES else MAP_MAX_PAGES)
+                mapRemoteIds(auth, maxPages = if (background) MAP_BACKGROUND_PAGES else MAP_MAX_PAGES,
+                    stopAt = if (background) accountStarted + MAP_BACKGROUND_STOP_MS else null)
             }
             requeueSavesOnce()
             val saves = step("saves lookup") { mapPendingSaves(auth) }
@@ -396,7 +399,12 @@ class GoogleReaderService(
      * being marked unread by a server that has simply not heard yet. The same
      * for saved.
      */
-    private suspend fun mapRemoteIds(auth: String, maxPages: Int = MAP_MAX_PAGES): MatchStats? {
+    private suspend fun mapRemoteIds(
+        auth: String,
+        maxPages: Int = MAP_MAX_PAGES,
+        /** No page after this moment, the first excepted; see MAP_BACKGROUND_STOP_MS. */
+        stopAt: Long? = null,
+    ): MatchStats? {
         val startedAt = System.currentTimeMillis()
         // This server's own bytes; see GoogleReaderApi.receivedBytes.
         val receivedBefore = api.receivedBytes
@@ -445,6 +453,7 @@ class GoogleReaderService(
         var queueMs = 0L
         while (pages < maxPages) {
             if (nothingWaiting) break
+            if (stopAt != null && pages > 0 && System.currentTimeMillis() >= stopAt) break
             val asked = System.currentTimeMillis()
             val bytesBefore = api.receivedBytes
             val (items, next) = api.contentsPage(
@@ -510,13 +519,21 @@ class GoogleReaderService(
     private suspend fun matchRecent(auth: String): MatchStats? {
         val startedAt = System.currentTimeMillis()
         val unmatched = articles.unmatchedFeedsSince(startedAt - RECENT_MATCH_WINDOW_MS)
+        // Only what is still recent: older entries could not hold a feed back.
+        val askedAt = GoogleReaderState.recentAsks(context)
+            .filterValues { startedAt - it in 0 until RECENT_MATCH_REASK_MS }
+            .toMutableMap()
         val asks = planRecentMatch(
             unmatched,
             streamFor = ::serverStreamFor,
             metered = !isUnmetered(context),
             now = startedAt,
+            askedAt = askedAt,
         )
-        if (asks.isEmpty()) return null
+        if (asks.isEmpty()) {
+            GoogleReaderState.setRecentAsks(context, askedAt)
+            return null
+        }
         val receivedBefore = api.receivedBytes
         var seen = 0
         var attached = 0
@@ -534,6 +551,9 @@ class GoogleReaderService(
                 .getOrNull() ?: continue
             val waited = System.currentTimeMillis() - t0
             asked++
+            // Saved as it goes, so a run stopped partway hands on what it asked.
+            askedAt[ask.stream] = t0
+            GoogleReaderState.setRecentAsks(context, askedAt)
             serverMs += waited
             slowestMs = maxOf(slowestMs, waited)
             seen += items.size
@@ -874,8 +894,20 @@ class GoogleReaderService(
          * 235 s of feeds, stopped at eight minutes. Runs begun on screen take
          * the eight pages in seconds, so the catching-up is theirs; the
          * background keeps up with what is new.
+         *
+         * Four since Szept 808: at two, all five syncs of a night on the
+         * charger ended "more next time", never catching up. The matching
+         * is cheaper now, and [MAP_BACKGROUND_STOP_MS] keeps the time for
+         * sending.
          */
-        const val MAP_BACKGROUND_PAGES = 2
+        const val MAP_BACKGROUND_PAGES = 4
+
+        /**
+         * In a background run, no page of the full match is started this
+         * long after the account's sync began, so the saves and sending
+         * after it keep two of the eight minutes.
+         */
+        const val MAP_BACKGROUND_STOP_MS = 6 * 60_000L
 
         /** How far into one feed's stream a waiting save is looked for: 1,000 items. */
         const val SAVE_LOOKUP_PAGES = 4

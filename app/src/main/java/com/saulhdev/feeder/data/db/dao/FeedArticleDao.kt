@@ -556,7 +556,8 @@ interface FeedArticleDao {
         """
         SELECT Feeds.url AS url, COUNT(*) AS count,
             MIN(CASE WHEN Article.pubDateV2 > 0 AND Article.pubDateV2 < Article.firstSyncedTime
-                THEN Article.pubDateV2 ELSE Article.firstSyncedTime END) AS oldest
+                THEN Article.pubDateV2 ELSE Article.firstSyncedTime END) AS oldest,
+            MAX(Article.firstSyncedTime) AS newest
         FROM Article
         JOIN Feeds ON Article.feedId = Feeds.id
         WHERE Article.remoteId IS NULL AND Article.firstSyncedTime >= :since AND Feeds.removedAt = 0

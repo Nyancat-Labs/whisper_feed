@@ -395,6 +395,8 @@ data class UnmatchedFeed(
     val count: Int,
     /** When the oldest of them arrived here, in epoch milliseconds. */
     val oldest: Long,
+    /** When the newest of them arrived here; see planRecentMatch. */
+    val newest: Long = 0L,
 )
 
 /** A saved article, as much as keeping its pictures needs. */

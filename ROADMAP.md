@@ -273,6 +273,10 @@ Szept; this is the plan and the reasons.
   matched set is built once per run, the feed cutoff also stops downloads
   already under way, full text waits for the sync, and the eight-minute line
   says whether the foreground was refused.
+  Done 15 December (in code, not yet in a build): all five, plus the
+  background full match at four pages with no page started after six
+  minutes. Open: one night on the charger with the next build. The repeated
+  "1 blocked" (Lifehacker) is by design from 743; left to the owner.
 - **Small fixes:** the full-text wording in Sync history (777), German
   "Help translate" at large text (788), search speed on All (786), the
   leftovers from the 9 December run (696).

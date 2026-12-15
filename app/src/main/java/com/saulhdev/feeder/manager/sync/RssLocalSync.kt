@@ -72,6 +72,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimePeriod
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
@@ -95,6 +96,12 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 val syncMutex = Mutex()
+
+/**
+ * How many syncs are running in this process, the account's matching and
+ * sending included, which [syncMutex] does not cover. See FullTextWorker.
+ */
+val syncsRunning = AtomicInteger(0)
 val prefs: FeedPreferences by inject(FeedPreferences::class.java)
 val singleThreadedSync = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 const val TAG = "RssLocalSync"
@@ -184,6 +191,19 @@ suspend fun syncFeeds(
     }
 }
 
+/**
+ * How long past the feeds' deadline a feed already under way may go on
+ * before it is cut off; see [feedTimeLeft].
+ */
+const val FEED_OVERRUN_MS = 60_000L
+
+/**
+ * How long a feed started at [nowMs] may take: until a minute after the
+ * deadline, or as long as it needs when there is none.
+ */
+fun feedTimeLeft(feedDeadlineMs: Long?, nowMs: Long): Long =
+    feedDeadlineMs?.let { (it + FEED_OVERRUN_MS - nowMs).coerceAtLeast(1L) } ?: Long.MAX_VALUE
+
 /** Longer than this for the lock means another sync was running. */
 private const val QUEUED_AFTER_MS = 1_000L
 
@@ -213,8 +233,8 @@ internal suspend fun syncFeeds(
      * In the background Android gives Whisper the slow end of the phone, and
      * a night's runs on the charger took 129-235 s over the feeds alone; with
      * the account's matching after them one ran into the eight-minute stop.
-     * Feeds started by then finish; the rest wait, oldest first, so the
-     * account half always has its time.
+     * Feeds started by then have until [FEED_OVERRUN_MS] after it; the rest
+     * wait, oldest first, so the account half always has its time.
      */
     feedDeadlineMs: Long? = null,
 ): SyncResult {
@@ -343,18 +363,31 @@ internal suspend fun syncFeeds(
                                 feedsRepo.setCurrentlySyncingOn(feedId = feed.id, syncing = true)
 
                                 val counter = ByteCounter()
-                                val fetched = syncFeed(
-                                    context = context,
-                                    feedsRepo = feedsRepo,
-                                    articleRepo = articlesRepo,
-                                    feedSql = feed,
-                                    filesDir = context.filesDir,
-                                    maxFeedItemCount = maxFeedItemCount,
-                                    forceNetwork = forceNetwork,
-                                    downloadTime = downloadTime,
-                                    counter = counter,
-                                    agedOut = agedOutArticles,
-                                )
+                                // Held to the deadline too once started: a
+                                // feed begun just before it could take its
+                                // whole three minutes and run the feeds past
+                                // the account's half (Szept 807). Cut off, it
+                                // is left for next time, like one not started.
+                                val fetched = withTimeoutOrNull(feedTimeLeft(feedDeadlineMs, System.currentTimeMillis())) {
+                                    syncFeed(
+                                        context = context,
+                                        feedsRepo = feedsRepo,
+                                        articleRepo = articlesRepo,
+                                        feedSql = feed,
+                                        filesDir = context.filesDir,
+                                        maxFeedItemCount = maxFeedItemCount,
+                                        forceNetwork = forceNetwork,
+                                        downloadTime = downloadTime,
+                                        counter = counter,
+                                        agedOut = agedOutArticles,
+                                    )
+                                }
+                                if (fetched == null) {
+                                    feedsRepo.setCurrentlySyncingOn(feedId = feed.id, syncing = false)
+                                    deferredFeeds.incrementAndGet()
+                                    feedTimes.add(feed.title to System.currentTimeMillis() - fetchStarted)
+                                    return@withPermit
+                                }
                                 val at = Clock.System.now().toEpochMilliseconds()
                                 FeedHistory.record(
                                     context,

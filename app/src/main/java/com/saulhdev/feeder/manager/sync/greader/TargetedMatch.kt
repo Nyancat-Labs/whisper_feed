@@ -58,6 +58,22 @@ const val RECENT_MATCH_METERED_ITEMS = 100
 const val RECENT_MATCH_UNMETERED_FEEDS = 40
 const val RECENT_MATCH_UNMETERED_ITEMS = 1000
 
+/**
+ * How long a feed asked by one run is not asked again by the next, unless
+ * something new of it has arrived here since.
+ *
+ * A run on the charger stopped at eight minutes is tried again soon after,
+ * and the retry asked the same forty feeds the same question: the server
+ * had not fetched those articles yet, so they stayed unmatched, and every
+ * retry spent its matching on them again (Szept 807). Half an hour gives the
+ * server time to fetch them.
+ */
+const val RECENT_MATCH_REASK_MS = 30 * 60_000L
+
+/** Whether a stream asked at [askedAt] is asked again now, its newest arrival here at [newest]. */
+fun askAgain(askedAt: Long?, newest: Long, now: Long): Boolean =
+    askedAt == null || now - askedAt !in 0 until RECENT_MATCH_REASK_MS || newest > askedAt
+
 /** One feed's newest items, asked of its stream on the server. */
 data class RecentAsk(val stream: String, val since: Long, val limit: Int)
 
@@ -73,13 +89,18 @@ fun planRecentMatch(
     streamFor: (String) -> String?,
     metered: Boolean,
     now: Long,
+    /** When each stream was last asked; see [askAgain]. */
+    askedAt: Map<String, Long> = emptyMap(),
 ): List<RecentAsk> {
     val merged = LinkedHashMap<String, Pair<Int, Long>>()
+    val newestOf = HashMap<String, Long>()
     for (feed in feeds) {
         val stream = streamFor(feed.url) ?: continue
         val (count, oldest) = merged[stream] ?: (0 to Long.MAX_VALUE)
         merged[stream] = (count + feed.count) to minOf(oldest, feed.oldest)
+        newestOf[stream] = maxOf(newestOf[stream] ?: 0L, feed.newest)
     }
+    merged.keys.retainAll { askAgain(askedAt[it], newestOf.getValue(it), now) }
     val maxFeeds = if (metered) Int.MAX_VALUE else RECENT_MATCH_UNMETERED_FEEDS
     var budget = if (metered) RECENT_MATCH_METERED_ITEMS else RECENT_MATCH_UNMETERED_ITEMS
     val floor = now - RECENT_MATCH_WINDOW_MS

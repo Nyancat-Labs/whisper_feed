@@ -9,6 +9,14 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- Syncs on the charger overnight do less each run, so they finish: matching
+  with the account no longer re-reads every matched article for each feed it
+  asks, a feed it asked in the last half hour is not asked again until
+  something new arrives, a feed still downloading a minute after the feeds'
+  cut-off is left for next time, and full articles wait until the sync ends.
+  A run stopped at eight minutes now says whether Android refused it the
+  foreground.
+
 1.0.8 — 15 December 2026
 ------------------------
 
