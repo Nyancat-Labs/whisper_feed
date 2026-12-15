@@ -47,7 +47,22 @@ release day (215). The What's new card waits for 1.0.9 (404).
   has a fresh article before FreshRSS crawls it; the match reads one small
   page instead (739). Left for 1.0.8: T6 (802), T7, 796, 801. 1.0.9 is
   planned in ROADMAP and starts only once 1.0.8 is ready (owner).
-- **Current preview (14 December, 16:45): 961098f, the 1.0.8 candidate**:
+- **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview**:
+  961098f plus the About GitHub-row wording (805) and cheaper background
+  syncs on the charger (808). Build test 829: T1-T3 pass; T4 (a night on
+  the charger) and T5 (a day's use) open; rig R1 Wed 16 Dec 22:00 (830),
+  R2 Thu 17 Dec 07:45 (831), plan docs/ADB_PLAN_a8c5f85.md. Frozen.
+  **On main since (cc9810ee), for the next preview (835 lists every check):**
+  plain http for a FreshRSS server at home (641); remove feeds removed on the
+  server (417); What's new as the feed's first story (404, 836); 1.0.9 small
+  fixes (777, 788, 563, 696 item 5); feeds only the server can fetch (716);
+  articles from the sync server by default, phone as fallback, switch on the
+  Account page (837; checked with the GitHub #23 commenter, 838); ADB plan
+  rules in ADB_TESTING.md (793). Next preview after 831 reports.
+  **Waiting on the rig:** heap profile (833, Wed 11:00, for 188), muted
+  category window (834, Wed 14:00, for 826); search timing (786) and the
+  charger fix (808) on the next build.
+- **Previous preview (14 December, 16:45): 961098f, the 1.0.8 candidate**:
   3eae8ef plus 787 (a "Stop automatic backups" button), 743 (the feed
   history says "new 0 · 36 blocked"; CBS Sports' 0 articles was the
   owner's blocked word "sport") and 789 (blocked words match whole words
