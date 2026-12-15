@@ -25,6 +25,11 @@ Unreleased
   on the server" on the account screen, "Remove them here…" lists them with a
   tick box each. Nothing is removed until you confirm, articles you saved
   stay, and a sync still never removes a feed by itself (GitHub #14).
+- With a FreshRSS account, a feed Whisper can't fetch on your phone (plain
+  http only, a scraped page, a login kept on the server) now gets its
+  articles from your FreshRSS server, instead of showing only its name
+  (GitHub #33). The phone still fetches everything else itself, over https
+  only; when the site works again, it takes over without doubles.
 - Changing a source and pressing Save during a sync no longer loses the
   change: a switch flicked while the source was still loading was undone, so
   "Keep this source on" could need two tries.

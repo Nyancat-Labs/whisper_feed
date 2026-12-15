@@ -8,6 +8,17 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — Feeds only the server can fetch, read from the server (Szept 716, GitHub #33)
+- What: a new account-sync step, "from server", between the feeds and the matching. A feed that is switched on, whose fetch failed here, and that the FreshRSS server carries has its newest articles read from the server (stream/contents for that feed, newest items-per-feed, within the sync range) and stored as any feed's are: the cap, the sync range, blocked words, the clean-up (storeServerArticles). They carry the server's ids, so they are matched as they are stored and read state syncs at once. Bounded: 2 min on screen, 1 min in the background, longest-failing first, the rest next time. The history says "from the server N feeds the phone couldn't fetch, M new". On Feeds that stopped working, such a feed says its articles come from the sync server for now (broken_from_server, ten languages) instead of "may still be able to fetch it".
+- No doubles either way: the server doesn't pass on the feed's own guid, so its copy is kept as "server:" + the address; an article the phone already holds is not stored again, and when the phone can fetch the feed again it takes the server copy over by that address instead of adding a second.
+- A reply type of its own (ServerArticle) rather than more fields on StreamItem: the matching reads up to a thousand items a page and would otherwise hold every article's text (the #188 memory work).
+- Why: owner, 11 December (option 1): read such feeds from the server; the phone stays https-only. The #33 user has 64 plain-http feeds that never fetched.
+- Automatic, no setting. The owner asked (15 December) whether users should choose FreshRSS only / both / phone only; that is Szept 837, recommended for after 1.0.9 with #545.
+- Not done: the failure count still rises (the phone still can't fetch it), and full-text prefetch still tries the article's own page from the phone.
+- Their clean-up counts as "aged out" in the from-server line, as the phone's own does (StorageReportTest guards every clean-up).
+- Tested: FromSyncServerTest (new, 7): a FreshRSS reply parsed and converted, no-address items left out, which feeds are asked and in what order, the history line, the takeover and step order in the source, the note in every language; full suite, picture tests, lint. Not tested against a real server or on a device: on the FreshRSS test server, PG essays and the HN XPath feed are the cases (#712).
+- Undo: revert the commit; such feeds go back to having no articles.
+
 ## 15 December 2026 — 1.0.9 small fixes (Szept 777, 788, 563, 696)
 - 777: a full-text run's Sync history line said "N for the next runs", which read as a backlog that would all be fetched; only the last two days' unread are tried again and older ones come when opened. Now "N more waiting (older than 2 days are fetched when opened)". Diagnostics only; English only, like the rest of the history.
 - 788: German About > Help translate summary shortened ("Auf Weblate übersetzen oder Texte verbessern", 44 characters against 55), so it should stay on two lines at font size 1.3 like Ukrainian (46). To be seen on the rig.

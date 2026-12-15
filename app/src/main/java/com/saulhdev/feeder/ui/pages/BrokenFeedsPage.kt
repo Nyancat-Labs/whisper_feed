@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import com.saulhdev.feeder.ui.components.WhisperLoading
 import com.saulhdev.feeder.ui.components.INLINE_LOADING
 
@@ -92,6 +93,9 @@ fun BrokenFeedsPage(
     val recovery by viewModel.recovery.collectAsState()
     val scope = rememberCoroutineScope()
     val onServer = rememberOnSyncServer()
+    // Read from the server at the last sync (Szept 716): said instead of "may still fetch it".
+    val context = LocalContext.current
+    val fromServer = remember { GoogleReaderState.serverFilled(context) }
 
     ViewWithActionBar(
         title = stringResource(R.string.pref_broken_feeds),
@@ -124,6 +128,7 @@ fun BrokenFeedsPage(
                 BrokenRow(
                     feed = feed,
                     onServer = onServer(feed.url),
+                    fromServer = onServer(feed.url) && feed.id in fromServer,
                     state = recovery[feed.id],
                     onLook = { viewModel.look(feed) },
                     onUse = { url -> scope.launch { viewModel.useNewAddress(feed, url) } },
@@ -139,6 +144,7 @@ fun BrokenFeedsPage(
 private fun BrokenRow(
     feed: Feed,
     onServer: Boolean,
+    fromServer: Boolean = false,
     state: Recovery?,
     onLook: () -> Unit,
     onUse: (String) -> Unit,
@@ -178,7 +184,7 @@ private fun BrokenRow(
             if (onServer) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.broken_on_server),
+                    text = stringResource(if (fromServer) R.string.broken_from_server else R.string.broken_on_server),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

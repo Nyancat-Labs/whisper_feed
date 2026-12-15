@@ -296,6 +296,7 @@ object GoogleReaderState {
     private const val STARS_UNPLACED = "stars_unplaced"
     private const val FOLDERS = "folders_v1"
     private const val RECENT_ASKS = "recent_asks"
+    private const val SERVER_FILLED = "server_filled"
 
     private val lock = Any()
 
@@ -367,6 +368,17 @@ object GoogleReaderState {
 
     fun setStarsUnplaced(context: Context, ids: Set<String>) {
         prefs(context).edit { putStringSet(STARS_UNPLACED, ids) }
+    }
+
+    /**
+     * The feeds whose articles came from the server at the last sync, by id
+     * (Szept 716), for the list of feeds that stopped working to say so.
+     */
+    fun serverFilled(context: Context): Set<Long> =
+        prefs(context).getStringSet(SERVER_FILLED, null).orEmpty().mapNotNullTo(HashSet()) { it.toLongOrNull() }
+
+    fun setServerFilled(context: Context, ids: Set<Long>) {
+        prefs(context).edit { putStringSet(SERVER_FILLED, ids.mapTo(HashSet()) { it.toString() }) }
     }
 
     /** Each feed's categories as both sides held them at the last sync. See planFolders. */

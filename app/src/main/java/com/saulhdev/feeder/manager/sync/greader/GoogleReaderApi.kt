@@ -289,6 +289,27 @@ class GoogleReaderApi(
     ): Paged<StreamItem> = collectPages(maxPages) { c -> contentsPage(auth, stream, pageSize, since, c) }
 
     /**
+     * One feed's newest articles as the server holds them, text and all, for
+     * a feed the phone cannot fetch itself (Szept 716; see ServerArticles).
+     * [stream] is the server's own id for the feed, as its subscription list
+     * gives it; [since] in milliseconds keeps it to the sync range.
+     */
+    suspend fun feedArticles(
+        auth: String,
+        stream: String,
+        limit: Int,
+        since: Long?,
+    ): List<ServerArticle> = withContext(Dispatchers.IO) {
+        val params = buildList {
+            add("n" to limit.toString())
+            add("output" to "json")
+            since?.let { add("ot" to (it / 1000).toString()) }
+        }
+        val json = getString(auth, "reader/api/0/stream/contents/" + stream, *params.toTypedArray())
+        serverArticlesAdapter.fromJson(json)?.items.orEmpty()
+    }
+
+    /**
      * The items with these ids, with their addresses: the same payload as a
      * stream, for a list of ids instead of a stream. FreshRSS takes the ids in
      * decimal, as [GoogleReaderIds.itemId] gives them, repeated one per `i`.
@@ -421,6 +442,7 @@ class GoogleReaderApi(
         internal val subscriptionsAdapter = moshi.adapter(SubscriptionList::class.java)
         internal val itemRefsAdapter = moshi.adapter(ItemRefList::class.java)
         internal val streamContentsAdapter = moshi.adapter(StreamContents::class.java)
+        internal val serverArticlesAdapter = moshi.adapter(ServerArticlePage::class.java)
     }
 }
 

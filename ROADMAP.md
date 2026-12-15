@@ -266,6 +266,11 @@ Szept; this is the plan and the reasons.
   stays https-only. Plain http for a FreshRSS server at home (Szept 641) is
   on main since 15 December.
   First check what happens to feeds only the server can fetch (Szept 712).
+  Built 15 December: a "from server" step reads a failing feed's articles
+  from the server, only while the phone's own fetch fails, with no doubles
+  either way. Automatic; whether to offer "FreshRSS only" as a setting is
+  Szept 837 (recommended after 1.0.9, with #545). Needs the test server's
+  PG essays and HN XPath feeds on the next build.
 - **Memory and code-optimisation thresholds** (Szept 188, Google's deadline
   February 2027): measure here, not "before 1.1.0" as first planned. The
   redesign is unlikely to ship before February, and the measurements may

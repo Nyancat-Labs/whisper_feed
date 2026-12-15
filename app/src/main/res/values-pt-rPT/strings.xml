@@ -309,6 +309,7 @@
     <string name="remove_title">Remover fonte</string>
     <string name="remove_desc">Remover %s das fontes\?</string>
     <string name="broken_on_server">Este feed também está no teu servidor de sincronização, que talvez ainda o consiga transferir. Alterá-lo ou eliminá-lo aqui também o altera no servidor, para todas as apps que usas com ele.</string>
+    <string name="broken_from_server">O Whisper não consegue transferir este feed no teu telemóvel, por isso, para já, os artigos dele vêm do teu servidor de sincronização. Alterá-lo ou eliminá-lo aqui também o altera no servidor, para todas as apps que usas com ele.</string>
     <string name="delete_on_server_title">Eliminar também do servidor\?</string>
     <string name="delete_on_server_desc">%1$s também está no teu servidor de sincronização. Eliminá-la aqui cancela a subscrição lá também, para todas as apps que usas com ele.</string>
     <string name="remove_desc_on_server">Remover %s das fontes\? Também está no teu servidor de sincronização e será removida de lá também, para todas as apps que usas com ele.</string>

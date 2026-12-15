@@ -32,6 +32,7 @@ import com.saulhdev.feeder.data.db.ID_UNSET
 import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.entity.JsonFeed
+import com.saulhdev.feeder.manager.sync.greader.serverGuid
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.viewmodels.STATS_WINDOW_DAYS
@@ -632,7 +633,10 @@ private suspend fun syncFeed(
                 val article = (articleRepo.getArticleByGuid(
                     guid = itemGuid,
                     feedId = syncedFeed.id
-                ) ?: Article(firstSyncedTime = downloadTime))
+                    // Read from the sync server while this feed couldn't be
+                    // fetched here: taken over, not stored twice (Szept 716).
+                ) ?: item.url?.let { articleRepo.getArticleByGuid(serverGuid(it), syncedFeed.id) }
+                ?: Article(firstSyncedTime = downloadTime))
                     .updateFromParsedEntry(item, itemGuid, feed, syncedFeed.id)
                 article to (item.content_html ?: item.content_text ?: "")
             } ?: emptyList()
@@ -707,6 +711,56 @@ private suspend fun syncFeed(
         tooOld = built.size - recent.size,
         blocked = recent.size - articles.size,
     )
+}
+
+/**
+ * Stores a feed's articles as the sync server holds them, for a feed the phone
+ * could not fetch this time (Szept 716; see ServerArticles). The same steps as
+ * the phone's own fetch above: newest [maxFeedItemCount], none older than the
+ * sync range, blocked words, then the clean-up. An article the phone already
+ * holds in its own copy is left as it is. The feed's failure count is not
+ * touched: the phone still can't fetch it, which is what the list of feeds
+ * that stopped working says, with the server's part beside it.
+ *
+ * Returns how many articles were new to Whisper.
+ */
+internal suspend fun storeServerArticles(
+    articleRepo: ArticleRepository,
+    feedSql: Feed,
+    feed: JsonFeed,
+    filesDir: File,
+    maxFeedItemCount: Int,
+    downloadTime: Instant,
+    /** Adds the articles this feed's clean-up deleted, as the phone's own fetch does. */
+    agedOut: AtomicInteger? = null,
+): Int {
+    val items = feed.items.orEmpty()
+    val days = getSyncDays(prefs)
+    val minKeptPubDate = Clock.System.now().minus(
+        period = DateTimePeriod(days = days),
+        timeZone = TimeZone.currentSystemDefault()
+    ).toEpochMilliseconds()
+    val here = articleRepo.linksFetchedHere(feedSql.id, items.mapNotNull { it.url })
+    val built = items.take(maxFeedItemCount)
+        .filter { it.url !in here }
+        .reversed()
+        .map { item ->
+            val itemGuid = (item.id ?: item.url).toString()
+            val article = (articleRepo.getArticleByGuid(guid = itemGuid, feedId = feedSql.id)
+                ?: Article(firstSyncedTime = downloadTime))
+                .updateFromParsedEntry(item, itemGuid, feed, feedSql.id)
+            article to (item.content_html ?: item.content_text ?: "")
+        }
+    val articles = built
+        .filter { (article, _) -> article.pubDate !in 1..<minKeptPubDate }
+        .filterBlockedWords()
+    articleRepo.updateOrInsertArticle(articles) { article, text ->
+        withContext(Dispatchers.IO) {
+            blobOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
+        }
+    }
+    agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))
+    return articles.count { (article, _) -> article.firstSyncedTime == downloadTime }
 }
 
 /** How one feed's fetch went. */

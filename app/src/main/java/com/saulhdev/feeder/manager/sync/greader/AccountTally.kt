@@ -65,7 +65,31 @@ data class AccountTally(
     val match: MatchStats? = null,
     /** The match of what just arrived, feed by feed; see planRecentMatch. Pages are feeds. */
     val recent: MatchStats? = null,
+    /** Feeds read from the server because the phone couldn't fetch them; see ServerFill. History only. */
+    val fromServer: ServerFill? = null,
 )
+
+/**
+ * Feeds whose articles were read from the server this sync, because the
+ * phone's own fetch failed (Szept 716): how many were asked, how many new
+ * articles they gave, how many the server couldn't answer for.
+ */
+data class ServerFill(
+    val feeds: Int,
+    val newArticles: Int,
+    val failed: Int = 0,
+    val stoppedEarly: Boolean = false,
+    /** Articles of these feeds their clean-up deleted, as "aged out" counts the phone's own. */
+    val agedOut: Int = 0,
+)
+
+/** The history's words for a [ServerFill]. */
+internal fun serverFillSummary(f: ServerFill): String = buildString {
+    append("from the server ${f.feeds} ${if (f.feeds == 1) "feed" else "feeds"} the phone couldn't fetch, ${f.newArticles} new")
+    if (f.agedOut > 0) append(", ${f.agedOut} aged out")
+    if (f.failed > 0) append(", ${f.failed} not answered")
+    if (f.stoppedEarly) append(", rest next time")
+}
 
 /**
  * One match's reading of the server: pages and items, the data it took, and
@@ -149,6 +173,7 @@ fun accountSummary(t: AccountTally): String {
         if (t.changesKept > 0) "${t.changesKept} changes kept" else null,
         if (t.savesNotFound > 0) "${t.savesNotFound} saves not on the server" else null,
         down?.let { "received $it" },
+        t.fromServer?.takeIf { it.feeds > 0 }?.let(::serverFillSummary),
         t.recent?.let { "recent match read ${matchSummary(it, unit = "feed")}" },
         t.match?.let { "match read ${matchSummary(it)}" },
         t.steps.takeIf { it.isNotEmpty() }

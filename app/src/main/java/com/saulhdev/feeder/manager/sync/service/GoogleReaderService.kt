@@ -58,6 +58,12 @@ import com.saulhdev.feeder.manager.sync.greader.starsUnplacedAfter
 import com.saulhdev.feeder.manager.sync.greader.SaveLookupsAfter
 import com.saulhdev.feeder.manager.sync.greader.planSaveLookups
 import com.saulhdev.feeder.manager.sync.greader.saveLookupDue
+import com.saulhdev.feeder.manager.sync.greader.ServerFill
+import com.saulhdev.feeder.manager.sync.greader.planServerFill
+import com.saulhdev.feeder.manager.sync.greader.serverFeed
+import com.saulhdev.feeder.manager.sync.greader.link
+import com.saulhdev.feeder.manager.sync.storeServerArticles
+import com.saulhdev.feeder.utils.getSyncDays
 import java.net.URL
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -86,6 +92,11 @@ import org.koin.java.KoinJavaComponent
  *
  * What the reader gets is what they actually wanted from sync: the same
  * subscriptions and the same read state on every device.
+ *
+ * One exception since 1.0.9 (Szept 716): a feed the phone cannot fetch at all
+ * - plain http only, a scraped page, a login kept on the server - has its
+ * articles read from the server, so it isn't a name with nothing under it.
+ * Only while the phone's own fetch fails; see fillFromServer.
  */
 /** See [GoogleReaderService.sync]: one account sync at a time, app-wide. */
 private val accountLock = Mutex()
@@ -168,6 +179,14 @@ class GoogleReaderService(
                 )
             }
 
+            // Feeds the phone couldn't fetch, read from the server instead
+            // (Szept 716), before the matching so their articles are matched
+            // in the same run.
+            val fromServer = step("from server") {
+                fillFromServer(auth, stopAt = System.currentTimeMillis() +
+                    if (background) SERVER_FILL_BACKGROUND_MS else SERVER_FILL_MS)
+            }
+
             // What just arrived first, feed by feed, on mobile data too: the
             // articles the reader is about to see. See planRecentMatch.
             val recent = step("matching new") { matchRecent(auth) }
@@ -190,7 +209,7 @@ class GoogleReaderService(
             } else {
                 Log.w(TAG, "Changes not sent; the server's read state waits for the next sync")
             }
-            tally = tally.copy(matched = articles.mappedArticles().size, steps = steps, match = match, recent = recent)
+            tally = tally.copy(matched = articles.mappedArticles().size, steps = steps, match = match, recent = recent, fromServer = fromServer)
 
             account.lastSync = System.currentTimeMillis()
             AccountTallyStore.write(context, tally, account.lastSync)
@@ -516,6 +535,49 @@ class GoogleReaderService(
      * server for its newest items. Runs on mobile data too, within a
      * smaller budget; see planRecentMatch. Null when nothing was asked.
      */
+    /**
+     * Reads from the server the feeds whose fetch failed here; see
+     * planServerFill and storeServerArticles. Each feed on its own: one the
+     * server can't answer for is skipped, not the rest. Its articles carry
+     * the server's ids, so they are matched as they are stored. Which feeds
+     * came from the server is kept for the list of feeds that stopped
+     * working, which says so beside them.
+     */
+    private suspend fun fillFromServer(auth: String, stopAt: Long): ServerFill? {
+        val asks = planServerFill(sources.getAllSubscriptions(), ::serverStreamFor)
+        if (asks.isEmpty()) {
+            GoogleReaderState.setServerFilled(context, emptySet())
+            return null
+        }
+        val prefs: FeedPreferences = KoinJavaComponent.get(FeedPreferences::class.java)
+        val cap = prefs.itemsPerFeed.getValue().toInt()
+        val since = System.currentTimeMillis() - getSyncDays(prefs) * 24 * 60 * 60_000L
+        val downloadTime = kotlin.time.Clock.System.now()
+        val filled = mutableSetOf<Long>()
+        val agedOut = java.util.concurrent.atomic.AtomicInteger()
+        var fresh = 0
+        var failed = 0
+        var stoppedEarly = false
+        for (ask in asks) {
+            if (System.currentTimeMillis() > stopAt) { stoppedEarly = true; break }
+            val items = runCatching { api.feedArticles(auth, ask.stream, cap, since) }
+                .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "From server: one feed failed: ${it.javaClass.simpleName}") }
+                .getOrNull()
+            if (items == null) { failed++; continue }
+            val feed = serverFeed(ask.feed.title, ask.feed.url.toString(), items)
+            fresh += storeServerArticles(articles, ask.feed, feed, context.filesDir, cap, downloadTime, agedOut)
+            articles.attachRemoteIds(items.mapNotNull { item ->
+                val link = item.link() ?: return@mapNotNull null
+                GoogleReaderIds.itemId(item.id)?.let { link to it }
+            })
+            filled += ask.feed.id
+        }
+        GoogleReaderState.setServerFilled(context, filled)
+        // Counts only: no address, title or id reaches the log.
+        Log.i(TAG, "From server: ${asks.size} feeds failing here, ${filled.size} read, $fresh new, $failed failed")
+        return ServerFill(feeds = filled.size, newArticles = fresh, failed = failed, stoppedEarly = stoppedEarly, agedOut = agedOut.get())
+    }
+
     private suspend fun matchRecent(auth: String): MatchStats? {
         val startedAt = System.currentTimeMillis()
         val unmatched = articles.unmatchedFeedsSince(startedAt - RECENT_MATCH_WINDOW_MS)
@@ -908,6 +970,10 @@ class GoogleReaderService(
          * after it keep two of the eight minutes.
          */
         const val MAP_BACKGROUND_STOP_MS = 6 * 60_000L
+
+        /** How long reading failing feeds from the server may take, on screen and in the background. */
+        const val SERVER_FILL_MS = 2 * 60_000L
+        const val SERVER_FILL_BACKGROUND_MS = 60_000L
 
         /** How far into one feed's stream a waiting save is looked for: 1,000 items. */
         const val SAVE_LOOKUP_PAGES = 4

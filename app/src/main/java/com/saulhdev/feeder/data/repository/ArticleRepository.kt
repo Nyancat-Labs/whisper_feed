@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.data.repository
 
+import com.saulhdev.feeder.manager.sync.greader.SERVER_GUID_PREFIX
 import com.saulhdev.feeder.data.db.models.MappedArticle
 import com.saulhdev.feeder.data.db.models.UnmatchedFeed
 import com.saulhdev.feeder.data.db.NeoFeedDb
@@ -161,6 +162,19 @@ class ArticleRepository(db: NeoFeedDb) {
         if (toDelete.isNotEmpty()) {
             articlesDao.deleteArticles(toDelete)
         }
+    }
+
+    /**
+     * Of these addresses, the ones the phone already holds in its own copy:
+     * the server's copy of those is not stored (Szept 716). Asked in chunks,
+     * under SQLite's limit on parameters.
+     */
+    suspend fun linksFetchedHere(feedId: Long, links: Collection<String>): Set<String> = withContext(jcc) {
+        links.distinct().chunked(500).flatMap { chunk ->
+            articlesDao.guidsByLink(feedId, chunk)
+                .filter { !it.guid.startsWith(SERVER_GUID_PREFIX) }
+                .mapNotNull { it.link }
+        }.toSet()
     }
 
     suspend fun getArticleByGuid(guid: String, feedId: Long): Article? {

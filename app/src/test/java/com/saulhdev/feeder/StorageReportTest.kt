@@ -163,8 +163,9 @@ class StorageReportTest {
         assertEquals("ok (120 feeds, 340 articles aged out)", syncOutcome(SyncResult(due = 120, agedOut = 340)))
         assertEquals("ok (120 feeds)", syncOutcome(SyncResult(due = 120)))
         val sync = File("src/main/java/com/saulhdev/feeder/manager/sync/RssLocalSync.kt").readText()
-        assertEquals("every clean-up is counted", 3, Regex("agedOut\\?\\.addAndGet\\(cleanUpFeed\\(").findAll(sync).count())
-        assertEquals("and no clean-up goes uncounted", 3, Regex("cleanUpFeed\\(articleRepo, ").findAll(sync).count())
+        // Three in the phone's own fetch, one for a feed read from the server (Szept 716).
+        assertEquals("every clean-up is counted", 4, Regex("agedOut\\?\\.addAndGet\\(cleanUpFeed\\(").findAll(sync).count())
+        assertEquals("and no clean-up goes uncounted", 4, Regex("cleanUpFeed\\(articleRepo, ").findAll(sync).count())
         assertTrue(sync.contains("agedOut = agedOutArticles.get(),"))
     }
 

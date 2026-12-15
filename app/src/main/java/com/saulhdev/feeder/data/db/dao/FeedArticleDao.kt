@@ -118,6 +118,13 @@ interface FeedArticleDao {
     @Query("SELECT COUNT(*) FROM Article WHERE feedId = :feedId AND (bookmarked = 1 OR pinned = 1)")
     suspend fun countSavedInFeed(feedId: Long): Int
 
+    /**
+     * The guids of a source's articles at these addresses, for telling the
+     * server's copy of an article from the phone's own (Szept 716).
+     */
+    @Query("SELECT link, guid FROM Article WHERE feedId = :feedId AND link IN (:links)")
+    suspend fun guidsByLink(feedId: Long, links: List<String>): List<LinkGuid>
+
     @Query("SELECT * FROM Article WHERE guid IS :guid AND feedId IS :feedId")
     suspend fun loadArticle(guid: String, feedId: Long?): Article?
 
@@ -852,3 +859,6 @@ data class StorageCounts(
 
 /** A source's title and how many articles it has stored. */
 data class SourceArticleCount(val title: String, val articles: Int)
+
+/** One article's address and guid; see FeedArticleDao.guidsByLink. */
+data class LinkGuid(val link: String?, val guid: String)
