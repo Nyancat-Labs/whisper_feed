@@ -8,6 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — Memory (Szept 188): profileable previews and a heap profile plan
+- What: owner, 15 December: "Carry on with the 1.0.9 list, starting with memory (#188)". The mid-sync PSS peaks (650-870 MB, nearly all native heap) need naming before fixing, and a Java heap dump can't. Preview builds (the .dev app) are now profileable by the shell (app/src/preview/AndroidManifest.xml), so heapprofd works on them on a user build; release and F-Droid builds unchanged (checked in both merged manifests). docs/ADB_PLAN_heap-profile.md: a one-off rig job, a heapprofd profile across a pull (docs/adb/heapprofd.cfg, a dump every 2 s) beside MemSample, twice; docs/adb/heap_summary.py prints the held total per dump, the peak, the top stacks and a by-library table. Also: HANDOVER said a preview installs over the Play build; it installs over the previous preview (owner).
+- Tested: heap_summary.py on a synthetic heapprofd trace (peak and attribution as built). The first version added cumulative values; Perfetto's parser (profile_packet_sequence_state.cc) stores each dump's change, which the test then confirmed. The config parses against Perfetto's TraceConfig schema. Full suite 1,648 tests; preview builds. Not tested: on the phone (the rig job, once the owner agrees to the perfetto pip package on the rig).
+
 ## 15 December 2026 — Preview a8c5f85 for the rig's night on the charger
 - What: owner, 15 December: "Make the next preview build for the rig night". Preview a8c5f85 (1.0.8 + 805 About wording + 808), versionName 1.0.8-a8c5f85, release key, database 34. Plan docs/ADB_PLAN_a8c5f85.md: an evening job (install, A1-A5, arm a night on the charger without forced Doze) and a morning job (M1-M7 against the 961098f nights). Wednesday night, not tonight: tonight the rig runs the #813 Doze baseline on 961098f until 09:25, and the rig's sign-in is renewed on Wednesday evening (#824). The owner also runs it on the Pixel 10 as daily driver (the card's T-steps).
 
