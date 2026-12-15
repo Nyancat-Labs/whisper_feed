@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 15 December 2026 — Overnight charger syncs investigated (807)
+- What: the Pixel's T6 export (782) passes the card's checks, but from 04:40 to 06:28 on the charger six scheduled syncs in a row stopped at eight minutes, and the full match and sending never ran (last matched 22:01). Very likely cause: Android 12+ refuses to start a foreground task from the background, so the charger rule in FeedSyncer never takes effect overnight; the lines read "background, working", not "visible". The loop comes from "matching new" starting over each retry (107-169 s), queueNewlyMatched reloading every matched article per feed asked, a 180 s feed timeout running past the 4-minute feed cutoff, and a full-text run alongside each sync. The eight-minute line leaves out the foreground note, so the export couldn't show the refusal.
+- Why: owner asked whether it holds 1.0.8. It's not a regression (same code as d702466) and nothing is lost; recommendation on 807 is to release and fix in 1.0.9.
+- Tested: read only (code and the export). Not tested: the refusal itself (proof needs the foreground note on the eight-minute line).
+- Undo: nothing to undo (no code change).
+
 ## 15 December 2026 — About: the GitHub row says it is public (805)
 - What: owner, 15 December, for the next build (not 961098f, frozen): the summary under "Report a bug on GitHub" now reads "Public, no diagnostics. For a private report, use Report a problem", in all ten languages. Nothing else changes; Report a problem still emails the report or saves it to Downloads, with no GitHub option.
 - Why: the two report rows in About looked alike. The diagnostics hold the feed list, settings, account counts and log, so they belong in a private email, never in a public issue.
