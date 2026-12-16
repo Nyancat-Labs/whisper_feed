@@ -3,6 +3,9 @@ contact_links:
   - name: Questions and ideas to talk over
     url: https://github.com/Nyancat-Labs/whisper_feed/discussions
     about: Ask a question or start a discussion.
+  - name: Translations
+    url: https://hosted.weblate.org/projects/whisper/
+    about: Fix or improve a translation on Weblate; no GitHub issue needed.
   - name: Email
     url: https://github.com/Nyancat-Labs/whisper_feed#privacy-and-terms
     about: "hej@nyancatlabs.com, for anything you would rather not post in public."

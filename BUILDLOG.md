@@ -2757,3 +2757,7 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 2026-12-16 – 1.0.8 published
 - What: the owner published 1.0.8 (build 9) on Play (in review) and GitHub (release v1.0.8 on 07258aca, APK checksum verified after download). The tag was pushed from the laptop: the cloud session's tag push is refused, and GitHub's release form no longer lists 07258aca under recent commits. F-Droid builds from the tag.
 - CHANGELOG: removed "(or hiding the source from an article)" from 1.0.8's switch-off line: since Szept 748, Hide source only keeps a source out of All. The release text on GitHub was written without it.
+
+## 2026-12-16 – Weblate open for translations (Szept 215)
+- What: the owner opened Hosted Weblate on release day: discarded the trial's 2 French commits, rescanned on main (all ten languages at 100%), turned on reviews, unlocked. Pushing stays off (no push URL). Access control is fixed at Public on the free hosting, so signed-in users can edit directly; reviews mark their edits Unreviewed until approved. The issue chooser gets a Translations link to Weblate.
+- Not done: bulk-approving uk and ru (the first try, while locked, updated 0 strings); glossary upload.
