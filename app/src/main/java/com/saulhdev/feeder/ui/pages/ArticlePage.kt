@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.saulhdev.feeder.ui.overlay.LocalTimeFormat
-import androidx.core.net.toUri
 import com.saulhdev.feeder.utils.usableImageUrl
 import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
@@ -41,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.platform.LocalDensity
@@ -171,12 +171,13 @@ fun ArticlePage(
     // all, which is what it has.
     val title by remember(appName) { derivedStateOf { state?.article?.title ?: appName } }
     val currentUrl by remember { derivedStateOf { state?.article?.link.orEmpty() } }
+    // The link's site, only when it isn't the source's own: the byline under
+    // the picture already names the source, so "www.lemonde.fr" under a Le
+    // Monde headline said it twice (French user, Szept 856). An aggregator's
+    // link (Google News, Hacker News) keeps it: there the address is the only
+    // sign of where Open in browser goes. Without it the headline gets two lines.
     val subTitle by remember {
-        derivedStateOf {
-            currentUrl.toUri().host
-                ?: state?.source?.title
-                ?: appName
-        }
+        derivedStateOf { readerSubtitle(currentUrl, state?.source?.url?.toString()) }
     }
     val feedTitle by remember(appName) { derivedStateOf { state?.source?.title ?: appName } }
 
@@ -238,6 +239,7 @@ fun ArticlePage(
     ViewWithActionBar(
         title = title,
         titleSize = 16.sp,
+        titleMaxLines = if (subTitle.isEmpty()) 2 else 1,
         subTitle = subTitle,
         showBackButton = true,
         onBackAction = onDismiss,
@@ -460,6 +462,32 @@ fun ArticlePage(
       }
       }
     }
+}
+
+/**
+ * The line under the reader's headline: [link]'s host when it is on another
+ * site than the source's feed at [feedUrl], else nothing. Sites are compared by
+ * [siteOf], so feeds.bbci.co.uk and www.bbc.co.uk differ but www.lemonde.fr and
+ * lemonde.fr/rss don't. A link with no host shows nothing.
+ */
+internal fun readerSubtitle(link: String?, feedUrl: String?): String {
+    val linkHost = link?.toHttpUrlOrNull()?.host ?: return ""
+    val feedHost = feedUrl?.toHttpUrlOrNull()?.host ?: return linkHost
+    return if (siteOf(feedHost) == siteOf(linkHost)) "" else linkHost
+}
+
+/**
+ * A host's site: its last two labels, or three under a country's second level
+ * (bbc.co.uk, abc.net.au). A rule of thumb rather than the public-suffix list,
+ * which OkHttp loads from a resource that unit tests don't have; a miss only
+ * shows or hides the address under a headline.
+ */
+internal fun siteOf(host: String): String {
+    val labels = host.lowercase().trimEnd('.').split('.')
+    if (labels.size <= 2) return labels.joinToString(".")
+    val countrySecondLevel = labels.last().length == 2 &&
+        labels[labels.size - 2] in setOf("co", "com", "org", "net", "ac", "gov", "edu", "or", "ne", "gob", "gouv")
+    return labels.takeLast(if (countrySecondLevel) 3 else 2).joinToString(".")
 }
 
 /** "news.ycombinator.com" out of a comments address, for the button. */

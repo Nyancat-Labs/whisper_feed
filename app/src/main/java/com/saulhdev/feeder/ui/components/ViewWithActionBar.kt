@@ -86,6 +86,8 @@ fun ViewWithActionBar(
     title: String,
     modifier: Modifier = Modifier,
     titleSize: TextUnit = 18.sp,
+    /** Lines the title may take in the small bar; the large title keeps one. */
+    titleMaxLines: Int = 1,
     subTitle: String = "",
     bottomBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
@@ -134,7 +136,9 @@ fun ViewWithActionBar(
                             // draw this same text, so two lines would cut the
                             // collapsed one in half. Long titles wait for
                             // Expressive's flexible app bars (design audit 6).
-                            maxLines = 1,
+                            // The reader lets a headline without an
+                            // address under it take two (Szept 856).
+                            maxLines = if (largeTitle) 1 else titleMaxLines,
                             overflow = TextOverflow.Ellipsis
                         )
                         if (subTitle.isNotEmpty()) {

@@ -2764,3 +2764,11 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 16 December 2026 – French user told (Szept 180)
 - The owner emailed the user in France who asked for translations: 1.0.8 has French, Spanish and Italian, how to switch language, and an invitation to correct the French on Weblate (About › Help translate Whisper). The uk/ru approval on Weblate failed (0 strings updated, three tries) and waits as Szept 854.
+
+## 2026-12-16 – Reader title bar: the address only for another site (Szept 856)
+- What: the line under the reader's headline shows the link's host only when it is on another site than the source's feed (readerSubtitle, siteOf in ArticlePage.kt); otherwise it is empty and the headline may take two lines (ViewWithActionBar's new titleMaxLines). Sites are the last two labels of the host, three under a country's second level (bbc.co.uk). ReaderSubtitleTest covers it.
+- Why: a French user asked to drop "www.lemonde.fr" from the title bar: the byline under the picture already names the source and date. Kept for aggregators (Google News, Hacker News), where the address is the only sign of where Open in browser goes (owner's choice, the middle way).
+- Not done: OkHttp's topPrivateDomain, because its public-suffix list doesn't load in unit tests; the rule of thumb can misjudge an odd domain, which only shows or hides the line.
+- Also: no Language row in Settings (Szept 857, owner: no): the reply to the user explains Android's per-app language setting.
+- Tested: full suite 1,710 tests, picture tests, lint pass. Not tested on a device; in the next preview.
+- Undo: revert the commit.
