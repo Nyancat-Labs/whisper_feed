@@ -2761,3 +2761,6 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 2026-12-16 – Weblate open for translations (Szept 215)
 - What: the owner opened Hosted Weblate on release day: discarded the trial's 2 French commits, rescanned on main (all ten languages at 100%), turned on reviews, unlocked. Pushing stays off (no push URL). Access control is fixed at Public on the free hosting, so signed-in users can edit directly; reviews mark their edits Unreviewed until approved. The issue chooser gets a Translations link to Weblate.
 - Not done: bulk-approving uk and ru (the first try, while locked, updated 0 strings); glossary upload.
+
+## 16 December 2026 – French user told (Szept 180)
+- The owner emailed the user in France who asked for translations: 1.0.8 has French, Spanish and Italian, how to switch language, and an invitation to correct the French on Weblate (About › Help translate Whisper). The uk/ru approval on Weblate failed (0 strings updated, three tries) and waits as Szept 854.

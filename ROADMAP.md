@@ -166,8 +166,9 @@ is ready in time.
   fdroid.gitlab.io/metrics (grote.gitlab.io/fdroid-metrics-distilled sums
   them per app). On 28 October the newest week was 24 August, before
   Whisper joined F-Droid, so there was nothing yet.
-- [ ] **When released: tell the user who asked for translations.** The
-  owner emails him (27 October, hej@ inbox), who may also check the French.
+- [x] **When released: tell the user who asked for translations.** Emailed
+  on 16 December (1.0.8 release day), with an invitation to check the French
+  on Weblate (Szept 180).
 - [ ] **The Independent's bulletins** (/bulletin/ pages, 20 of every 100
   in its feed, and the most-stored source on the owner's phone). A headline
   and five bullet points, too little for Readability to tell from the page,
