@@ -2733,3 +2733,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - What: RIG_WATCHER.md gets the rule that any script taking the rig lock starts adb with `9>&-` first, and should log "lock busy" with the holder when a timed item is past due. ADB_PLAN_a8c5f85.md compares with #796 and the 15→16 Dec USB night, not the forced-Doze night #813, which never ran. ADB_TESTING.md: Sync history can be pulled without unlocking (adb root, shared_prefs/sync_log.xml).
 - Why: the watcher sat idle from 15 Dec 17:01 to 16 Dec 10:20: an adb server forked under the lock kept fd 9 open, so every check exited quietly and #819 never started. Fixed on the rig by the home-server session; this records the rule.
 - Tested: docs only; full suite, picture tests and lint pass.
+
+## 2026-12-16 – The mid-sync native memory peak: one regex Matcher per walk (Szept 848, 188)
+- What: MarkdownLite.isMarkdown and FeedParser.withoutTrailingJunk walk their text with one java.util.regex.Matcher instead of Regex.findAll; isMarkdown also stops at the first tag that isn't <br>. New RegexNativeCopyTest: behaviour checks, and a guard that no Regex.findAll is left on the sync path (MarkdownLite, Rome.kt, FeedParser, manager/sync).
+- Why: the rig's heap profile (#833, 961098f) put 246 of 281 MB and 299 of 368 MB of the sampled native peak in Matcher.find → MatcherNative.setInput (ICU). Kotlin's findAll makes a new Matcher per match, and on Android each copies the whole input into native memory; isMarkdown ran it over every tag of every article body in a sync. Diagnosis by the home-server session (#848).
+- Not confirmed: the R8 frames (no3.c ← rb2.hasNext ← … y55.a/b) weren't mapped back with 961098f's mapping.txt; the fit is by mechanism. The other two findAll uses (changelog styling, date stamps up to 40 characters) are bounded and left alone.
+- Tested: full suite 1,701 tests, picture tests, lint clean. Not measured on a device: the next preview gets a heap-profile run (docs/ADB_PLAN_heap-profile.md, Block H twice); expect libicu_jni near zero and the peak well under 740 MB.
+- Undo: revert the commit.

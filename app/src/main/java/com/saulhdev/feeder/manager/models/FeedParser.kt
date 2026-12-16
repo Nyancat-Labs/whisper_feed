@@ -374,7 +374,13 @@ private val FEED_END = Regex("""</\s*(?:rss|feed|rdf:RDF)\s*>""", RegexOption.IG
  */
 internal fun withoutTrailingJunk(bytes: ByteArray): ByteArray? {
     val text = String(bytes, Charsets.ISO_8859_1)
-    val end = FEED_END.findAll(text).lastOrNull()?.range?.last?.plus(1) ?: return null
+    // One Matcher for the whole feed, not Regex.findAll: that makes a new
+    // Matcher per match, each a native copy of the whole feed on Android
+    // (Szept 848).
+    val tags = FEED_END.toPattern().matcher(text)
+    var end = -1
+    while (tags.find()) end = tags.end()
+    if (end < 0) return null
     if (text.substring(end).isBlank()) return null
     return bytes.copyOfRange(0, end)
 }

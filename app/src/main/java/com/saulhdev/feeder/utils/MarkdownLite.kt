@@ -49,8 +49,15 @@ object MarkdownLite {
     /** Whether [content] is Markdown rather than HTML. */
     fun isMarkdown(content: String?): Boolean {
         if (content.isNullOrBlank()) return false
-        val tags = ANY_TAG.findAll(content).map { it.groupValues[1].lowercase() }.toSet()
-        if (tags.any { it != "br" }) return false
+        // One Matcher for the whole walk, stopping at the first tag that
+        // isn't <br>. Regex.findAll makes a new Matcher per match, and on
+        // Android each one copies the whole text into native memory (ICU):
+        // over every tag of every article in a sync that was the 250-300 MB
+        // native peak (Szept 188, 833, 848).
+        val tags = ANY_TAG.toPattern().matcher(content)
+        while (tags.find()) {
+            if (!tags.group(1).equals("br", ignoreCase = true)) return false
+        }
         val text = content.replace(BR, "\n")
         return MARKS.any { it.containsMatchIn(text) }
     }
