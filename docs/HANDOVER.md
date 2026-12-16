@@ -64,7 +64,10 @@ release day (215). The What's new card waits for 1.0.9 (404).
   Account page (837; checked with the GitHub #23 commenter, 838); ADB plan
   rules in ADB_TESTING.md (793); no Regex.findAll on feed text, the
   250-300 MB native peak (f1520315, 848/188); full text steps aside for a
-  sync mid-run (a70b07f4, 852). Next preview after 831 reports.
+  sync mid-run (a70b07f4, 852); reader title bar shows the address only
+  for a link to another site, headline on two lines otherwise (dbd75261,
+  856; step added to 835). Next preview after 831 reports. French user's
+  second email answered (858); no Language row in Settings (857: no).
   **Rig results 16 Dec:** muted category passed (834, 826 closed; 851
   decides the end-of-list run); heap profile done, re-measure on the next
   preview (849). Still for the next build: search timing (786); deep-Doze
