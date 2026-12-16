@@ -7,7 +7,16 @@ was held at the moment it peaked, and which code held it.
     python3 -I heap_summary.py whisper-heap.pftrace > heap-summary.txt
 
 Needs the `perfetto` Python package (pip install perfetto), which fetches
-its trace_processor on first use. Szept 188: the mid-sync peaks of 650-870
+its trace_processor on first use. On a machine whose CPU can't run that
+trace_processor (no AVX2, as the rig: Szept 848), run Perfetto's
+android-arm64 trace_processor_shell on the phone instead (same version as
+the package): push it to /data/local/tmp, start it with the trace loaded,
+`trace_processor_shell --httpd --http-port 9001 <trace>` (older builds:
+`server http --port 9001`), then `adb forward tcp:9001 tcp:9001` and
+
+    python3 -I heap_summary.py --addr localhost:9001 > heap-summary.txt
+
+Szept 188: the mid-sync peaks of 650-870
 MB are native memory that a Java heap dump can't name.
 
 Prints, for each heap in the trace:
@@ -38,8 +47,8 @@ def is_allocator(lib):
     return any(lib.startswith(a) for a in ALLOCATOR_LIBS)
 
 
-def main(path):
-    tp = TraceProcessor(trace=path)
+def main(path=None, addr=None):
+    tp = TraceProcessor(addr=addr) if addr else TraceProcessor(trace=path)
     try:
         allocs = list(tp.query(
             "SELECT ts, heap_name, callsite_id, size FROM heap_profile_allocation ORDER BY ts"
@@ -117,7 +126,10 @@ def main(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--addr":
+        sys.exit(main(addr=args[1]))
+    if len(args) != 1 or args[0].startswith("-"):
         print(__doc__)
         sys.exit(2)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(args[0]))

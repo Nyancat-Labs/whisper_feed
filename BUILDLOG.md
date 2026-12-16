@@ -2740,3 +2740,4 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Not confirmed: the R8 frames (no3.c ← rb2.hasNext ← … y55.a/b) weren't mapped back with 961098f's mapping.txt; the fit is by mechanism. The other two findAll uses (changelog styling, date stamps up to 40 characters) are bounded and left alone.
 - Tested: full suite 1,701 tests, picture tests, lint clean. Not measured on a device: the next preview gets a heap-profile run (docs/ADB_PLAN_heap-profile.md, Block H twice); expect libicu_jni near zero and the peak well under 740 MB.
 - Undo: revert the commit.
+- Also: heap_summary.py takes `--addr host:port` for a trace processor running on the phone, and ADB_PLAN_heap-profile.md says how (the rig's CPU can't run the desktop one; #847).

@@ -52,6 +52,12 @@ pull is refused, `adb shell cat /data/misc/perfetto-traces/whisper-heap.pftrace
 pfv/bin/python -I docs/adb/heap_summary.py whisper-heap.pftrace > heap-summary.txt
 MemPeak mem.csv
 ```
+On the rig (no AVX2, so the package's trace_processor won't start; Szept
+848): run Perfetto's android-arm64 trace_processor_shell, the same version
+as the package, on the phone from /data/local/tmp with the trace loaded and
+`--httpd --http-port 9001` (older builds: `server http --port 9001`),
+`adb forward tcp:9001 tcp:9001`, then `heap_summary.py --addr
+localhost:9001` instead of the file name, once per trace. As #833/#847 did.
 Expect: "Trace health: no problems recorded" (if not, write down what it
 says), a held total at each dump, a peak, the top stacks and a by-library
 table. Both started together, so the profile's peak (seconds from its
