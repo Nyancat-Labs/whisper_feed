@@ -2728,3 +2728,8 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 2026-12-12 – Preview 7af124b, the new 1.0.8 candidate
 - What: signed preview of main: 5c963cb plus tonight's fixes (742, 745, 746, 747, 748 and Hide source). Full suite 1,598 tests, picture tests, lint clean (scripts/preview.sh). Database 34, installs over 5c963cb. docs/ADB_PLAN_7af124b.md for the laptop run (owner's Pixel) and the test phone (after 5c963cb's plan); the owner's steps are in its Szept build test.
+
+## 2026-12-16 – Rig lock rule and a8c5f85 plan baseline (Szept 845)
+- What: RIG_WATCHER.md gets the rule that any script taking the rig lock starts adb with `9>&-` first, and should log "lock busy" with the holder when a timed item is past due. ADB_PLAN_a8c5f85.md compares with #796 and the 15→16 Dec USB night, not the forced-Doze night #813, which never ran. ADB_TESTING.md: Sync history can be pulled without unlocking (adb root, shared_prefs/sync_log.xml).
+- Why: the watcher sat idle from 15 Dec 17:01 to 16 Dec 10:20: an adb server forked under the lock kept fd 9 open, so every check exited quietly and #819 never started. Fixed on the rig by the home-server session; this records the rule.
+- Tested: docs only; full suite, picture tests and lint pass.

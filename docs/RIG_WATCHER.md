@@ -76,6 +76,14 @@ only side that can poll.
   One phone, two kinds of run: a manual home-server session that uses the
   phone (a memory run, a Doze night) takes the same lock first, so a
   `rig-run` job waits for it.
+- **Start adb without the lock's descriptor** (16 December 2026): any
+  script that takes the rig lock runs `adb start-server 9>&-` before
+  `exec 9>…lock`, and starts headless Claude Code with `9>&-`. Otherwise the
+  adb server it forks inherits fd 9 and keeps the lock after the script
+  ends: from 15 Dec 17:01 to 16 Dec 10:20 every watcher check found the lock
+  busy and quietly exited 0, so a timed job (#819) never started. If the
+  watcher ever finds the lock busy with a timed item past due, it should log
+  "lock busy" and the holder (`fuser` on the lock file).
 - **Quiet hours** 23:00-07:30 unless the item says overnight; phone alerts
   held as the existing overnight watch does.
 - **Privacy:** results.md and comments carry no addresses, credentials or

@@ -232,6 +232,9 @@ Lessons from the 961098f run (Szept 792, 793), for every ADB_PLAN_<hash>.md:
   but read as failures.
 - "Wait until the sync is done" means poll: read Sync history (or WorkManager)
   until no row says "running". A fixed wait isn't enough.
+- Sync history can be read without unlocking the phone (preview build, rig
+  phone with root): `adb root`, then `adb pull
+  /data/data/com.nyancatlabs.whisper.dev/shared_prefs/sync_log.xml`.
 - After a diagnostics export, opening the app comes back to the Report page:
   normal Android (the task resumes where it was left), not a bug. Start with
   `am start -S` (stops the app first) or press Home, then open the feed.

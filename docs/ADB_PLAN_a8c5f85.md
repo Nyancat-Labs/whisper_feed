@@ -22,10 +22,14 @@ and cheaper background syncs on the charger (Szept 808):
 
 Two jobs, two Szept items: **the evening job** (install, Block A, arm
 Block N) and **the morning job** (Block M). Baseline to compare with: the
-961098f nights (#796, and the forced-Doze night #813 reported on #808).
+961098f nights on USB, #796 and 15→16 Dec (#808 comments 1091 and 1095: 7
+scheduled syncs, all ok, 82–106 s, 2 h 03 to 2 h 57 apart, none stuck; each
+"foreground refused", full match stopped at 500 items / 2 pages). The
+forced-Doze night #813 never ran (the rig rebooted and lost its timer); a
+deep-Doze night on a8c5f85 follows #831 (#844).
 
 ## Before you start (evening)
-- The #813 Doze night must be over and undone: `adb shell dumpsys
+- No forced Doze left on the phone: `adb shell dumpsys
   deviceidle` not forced, `dumpsys battery` not unplugged (else `dumpsys
   deviceidle unforce` and `dumpsys battery reset`, and say so).
 - `DeviceCheck`. Crash watch in its own window (errors.txt). `PhoneQuiet`.
