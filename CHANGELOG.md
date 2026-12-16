@@ -72,9 +72,8 @@ Unreleased
   says when notifications are off.
 - **Statistics** count only articles that actually reached the screen.
 - **Sources you switch off are cleared after a day.** Their articles, apart
-  from saved and pinned ones, go 24 hours after switching off (or hiding the
-  source from an article). A deleted source's articles go at once, and its
-  line in Statistics with them.
+  from saved and pinned ones, go 24 hours after switching off. A deleted
+  source's articles go at once, and its line in Statistics with them.
 - Deleting several sources at once keeps the articles you saved from them,
   as deleting one always did. Importing an OPML file puts a deleted source
   back with its saved articles.

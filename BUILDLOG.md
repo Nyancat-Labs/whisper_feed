@@ -2753,3 +2753,7 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Also from #852, no change: background syncs on battery carry no foreground note because they don't try the foreground (runInForeground: only on screen, asked, data-blocked or plugged in), so "foreground refused" can only appear on the charger. The 6 h 57 gap overnight was the battery-not-low constraint (39% → 12%, unplugged). Two eight-minute lines on 15 Dec at 18:09 and 18:44 were foreground runs, the first evening after the install, finished by the 18:59 run (full match 1,490 / 6 pages): a watch, not a fix.
 - Tested: full suite 1,705 tests, picture tests, lint clean. Not tested on a device; in the next preview.
 - Undo: revert the commit.
+
+## 2026-12-16 – 1.0.8 published
+- What: the owner published 1.0.8 (build 9) on Play (in review) and GitHub (release v1.0.8 on 07258aca, APK checksum verified after download). The tag was pushed from the laptop: the cloud session's tag push is refused, and GitHub's release form no longer lists 07258aca under recent commits. F-Droid builds from the tag.
+- CHANGELOG: removed "(or hiding the source from an article)" from 1.0.8's switch-off line: since Szept 748, Hide source only keeps a source out of All. The release text on GitHub was written without it.
