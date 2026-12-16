@@ -2772,3 +2772,6 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Also: no Language row in Settings (Szept 857, owner: no): the reply to the user explains Android's per-app language setting.
 - Tested: full suite 1,710 tests, picture tests, lint pass. Not tested on a device; in the next preview.
 - Undo: revert the commit.
+
+## 16 December 2026 – French user answered (Szept 858)
+- The owner replied to their second email: how to switch Whisper's language (Android per-app setting), Weblate for the French review, and the reader title-bar change (856) in the next version.
