@@ -2746,3 +2746,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - What: no code change. Checked how an account's articles meet "Fetch full articles": the server's text is the article's own text (storeServerArticles); parseFullArticle already keeps it when Whisper's extraction is shorter (isThinExtraction), and the reader shows it when the fetch fails. ServerTextKeptTest pins both cases.
 - Why: the 16 Dec reply on #23 said a short article FreshRSS scraped in full could be replaced by Whisper's fetch. It can't be replaced by a shorter one; only a longer extraction wins, which is what was promised.
 - Tested: full suite, picture tests, lint clean.
+
+## 2026-12-16 – Full text steps aside when a sync starts mid-run (Szept 852, 808)
+- What: the full-text worker checks for a running sync before each page, not only at the start. When one has started, it stops, keeps what it fetched, says "waiting for a sync" in its line, and asks WorkManager to try again (Result.retry, the same backoff as at the start). Pages held by the no-answer streak aren't counted as failed when it steps aside. leftForSync is the check; FullTextYieldTest covers it.
+- Why: the laptop session's read of the Pixel (16 Dec 06:54) showed a full-text run start 2 s after a sync and run inside it. The check at the start alone misses a run that begins in the moment between two syncs (here one stopped by low battery, the next starting a second later).
+- Also from #852, no change: background syncs on battery carry no foreground note because they don't try the foreground (runInForeground: only on screen, asked, data-blocked or plugged in), so "foreground refused" can only appear on the charger. The 6 h 57 gap overnight was the battery-not-low constraint (39% → 12%, unplugged). Two eight-minute lines on 15 Dec at 18:09 and 18:44 were foreground runs, the first evening after the install, finished by the 18:59 run (full match 1,490 / 6 pages): a watch, not a fix.
+- Tested: full suite 1,705 tests, picture tests, lint clean. Not tested on a device; in the next preview.
+- Undo: revert the commit.

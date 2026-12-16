@@ -168,6 +168,15 @@ internal const val FULL_TEXT_BACKOFF_MS = 60_000L
 /** Whether a full-text run waits: while any sync is running. */
 internal fun waitsForSync(syncs: Int): Boolean = syncs > 0
 
+/**
+ * How many pages a run under way leaves for later because a sync has
+ * started: all of them from [index] on, or none while no sync runs. The
+ * check at the start alone let a run that began in the second between two
+ * syncs go on inside the next (Pixel, 16 Dec 06:54, Szept 852).
+ */
+internal fun leftForSync(syncs: Int, index: Int, size: Int): Int =
+    if (waitsForSync(syncs)) size - index else 0
+
 /** How long a full-text run goes on before it stops between pages. See SYNC_TIME_BUDGET_MS. */
 internal const val FULL_TEXT_TIME_BUDGET_MS = 8 * 60_000L
 
@@ -246,8 +255,16 @@ class FullTextWorker(
         val streak = NoAnswerStreak()
         val runStarted = System.currentTimeMillis()
         var outOfTime = 0
+        var forSync = 0
         try {
             for ((i, item) in toFetch.withIndex()) {
+                // A sync has started since: step aside, as at the start, and
+                // carry on after it. Fetched pages are kept.
+                val leftNow = leftForSync(syncsRunning.get(), i, toFetch.size)
+                if (leftNow > 0) {
+                    forSync = streak.holding + leftNow
+                    break
+                }
                 // Stopped here, between pages, rather than by Android at ten
                 // minutes in the middle of one. What is left goes next time.
                 if (System.currentTimeMillis() - runStarted >= FULL_TEXT_TIME_BUDGET_MS) {
@@ -279,7 +296,7 @@ class FullTextWorker(
                 }
             }
             // Ended without stopping: what is still held really failed.
-            if (noAnswer == 0 && unreached == 0) failed += streak.answered()
+            if (noAnswer == 0 && unreached == 0 && forSync == 0) failed += streak.answered()
         } catch (e: CancellationException) {
             SyncLog.finished(applicationContext, run, "stopped after $fetched" + if (failed > 0) ", $failed failed" else "")
             throw e
@@ -287,9 +304,11 @@ class FullTextWorker(
         SyncLog.finished(
             applicationContext,
             run,
-            fullTextOutcome(fetched, failed, bytesSince(receivedBefore), unreached, held + outOfTime, noAnswer) +
-                if (outOfTime > 0) ", eight minutes up" else "",
+            fullTextOutcome(fetched, failed, bytesSince(receivedBefore), unreached, held + outOfTime + forSync, noAnswer) +
+                (if (outOfTime > 0) ", eight minutes up" else "") +
+                if (forSync > 0) ", waiting for a sync" else "",
         )
+        if (forSync > 0) return Result.retry()
         if (savedOnly) keepSavedImages(filesDir)
         // Success whatever happened to individual pages: each failure is
         // remembered against its article, and a retry of the whole run would
