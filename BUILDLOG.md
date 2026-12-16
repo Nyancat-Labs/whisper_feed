@@ -2741,3 +2741,8 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: full suite 1,701 tests, picture tests, lint clean. Not measured on a device: the next preview gets a heap-profile run (docs/ADB_PLAN_heap-profile.md, Block H twice); expect libicu_jni near zero and the peak well under 740 MB.
 - Undo: revert the commit.
 - Also: heap_summary.py takes `--addr host:port` for a trace processor running on the phone, and ADB_PLAN_heap-profile.md says how (the rig's CPU can't run the desktop one; #847).
+
+## 2026-12-16 – GitHub #23: the longer text already wins (Szept 843, 545)
+- What: no code change. Checked how an account's articles meet "Fetch full articles": the server's text is the article's own text (storeServerArticles); parseFullArticle already keeps it when Whisper's extraction is shorter (isThinExtraction), and the reader shows it when the fetch fails. ServerTextKeptTest pins both cases.
+- Why: the 16 Dec reply on #23 said a short article FreshRSS scraped in full could be replaced by Whisper's fetch. It can't be replaced by a shorter one; only a longer extraction wins, which is what was promised.
+- Tested: full suite, picture tests, lint clean.
