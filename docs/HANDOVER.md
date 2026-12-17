@@ -50,9 +50,13 @@ release day (215). The What's new card waits for 1.0.9 (404).
 - **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview**:
   961098f plus the About GitHub-row wording (805) and cheaper background
   syncs on the charger (808). Build test 829: owner's T1-T5 all pass (T4's
-  night was on battery; the charger is R2's job); rig R1 Wed 16 Dec 22:00
-  (830), R2 Thu 17 Dec 07:45 (831), plan docs/ADB_PLAN_a8c5f85.md; Claude
-  reads both Thu 08:30 and says whether the round ends. Frozen.
+  night was on battery; the charger is R2's job). Rig R1/R2 of 16-17 Dec
+  (830, 831) never ran: the rig couldn't download the card's APK (859, fixed
+  17 Dec on the home server). Re-run: R1 Thu 17 Dec 22:00 (862), R2 Fri 18
+  Dec 07:45 (863), plan docs/ADB_PLAN_a8c5f85.md; Claude reads both Fri
+  08:45 and says whether the round ends. Frozen. FetchApk for the repo's
+  toolbox.sh is on the session branch (11823dc5, 864): merge to main after
+  863 and before the Fri 21:00 deep-Doze night, after the full suite.
   **1.0.8 published 16 December**: Play in review (9, 1.0.8), GitHub
   release v1.0.8 (tag on 07258aca); F-Droid follows on its own. Weblate
   open (215; uk/ru approval failed, 854). French user emailed (180).
@@ -71,7 +75,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   **Rig results 16 Dec:** muted category passed (834, 826 closed; 851
   decides the end-of-list run); heap profile done, re-measure on the next
   preview (849). Still for the next build: search timing (786); deep-Doze
-  night 844 (Thu 21:00 to Fri 09:25, read by 819).
+  night 844 (moved to Fri 18 21:00 to Sat 19 09:25, read by 819 Sat 09:30;
+  Claude checks Sat 10:30).
 - **Previous preview (14 December, 16:45): 961098f, the 1.0.8 candidate**:
   3eae8ef plus 787 (a "Stop automatic backups" button), 743 (the feed
   history says "new 0 · 36 blocked"; CBS Sports' 0 articles was the

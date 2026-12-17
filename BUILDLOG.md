@@ -2775,3 +2775,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 
 ## 16 December 2026 – French user answered (Szept 858)
 - The owner replied to their second email: how to switch Whisper's language (Android per-app setting), Weblate for the French review, and the reader title-bar change (856) in the next version.
+
+## 17 December 2026 – Rig couldn't fetch the APK; FetchApk (Szept 859, 864)
+- What: the a8c5f85 rig jobs (830 evening, 831 morning) tested nothing: the headless run couldn't download the APK attached to build card 829 (Szept serves files by file id, and the card listing gave names only). The home-server session fixed Szept (a file list per card, file ids in get_reminder) and wrote FetchApk; the jobs were re-posted as 862 (Thu 22:00) and 863 (Fri 07:45), with the deep-Doze night moved to Fri 21:00 (owner's choice, 860). FetchApk is now in docs/adb/toolbox.sh: an APK already in the run folder, else the card's file from Szept, else the phone's Download folder; every copy must start with "PK". Szept's address comes from SZEPT_API in the rig's device.env, never the repo; without it the Szept step is skipped. RIG_WATCHER.md step 1 and the plan Install line in ADB_TESTING.md say how to use it.
+- Why: RIG_WATCHER.md said "attach the APK to the build card" but never how the rig downloads it; a8c5f85 was the first build through the watcher.
+- Also: the app session and the home-server sessions can now message each other directly (owner allowed it, 17 Dec), so the owner doesn't relay.
+- Tested: FetchApk with adb/curl stubs (usage, no address, Szept download, already here). Not tested on the rig from the repo copy: the rig uses its own tested copy until the merge to main (Fri, after 863).
+- Undo: revert the commit; the rig's own copy in rig-extra.sh takes over again.
