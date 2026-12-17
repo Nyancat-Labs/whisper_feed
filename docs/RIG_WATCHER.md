@@ -15,7 +15,12 @@ only side that can poll.
    instruction, e.g. "Whisper: run docs/ADB_PLAN_<hash>.md Blocks A-C on the
    OnePlus 6 and report on #<card>". For a build, the job is the build-test
    card's R-steps: attach the APK to the build-test card, then post the
-   `rig-run` item naming the card and its plan. Untimed items run at the next
+   `rig-run` item naming the card and its plan. The rig gets the APK with
+   `rig FetchApk <card> <hash>` in the run folder (an APK already there,
+   else Szept: GET /api/reminders/<card>/files lists file ids, GET
+   /api/files/<id> downloads, both LAN-only, no key, address in
+   `device.env` as SZEPT_API; else the phone's /sdcard/Download), then
+   `rig InstallOver <the path it prints>` (17 December 2026, Szept 859). Untimed items run at the next
    check; an item with a due time waits for it. Items tagged `rig-failed` are
    skipped.
 2. **A systemd user timer** on the rig runs `watch.sh` every 10 minutes.

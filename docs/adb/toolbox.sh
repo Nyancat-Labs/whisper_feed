@@ -2,7 +2,8 @@
 # Use: source <rig>/toolbox.sh, then StartRun <hash> before a test run.
 # Rig layout: <rig>/toolbox.sh, <rig>/ui.py, <rig>/whisper_feed (test clone), <rig>/run/
 # Optional <rig>/device.env (local, never committed): export ANDROID_SERIAL=<serial>
-# pins the toolbox to the test phone, so no other phone on the same machine is touched.
+# pins the toolbox to the test phone, so no other phone on the same machine is touched;
+# export SZEPT_API=http://<host>:<port> lets FetchApk download a build card's APK.
 
 WT="${WHISPER_RIG:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 [ -f "$WT/device.env" ] && . "$WT/device.env"
@@ -83,6 +84,36 @@ DeviceCheck() {
 
 # Install an APK over what is there, data kept; -d allows an older build back
 InstallOver() { [ -f "$1" ] || { echo "no file: $1"; return 1; }; adb install -r -d "$1"; }
+
+# FetchApk <card> [hash]: get the build card's APK into the current (run) folder and print its path (17 Dec 2026, Szept 859).
+# Order: an APK already here -> the card's file on Szept (GET /api/reminders/<card>/files, then /api/files/<id>) -> the phone's /sdcard/Download.
+# Szept's local address comes from SZEPT_API in device.env (never in the repo); without it the Szept step is skipped.
+# Every copy must start with "PK" (a real zip), so a "Not Found" page is never taken for an APK. Then: rig InstallOver <path>.
+_isapk() { [ -s "$1" ] && [ "$(head -c2 "$1")" = "PK" ]; }
+FetchApk() {
+  local card="$1" hash="${2:-}" f name id size url S="${SZEPT_API:-}"
+  [ -n "$card" ] || { echo "usage: FetchApk <card> [hash]"; return 2; }
+  for f in ./*${hash}*.apk; do _isapk "$f" && { echo "already here: $f"; return 0; }; done
+  if [ -z "$S" ]; then echo "SZEPT_API not set in device.env: skipping Szept"; else
+  read -r id size name < <(curl -s "$S/api/reminders/$card/files" | python3 -I -c '
+import json,sys,os
+h=sys.argv[1]
+try: fs=json.load(sys.stdin)
+except Exception: fs=[]
+fs=[f for f in fs if isinstance(f,dict) and str(f.get("name","")).lower().endswith(".apk") and h in f.get("name","")]
+if fs: f=fs[-1]; print(f["id"], f["size"], os.path.basename(f["name"]).replace(" ","_"))' "$hash")
+  if [ -n "$id" ]; then
+    curl -s -o "./$name.part" "$S/api/files/$id"
+    if _isapk "./$name.part" && [ "$(stat -c %s "./$name.part")" = "$size" ]; then mv -f "./$name.part" "./$name"; echo "from Szept #$card (file $id): ./$name"; return 0; fi
+    echo "Szept file $id on #$card did not download cleanly (left ./$name.part)"
+  else
+    echo "no .apk${hash:+ with $hash} on Szept #$card"
+  fi
+  fi
+  f=$(adb shell "ls /sdcard/Download/*${hash}*.apk 2>/dev/null" | tr -d '\r' | tail -1)
+  if [ -n "$f" ]; then adb pull "$f" . >/dev/null && _isapk "./$(basename "$f")" && { echo "from the phone: ./$(basename "$f")"; return 0; }; fi
+  echo "no APK found: attach it to #$card or copy it into $(pwd)"; return 1
+}
 
 _size() { adb shell wm size | tail -1 | sed 's/.*: //;s/\r//'; }
 # Pull to refresh on the feed, and scroll it for N seconds

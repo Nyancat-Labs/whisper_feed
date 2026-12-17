@@ -243,6 +243,10 @@ Lessons from the 961098f run (Szept 792, 793), for every ADB_PLAN_<hash>.md:
 - On USB power a phone barely enters deep sleep, so the rig's overnight
   check proves less than the owner's phone on battery; say so in the plan
   next to that step.
+- Install line (from the build after a8c5f85, Szept 864): "`FetchApk <card>
+  <hash>` in the run folder, then `InstallOver` the path it prints". The
+  rig can't install from a card attachment any other way (#830 stopped there
+  on 16 December).
 
 ## What stays with the owner
 Steps that need a day, the real network, or a person's judgement: the
