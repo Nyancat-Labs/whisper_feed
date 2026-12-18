@@ -208,6 +208,29 @@ Run `adb logcat -s FeedTrace ReadGate` to a file while you:
 Attach the FeedTrace lines from that minute to the report: they show how many
 times a second the feed reloaded.
 
+## Fast Doze check (test phone, about an hour; 18 December 2026)
+Forces the Doze states instead of waiting for them, so it runs straight after
+install, any time of day. It answers "does a scheduled sync start and finish
+inside a Doze maintenance window?"; the long idle run below still answers "how
+often does Android let it run?". One helper per step (see the toolbox):
+1. `rig DozeOn`: battery unplugged as far as Android knows, deep idle. Expect
+   `deep=IDLE`.
+2. `rig SyncJobs`: Whisper's jobs and whether each is ready. In deep idle the
+   sync waits (not ready): that's Doze working.
+3. `rig DozeStep` until it says IDLE_MAINTENANCE: a maintenance window is open
+   (network allowed for a few minutes).
+4. `rig SyncJobRun`: fires Whisper's WorkManager jobs now. That includes the
+   update check and source discovery, which do no harm. Then poll Sync
+   history (pull sync_log.xml as below) until the row isn't "running".
+   Expect: the row ends ok, or with its note ("left for next time"), never
+   stuck; how long it took, and whether it says "foreground refused".
+5. `rig DozeStep` back to IDLE, repeat 3-4 once, so two windows are seen.
+6. `rig DozeOff` (always, even after a failure), then `rig DozeState`: expect
+   no longer IDLE, battery as before.
+DozeOn and DozeOff use the commands proven on the rig; the rest were checked
+with a stub adb only, so the first run on the rig is also the helpers'
+test: if a command is refused or prints something else, say so on the item.
+
 ## Overnight sync check (test phone, screen locked)
 Does Android let Whisper's background sync run overnight, or postpone it
 (Doze, app standby)? Answered from system logs over ADB, which work on a

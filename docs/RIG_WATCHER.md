@@ -26,9 +26,9 @@ only side that can poll.
 2. **A systemd user timer** on the rig runs `watch.sh` every 10 minutes.
 3. **watch.sh** (local to the rig, not committed; see below) asks Szept for
    open Whisper items tagged `rig-run`, oldest first, and takes one. It:
-   - skips it when the lock is held (a run is already going), when it's quiet
-     hours (23:00-07:30) and the item doesn't say "overnight", or when today's
-     run cap (6) is reached;
+   - skips it when the lock is held (a run is already going) or when today's
+     run cap (6) is reached (no quiet hours since 18 December 2026: the test
+     phone is used by nobody, so a job runs whatever the time);
    - runs `git pull` in the rig's checkout;
    - starts headless Claude Code in the checkout with the item's opening line
      plus a fixed preamble (below), with a 90-minute timeout;
@@ -91,8 +91,9 @@ only side that can poll.
   busy and quietly exited 0, so a timed job (#819) never started. If the
   watcher ever finds the lock busy with a timed item past due, it should log
   "lock busy" and the holder (`fuser` on the lock file).
-- **Quiet hours** 23:00-07:30 unless the item says overnight; phone alerts
-  held as the existing overnight watch does.
+- **No quiet hours** (owner, 18 December 2026; until then 23:00-07:30). A
+  long idle run ("the night") starts whenever the rig is free, not at 23:00:
+  the test phone isn't anyone's phone, so 10:00 to 18:00 tests the same thing.
 - **Privacy:** results.md and comments carry no addresses, credentials or
   device serials, as now. The Szept address, the phone serial and any
   credentials stay in the rig's local `device.env`.
@@ -124,8 +125,7 @@ is "Whisper: rig watcher dry run, run toolbox.sh's device check only and
 report". The device check is three readings: `adb get-state`, `getprop
 ro.build.version.sdk` and Whisper's versionName (`dumpsys package`).
 Expected: picked up within 10 minutes, a comment with the device check, the
-item closed, one line in the run log. Then one with "overnight"
-absent at 23:30: expected to wait until 07:30.
+item closed, one line in the run log.
 
 ## Night watches (Szept 868, 18 December 2026)
 

@@ -195,3 +195,37 @@ NightWatch() {                                   # run by the unit, not by hand
     sleep $(( left < EVERY*60 ? left : EVERY*60 ))
   done
 }
+
+# --- Fast forced-Doze check (18 December 2026): about an hour instead of a night ---
+# Answers "does a sync start and finish in a Doze maintenance window?" by forcing
+# the states rather than waiting for them. A long idle run still answers "how often".
+#   rig DozeOn          on battery (as far as Android knows) and straight into deep idle
+#   rig DozeStep        next Doze state; from IDLE it opens a maintenance window
+#   rig SyncJobs        Whisper's scheduled jobs: id, service, and whether each is ready
+#   rig SyncJobRun      fires Whisper's WorkManager jobs now (-f: ignores constraints)
+#   rig DozeState       idle state, battery and standby bucket, one line
+#   rig DozeOff         back to normal: unforce, battery reset (always end with this)
+DozeState() {
+  echo "deep=$(adb shell dumpsys deviceidle get deep | tr -d '\r') light=$(adb shell dumpsys deviceidle get light | tr -d '\r') bucket=$(adb shell am get-standby-bucket $P | tr -d '\r') $(adb shell dumpsys battery | grep -E 'AC powered|USB powered' | tr -d '\r' | sed 's/^ *//' | paste -sd' ')"
+}
+# As proven on the OnePlus 6 (LineageOS, SDK 35) by the deep-Doze runs: screen off,
+# unplug, force-idle with no argument. Deep Doze can drop back to ACTIVE by itself;
+# DozeOn again puts it back.
+DozeOn()   { adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell dumpsys battery unplug; adb shell dumpsys deviceidle force-idle | tr -d '\r'; DozeState; }
+DozeStep() { adb shell dumpsys deviceidle step deep | tr -d '\r'; DozeState; }
+DozeOff()  { adb shell dumpsys deviceidle unforce | tr -d '\r'; adb shell dumpsys battery reset; DozeState; }
+_jobids() { adb shell dumpsys jobscheduler $P | tr -d '\r' | sed -n "s|.*JOB #u[0-9a-z]*/\([0-9][0-9]*\): [0-9a-f]* $P/\([^ ]*\).*|\1 \2|p" | sort -un; }
+SyncJobs() {
+  local ids; ids=$(_jobids); [ -n "$ids" ] || { echo "no scheduled jobs for $P"; return 1; }
+  echo "$ids"
+  adb shell dumpsys jobscheduler $P | tr -d '\r' | grep -E 'Ready:|Required constraints:|Satisfied constraints:' | sed 's/^ *//' | sort | uniq -c
+}
+SyncJobRun() {
+  local id svc n=0
+  while read -r id svc; do
+    [ -n "$id" ] || continue
+    case "$svc" in *SystemJobService*) ;; *) continue;; esac
+    echo "run job $id: $(adb shell cmd jobscheduler run -f $P "$id" | tr -d '\r')"; n=$((n+1))
+  done < <(_jobids)
+  [ "$n" -gt 0 ] || { echo "no WorkManager jobs for $P (is the scheduled sync on in Settings?)"; return 1; }
+}
