@@ -68,9 +68,14 @@ its own baseline.
     can't take an info line ("Recent match", "Mapped") from logcat as
     evidence. Use Sync history, or a `Log.w` line. The info lines stay
     stripped: they carry feed addresses.
-  - The headless rig session can't run `systemd-run`. An overnight watch
-    needs a timer installed on the rig beforehand, which is an owner job;
-    plan it a day ahead.
+  - The headless rig session can't run `systemd-run` or `systemctl`. An
+    overnight watch is `rig ArmWatch <name> <until HH:MM>` in the evening
+    job and `rig StopWatch <name>` in the morning job (Szept 868; see
+    RIG_WATCHER.md, "Night watches").
+  - Before posting a `rig-run` job: `python3 -I docs/adb/plancheck.py
+    docs/ADB_PLAN_<hash>.md [blocks]` must print 0 problems. It lists every
+    command the rig would refuse, and any step that must outlive the run
+    without saying `rig ArmWatch`.
 
 ## Setup
 Package of preview builds: `com.nyancatlabs.whisper.dev`. Store with `$P`.

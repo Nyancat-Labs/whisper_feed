@@ -127,6 +127,55 @@ Expected: picked up within 10 minutes, a comment with the device check, the
 item closed, one line in the run log. Then one with "overnight"
 absent at 23:30: expected to wait until 07:30.
 
+## Night watches (Szept 868, 18 December 2026)
+
+A watch that runs overnight has to outlive the headless session, which may
+not run `systemd-run` or `systemctl` (Block N of a8c5f85 stopped there, #866).
+So the rig has one user unit, installed once, that toolbox helpers switch
+on and off. Nothing else can be started this way, and the allowlist stays
+as it is (`rig` already covers the helpers).
+
+- Evening job, in the run folder: `rig ArmWatch <name> <until HH:MM>
+  [every_min]`. Name: lower-case letters, digits and `-`, e.g.
+  `night-a8c5f85`. It records the run folder in `<rig>/watch/<name>.env` and
+  starts `whisper-watch@<name>`; it prints the status and the log's first line.
+- The unit runs `NightWatch <name>`: `adb logcat` (the tags in WATCH_TAGS,
+  default the sync tags plus `ActivityManager:W`) to `n-logcat.txt`, and
+  every `every_min` minutes (default 30) deviceidle and battery to
+  `n-state.txt`, with start and stop in `watch.log`. It ends itself at
+  `<until>`.
+- Morning job: `rig WatchStatus <name>`, and `rig StopWatch <name>` if it's
+  still running.
+- Checked with stub adb and systemctl (arm, status, early stop, ending on
+  time, bad names and times refused); not yet on the rig.
+
+One-time install, by the home-server session with the owner (an interactive
+session, since `systemctl` isn't on the headless allowlist). Set
+WHISPER_RIG and the toolbox path to what the `rig` wrapper uses:
+
+```
+# ~/.config/systemd/user/whisper-watch@.service
+[Unit]
+Description=Whisper rig watch %i
+[Service]
+Type=simple
+Environment=WHISPER_RIG=%h/whisper-test
+ExecStart=/bin/bash -c '. "$WHISPER_RIG/whisper_feed/docs/adb/toolbox.sh" && NightWatch "$1"' _ %i
+RuntimeMaxSec=12h
+```
+
+Then `systemctl --user daemon-reload`, and `loginctl show-user $USER -p
+Linger` must say yes (it does if the rig's timers already run with nobody
+logged in). Test: `rig ArmWatch test-watch <now + 2 min> 1`, wait, then
+`rig WatchStatus test-watch` should say inactive with a stop line.
+Undo: delete the unit file and `<rig>/watch/`.
+
+**Plan check before a job is posted:** the repo session runs
+`python3 -I docs/adb/plancheck.py docs/ADB_PLAN_<hash>.md [blocks]` and
+posts only at 0 problems. The rig can run the same check first in
+watch.sh, failing the item at once with the check's output rather than
+partway through the run.
+
 ## Undo
 
 `systemctl --user disable --now whisper-rig-watch.timer`. Jobs then wait

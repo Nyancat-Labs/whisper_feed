@@ -2789,3 +2789,12 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Checked: "Could not run the sync in the foreground" (9 times overnight) is the intended fallback in FeedSyncer. Android refuses a foreground start from the background, and the run carries on as a lighter background run.
 - Correction: FetchApk reached main on 17 December (e313c260), before 863 had run, not after it as agreed on 864. 863 ran on the repo copy and passed.
 - Undo: revert the commit.
+
+## 18 December 2026 – Rig: night watches without systemd-run, and a plan check (Szept 868)
+- What: the owner asked why rig jobs keep hitting permissions. The headless rig session runs only its allowlist, so each new kind of command a plan names gets refused with nobody there to approve it: `source` on 15 December, `systemd-run` for Block N on 17 December (866). Two fixes, the owner's go-ahead on 868:
+  - Toolbox: `rig ArmWatch <name> <until> [every_min]`, `WatchStatus`, `StopWatch` and `NightWatch`. They switch one pre-installed user unit (`whisper-watch@`) on and off. The unit runs the Block N kind of watch (logcat to n-logcat.txt, deviceidle and battery every N minutes) and ends itself at the given time. The allowlist doesn't grow, and the headless session can start nothing else that outlives it. RIG_WATCHER.md "Night watches" has the unit and the one-time install.
+  - docs/adb/plancheck.py: lists every command in a plan that the rig would refuse (systemd-run, systemctl, sudo, source, compound commands, pipes into anything but a read-only filter, git other than pull), and any step that must outlive the run without `rig ArmWatch`. A plan must pass it before its job is posted; on a8c5f85 it finds Block N's "Arm it with a timer".
+- Why: a refusal costs a night: the step stops as "needs owner" late in the evening.
+- Tested: the helpers with stub adb and systemctl (arm, status, early stop, ending on time, logcat stopped with it, bad names and times refused), and the unit's start line run directly. Found and fixed on the way: the clean-up trap used a local variable that was gone by the time it ran, which would have left logcat running if the script ended without systemd. plancheck on all 15 plans and a sample with known problems.
+- Not tested: on the rig. The unit isn't installed yet (home-server session with the owner).
+- Undo: revert the commit; delete the unit file and <rig>/watch/ on the rig.

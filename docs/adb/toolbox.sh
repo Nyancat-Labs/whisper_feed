@@ -146,3 +146,52 @@ MemRound() {
   sleep 1; PullRefresh; sleep 3; ScrollFor 20
   wait $pid; MemPeak "$name.csv"
 }
+
+# --- Night watches without systemd-run (18 December 2026, Szept 868) ---
+# The headless rig session may not run systemd-run or systemctl, so a watch that
+# must outlive it runs under a user unit installed once on the rig (template in
+# docs/RIG_WATCHER.md, "Night watches"). These helpers only switch that unit on
+# and off; nothing else can be started this way.
+#   rig ArmWatch <name> <until HH:MM> [every_min]   from the run folder: records it, starts the unit
+#   rig WatchStatus <name>                          running or not, and the log's last lines
+#   rig StopWatch <name>                            stops it early (it also ends itself at <until>)
+# The unit runs NightWatch <name>: logcat (WATCH_TAGS) to n-logcat.txt and, every
+# <every_min> minutes, deviceidle and battery into n-state.txt, in the recorded run folder.
+_WD="$WT/watch"                                 # beside device.env
+_wname() { [[ "$1" =~ ^[a-z0-9-]{1,40}$ ]] || { echo "watch name: lower-case letters, digits and - only"; return 2; }; }
+ArmWatch() {
+  local name="$1" until="$2" every="${3:-30}"
+  [ -n "$name" ] && [ -n "$until" ] || { echo "usage: ArmWatch <name> <until HH:MM> [every_min]"; return 2; }
+  _wname "$name" || return 2
+  [[ "$until" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || { echo "until: HH:MM, e.g. 07:30"; return 2; }
+  [[ "$every" =~ ^[0-9]{1,3}$ ]] && [ "$every" -ge 1 ] || { echo "every_min: a whole number of minutes"; return 2; }
+  mkdir -p "$_WD" || return 1
+  printf 'RUN_DIR=%q\nUNTIL=%q\nEVERY=%q\n' "$(pwd)" "$until" "$every" > "$_WD/$name.env"
+  systemctl --user start "whisper-watch@$name.service" || { echo "could not start whisper-watch@$name (template installed? see RIG_WATCHER.md)"; return 1; }
+  sleep 2; WatchStatus "$name"
+}
+WatchStatus() {
+  _wname "$1" || return 2
+  echo "whisper-watch@$1: $(systemctl --user is-active "whisper-watch@$1.service")"
+  local d; d=$( . "$_WD/$1.env" 2>/dev/null && echo "$RUN_DIR")
+  [ -n "$d" ] && { echo "run folder: $d"; tail -3 "$d/watch.log" 2>/dev/null; }
+}
+StopWatch() {
+  _wname "$1" || return 2
+  systemctl --user stop "whisper-watch@$1.service"; WatchStatus "$1"
+}
+NightWatch() {                                   # run by the unit, not by hand
+  _wname "$1" || return 2
+  local RUN_DIR UNTIL EVERY end
+  . "$_WD/$1.env" || return 1
+  cd "$RUN_DIR" || return 1
+  end=$(date -d "$UNTIL" +%s); [ "$end" -le "$(date +%s)" ] && end=$(date -d "tomorrow $UNTIL" +%s)
+  echo "$(date '+%F %T') start $1 until $(date -d "@$end" '+%F %T'), $(adb shell dumpsys package $P | grep -m1 versionName | tr -d ' \r')" >> watch.log
+  adb logcat -v time -s ${WATCH_TAGS:-GoogleReaderSync FeederFullText RssLocalSync FeedSyncer WM-WorkerWrapper ActivityManager:W} >> n-logcat.txt 2>&1 & _WLC=$!
+  trap 'kill $_WLC 2>/dev/null; echo "$(date "+%F %T") stop" >> watch.log' EXIT
+  while [ "$(date +%s)" -lt "$end" ]; do
+    echo "$(date '+%F %T') $(adb shell dumpsys deviceidle | grep -m1 -i 'mState' | tr -d '\r' | sed 's/^ *//') | $(adb shell dumpsys battery | grep -E 'AC powered|USB powered|level' | tr -d '\r' | sed 's/^ *//' | paste -sd' ')" >> n-state.txt
+    local left=$(( end - $(date +%s) )); [ "$left" -gt 0 ] || break
+    sleep $(( left < EVERY*60 ? left : EVERY*60 ))
+  done
+}
