@@ -2782,3 +2782,10 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Also: the app session and the home-server sessions can now message each other directly (owner allowed it, 17 Dec), so the owner doesn't relay.
 - Tested: FetchApk with adb/curl stubs (usage, no address, Szept download, already here). Not tested on the rig from the repo copy: the rig uses its own tested copy until the merge to main (Fri, after 863).
 - Undo: revert the commit; the rig's own copy in rig-extra.sh takes over again.
+
+## 18 December 2026 – a8c5f85 rig nights passed; notes for ADB plans (Szept 864, 867)
+- What: the home-server session reports Block A (862) and Block M (863) all pass on the charger night. Three syncs, 66-78 s each, none hit the eight-minute limit. Its notes are now in the docs. ADB_TESTING.md ("Writing a plan"): preview builds strip Log.d/v/i, so plans use Sync history or a Log.w line as evidence. The headless rig can't run systemd-run, so an overnight watch needs a timer the owner installs beforehand. RIG_WATCHER.md: the watcher sends the owner a Telegram notice for each owner job a run opens.
+- Kept: the "Recent match" and "Mapped" lines stay at Log.i. They name feeds, and the shipping build strips them on purpose (proguard-rules.pro).
+- Checked: "Could not run the sync in the foreground" (9 times overnight) is the intended fallback in FeedSyncer. Android refuses a foreground start from the background, and the run carries on as a lighter background run.
+- Correction: FetchApk reached main on 17 December (e313c260), before 863 had run, not after it as agreed on 864. 863 ran on the repo copy and passed.
+- Undo: revert the commit.

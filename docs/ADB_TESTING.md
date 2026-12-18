@@ -63,6 +63,14 @@ its own baseline.
   already covers it, comment on that item instead. The repo session does the
   same search before filing anything from a run's results. (The 9 December
   run was filed twice, once from each side: 694/697 and 695/698.)
+- Writing a plan (18 December 2026, from the a8c5f85 rig nights):
+  - Preview builds strip `Log.d/v/i` (app/proguard-rules.pro), so a step
+    can't take an info line ("Recent match", "Mapped") from logcat as
+    evidence. Use Sync history, or a `Log.w` line. The info lines stay
+    stripped: they carry feed addresses.
+  - The headless rig session can't run `systemd-run`. An overnight watch
+    needs a timer installed on the rig beforehand, which is an owner job;
+    plan it a day ahead.
 
 ## Setup
 Package of preview builds: `com.nyancatlabs.whisper.dev`. Store with `$P`.

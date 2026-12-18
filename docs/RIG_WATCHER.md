@@ -39,7 +39,9 @@ only side that can poll.
    - closes the item with complete_reminder;
    - for a step that needs the owner (FreshRSS sign-in, TalkBack listening, a
      physical action) marks it "needs owner: <what>", skips it and adds a
-     `mine` item for the owner, instead of guessing;
+     `mine` item for the owner, instead of guessing; the watcher sends the
+     owner a Telegram "Rig needs you" notice for each new owner job a run
+     opens (since 18 December 2026);
    - for a crash or data loss: a new item titled "URGENT ..." as now.
 5. If the run fails, times out, or ends with exit 0 but leaves its item
    open, watch.sh comments "Rig run failed: <exit code / timeout / item left
