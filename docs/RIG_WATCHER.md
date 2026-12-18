@@ -12,8 +12,8 @@ only side that can poll.
 
 1. **The app session posts a job:** a Szept item in project Whisper, kind
    claude, tag `rig-run`. Its opening line (claude_prompt) is the whole
-   instruction, e.g. "Whisper: run docs/ADB_PLAN_<hash>.md Blocks A-C on the
-   OnePlus 6 and report on #<card>". For a build, the job is the build-test
+   instruction, e.g. "Whisper: run docs/ADB_PLAN_<hash>.md Block A, Block B
+   and Block C on the OnePlus 6 and report on #<card>". For a build, the job is the build-test
    card's R-steps: attach the APK to the build-test card, then post the
    `rig-run` item naming the card and its plan. The rig gets the APK with
    `rig FetchApk <card> <hash>` in the run folder (an APK already there,
@@ -146,12 +146,13 @@ as it is (`rig` already covers the helpers).
   `<until>`.
 - Morning job: `rig WatchStatus <name>`, and `rig StopWatch <name>` if it's
   still running.
-- Checked with stub adb and systemctl (arm, status, early stop, ending on
-  time, bad names and times refused); not yet on the rig.
+- Installed on the rig 18 December 2026 (#869) and tested there: armed,
+  logged, ended itself on time, Result=success.
 
 One-time install, by the home-server session with the owner (an interactive
-session, since `systemctl` isn't on the headless allowlist). Set
-WHISPER_RIG and the toolbox path to what the `rig` wrapper uses:
+session, since `systemctl` isn't on the headless allowlist). The unit
+sources the toolbox from the clone the `rig` wrapper uses (on the rig:
+`%h/GitHub/whisper_feed`), and WHISPER_RIG is the folder with device.env:
 
 ```
 # ~/.config/systemd/user/whisper-watch@.service
@@ -160,7 +161,7 @@ Description=Whisper rig watch %i
 [Service]
 Type=simple
 Environment=WHISPER_RIG=%h/whisper-test
-ExecStart=/bin/bash -c '. "$WHISPER_RIG/whisper_feed/docs/adb/toolbox.sh" && NightWatch "$1"' _ %i
+ExecStart=/bin/bash -c '. %h/GitHub/whisper_feed/docs/adb/toolbox.sh && NightWatch "$1"' _ %i
 RuntimeMaxSec=12h
 ```
 
@@ -172,9 +173,12 @@ Undo: delete the unit file and `<rig>/watch/`.
 
 **Plan check before a job is posted:** the repo session runs
 `python3 -I docs/adb/plancheck.py docs/ADB_PLAN_<hash>.md [blocks]` and
-posts only at 0 problems. The rig can run the same check first in
-watch.sh, failing the item at once with the check's output rather than
-partway through the run.
+posts only at 0 problems. watch.sh runs the same check before each job
+(since 18 December 2026, #869): it takes the plan file and the "Block X"
+letters from the item's opening line, and on a problem it comments the
+output, tags the item `rig-failed`, sends the owner a Telegram notice and
+doesn't start. So every rig-run opening line names its plan file and its
+blocks.
 
 ## Undo
 
