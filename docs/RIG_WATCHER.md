@@ -29,7 +29,10 @@ only side that can poll.
    - skips it when the lock is held (a run is already going) or when today's
      run cap (6) is reached (no quiet hours since 18 December 2026: the test
      phone is used by nobody, so a job runs whatever the time);
-   - runs `git pull` in the rig's checkout;
+   - updates the rig's checkout with `git fetch -q origin main && git merge -q
+     --ff-only origin/main` (not `git pull`, which failed with "Cannot
+     fast-forward to multiple branches", Szept 874); if that fails it logs
+     "WARN git pull failed for #id, running on the current checkout" and goes on;
    - starts headless Claude Code in the checkout with the item's opening line
      plus a fixed preamble (below), with a 90-minute timeout;
    - records the item id, start and end time and exit code in a local log.
@@ -89,8 +92,13 @@ only side that can poll.
   adb server it forks inherits fd 9 and keeps the lock after the script
   ends: from 15 Dec 17:01 to 16 Dec 10:20 every watcher check found the lock
   busy and quietly exited 0, so a timed job (#819) never started. If the
-  watcher ever finds the lock busy with a timed item past due, it should log
-  "lock busy" and the holder (`fuser` on the lock file).
+  watcher finds the lock busy with a timed `rig-run` item past due, rig.log
+  gets one line: "LOCK BUSY: #id (due …) waits; holder: rig job #N; <pid etime
+  command>" (Szept 846, 19 December 2026). The holder comes from
+  `rig-watch/.lock-holder`, which the watcher writes at a job's start and
+  removes at its end, plus `fuser` on the lock, so Doze and night scripts that
+  hold it are named too. At 30 minutes past due the item gets one comment.
+  Each item is logged and commented once; the state clears when it runs.
 - **No quiet hours** (owner, 18 December 2026; until then 23:00-07:30). A
   long idle run ("the night") starts whenever the rig is free, not at 23:00:
   the test phone isn't anyone's phone, so 10:00 to 18:00 tests the same thing.

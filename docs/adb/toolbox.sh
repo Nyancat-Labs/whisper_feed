@@ -5,7 +5,8 @@
 # pins the toolbox to the test phone, so no other phone on the same machine is touched;
 # export SZEPT_API=http://<host>:<port> lets FetchApk download a build card's APK.
 
-WT="${WHISPER_RIG:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+_TB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"    # this file's folder: docs/adb in the clone
+WT="${WHISPER_RIG:-$_TB}"
 [ -f "$WT/device.env" ] && . "$WT/device.env"
 P=com.nyancatlabs.whisper.dev           # preview builds
 _ui() { python3 -I "$WT/ui.py" "$@"; }
@@ -14,7 +15,9 @@ _dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null && adb pull /sdca
 # New run: newest plan from GitHub, a dated folder for this build, work from there
 StartRun() {
   [ -z "$1" ] && { echo "usage: StartRun <build hash>"; return 1; }
-  git -C "$WT/whisper_feed" pull -q --ff-only || return 1
+  # fetch + merge, not pull: pull failed on the rig with "Cannot fast-forward to multiple branches" (Szept 874)
+  git -C "$WT/whisper_feed" fetch -q origin main || return 1
+  git -C "$WT/whisper_feed" merge -q --ff-only origin/main || return 1
   local d="$WT/run/$(date +%F)-$1"; mkdir -p "$d" && cd "$d" || return 1
   echo "Run folder: $d"
   ls -t "$WT/whisper_feed/docs"/ADB_PLAN_*.md | head -1 | sed 's/^/Newest plan: /'
@@ -44,21 +47,30 @@ Landscape() { adb shell settings put system accelerometer_rotation 0; adb shell 
 Portrait()  { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 0; }
 
 # Do Not Disturb and Stay awake for the run, and back afterwards.
-# PhoneQuiet notes the phone's own values first; PhoneNormal puts them back.
+# PhoneQuiet notes the phone's own values first, in phone-before.env in the run
+# folder (each rig call is a new shell, so shell variables were lost: Szept 870);
+# PhoneNormal puts them back. A second PhoneQuiet keeps the first values.
 PhoneQuiet() {
-  _ZEN=$(adb shell settings get global zen_mode | tr -d '\r')
-  _STAY=$(adb shell settings get global stay_on_while_plugged_in | tr -d '\r')
-  _ROT=$(adb shell settings get system accelerometer_rotation | tr -d '\r')
+  if [ ! -s phone-before.env ]; then
+    printf '_ZEN=%s\n_STAY=%s\n_ROT=%s\n' \
+      "$(adb shell settings get global zen_mode | tr -d '\r')" \
+      "$(adb shell settings get global stay_on_while_plugged_in | tr -d '\r')" \
+      "$(adb shell settings get system accelerometer_rotation | tr -d '\r')" > phone-before.env
+  fi
+  cat phone-before.env | paste -sd' ' | sed 's/^/before: /'
   adb shell cmd notification set_dnd priority      # DND on, priority only
   adb shell svc power stayon true                  # screen stays on while charging
   echo "zen_mode now: $(adb shell settings get global zen_mode)"   # expect 1
 }
 PhoneNormal() {
+  local _ZEN _STAY _ROT
+  [ -s phone-before.env ] && . ./phone-before.env || echo "no phone-before.env here: rotation freed, the rest left as it is"
   [ "$_ZEN" = "0" ] && adb shell cmd notification set_dnd off
   [ -n "$_STAY" ] && adb shell settings put global stay_on_while_plugged_in "$_STAY"
   adb shell wm user-rotation free
   [ -n "$_ROT" ] && adb shell settings put system accelerometer_rotation "$_ROT"
   echo "zen_mode: $(adb shell settings get global zen_mode), stay_on: $(adb shell settings get global stay_on_while_plugged_in)"
+  [ -s phone-before.env ] && mv -f phone-before.env phone-before.done
 }
 
 # Newest diagnostics report (Settings > Help > Report a problem > Export diagnostics)
@@ -196,15 +208,18 @@ NightWatch() {                                   # run by the unit, not by hand
   done
 }
 
-# --- Fast forced-Doze check (18 December 2026): about an hour instead of a night ---
-# Answers "does a sync start and finish in a Doze maintenance window?" by forcing
-# the states rather than waiting for them. A long idle run still answers "how often".
-#   rig DozeOn          on battery (as far as Android knows) and straight into deep idle
+# --- Fast forced-Doze check (18 December 2026; reworked 19 December after Szept 870) ---
+# Answers "does a scheduled sync start and finish inside a Doze maintenance window?"
+# by forcing the Doze states. A periodic WorkManager sync can't be fired early
+# (cmd jobscheduler run -f only re-registers it, #870), so the check starts once
+# the sync is due (SyncDue) and lets JobScheduler run it in a window by itself.
+#   rig DozeOn          screen off, on battery (as far as Android knows), deep idle
 #   rig DozeStep        next Doze state; from IDLE it opens a maintenance window
-#   rig SyncJobs        Whisper's scheduled jobs: id, service, and whether each is ready
-#   rig SyncJobRun      fires Whisper's WorkManager jobs now (-f: ignores constraints)
-#   rig DozeState       idle state, battery and standby bucket, one line
+#   rig DozeWindow      waits while a window is open (polls every 5 s, up to 15 min); prints how long it lasted
+#   rig DozeState       deep and light idle, standby bucket, power, one line
 #   rig DozeOff         back to normal: unforce, battery reset (always end with this)
+#   rig SyncJobs        Whisper's scheduled jobs: id, namespace, what each waits on (docs/adb/jobs.py)
+#   rig SyncDue         exit 0 when the sync's time has come (it waits only on Doze), else 1
 DozeState() {
   echo "deep=$(adb shell dumpsys deviceidle get deep | tr -d '\r') light=$(adb shell dumpsys deviceidle get light | tr -d '\r') bucket=$(adb shell am get-standby-bucket $P | tr -d '\r') $(adb shell dumpsys battery | grep -E 'AC powered|USB powered' | tr -d '\r' | sed 's/^ *//' | paste -sd' ')"
 }
@@ -214,18 +229,16 @@ DozeState() {
 DozeOn()   { adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell dumpsys battery unplug; adb shell dumpsys deviceidle force-idle | tr -d '\r'; DozeState; }
 DozeStep() { adb shell dumpsys deviceidle step deep | tr -d '\r'; DozeState; }
 DozeOff()  { adb shell dumpsys deviceidle unforce | tr -d '\r'; adb shell dumpsys battery reset; DozeState; }
-_jobids() { adb shell dumpsys jobscheduler $P | tr -d '\r' | sed -n "s|.*JOB #u[0-9a-z]*/\([0-9][0-9]*\): [0-9a-f]* $P/\([^ ]*\).*|\1 \2|p" | sort -un; }
-SyncJobs() {
-  local ids; ids=$(_jobids); [ -n "$ids" ] || { echo "no scheduled jobs for $P"; return 1; }
-  echo "$ids"
-  adb shell dumpsys jobscheduler $P | tr -d '\r' | grep -E 'Ready:|Required constraints:|Satisfied constraints:' | sed 's/^ *//' | sort | uniq -c
+DozeWindow() {
+  local t0=$SECONDS st
+  st=$(adb shell dumpsys deviceidle get deep | tr -d '\r')
+  [ "$st" = "IDLE_MAINTENANCE" ] || { echo "no window open (deep=$st)"; return 1; }
+  echo "$(date +%T) window open"
+  while [ $((SECONDS-t0)) -lt 900 ]; do
+    sleep 5; st=$(adb shell dumpsys deviceidle get deep | tr -d '\r')
+    [ "$st" = "IDLE_MAINTENANCE" ] || { echo "$(date +%T) window closed after $((SECONDS-t0)) s (deep=$st)"; return 0; }
+  done
+  echo "$(date +%T) window still open after 900 s"
 }
-SyncJobRun() {
-  local id svc n=0
-  while read -r id svc; do
-    [ -n "$id" ] || continue
-    case "$svc" in *SystemJobService*) ;; *) continue;; esac
-    echo "run job $id: $(adb shell cmd jobscheduler run -f $P "$id" | tr -d '\r')"; n=$((n+1))
-  done < <(_jobids)
-  [ "$n" -gt 0 ] || { echo "no WorkManager jobs for $P (is the scheduled sync on in Settings?)"; return 1; }
-}
+SyncJobs() { adb shell dumpsys jobscheduler $P | tr -d '\r' | python3 -I "$_TB/jobs.py" $P; }
+SyncDue()  { adb shell dumpsys jobscheduler $P | tr -d '\r' | python3 -I "$_TB/jobs.py" $P --due; }
