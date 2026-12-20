@@ -86,7 +86,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   Owner says "check 882" Monday (902, 10:45). Session-scheduled checks fail
   (ACCESS_DENIED), so wait for the owner's prompt.
   **Do not build yet** (owner): the next-build queue is Szept 898 (892
-  weather one decimal, already on main 80499397; 896 doubled articles, fixed on main 20 December late (ServerDoublesTest); 832
+  weather one decimal, already on main 80499397; 896 doubled articles, fixed on main 20 December late (ServerDoublesTest); 904
+  GitHub #34 List rows' source tap target, on main 3ea05fa, reporter told "next update"; 832
   read headline muted with onSurfaceVariant, skipped sources keep the fade,
   setting renamed in 10 languages, picture tests and contrast check; 905
   Dependabot GitHub #31/#32; plan fixes A8, A2). Resolve more of these first.
