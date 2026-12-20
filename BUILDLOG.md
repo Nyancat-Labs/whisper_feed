@@ -2824,3 +2824,8 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - What: .claude/settings.json allows the Szept connector's tools (both prefixes, mcp__Szept and mcp__claude_ai_Szept, as they differ between surfaces); cancel_reminder still asks. Owner's request.
 - Why: every Szept call asked for approval, also in the rig's sessions.
 - Undo: delete .claude/settings.json. Takes effect from the next session.
+
+## 20 December 2026 – Play Data safety draft (Szept 879)
+- What: docs/PLAY_DATA_SAFETY.md: why the listing shows "Personal info" and "no information about data deletion" (both come from the Play Console form, not the app or the description), what leaves the phone, and suggested answers for the form, with the points to check in Play Console marked.
+- Why: owner's question on the Play listing; the form is filled in by hand tonight.
+- Found: PRIVACY.md is out of date for 1.0.9 (plain http to a home sync server, articles from the sync server); new Szept item.
