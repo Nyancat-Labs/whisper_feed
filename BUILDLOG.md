@@ -2837,3 +2837,12 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: Google Play counts any position under 3 km² as precise location; with one decimal the Data safety form can say approximate once 1.0.9 is on Play. The forecast barely changes at that scale.
 - Tested: WeatherRoundingTest (3: one decimal, negative values and a German locale, no second decimal); full suite 1,713 tests, picture tests, lint clean. Not on a device: waits for the next preview (6513aec is frozen).
 - Undo: revert the commit.
+
+## 20 December 2026 (evening) – Decisions and checks, no code (Szept 418, 832, 598, 853, 553, 904)
+- GitHub weekly check (418): Dependabot GitHub #31/#32 go in the next build (905); GitHub #34 (tapping a list item opens the source focus) answered by the owner asking which layout and hand they use (904 waits for the reply). The tap area is Compose's 48 dp minimum around the source name, so it depends on the layout.
+- Read tick (832): no tick icon. Read articles get a muted headline (onSurfaceVariant); skipped sources keep the card fade; the setting is renamed in all languages. For the next build (898).
+- Short description (598): "Private RSS reader for sites you choose. No account, no tracking, works offline." (78 characters), set at the 1.0.9 release.
+- Download figures (853): Play installed audience 46 (22 Nov), 53 (29 Nov), 68 (16 Dec), 79 (19 Dec); GitHub 1.0.8 80 downloads in 4 days; F-Droid still on 1.0.7.
+- Launch posts (553): wait until 1.0.9 is on Play, GitHub and F-Droid (owner), not over Christmas.
+- Next build: queued in Szept 898, not built yet (owner: resolve a few more items first).
+- Undo: none needed; nothing in the app changed.

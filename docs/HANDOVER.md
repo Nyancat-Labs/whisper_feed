@@ -76,6 +76,32 @@ release day (215). The What's new card waits for 1.0.9 (404).
   preview (849). Still for the next build: search timing (786); deep-Doze
   night 844 (moved to Fri 18 21:00 to Sat 19 09:25, read by 819 Sat 09:30;
   Claude checks Sat 10:30).
+- **Start here (session wrapped 20 December, evening).** Round 6513aec is
+  running: owner T1-T2 pass (T3/T4 moved to the rig; T4 after 888; T5 daily
+  driver). Rig on 882: R1 (883) passes except A8 (dumpsys profileable check
+  doesn't work on Android 15: plan fix) and the A2 wording ("Changelog");
+  R2 (884) S2 FAILS, doubled articles from the sync server, same remoteId
+  (896); S5 needs the owner (897); R3 re-posted as 901. 886 and 887 hit the
+  rig's usage limit, rescheduled Mon 21 Dec 00:05 / 00:06, 888 Mon 09:30.
+  Owner says "check 882" Monday (902, 10:45). Session-scheduled checks fail
+  (ACCESS_DENIED), so wait for the owner's prompt.
+  **Do not build yet** (owner): the next-build queue is Szept 898 (892
+  weather one decimal, already on main 80499397; 896 doubled articles; 832
+  read headline muted with onSurfaceVariant, skipped sources keep the fade,
+  setting renamed in 10 languages, picture tests and contrast check; 905
+  Dependabot GitHub #31/#32; plan fixes A8, A2). Resolve more of these first.
+  Done this evening: Play Data safety sent for review (879,
+  docs/PLAY_DATA_SAFETY.md); GitHub weekly check (418); reply asking the
+  GitHub #34 reporter about layout and hand (904 waits); short description
+  chosen for 1.0.9 (598: "Private RSS reader for sites you choose. No
+  account, no tracking, works offline."); download figures (853: Play
+  installed audience 79 on 19 Dec, GitHub 1.0.8 80 in 4 days, F-Droid still
+  1.0.7). Launch posts (553) wait until 1.0.9 is on Play, GitHub and
+  F-Droid. Before 1.0.9: PRIVACY.md and Data safety "encrypted in transit"
+  (891); untick Precise location once 1.0.9 is everywhere.
+  .claude/settings.json now allows the Szept tools without prompts (from
+  the next session). Preview APKs go to their Szept card through the /drop
+  upload (RIG_WATCHER.md step 1).
 - **Previous preview (14 December, 16:45): 961098f, the 1.0.8 candidate**:
   3eae8ef plus 787 (a "Stop automatic backups" button), 743 (the feed
   history says "new 0 · 36 blocked"; CBS Sports' 0 articles was the
