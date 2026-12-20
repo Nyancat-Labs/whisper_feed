@@ -52,18 +52,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   charger night, syncs 66-78 s, none at the eight-minute line); deep-Doze
   day run passes (819: 2 syncs in deep idle, 92-93 s). The fast Doze check
   (870) forced Doze fine but couldn't fire a sync: reworked on the session
-  branch (95ff1a30). **Next preview (835) paused 19 December (usage limit),
-  resumes 20 December 14:00**: the session branch is 2 commits ahead of
-  main (95ff1a30 rig helpers, fa1a2992 draft plan docs/ADB_PLAN_95ff1a3.md,
-  provisional hash); main waits for the full suite. Then build from main,
-  rename the plan to the real hash, the owner attaches the APK to the new
-  card, post the card and the rig jobs (835's waiting note has the steps).
-  The signing key sits in the session's scratchpad only: if the container
-  was replaced, ask the owner for it before building.
+  branch (95ff1a30).
+- **Next preview (20 December): 6513aec**, main at the build (1,710 tests
+  pass). Card 882 (owner T1-T5; the owner attaches the APK there), plan
+  docs/ADB_PLAN_6513aec.md, rig jobs 883-888 (Sun 18:00 to Mon 08:15).
   **1.0.8 published 16 December**: Play in review (9, 1.0.8), GitHub
   release v1.0.8 (tag on 07258aca); F-Droid follows on its own. Weblate
   open (215; uk/ru approval failed, 854). French user emailed (180).
-  **On main since (cc9810ee), for the next preview (835 lists every check):**
+  **On main since (cc9810ee), in preview 6513aec (882 lists every check):**
   plain http for a FreshRSS server at home (641); remove feeds removed on the
   server (417); What's new as the feed's first story (404, 836); 1.0.9 small
   fixes (777, 788, 563, 696 item 5); feeds only the server can fetch (716);

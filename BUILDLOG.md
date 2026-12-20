@@ -2813,3 +2813,9 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Tested: jobs.py on both job-line forms (due, not due, no sync job); the toolbox helpers with a stub adb (SyncJobs, SyncDue, PhoneQuiet twice keeping the first values, PhoneNormal restoring and clearing the file, DozeWindow timing); plancheck 0 problems on Block D. Not tested on the phone: SyncDue, DozeWindow and jobs.py on real dumpsys output; the next build's rig run is their test.
 - Undo: revert the commit.
 - Later, 19 December: the rig plan for the next preview was drafted (docs/ADB_PLAN_95ff1a3.md, provisional hash; jobs: install and Block A, Block S for the sync server, fast Doze, heap profile 849, an 8-hour idle run with ArmWatch, and its reading), then everything was paused for the usage limit: no build, nothing on main, no card, no rig jobs. It resumes 20 December 14:00 (835).
+
+## 20 December 2026 – Preview 6513aec built; card and rig jobs posted (Szept 835, 882)
+- What: the paused next preview resumed. Full suite on 6513aec (1,710 tests, 0 failed; picture tests and lint pass), main fast-forwarded to it, signed preview Whisper_1.0.8-6513aec_preview.apk (release key, installs over a8c5f85). The draft plan became docs/ADB_PLAN_6513aec.md. Build card 882 (owner T1-T5 on the Pixel 10: About, What's new ×, reader address line, http sign-in at home, a day as daily driver; rig R1-R6). Rig jobs 883-888: install and Block A (Sun 18:00), Block S (19:15), fast Doze (21:15), heap profile 849 (22:30), arm the 8-hour idle run (23:45), read it (Mon 08:15).
+- Why: the a8c5f85 round was over (18 December); 835 held what had reached main since.
+- Not on the rig: the refusal of a public http:// address (641) is covered by PlainHttpAtHomeTest, not a device step. S5 (feed removed on the server, test server stopped) needs the owner.
+- Undo: install a8c5f85 over it (adb install -r -d); cancel 883-888 in Szept.

@@ -1,8 +1,8 @@
-# Device test plan: preview 95ff1a3, the 1.0.9 features (ADB run)
+# Device test plan: preview 6513aec, the 1.0.9 features (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-95ff1a3` folder, never inside the repo. Each step is one helper
+`run/<date>-6513aec` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
@@ -35,14 +35,14 @@ Block O (a real overnight forced-Doze night, #813) only if the owner asks.
   powered line true (else `rig DozeOff`, and say so).
 - `rig DeviceCheck`. `rig PhoneQuiet`. On the charger (USB).
 
-## Install 95ff1a3
+## Install 6513aec
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-`rig FetchApk <card> 95ff1a3`, then `rig InstallOver <the path it printed>`.
-`rig OpenApp`. Version ends in **95ff1a3**, else stop. Counts unchanged
+`rig FetchApk <card> 6513aec`, then `rig InstallOver <the path it printed>`.
+`rig OpenApp`. Version ends in **6513aec**, else stop. Counts unchanged
 (articles may differ by a sync's worth).
 
 ## Block A – the app (about 45 min)
-A1. About: the version ends in 95ff1a3.
+A1. About: the version ends in 6513aec.
 
 A2. What's new (404, 836). The feed's first story is a card titled "New in
 Whisper 1.0.9" or similar ("New in Whisper %1$s"), with "UPDATES · Whisper"
@@ -115,14 +115,14 @@ phone (837).
 ## Block N – the long idle run (arm; 8 hours, any time of day)
 On USB, screen off, Whisper not on screen, as a phone on a charger. `rig
 PhoneQuiet` if not already. Then:
-- `rig ArmWatch idle-95ff1a3 <now + 8 h, as HH:MM> 30`
-- `rig WatchStatus idle-95ff1a3`: active, and the log's first line names
-  1.0.8-95ff1a3 (or 1.0.9-95ff1a3).
+- `rig ArmWatch idle-6513aec <now + 8 h, as HH:MM> 30`
+- `rig WatchStatus idle-6513aec`: active, and the log's first line names
+  1.0.8-6513aec (or 1.0.9-6513aec).
 Nothing else on the phone until Block M.
 
 ## Block M – read the idle run (after it has ended)
-`rig WatchStatus idle-95ff1a3`: inactive with a stop line (if still running:
-`rig StopWatch idle-95ff1a3`). `rig OpenApp`, wait 10 s, `rig PullDiag`. From
+`rig WatchStatus idle-6513aec`: inactive with a stop line (if still running:
+`rig StopWatch idle-6513aec`). `rig OpenApp`, wait 10 s, `rig PullDiag`. From
 Sync history and n-logcat.txt, the run's automatic syncs:
 - M1. Each ended ok or with its note; none stuck "running"; no eight-minute
   line, or if one, it ends with its notes.
