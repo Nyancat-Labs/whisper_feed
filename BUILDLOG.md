@@ -2828,4 +2828,5 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 ## 20 December 2026 – Play Data safety draft (Szept 879)
 - What: docs/PLAY_DATA_SAFETY.md: why the listing shows "Personal info" and "no information about data deletion" (both come from the Play Console form, not the app or the description), what leaves the phone, and suggested answers for the form, with the points to check in Play Console marked.
 - Why: owner's question on the Play listing; the form is filled in by hand tonight.
+- Checked the same day against Google's Data safety help page and its FAQ: "collect" is any transmission off the device, so the sync-server username is rightly "Personal info → User IDs" ("no data collected" isn't defensible); the weather row's coordinates, rounded to two decimals (~1 km), count as precise location (Google's line is 3 km²), declared as ephemeral so it doesn't show on the listing; deletion answered Yes (sign out, clear storage, the contact address).
 - Found: PRIVACY.md is out of date for 1.0.9 (plain http to a home sync server, articles from the sync server); new Szept item.

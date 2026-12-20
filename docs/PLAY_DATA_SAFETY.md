@@ -1,7 +1,8 @@
 # Play Console: Data safety and data deletion (Szept 879)
 
-Draft, 20 December 2026, from the source (not from Play's help pages, which
-weren't reachable from the session: check the points marked **Check**).
+Draft, 20 December 2026, from the source, checked the same day against
+Google's help page "Provide information for Google Play's Data safety
+section" (Play Console Help, answer 10787469), including its FAQ.
 Where it goes: Play Console → Whisper → Policy → App content → Data safety.
 Nothing here needs an app change or a store-description change.
 
@@ -29,43 +30,67 @@ Nothing here needs an app change or a store-description change.
 No analytics, crash-reporting, advertising or tracking library; no server of
 our own; no device IDs.
 
+## What Google's rules say (20 December 2026)
+
+- **"Collect" means transmitting data off the device**, to anyone, not only
+  to the developer. Out of scope: data only processed on the device, and
+  end-to-end encrypted data. There is no exemption for a server the reader
+  runs (the Drive/Dropbox exemption needs the app never to access the data,
+  and Whisper syncs it).
+- **Ephemeral**: data sent off the device only to serve a request in real time
+  is still entered on the form, but not shown on the listing. Google's own
+  example is a weather app sending location to fetch the weather.
+- **Location**: approximate means an area of 3 km² or more; anything smaller
+  is precise. Whisper rounds to two decimals (WeatherRepository.kt), a cell
+  of about 1.1 × 0.7 km here, so by Google's definition it is **precise**.
+- **Sharing** excludes transfers the reader starts and expects ("user-initiated
+  action"), such as sending diagnostics through the share sheet.
+- **IP addresses** need declaring only if used, for example to work out
+  location. Whisper doesn't.
+- **Deletion**: no set mechanism. An in-app feature, a contact form or an
+  email address all count. Answering Yes gives the listing the deletion badge.
+
 ## Suggested answers
 
-**Does the app collect or share any of the required user data types?**
+**Does the app collect or share any of the required user data types?** Yes:
 
-Two honest ways to answer; the owner chooses:
+- *Personal info → User IDs* (the sync-server username): collected, not
+  shared, optional (only with a sync server). Purpose: App functionality
+  (and Account management). Not ephemeral: it's kept on the phone and the
+  server keeps its own account. This is the "Personal info" already on the
+  listing, and it is right.
+- *Location → Precise location* (the glance row's place, sent to Open-Meteo
+  as coordinates rounded to about 1 km): collected, not shared (the reader
+  turns the row on and types the place: a user-initiated action), optional,
+  **processed ephemerally: Yes** (sent only to fetch the forecast). Purpose:
+  App functionality. Because it is ephemeral, it doesn't show on the listing.
+  - Option for a later build: round to one decimal (about 11 × 7 km) and it
+    becomes *approximate*; the weather barely changes at that scale.
+- Not declared: feed, article and image requests (the open web, and the
+  reader's own subscriptions); IP addresses (not used); diagnostics (sent by
+  the reader through another app: user-initiated, not collected by Whisper);
+  the backup files (written to a folder the reader picks, Whisper's own data
+  on the reader's storage); the GitHub update check (not in the Play build).
 
-- **A. Strict (recommended).** Yes, with two optional types:
-  - *Location → Approximate location*: collected, not shared, optional (glance
-    row), processed ephemerally: **Check** that the ephemeral box fits, since
-    Open-Meteo's own logs are outside our control. Purpose: App functionality.
-  - *Personal info → User IDs* (the sync-server username): collected, not
-    shared, optional (sync server). Purpose: App functionality. Keep this only
-    if Google counts a server the reader runs as collection (**Check**: the
-    help page's definition of "collection" and its exemptions). If it doesn't,
-    drop it and only Approximate location remains.
-- **B. Minimal.** No data collected: nothing reaches the developer, the sync
-  server is the reader's own, and Open-Meteo is a request the reader turns on.
-  Cleaner listing, but weaker if Google reviews it, because the Open-Meteo
-  request does go to a third party.
+"No data collected" is **not** a defensible answer: the username leaves the
+phone.
 
-Diagnostics shared through the share sheet are the reader's own action in
-another app, so they aren't collection by Whisper (**Check**).
-
-**Is all collected data encrypted in transit?** Yes for Open-Meteo and for
-any public sync server. From 1.0.9 a sync server on the home network may use
-plain http. **Check**: if the form counts that, answer No once 1.0.9 is out,
-or keep Yes with the reasoning that the traffic never leaves the home network.
-Decide before 1.0.9 goes to Play.
+**Is all collected data encrypted in transit?** Yes for the Play build today
+(1.0.8 refuses plain http; Open-Meteo is https). 1.0.9 allows plain http to a
+home-network sync server, so the username and password can cross the home
+network unencrypted: answer **No** once 1.0.9 is on Play (the form covers
+every version Play distributes).
 
 **Do you provide a way for users to request that their data is deleted?**
-Yes. Nothing is held by Nyancat Labs. On the phone: remove a source (its
-articles go), clear storage, or uninstall. Sync-server data is deleted on
-that server. Requests and questions: the contact address in PRIVACY.md.
+**Yes.** On the phone: sign out on the Account page (removes the username and
+token), the glance row off, clear storage or uninstall. Anything else: the
+email address in PRIVACY.md. The sync server's own account is deleted on that
+server, by whoever runs it.
 
-**Delete-account URL**: only required for apps that let users create an
-account; Whisper doesn't (**Check** the form doesn't insist). If it asks for
-a page anyway, use PRIVACY.md's "Your rights" section.
+**Delete-account URL**: Google's account-deletion rule is for apps that let
+people create an account; Whisper signs in to an existing server and has no
+sign-up. If the form asks anyway, use PRIVACY.md's "Your rights" section.
+(Not on the page checked; **check** in Play Console.)
 
 ## Before 1.0.9 reaches Play
 
