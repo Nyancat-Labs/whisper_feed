@@ -88,11 +88,11 @@ release day (215). The What's new card waits for 1.0.9 (404).
   **Do not build yet** (owner): the next-build queue is Szept 898 (892
   weather one decimal, already on main 80499397; 896 doubled articles, fixed on main 20 December late (ServerDoublesTest); 904
   GitHub #34 List rows' source tap target, on main 3ea05fa, reporter told "next update"; 832
-  read headline muted with onSurfaceVariant, skipped sources keep the fade,
-  setting renamed in 10 languages, picture tests and contrast check; 905
+  read headline muted, skipped sources keep the fade, on main 62abf2b (decision 906:
+  without a picture the two still look alike); 905
   Dependabot GitHub #31/#32; plan fixes A8, A2). Resolve more of these first.
   **Late 20 December:** 896 fixed (7a3dbaa, ServerDoublesTest; rig check
-  written into 898). Next: 832, then the A8/A2 plan fixes, then 905 last (a
+  written into 898). Next: the A8/A2 plan fixes, then 905 last (832 and 904 done 20 December) (a
   Kotlin upgrade on its own). A fresh container needs the SDK again
   (BUILDING.md) and, while Maven Central answers 429 to the cloud proxy, an
   init script in ~/.gradle/init.d that tries Google's mirror of Central first
