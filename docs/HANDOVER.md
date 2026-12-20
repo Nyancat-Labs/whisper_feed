@@ -47,16 +47,19 @@ release day (215). The What's new card waits for 1.0.9 (404).
   has a fresh article before FreshRSS crawls it; the match reads one small
   page instead (739). Left for 1.0.8: T6 (802), T7, 796, 801. 1.0.9 is
   planned in ROADMAP and starts only once 1.0.8 is ready (owner).
-- **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview**:
-  961098f plus the About GitHub-row wording (805) and cheaper background
-  syncs on the charger (808). Build test 829: owner's T1-T5 all pass (T4's
-  night was on battery; the charger is R2's job). Rig R1/R2 of 16-17 Dec
-  (830, 831) never ran: the rig couldn't download the card's APK (859, fixed
-  17 Dec on the home server). Re-run: R1 Thu 17 Dec 22:00 (862), R2 Fri 18
-  Dec 07:45 (863), plan docs/ADB_PLAN_a8c5f85.md; Claude reads both Fri
-  08:45 and says whether the round ends. Frozen. FetchApk for the repo's
-  toolbox.sh is on the session branch (11823dc5, 864): merge to main after
-  863 and before the Fri 21:00 deep-Doze night, after the full suite.
+- **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview.
+  Round over (18 December):** owner's T1-T5 pass; rig R1/R2 pass (862, 863:
+  charger night, syncs 66-78 s, none at the eight-minute line); deep-Doze
+  day run passes (819: 2 syncs in deep idle, 92-93 s). The fast Doze check
+  (870) forced Doze fine but couldn't fire a sync: reworked on the session
+  branch (95ff1a30). **Next preview (835) paused 19 December (usage limit),
+  resumes 20 December 14:00**: the session branch is 2 commits ahead of
+  main (95ff1a30 rig helpers, fa1a2992 draft plan docs/ADB_PLAN_95ff1a3.md,
+  provisional hash); main waits for the full suite. Then build from main,
+  rename the plan to the real hash, the owner attaches the APK to the new
+  card, post the card and the rig jobs (835's waiting note has the steps).
+  The signing key sits in the session's scratchpad only: if the container
+  was replaced, ask the owner for it before building.
   **1.0.8 published 16 December**: Play in review (9, 1.0.8), GitHub
   release v1.0.8 (tag on 07258aca); F-Droid follows on its own. Weblate
   open (215; uk/ru approval failed, 854). French user emailed (180).
