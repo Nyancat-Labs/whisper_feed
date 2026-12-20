@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Szept",
+      "mcp__claude_ai_Szept"
+    ],
+    "ask": [
+      "mcp__Szept__cancel_reminder",
+      "mcp__claude_ai_Szept__cancel_reminder"
+    ]
+  }
+}

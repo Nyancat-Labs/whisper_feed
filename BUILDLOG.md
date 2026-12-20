@@ -2819,3 +2819,8 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: the a8c5f85 round was over (18 December); 835 held what had reached main since.
 - Not on the rig: the refusal of a public http:// address (641) is covered by PlainHttpAtHomeTest, not a device step. S5 (feed removed on the server, test server stopped) needs the owner.
 - Undo: install a8c5f85 over it (adb install -r -d); cancel 883-888 in Szept.
+
+## 20 December 2026 – Szept tools without approval prompts
+- What: .claude/settings.json allows the Szept connector's tools (both prefixes, mcp__Szept and mcp__claude_ai_Szept, as they differ between surfaces); cancel_reminder still asks. Owner's request.
+- Why: every Szept call asked for approval, also in the rig's sessions.
+- Undo: delete .claude/settings.json. Takes effect from the next session.
