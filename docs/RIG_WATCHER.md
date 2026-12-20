@@ -14,7 +14,10 @@ only side that can poll.
    claude, tag `rig-run`. Its opening line (claude_prompt) is the whole
    instruction, e.g. "Whisper: run docs/ADB_PLAN_<hash>.md Block A, Block B
    and Block C on the OnePlus 6 and report on #<card>". For a build, the job is the build-test
-   card's R-steps: attach the APK to the build-test card, then post the
+   card's R-steps: the app session attaches the APK to the build-test card itself
+   (`curl -X POST https://<szept>/drop/<card> -H "x-upload-key: $SZEPT_UPLOAD_KEY"
+   -H 'x-filename: <apk name>' --data-binary @<apk>`; the key is in the cloud
+   environment, Szept 774; no connector tool uploads), then post the
    `rig-run` item naming the card and its plan. The rig gets the APK with
    `rig FetchApk <card> <hash>` in the run folder (an APK already there,
    else Szept: GET /api/reminders/<card>/files lists file ids, GET

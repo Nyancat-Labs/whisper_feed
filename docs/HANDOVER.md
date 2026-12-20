@@ -54,7 +54,7 @@ release day (215). The What's new card waits for 1.0.9 (404).
   (870) forced Doze fine but couldn't fire a sync: reworked on the session
   branch (95ff1a30).
 - **Next preview (20 December): 6513aec**, main at the build (1,710 tests
-  pass). Card 882 (owner T1-T5; the owner attaches the APK there), plan
+  pass). Card 882 (owner T1-T5; APK attached by the build session, Szept file 95), plan
   docs/ADB_PLAN_6513aec.md, rig jobs 883-888 (Sun 18:00 to Mon 08:15).
   **1.0.8 published 16 December**: Play in review (9, 1.0.8), GitHub
   release v1.0.8 (tag on 07258aca); F-Droid follows on its own. Weblate
