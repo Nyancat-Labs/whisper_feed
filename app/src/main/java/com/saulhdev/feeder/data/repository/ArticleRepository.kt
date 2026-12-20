@@ -177,6 +177,18 @@ class ArticleRepository(db: NeoFeedDb) {
         }.toSet()
     }
 
+    /**
+     * Which guids of a source's articles hold each of these server ids
+     * (Szept 896): the server's copy of an article already here under another
+     * guid is not stored again. Asked in chunks, under SQLite's limit.
+     */
+    suspend fun guidsByRemoteId(feedId: Long, ids: Collection<String>): Map<String, Set<String>> = withContext(jcc) {
+        ids.distinct().chunked(SQLITE_ARG_LIMIT)
+            .flatMap { articlesDao.guidsByRemoteId(feedId, it) }
+            .groupBy({ it.remoteId }, { it.guid })
+            .mapValues { (_, guids) -> guids.toSet() }
+    }
+
     suspend fun getArticleByGuid(guid: String, feedId: Long): Article? {
         return withContext(jcc) {
             articlesDao.loadArticle(guid = guid, feedId = feedId)

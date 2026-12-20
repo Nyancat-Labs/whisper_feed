@@ -33,6 +33,8 @@ import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.entity.JsonFeed
 import com.saulhdev.feeder.manager.sync.greader.serverGuid
+import com.saulhdev.feeder.manager.sync.greader.notHereYet
+import com.saulhdev.feeder.manager.sync.greader.serverIdsByLink
 import com.saulhdev.feeder.manager.sync.greader.SERVER_FULL_TEXT_MIN_CHARS
 import com.saulhdev.feeder.utils.blobFullOutputStream
 import com.saulhdev.feeder.data.repository.ArticleRepository
@@ -740,8 +742,15 @@ internal suspend fun storeServerArticles(
     downloadTime: Instant,
     /** Adds the articles this feed's clean-up deleted, as the phone's own fetch does. */
     agedOut: AtomicInteger? = null,
+    /** The server's id for each article, by address ([serverIdsByLink]). */
+    idAt: Map<String, String> = emptyMap(),
 ): Int {
-    val items = feed.items.orEmpty()
+    // Not the same story twice: an article already here under another guid,
+    // or twice on the page, is left out before the cap (Szept 896).
+    val items = feed.items.orEmpty().let { all ->
+        val ids = all.mapNotNull { item -> item.url?.let { idAt[it] } }
+        all.notHereYet(idAt, articleRepo.guidsByRemoteId(feedSql.id, ids))
+    }
     val days = getSyncDays(prefs)
     val minKeptPubDate = Clock.System.now().minus(
         period = DateTimePeriod(days = days),

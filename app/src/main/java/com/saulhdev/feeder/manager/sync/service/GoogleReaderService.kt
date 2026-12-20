@@ -61,8 +61,8 @@ import com.saulhdev.feeder.manager.sync.greader.saveLookupDue
 import com.saulhdev.feeder.manager.sync.greader.ServerFill
 import com.saulhdev.feeder.manager.sync.greader.planServerFill
 import com.saulhdev.feeder.manager.sync.greader.serverFeed
-import com.saulhdev.feeder.manager.sync.greader.link
 import com.saulhdev.feeder.manager.sync.storeServerArticles
+import com.saulhdev.feeder.manager.sync.greader.serverIdsByLink
 import com.saulhdev.feeder.utils.getSyncDays
 import com.saulhdev.feeder.manager.sync.greader.serverReadFrom
 import com.saulhdev.feeder.manager.sync.greader.shareOut
@@ -603,13 +603,11 @@ class GoogleReaderService(
                 pages++
                 for ((feed, items) in shareOut(page.items) { byStream[it] }) {
                     val newest = items.newestFirst()
+                    val idAt = serverIdsByLink(newest)
                     fresh += storeServerArticles(articles, feed,
                         serverFeed(feed.title, feed.url.toString(), newest),
-                        context.filesDir, cap, downloadTime, agedOut)
-                    articles.attachRemoteIds(newest.mapNotNull { item ->
-                        val link = item.link() ?: return@mapNotNull null
-                        GoogleReaderIds.itemId(item.id)?.let { link to it }
-                    })
+                        context.filesDir, cap, downloadTime, agedOut, idAt)
+                    articles.attachRemoteIds(idAt.toList())
                     gave += feed.id
                 }
                 page.items.lastTakenIn()?.let { GoogleReaderState.setServerReadSince(context, it) }
@@ -664,11 +662,9 @@ class GoogleReaderService(
                 .getOrNull()
             if (items == null) { failed++; continue }
             val feed = serverFeed(ask.feed.title, ask.feed.url.toString(), items)
-            fresh += storeServerArticles(articles, ask.feed, feed, context.filesDir, cap, downloadTime, agedOut)
-            articles.attachRemoteIds(items.mapNotNull { item ->
-                val link = item.link() ?: return@mapNotNull null
-                GoogleReaderIds.itemId(item.id)?.let { link to it }
-            })
+            val idAt = serverIdsByLink(items)
+            fresh += storeServerArticles(articles, ask.feed, feed, context.filesDir, cap, downloadTime, agedOut, idAt)
+            articles.attachRemoteIds(idAt.toList())
             filled += ask.feed.id
         }
         GoogleReaderState.setServerFilled(context, filled)

@@ -125,6 +125,48 @@ internal fun ServerArticle.asItem(): Item? {
     )
 }
 
+/**
+ * The server's id for each article, by its address: the first wins when an
+ * address comes twice, as [com.saulhdev.feeder.data.repository.ArticleRepository.attachRemoteIds]
+ * has it. Newest first in, so the newest copy's id is kept.
+ */
+fun serverIdsByLink(articles: List<ServerArticle>): Map<String, String> {
+    val idAt = LinkedHashMap<String, String>()
+    for (article in articles) {
+        val link = article.link() ?: continue
+        val id = GoogleReaderIds.itemId(article.id) ?: continue
+        idAt.putIfAbsent(link, id)
+    }
+    return idAt
+}
+
+/**
+ * The server's articles that are not already here under another guid
+ * (Szept 896). Newest first in and out.
+ *
+ * A server id names one article. When a publisher changes the headline and
+ * address after the phone fetched it, the server's copy arrives under a new
+ * address, and so a new guid ("server:" + address); stored, it was the same
+ * story twice, the phone's under the old headline. And a page could hold the
+ * same article twice, with two titles, under one id. So an item is kept only
+ * when no other article of this feed holds its server id, and only the first
+ * (newest) item of each id and each guid on the page. An article stored under
+ * this item's own guid is still updated, as before.
+ *
+ * [idAt]: the server's id by address ([serverIdsByLink]); [heldBy]: the guids
+ * of this feed's articles that hold each id already.
+ */
+fun List<Item>.notHereYet(idAt: Map<String, String>, heldBy: Map<String, Set<String>>): List<Item> {
+    val ids = HashSet<String>()
+    val guids = HashSet<String>()
+    return filter { item ->
+        val guid = (item.id ?: item.url).toString()
+        val id = item.url?.let { idAt[it] }
+        val elsewhere = id != null && heldBy[id]?.let { guid !in it } == true
+        !elsewhere && (id == null || ids.add(id)) && guids.add(guid)
+    }
+}
+
 /** One feed to read from the server, by the server's own id for it. */
 data class ServerFillAsk(val feed: Feed, val stream: String)
 

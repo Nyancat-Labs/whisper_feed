@@ -125,6 +125,13 @@ interface FeedArticleDao {
     @Query("SELECT link, guid FROM Article WHERE feedId = :feedId AND link IN (:links)")
     suspend fun guidsByLink(feedId: Long, links: List<String>): List<LinkGuid>
 
+    /**
+     * The guids of a source's articles a sync server has claimed under these
+     * ids, so the server's copy of one isn't stored a second time (Szept 896).
+     */
+    @Query("SELECT remoteId, guid FROM Article WHERE feedId = :feedId AND remoteId IN (:ids)")
+    suspend fun guidsByRemoteId(feedId: Long, ids: List<String>): List<RemoteGuid>
+
     @Query("SELECT * FROM Article WHERE guid IS :guid AND feedId IS :feedId")
     suspend fun loadArticle(guid: String, feedId: Long?): Article?
 
@@ -862,3 +869,6 @@ data class SourceArticleCount(val title: String, val articles: Int)
 
 /** One article's address and guid; see FeedArticleDao.guidsByLink. */
 data class LinkGuid(val link: String?, val guid: String)
+
+/** One row of [FeedArticleDao.guidsByRemoteId]. */
+data class RemoteGuid(val remoteId: String, val guid: String)
