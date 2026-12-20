@@ -2830,3 +2830,9 @@ A privacy audit run on another machine found what the earlier clean-up missed: a
 - Why: owner's question on the Play listing; the form is filled in by hand tonight.
 - Checked the same day against Google's Data safety help page and its FAQ: "collect" is any transmission off the device, so the sync-server username is rightly "Personal info → User IDs" ("no data collected" isn't defensible); the weather row's coordinates, rounded to two decimals (~1 km), count as precise location (Google's line is 3 km²), declared as ephemeral so it doesn't show on the listing; deletion answered Yes (sign out, clear storage, the contact address).
 - Found: PRIVACY.md is out of date for 1.0.9 (plain http to a home sync server, articles from the sync server); new Szept item.
+
+## 20 December 2026 – Weather coordinates rounded to one decimal (Szept 892)
+- What: the glance row's forecast request sends the chosen place rounded to one decimal (about 11 × 7 km) instead of two (about 1 km). WeatherRepository.forecastUrl builds the request, so a test can read it. PRIVACY.md, CHANGELOG and docs/PLAY_DATA_SAFETY.md updated.
+- Why: Google Play counts any position under 3 km² as precise location; with one decimal the Data safety form can say approximate once 1.0.9 is on Play. The forecast barely changes at that scale.
+- Tested: WeatherRoundingTest (3: one decimal, negative values and a German locale, no second decimal); full suite 1,713 tests, picture tests, lint clean. Not on a device: waits for the next preview (6513aec is frozen).
+- Undo: revert the commit.

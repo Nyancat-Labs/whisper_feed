@@ -41,8 +41,9 @@ our own; no device IDs.
   is still entered on the form, but not shown on the listing. Google's own
   example is a weather app sending location to fetch the weather.
 - **Location**: approximate means an area of 3 km² or more; anything smaller
-  is precise. Whisper rounds to two decimals (WeatherRepository.kt), a cell
-  of about 1.1 × 0.7 km here, so by Google's definition it is **precise**.
+  is precise. Up to 1.0.8 Whisper rounds to two decimals (about 1.1 × 0.7 km),
+  which is **precise**. From 1.0.9 it rounds to one decimal (about 11 × 7 km,
+  Szept 892), which is **approximate**.
 - **Sharing** excludes transfers the reader starts and expects ("user-initiated
   action"), such as sending diagnostics through the share sheet.
 - **IP addresses** need declaring only if used, for example to work out
@@ -59,13 +60,13 @@ our own; no device IDs.
   (and Account management). Not ephemeral: it's kept on the phone and the
   server keeps its own account. This is the "Personal info" already on the
   listing, and it is right.
-- *Location → Precise location* (the glance row's place, sent to Open-Meteo
-  as coordinates rounded to about 1 km): collected, not shared (the reader
-  turns the row on and types the place: a user-initiated action), optional,
-  **processed ephemerally: Yes** (sent only to fetch the forecast). Purpose:
-  App functionality. Because it is ephemeral, it doesn't show on the listing.
-  - Option for a later build: round to one decimal (about 11 × 7 km) and it
-    becomes *approximate*; the weather barely changes at that scale.
+- *Location → Precise location* while 1.0.8 is on Play (the glance row's
+  place, sent to Open-Meteo rounded to about 1 km); **Approximate location**
+  once 1.0.9 has replaced it on every track (one decimal, Szept 892).
+  Collected, not shared (the reader turns the row on and types the place: a
+  user-initiated action), optional, **processed ephemerally: Yes** (sent only
+  to fetch the forecast). Purpose: App functionality. Because it is
+  ephemeral, it doesn't show on the listing.
 - Not declared: feed, article and image requests (the open web, and the
   reader's own subscriptions); IP addresses (not used); diagnostics (sent by
   the reader through another app: user-initiated, not collected by Whisper);

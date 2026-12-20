@@ -105,7 +105,7 @@ data class GlancePlace(
  *
  * Location comes from a place the user searched for, not from the device: no
  * runtime permission is requested and no coordinate leaves the app except the
- * one the user chose themselves. The coordinates are rounded before being sent,
+ * one the user chose themselves. The coordinates are rounded to one decimal before being sent,
  * which is plenty for weather at city scale and avoids handing a third party a
  * precise position.
  */
@@ -149,18 +149,7 @@ class WeatherRepository {
     /** Current conditions plus today's sunrise and sunset. Null on any failure. */
     suspend fun fetch(place: GlancePlace): GlanceWeather? = withContext(Dispatchers.IO) {
         runCatching {
-            // Two decimal places is about a kilometre — enough for city weather,
-            // and deliberately not a precise position.
-            val lat = String.format(java.util.Locale.US, "%.2f", place.latitude)
-            val lon = String.format(java.util.Locale.US, "%.2f", place.longitude)
-            val url = "https://api.open-meteo.com/v1/forecast" +
-                    "?latitude=$lat&longitude=$lon" +
-                    "&current=temperature_2m,weather_code" +
-                    "&daily=sunrise,sunset,precipitation_probability_max" +
-                    // Two days, so that after dark there is still a sunrise
-                    // ahead of "now" to show.
-                    "&timezone=auto&forecast_days=2"
-            val body = get(url, "forecast") ?: return@withContext null
+            val body = get(forecastUrl(place), "forecast") ?: return@withContext null
             val root = JSONObject(body)
             val current = root.getJSONObject("current")
             val daily = root.optJSONObject("daily")
@@ -207,6 +196,24 @@ class WeatherRepository {
 
     companion object {
         private const val TAG = "WeatherRepository"
+
+        /**
+         * The forecast request for [place]. One decimal place is a cell of
+         * about 11 × 7 km here: city weather, and above Google Play's 3 km²
+         * line, so it is "approximate location" (Szept 892). Two decimals
+         * (about a kilometre) counted as precise.
+         */
+        internal fun forecastUrl(place: GlancePlace): String {
+            val lat = String.format(java.util.Locale.US, "%.1f", place.latitude)
+            val lon = String.format(java.util.Locale.US, "%.1f", place.longitude)
+            return "https://api.open-meteo.com/v1/forecast" +
+                "?latitude=$lat&longitude=$lon" +
+                "&current=temperature_2m,weather_code" +
+                "&daily=sunrise,sunset,precipitation_probability_max" +
+                // Two days, so that after dark there is still a sunrise
+                // ahead of "now" to show.
+                "&timezone=auto&forecast_days=2"
+        }
     }
 }
 

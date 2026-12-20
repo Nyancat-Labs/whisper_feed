@@ -9,6 +9,8 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- The weather row sends Open-Meteo your chosen place rounded to about ten
+  kilometres instead of one, still plenty for the weather.
 - Syncs on the charger overnight do less each run, so they finish: matching
   with the account no longer re-reads every matched article for each feed it
   asks, a feed it asked in the last half hour is not asked again until

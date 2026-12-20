@@ -123,7 +123,9 @@ The weather and sunrise strip is optional. When it is on, Whisper asks
 Whisper **does not request location permission and cannot read your device's
 location.** You type a place name. That name is sent to Open-Meteo's geocoding
 service to turn it into coordinates, and the coordinates are then **rounded to
-two decimal places — about a kilometre — before any forecast is requested.**
+one decimal place — an area of roughly ten kilometres across — before any
+forecast is requested.** (Up to 1.0.8 it was two decimal places, about a
+kilometre.)
 Open-Meteo sees an approximate area and your IP address, and nothing else.
 
 Turn the glance row off and no request is ever made.
