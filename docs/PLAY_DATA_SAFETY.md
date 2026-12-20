@@ -61,8 +61,11 @@ ephemeral, optional, app functionality) and **App interactions** (collected,
 ephemeral, optional, app functionality: the read and saved marks sent to the
 sync server, which this draft first missed; keep it). Deletion question:
 **unanswered**, which is what puts "no information about data deletion" on
-the listing. Changes made on 20 December: deletion Yes with the URL below,
-and location Precise until 1.0.9 (one decimal) is on every track.
+the listing. Changes imported on 20 December (CSV, 7 answers): deletion Yes with the URL
+below, and Precise location added beside Approximate (the typed place is
+city-level; the coordinates sent are ~1 km), with the same answers:
+collected, ephemeral, optional, app functionality. Untick Precise once 1.0.9
+(one decimal) is on every track.
 
 ## Suggested answers
 
