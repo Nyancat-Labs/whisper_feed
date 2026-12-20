@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 20 December 2026 — List rows: the source opens only from a tap on what is drawn (Szept 904, GitHub #34)
+- What: in List and List with pictures (ArticleTextRow) the byline's source target (mark, category, name) no longer gets the 48dp touch area Compose gives a small target. ArticleMeta takes `exactTarget`; when set, a ViewConfiguration with no minimum touch size is provided around the byline. Cards, Magazine and Mosaic keep the widened target.
+- Why: the GitHub #34 reporter uses List with pictures in the app, right thumb, and quick taps meant for the article often opened the source; they never open it on purpose. Under a short headline the widened area most likely reached up over the headline. Owner, 20 December: this fix rather than a setting (clutter) or a long press (already the card's preview).
+- Tested: SourceFilterTest (+1: only the List rows ask for the exact target, and it drops the minimum size); full suite 1,719 tests. Not measured or tried on a device: the touch area before and after, and that a deliberate tap on the name still opens the source, go to the next build's checks.
+- Undo: remove `exactTarget = true` from ArticleTextRow's byline.
+
 ## 15 December 2026 — Play's debug-symbol warning left as it is; ADB plan lessons into the runbook (Szept 793)
 - Debug symbols: not added. Both native libraries (AndroidX graphics-path, DataStore's shared counter) come already stripped (no symbol table, no debug sections), so `ndk.debugSymbolLevel` could give Play nothing it doesn't already read from the library, and it would need the NDK wherever the bundle is built. The ROADMAP item now says so; the Play warning is expected.
 - 793: the wording and procedure lessons from the 961098f run (quote the app's own strings, poll Sync history for "running", `am start -S` after an export, the Pixel's trimmed block order, USB power and deep sleep) are now standing rules in docs/ADB_TESTING.md ("Writing a build's plan"), so every plan gets them rather than only the next.

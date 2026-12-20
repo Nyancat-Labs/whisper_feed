@@ -23,6 +23,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.background
@@ -527,6 +530,7 @@ fun ArticleTextRow(
                 )
                 Spacer(Modifier.height(4.dp))
                 ArticleMeta(
+                    exactTarget = true,
                     category = item.feedTag,
                     source = item.feedTitle,
                     sourceId = item.sourceId,
@@ -824,6 +828,12 @@ internal fun ArticleMeta(
      * clock time or reading time. Null when there is nothing shorter.
      */
     ageCompact: String? = null,
+    /**
+     * The source opens only from a tap on what is drawn, without the 48dp
+     * touch area Compose would otherwise give it. For the List rows, where
+     * the byline sits right under a short headline.
+     */
+    exactTarget: Boolean = false,
 ) {
     // Null on a surface that cannot narrow the feed.
     // A CompositionLocal rather than another parameter because this row is
@@ -841,6 +851,10 @@ internal fun ArticleMeta(
     // look at, but Compose widens a small target's touch area to 48dp
     // where nothing closer competes for the touch, so it is not made
     // taller, which would add height to every card.
+    // Except in List and List with pictures ([exactTarget]): there the
+    // widened area reached up over the headline, and quick taps meant for
+    // the article opened the source (GitHub #34, right thumb, List with
+    // pictures). There the source opens only from a tap on what is drawn.
     val focusLabel = stringResource(R.string.focus_on_source)
     val identity = if (focusSource != null && sourceId != null && articleId != null) {
         Modifier.clickable(onClickLabel = focusLabel) { focusSource(sourceId, articleId) }
@@ -859,6 +873,11 @@ internal fun ArticleMeta(
     // the clock time and reading time. And the age follows the name's last
     // letter, not the end of the space the name was offered (review 40:
     // "Andr…  · 1h").
+    val baseConfig = LocalViewConfiguration.current
+    val touchConfig = remember(baseConfig, exactTarget) {
+        if (exactTarget) ExactTouchConfiguration(baseConfig) else baseConfig
+    }
+    CompositionLocalProvider(LocalViewConfiguration provides touchConfig) {
     Layout(
         modifier = modifier,
         content = {
@@ -940,6 +959,12 @@ internal fun ArticleMeta(
             }
         }
     }
+    }
+}
+
+/** [base] with no minimum touch target, so a tap counts only on what is drawn. */
+private class ExactTouchConfiguration(base: ViewConfiguration) : ViewConfiguration by base {
+    override val minimumTouchTargetSize: DpSize get() = DpSize.Zero
 }
 
 /** What the byline shows in the room it has; see [bylinePlan]. */

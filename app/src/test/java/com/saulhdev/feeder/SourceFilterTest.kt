@@ -198,4 +198,19 @@ class SourceFilterTest {
             viewModel.contains("combine(sortFilterState, _focusedSource, ::FeedFilter)"),
         )
     }
+
+    @Test
+    fun `in the List rows the source opens only from a tap on what is drawn`() {
+        // GitHub #34: in List with pictures, the 48dp touch area Compose
+        // gives a small target reached up over a short headline, so quick
+        // taps meant for the article opened the source.
+        val row = card.substring(card.indexOf("fun ArticleTextRow("), card.indexOf("fun ArticleMosaicTile("))
+        assertTrue("the List rows widen the source's target again", row.contains("exactTarget = true"))
+        assertTrue(
+            "the exact target no longer drops the minimum touch size",
+            card.contains("override val minimumTouchTargetSize: DpSize get() = DpSize.Zero"),
+        )
+        // Cards, Magazine and Mosaic keep the widened target.
+        assertEquals("only the List rows ask for an exact target", 1, Regex("exactTarget = true").findAll(card).count())
+    }
 }
