@@ -65,7 +65,9 @@ the listing. Changes imported on 20 December (CSV, 7 answers): deletion Yes with
 below, and Precise location added beside Approximate (the typed place is
 city-level; the coordinates sent are ~1 km), with the same answers:
 collected, ephemeral, optional, app functionality. Untick Precise once 1.0.9
-(one decimal) is on every track.
+(one decimal) is on every track. App interactions changed to **not**
+ephemeral (the sync server keeps read and saved marks), so the listing shows
+"App activity". Sent for review the same evening.
 
 ## Suggested answers
 
