@@ -558,7 +558,7 @@
     <string name="mark_read_off">Вимк.</string>
     <string name="mark_read_seconds_short">%1$.0f с</string>
     <string name="pref_read_visibility">Прочитані статті</string>
-    <string name="pref_read_visibility_summary">Прочитана стаття завжди втрачає вагу й опускається. Тут — чи вона ще й тьмяніє або зникає.</string>
+    <string name="pref_read_visibility_summary">Прочитана стаття завжди втрачає вагу й опускається. Тут — чи ще тьмяніє її заголовок, або вона зникає.</string>
     <string name="read_visibility_keep">Лишати</string>
     <string name="read_visibility_dim">Тьмянити</string>
     <string name="read_visibility_hide">Ховати</string>

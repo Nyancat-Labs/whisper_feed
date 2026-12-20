@@ -75,7 +75,7 @@ class NoStickyHoldTest {
 
     @Test
     fun `fading now has one exemption, and it is the pin`() {
-        assertTrue("a read card no longer fades", isCardFaded(faded = true, pinned = false))
+        assertTrue("a faded card (a skipped source) no longer fades", isCardFaded(faded = true, pinned = false))
         assertFalse("a pin fades for having been seen", isCardFaded(faded = true, pinned = true))
         assertFalse("an unread card fades", isCardFaded(faded = false, pinned = false))
     }

@@ -138,15 +138,20 @@ fun FeedArticleItem(
     // the one job it has. The hide setting already exempts pins for the same
     // reason; this is the half that was missed.
     //
-    // A skipped source fades the same way and for a related reason: both mean
-    // "you are unlikely to want this". Same alpha rather than a second, milder
-    // one, because two shades of faded on one screen is a distinction nobody
-    // can read and everybody has to wonder about.
+    // Read and skipped each have a cue of their own (Szept 832, owner, 20
+    // December). They used to share the card fade, so a faded card could mean
+    // either, and nobody could tell which. Now a read article's headline is
+    // muted, as a visited link is (Feedly and Inoreader do the same), and its
+    // picture and card stay as they are; a skipped source's card fades as
+    // before. A read card from a skipped source gets both, and each still
+    // means one thing. No tick: one more mark on every card is clutter.
     //
     // The held-breaking-story exemption that used to sit here is gone with the
-    // hold itself; see FeedItems. A pin still keeps its exemption, because a
-    // pin is still kept on screen by the app rather than by the reader.
-    val faded = (dimRead && item.article.readAt != 0L) || dimSource
+    // hold itself; see FeedItems. A pin still keeps its exemption from both,
+    // because a pin is still kept on screen by the app rather than by the
+    // reader.
+    val faded = dimSource
+    val headlineMuted = isHeadlineMuted(dimRead && item.article.readAt != 0L, pinned = item.pinned)
     // Each story on its own panel, a shade off the background, with a narrow
     // strip of the background between: where one story ends and the next
     // begins, seen without reading. Cards and Magazine only. Mosaic's tiles
@@ -209,6 +214,7 @@ fun FeedArticleItem(
     NotInterestedSwipe(onDismiss = notInterested) {
         CompositionLocalProvider(
             LocalPictureFade provides if (cardFaded) PICTURE_FADE else 1f,
+            LocalHeadlineMuted provides headlineMuted,
             LocalCardLongPress provides { previewing = true },
         ) {
         when (feedCardShape(index, hasImage, layout, emphasis)) {
@@ -342,7 +348,7 @@ fun ArticleCard(
                 // closed the letters up, and a two-line title read as a block.
                 // The size and the summary below still set it apart.
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = headlineColor(),
                 modifier = Modifier.padding(
                     top = if (coverage != null || item.pinned) 6.dp else 0.dp
                 ),
@@ -423,7 +429,7 @@ fun ArticleCompactRow(
                     text = item.contentTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = headlineColor(),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -524,7 +530,7 @@ fun ArticleTextRow(
                     text = item.contentTitle,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = headlineColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -682,7 +688,7 @@ fun ArticleMosaicTile(
                 style = if (large) MaterialTheme.typography.titleMedium
                 else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = headlineColor(),
                 maxLines = when (size) {
                     // With no picture there is room for a third line (review 84).
                     FeedEmphasis.Small  -> if (hasImage) 2 else 3
@@ -1060,6 +1066,23 @@ internal const val PICTURE_FADE = 0.62f
 /** Read by every picture in a card; 1 unless the card is faded. */
 val LocalPictureFade = compositionLocalOf { 1f }
 
+/** Whether this card's headline is drawn muted: read, with Fade chosen. */
+val LocalHeadlineMuted = compositionLocalOf { false }
+
+/**
+ * The headline's colour: onSurface, or onSurfaceVariant once read, the way a
+ * visited link looks. onSurfaceVariant is what the summaries already use, so
+ * its contrast is already held to 4.5:1 (ReadFadeTest).
+ */
+@Composable
+internal fun headlineColor(): Color =
+    if (LocalHeadlineMuted.current) MaterialTheme.colorScheme.onSurfaceVariant
+    else MaterialTheme.colorScheme.onSurface
+
+/** Whether a read article's headline is muted. Never on a pin; see [isCardFaded]. */
+internal fun isHeadlineMuted(read: Boolean, pinned: Boolean): Boolean =
+    read && !pinned
+
 /**
  * The mark on an article the reader is following.
  *
@@ -1128,7 +1151,8 @@ private fun CoverageLine(
 
 
 /**
- * Whether a card is drawn faded.
+ * Whether a card is drawn faded: a source the reader skips (a read article
+ * mutes its headline instead; see [isHeadlineMuted]).
  *
  * Pulled out of the composable so the exemption can be argued with in a test:
  * an article the app is keeping on screen by itself cannot be dimmed for

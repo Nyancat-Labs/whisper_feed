@@ -555,7 +555,7 @@
     <string name="mark_read_off">Wył.</string>
     <string name="mark_read_seconds_short">%1$.0f s</string>
     <string name="pref_read_visibility">Przeczytane artykuły</string>
-    <string name="pref_read_visibility_summary">Przeczytany artykuł zawsze traci wagę i opada. Tu wybierasz, czy dodatkowo ma być przygaszony, czy zniknąć.</string>
+    <string name="pref_read_visibility_summary">Przeczytany artykuł zawsze traci wagę i opada. Tu wybierasz, czy dodatkowo przygasić jego tytuł, czy ma zniknąć.</string>
     <string name="read_visibility_keep">Zostaw je</string>
     <string name="read_visibility_dim">Przygaś je</string>
     <string name="read_visibility_hide">Ukryj je</string>

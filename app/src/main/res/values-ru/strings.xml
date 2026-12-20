@@ -558,7 +558,7 @@
     <string name="mark_read_off">Выкл.</string>
     <string name="mark_read_seconds_short">%1$.0f с</string>
     <string name="pref_read_visibility">Прочитанные статьи</string>
-    <string name="pref_read_visibility_summary">Прочитанная статья всегда теряет вес и опускается. Здесь — тускнеет ли она ещё или исчезает.</string>
+    <string name="pref_read_visibility_summary">Прочитанная статья всегда теряет вес и опускается. Здесь — тускнеет ли ещё её заголовок или она исчезает.</string>
     <string name="read_visibility_keep">Оставлять</string>
     <string name="read_visibility_dim">Приглушать</string>
     <string name="read_visibility_hide">Скрывать</string>

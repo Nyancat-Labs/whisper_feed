@@ -45,7 +45,7 @@
     <string name="source_open_mode_summary">Nur für diese Quelle. Standard folgt Einstellungen → Lesen.</string>
     <string name="source_open_as_settings">Standard</string>
     <string name="choice_read_keep">Behalten</string>
-    <string name="choice_read_fade">Abblenden</string>
+    <string name="choice_read_fade">Ausgrauen</string>
     <string name="choice_read_hide">Ausblenden</string>
     <string name="layout_list_pictures">Liste mit Bildern</string>
     <string name="layout_mosaic">Mosaik</string>
@@ -523,7 +523,7 @@
     <string name="mark_read_off">Aus</string>
     <string name="mark_read_seconds_short">%1$.0f s</string>
     <string name="pref_read_visibility">Gelesene Artikel</string>
-    <string name="pref_read_visibility_summary">Ein gelesener Artikel verliert immer an Gewicht und rutscht nach unten. Hier legst du fest, ob er außerdem abgeblendet wird oder verschwindet.</string>
+    <string name="pref_read_visibility_summary">Ein gelesener Artikel verliert immer an Gewicht und rutscht nach unten. Hier legst du fest, ob außerdem seine Überschrift ausgegraut wird oder er verschwindet.</string>
     <string name="read_visibility_keep">Behalten</string>
     <string name="read_visibility_dim">Abblenden</string>
     <string name="read_visibility_hide">Ausblenden</string>

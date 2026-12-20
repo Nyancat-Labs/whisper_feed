@@ -41,7 +41,7 @@
     <string name="source_open_mode_summary">For this source only. Default follows Settings → Reading.</string>
     <string name="source_open_as_settings">Default</string>
     <string name="choice_read_keep">Keep</string>
-    <string name="choice_read_fade">Fade</string>
+    <string name="choice_read_fade">Grey out</string>
     <string name="choice_read_hide">Hide</string>
     <string name="layout_list_pictures">List with pictures</string>
     <string name="layout_mosaic">Mosaic</string>
@@ -534,7 +534,7 @@
     <string name="mark_read_off">Off</string>
     <string name="mark_read_seconds_short">%1$.0fs</string>
     <string name="pref_read_visibility">Articles you have read</string>
-    <string name="pref_read_visibility_summary">A read article always loses weight and sinks. This is whether it also fades or goes.</string>
+    <string name="pref_read_visibility_summary">A read article always loses weight and sinks. This is whether its headline also greys out, or the article goes.</string>
     <string name="read_visibility_keep">Keep them</string>
     <string name="read_visibility_dim">Fade them</string>
     <string name="read_visibility_hide">Hide them</string>

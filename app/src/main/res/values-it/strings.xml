@@ -540,7 +540,7 @@
     <string name="mark_read_off">No</string>
     <string name="mark_read_seconds_short">%1$.0f s</string>
     <string name="pref_read_visibility">Articoli che hai letto</string>
-    <string name="pref_read_visibility_summary">Un articolo letto perde sempre peso e scende. Qui scegli se viene anche attenuato o se sparisce.</string>
+    <string name="pref_read_visibility_summary">Un articolo letto perde sempre peso e scende. Qui scegli se anche il titolo viene attenuato o se l’articolo sparisce.</string>
     <string name="read_visibility_keep">Mantienili</string>
     <string name="read_visibility_dim">Attenuali</string>
     <string name="read_visibility_hide">Nascondili</string>

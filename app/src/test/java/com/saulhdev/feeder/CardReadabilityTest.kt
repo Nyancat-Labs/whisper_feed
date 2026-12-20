@@ -97,6 +97,6 @@ class CardReadabilityTest {
         assertEquals(3.dp, CARD_PANEL_GAP)
         assertTrue(cards.contains("val panel = if (layout == LAYOUT_CARDS || layout == LAYOUT_MAGAZINE) {"))
         assertTrue(cards.contains(".padding(vertical = CARD_PANEL_GAP)\n            .background(MaterialTheme.colorScheme.surfaceContainer)"))
-        assertTrue("a read article's panel fades with it", cards.contains("modifier.then(panel).alpha(READ_ALPHA)"))
+        assertTrue("a faded card's panel fades with it", cards.contains("modifier.then(panel).alpha(READ_ALPHA)"))
     }
 }

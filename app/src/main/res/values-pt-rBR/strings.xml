@@ -540,7 +540,7 @@
     <string name="mark_read_off">Não</string>
     <string name="mark_read_seconds_short">%1$.0f s</string>
     <string name="pref_read_visibility">Artigos que você leu</string>
-    <string name="pref_read_visibility_summary">Um artigo lido sempre perde peso e desce. Isto define se ele também fica esmaecido ou some.</string>
+    <string name="pref_read_visibility_summary">Um artigo lido sempre perde peso e desce. Isto define se o título também fica esmaecido ou se ele some.</string>
     <string name="read_visibility_keep">Manter</string>
     <string name="read_visibility_dim">Esmaecer</string>
     <string name="read_visibility_hide">Ocultar</string>

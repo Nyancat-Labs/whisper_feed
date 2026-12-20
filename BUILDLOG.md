@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 20 December 2026 — Read and skipped told apart: read mutes the headline, skipped fades the card (Szept 832)
+- What: the card fade (80%, picture 62% within) now means only "a source you skip". A read article, with Articles you have read set to Fade (button renamed "Grey out"; German "Ausgrauen"), keeps its card and picture and draws its headline in onSurfaceVariant instead of onSurface (LocalHeadlineMuted, headlineColor(), isHeadlineMuted; all four headline Texts). Pins are exempt from both. The setting's summary names the headline in all ten languages; the other eight button labels already meant dim or mute and stay.
+- Why: owner, 20 December: two meanings on one fade could not be told apart; a tick was rejected as clutter. Muted headline is the visited-link convention (Feedly, Inoreader).
+- Seen in the new pictures: with no picture on the card, read and skipped still look alike (grey headline against an 80% card), most of all in dark. With a picture they differ clearly (skipped fades it, read doesn't). Raised on Szept 832 for the owner.
+- Tested: ReadFadeTest (+2: muted headline 4.5:1 on background, panel, and faded; every shape uses headlineColor, pins exempt); ReadAndSkippedPictureTest (new, 10 pictures: five layouts, light and dark, rows unread / read / skipped / both); full suite 1,731, pictures verified, lint clean. Not seen on a device: next build (898).
+- Undo: revert the commit (strings, ArticleCard.kt, tests, pictures).
+
 ## 20 December 2026 — List rows: the source opens only from a tap on what is drawn (Szept 904, GitHub #34)
 - What: in List and List with pictures (ArticleTextRow) the byline's source target (mark, category, name) no longer gets the 48dp touch area Compose gives a small target. ArticleMeta takes `exactTarget`; when set, a ViewConfiguration with no minimum touch size is provided around the byline. Cards, Magazine and Mosaic keep the widened target.
 - Why: the GitHub #34 reporter uses List with pictures in the app, right thumb, and quick taps meant for the article often opened the source; they never open it on purpose. Under a short headline the widened area most likely reached up over the headline. Owner, 20 December: this fix rather than a setting (clutter) or a long press (already the card's preview).

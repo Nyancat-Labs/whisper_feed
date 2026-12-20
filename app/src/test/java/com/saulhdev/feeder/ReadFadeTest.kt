@@ -6,7 +6,12 @@ import androidx.compose.ui.graphics.luminance
 import com.materialkolor.dynamicColorScheme
 import com.saulhdev.feeder.ui.overlay.PICTURE_FADE
 import com.saulhdev.feeder.ui.overlay.READ_ALPHA
+import com.saulhdev.feeder.ui.overlay.isCardFaded
+import com.saulhdev.feeder.ui.overlay.isHeadlineMuted
+import java.io.File
+import org.junit.Assert.assertFalse
 import com.saulhdev.feeder.ui.theme.WhisperCobalt
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -45,5 +50,45 @@ class ReadFadeTest {
         val picture = READ_ALPHA * PICTURE_FADE
         assertTrue(picture in 0.45f..0.55f)
         assertTrue(READ_ALPHA >= 0.75f)
+    }
+
+    @Test
+    fun `a read headline is muted, and passes contrast with and without a skipped source's fade`() {
+        // Szept 832: read mutes the headline to onSurfaceVariant; a skipped
+        // source fades the card. Both can apply at once.
+        listOf(false, true).forEach { dark ->
+            val scheme = dynamicColorScheme(seedColor = WhisperCobalt, isDark = dark, isAmoled = false)
+            val backgrounds = if (dark) listOf(scheme.background, Color.Black) else listOf(scheme.background)
+            backgrounds.forEach { bg ->
+                // List and Mosaic: straight on the background.
+                val plain = contrast(scheme.onSurfaceVariant, scheme.background)
+                assertTrue("muted headline on the background, dark=$dark: $plain", plain >= 4.5)
+                // Cards and Magazine: on the panel, unfaded.
+                val panel = contrast(scheme.onSurfaceVariant, scheme.surfaceContainer)
+                assertTrue("muted headline on the panel, dark=$dark: $panel", panel >= 4.5)
+                // Read and from a skipped source: muted and faded.
+                val both = contrast(
+                    faded(scheme.onSurfaceVariant.compositeOver(scheme.surfaceContainer), bg),
+                    faded(scheme.surfaceContainer, bg),
+                )
+                assertTrue("muted and faded, dark=$dark, bg=$bg: $both", both >= 4.5)
+                // And still told apart from an unread headline.
+                assertTrue(scheme.onSurfaceVariant != scheme.onSurface)
+            }
+        }
+    }
+
+    @Test
+    fun `read mutes the headline and leaves the card, skipped fades the card`() {
+        val card = File("src/main/java/com/saulhdev/feeder/ui/overlay/ArticleCard.kt").readText()
+        assertTrue("the card fade is back on read articles", card.contains("val faded = dimSource\n"))
+        assertTrue(card.contains("isHeadlineMuted(dimRead && item.article.readAt != 0L, pinned = item.pinned)"))
+        // Every shape's headline takes the muted colour.
+        assertEquals(4, Regex("""text = item.contentTitle,""").findAll(card).count())
+        assertEquals(4, Regex("""color = headlineColor\(\),""").findAll(card).count())
+        assertTrue(isHeadlineMuted(read = true, pinned = false))
+        assertFalse("a pin mutes for having been seen", isHeadlineMuted(read = true, pinned = true))
+        assertFalse(isHeadlineMuted(read = false, pinned = false))
+        assertTrue(isCardFaded(faded = true, pinned = false))
     }
 }

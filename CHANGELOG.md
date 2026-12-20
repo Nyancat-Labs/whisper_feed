@@ -9,6 +9,12 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- Read and skipped look different. With "Articles you have read" set to
+  Grey out, a read article's headline turns grey, like a visited link, and its
+  picture stays as it is; a source you skip still fades the whole card.
+- In List and List with pictures, the source line opens the source only when
+  you tap the name or logo itself, so quick taps meant for the article open
+  the article.
 - The weather row sends Open-Meteo your chosen place rounded to about ten
   kilometres instead of one, still plenty for the weather.
 - Syncs on the charger overnight do less each run, so they finish: matching
