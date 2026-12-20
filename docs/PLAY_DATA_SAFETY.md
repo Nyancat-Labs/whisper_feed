@@ -51,6 +51,19 @@ our own; no device IDs.
 - **Deletion**: no set mechanism. An in-app feature, a contact form or an
   email address all count. Answering Yes gives the listing the deletion badge.
 
+## What the form held on 20 December 2026 (export)
+
+Collects or shares: Yes. Encrypted in transit: Yes. Account creation: none in
+the app; users sign in with accounts made outside it ("Accounts on the
+user's own self-hosted FreshRSS or Miniflux server"). Data types: User IDs
+(collected, optional, app functionality), Approximate location (collected,
+ephemeral, optional, app functionality) and **App interactions** (collected,
+ephemeral, optional, app functionality: the read and saved marks sent to the
+sync server, which this draft first missed; keep it). Deletion question:
+**unanswered**, which is what puts "no information about data deletion" on
+the listing. Changes made on 20 December: deletion Yes with the URL below,
+and location Precise until 1.0.9 (one decimal) is on every track.
+
 ## Suggested answers
 
 **Does the app collect or share any of the required user data types?** Yes:
@@ -83,7 +96,7 @@ network unencrypted: answer **No** once 1.0.9 is on Play (the form covers
 every version Play distributes).
 
 **Do you provide a way for users to request that their data is deleted?**
-**Yes.** On the phone: sign out on the Account page (removes the username and
+**Yes.** Delete data URL: https://github.com/Nyancat-Labs/whisper_feed/blob/main/PRIVACY.md#your-rights . On the phone: sign out on the Account page (removes the username and
 token), the glance row off, clear storage or uninstall. Anything else: the
 email address in PRIVACY.md. The sync server's own account is deleted on that
 server, by whoever runs it.
