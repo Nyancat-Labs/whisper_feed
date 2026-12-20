@@ -90,6 +90,13 @@ release day (215). The What's new card waits for 1.0.9 (404).
   read headline muted with onSurfaceVariant, skipped sources keep the fade,
   setting renamed in 10 languages, picture tests and contrast check; 905
   Dependabot GitHub #31/#32; plan fixes A8, A2). Resolve more of these first.
+  **Late 20 December:** 896 fixed (7a3dbaa, ServerDoublesTest; rig check
+  written into 898). Next: 832, then the A8/A2 plan fixes, then 905 last (a
+  Kotlin upgrade on its own). A fresh container needs the SDK again
+  (BUILDING.md) and, while Maven Central answers 429 to the cloud proxy, an
+  init script in ~/.gradle/init.d that tries Google's mirror of Central first
+  (steps on Szept 146; not in the repo). A cloud environment that keeps this
+  was offered and put off by the owner.
   Done this evening: Play Data safety sent for review (879,
   docs/PLAY_DATA_SAFETY.md); GitHub weekly check (418); reply asking the
   GitHub #34 reporter about layout and hand (904 waits); short description
