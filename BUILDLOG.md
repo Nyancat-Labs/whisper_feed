@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Rig plan Block P: memory on a pull the phone fetches itself (Szept 849)
+- What: docs/ADB_PLAN_6513aec.md Block P: "Articles from your sync server" off, the heap-profile Block H twice, summaries only if the rig already has trace_processor (nothing downloaded), switch back on. Posted as a rig job for 21 Dec 14:35.
+- Why: job 4 (#886) measured only server-article pulls (no feeds parsed on the phone); the 848 fix was for the path where the phone parses every feed.
+- T4 (http sign-in, Szept 911) isn't in it: FreshRSS sign-in is a needs-owner step on the rig (RIG_WATCHER.md).
+- Tested: plancheck 0 problems for Block P. Docs only.
+
 ## 21 December 2026 — Fast Doze plan forces Doze before the sync falls due (Szept 915)
 - What: jobs.py reads each job's earliest run time (`--minutes`; `--due` adds "earliest in N min"). New toolbox helper `rig SyncDozeAhead [lead_min]`: once the sync is due within lead_min (default 3) minutes it runs DozeOn, waits until the sync is due and prints SyncDue; otherwise it waits up to 5 minutes and asks to be called again. docs/ADB_PLAN_fast-doze.md D1/D2 use it instead of waiting for "due" and then forcing Doze. test_jobs.py: 8 tests (the history entry's time isn't read either).
 - Why: R3's third try (#912, 21 Dec 10:40-11:11): the #903 fix worked, but on an awake phone JobScheduler runs the sync the second TIMING_DELAY clears (11:07:00, between polls at 11:05 and 11:10), so a due-but-held sync never existed to catch.

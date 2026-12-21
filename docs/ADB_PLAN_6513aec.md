@@ -29,6 +29,7 @@ Jobs, in this order, one Szept `rig-run` item each:
 5. Block N, arm the long idle run (8 h, any time of day).
 6. Block M, read it, after the watch has ended.
 Block O (a real overnight forced-Doze night, #813) only if the owner asks.
+Added 21 December: Block P, memory on a pull the phone fetches itself (#849).
 
 ## Before you start
 - No forced Doze left on the phone: `rig DozeState` shows deep not IDLE and a
@@ -111,6 +112,36 @@ the owner deletes one test feed on the test server's web page; then sync,
 "Remove them here…", sync again, and it isn't re-added on either side.
 (b) Stopping the test server: the next sync still fetches the feeds on the
 phone (837).
+
+## Block P – memory on a pull the phone fetches itself (about 40 min; Szept 849, added 21 December)
+Job 4 (#886) measured the default sync: with "Articles from your sync server"
+on, the pulls fetched no feeds on the phone (peaks 304 and 277 MB PSS). The
+old 650-870 MB peaks came from pulls where the phone parsed every feed, the
+path 848 fixed. This block measures that path.
+
+P1. Account page: switch "Articles from your sync server" off, as in S3.
+`rig Shot p1`.
+
+P2. docs/ADB_PLAN_heap-profile.md Block H, H1-H5 (the profile twice), on the
+build already installed (don't install another), with the switch off. Name
+the traces `whisper-heap-p-1.pftrace` and `-2`. Each pull is a pull to
+refresh, so it fetches every feed here: Sync history's row for it should
+show the feeds fetched (not "nothing due") and no "articles from the server"
+line. Expect MemPeak under about 600 MB PSS (the 801 gate); 961098f peaked
+at 740-751 MB on this path.
+
+P3. The heap summaries: only if Perfetto's android-arm64
+trace_processor_shell is already in the run folder with its checked
+SHA-256 (as #908 did). Download nothing. If it isn't there, mark "needs
+owner: heap summary" and keep the traces; MemPeak alone still answers P2.
+
+P4. Switch "Articles from your sync server" back on. `rig PullRefresh`, wait
+until Sync history's newest row isn't "running", `rig PullDiag`: its line
+says "articles from the server: …" again. `rig PhoneNormal`.
+
+Report on the job's item, on #882 (as R4b) and on #849: both MemPeaks (PSS and
+native), the heapprofd peaks and libicu_jni's share if P3 ran, and each
+pull's Sync history line.
 
 ## Block N – the long idle run (arm; 8 hours, any time of day)
 On USB, screen off, Whisper not on screen, as a phone on a charger. `rig
