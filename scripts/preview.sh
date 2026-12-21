@@ -14,7 +14,9 @@ cd "$(dirname "$0")/.."
 
 # The release key's SHA-256 fingerprint (public, safe to keep here).
 RELEASE_SHA256="d45452456c89feaf2dd5a49010ef149370a409b63a1531027bd4caa82f88b164"
-export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
+# The SDK Gradle uses (local.properties), else the cloud setup's place.
+sdk_dir=$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null || true)
+export ANDROID_HOME="${ANDROID_HOME:-${sdk_dir:-/opt/android-sdk}}"
 
 if [ -n "$(git status --porcelain -- app)" ]; then
   echo "Uncommitted changes under app/: commit first, so the build matches its name." >&2
