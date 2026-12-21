@@ -23,7 +23,7 @@ Nothing here needs an app change or a store-description change.
 |---|---|---|
 | Feed, article and image requests (IP, user agent) | the sites the reader added | the reader's subscriptions |
 | Username and password, then a sign-in token | the reader's own sync server, over HTTPS (plain http only to a home-network address, from 1.0.9) | the reader, Account page |
-| A typed place name, then coordinates rounded to ~1 km | Open-Meteo, only with the glance row on | the reader, off by default |
+| A typed place name, then coordinates rounded to ~1 km (from 1.0.9 ~10 km, Szept 892) | Open-Meteo, only with the glance row on | the reader, off by default |
 | Diagnostics report | wherever the reader sends it from Android's share sheet | the reader, each time |
 | Update check (GitHub copies only, not the Play build) | api.github.com | the reader, off by default |
 
@@ -113,7 +113,11 @@ sign-up. If the form asks anyway, use PRIVACY.md's "Your rights" section.
 
 ## Before 1.0.9 reaches Play
 
-PRIVACY.md still says plain http is refused outright and was last reviewed for
-1.0.6. 1.0.9 allows http to a home-network sync server (641) and reads
-articles from the sync server by default (837). Update it, and the Data safety
-answers above if they change, before the 1.0.9 release.
+PRIVACY.md updated 21 December 2026 (Szept 891): reviewed for 1.0.9, with
+plain http to a home-network sync server (641), articles from the sync server
+by default (837, 716) and the coarser weather rounding (892), each marked
+"from 1.0.9". Re-checked the answers above against it: articles from the
+sync server add no data type (the phone downloads them; what it sends, the
+sign-in, read and saved marks, was already declared under User IDs and App
+interactions). Two changes in Play Console once 1.0.9 is on Play, as above:
+"Encrypted in transit" to **No**, and untick Precise location.

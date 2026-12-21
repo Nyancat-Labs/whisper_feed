@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — PRIVACY.md reviewed for 1.0.9 (Szept 891)
+- What: "Last reviewed" now names 1.0.9 and its three changes. Section 1: with a sync server, articles for the feeds it carries come from the server by default and the phone doesn't fetch those feeds (837, 716). Section 5: plain http to a server on the home network, what crosses the network unencrypted, the two warnings, the check on the reached address and every redirect, Tailscale. "What Whisper refuses to do": the platform-wide cleartext ban (up to 1.0.8) is now enforced per client in code, with GuardedClientsTest; the WebView upgrades and refuses mixed content. Each change says "from 1.0.9", because main's PRIVACY.md is what Play links to while 1.0.8 is live. docs/PLAY_DATA_SAFETY.md: weather line updated, the "before 1.0.9" note closed; the two Console changes on release (encrypted in transit No, untick Precise) are unchanged.
+- Why: the policy still said plain http is refused outright, which 1.0.9 is no longer true of; it must match before 1.0.9 is published.
+- Tested: each claim checked against the code (normalisedServerUrl, PlainHttpOnlyAtHome, the AccountPage warnings, network_security_config, GuardedClientsTest). Docs only.
+- Undo: revert the commit.
+
 ## 21 December 2026 — Full text runs after a sync whose articles came from the sync server (Szept 910)
 - What: syncFeeds sets needFullTextSync when any feed the sync server just served (skipFeeds) fetches full text (new servedNeedFullText), as well as for the feeds it fetches itself.
 - Why: the rig's 6513aec idle night (#888, R6 on Szept 882): none of the 8 background syncs since the install was followed by a full-text run, although the server brought about 1,500 articles and 3,472 waited. needFullTextSync was only set inside feedsToFetch.map, and with articles from the server on (837, the default) a background sync often fetches no feed itself, so scheduleFullTextParse() was never called. Full text ran only when the app was on screen.

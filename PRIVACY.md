@@ -11,9 +11,12 @@ Whisper is made by **Nyancat Labs**, a company registered in Ireland, which is
 the data controller for the purposes of the GDPR. Contact:
 [hej@nyancatlabs.com](mailto:hej@nyancatlabs.com).
 
-Last reviewed: October 2026, for Whisper 1.0.6. The most recent change was
-the optional update check for GitHub installs, described under "What leaves
-your phone" (section 8).
+Last reviewed: December 2026, for Whisper 1.0.9. The changes in 1.0.9: with a
+sync server, articles come from that server by default (sections 1 and 5);
+plain http is allowed to a sync server on your own home network, with a
+warning (section 5 and "What Whisper refuses to do"); and the weather row's
+coordinates are rounded more coarsely (section 4). Where a section says
+"from 1.0.9", earlier versions behave as it says they did.
 
 ---
 
@@ -96,6 +99,15 @@ address, the time, and a `User-Agent` header identifying the app and version.
 These are servers **you** added. We are not in the middle of that request and
 never see it.
 
+**With a sync server (from 1.0.9).** If you have connected a sync server
+(section 5), Whisper by default takes new articles for the feeds that server
+carries *from the server*, and does not fetch those feeds itself. The feed's
+site then sees your server's requests, not your phone's. Feeds the server
+does not carry, and every feed if you turn off "Articles from your sync
+server" on the Account page, are fetched by the phone as above. A feed the
+phone cannot fetch but your server can (a page your server scrapes, say) is
+read from the server instead.
+
 **Looking for a source by name.** When you add a source by typing a name
 rather than an address ("the potato"), Whisper does not ask any search
 service. It tries the few addresses that name most likely has, your country's
@@ -134,17 +146,30 @@ Turn the glance row off and no request is ever made.
 
 If you connect a Google Reader–compatible server — FreshRSS, Miniflux, or
 similar — Whisper signs in with the username and password you give it and
-syncs read state and subscriptions with **your** server. Plaintext HTTP is
-refused outright, so those credentials cannot cross the network unencrypted.
-The password is used to sign in and is not kept: what is stored is the
-server's sign-in token, which the server can revoke. It is sealed on the device
-with a key of Whisper's own, held in Android's hardware-backed keystore, and
-is left out of every backup.
+syncs read state, saved articles and subscriptions with **your** server.
+From 1.0.9 it also reads new articles from that server, unless you turn that
+off (section 1). The password is used to sign in and is not kept: what is
+stored is the server's sign-in token, which the server can revoke. It is
+sealed on the device with a key of Whisper's own, held in Android's
+hardware-backed keystore, and is left out of every backup.
 
-If you type the address as `http://`, Whisper corrects it to `https://` in
-the field, before the password is sent, and tells you it did. Nothing is
-guessed behind your back — you can see the address that will be used, and
-it is the corrected one that gets saved.
+**HTTPS, with one exception at home.** If you type the address as `http://`,
+Whisper corrects it to `https://` in the field, before the password is sent,
+and tells you it did. Nothing is guessed behind your back — you can see the
+address that will be used, and it is the corrected one that gets saved.
+
+From 1.0.9 there is one exception: a server on your own home network
+(an address such as `192.168.1.50` or a name such as `nas.local`) may be
+reached over plain `http://`, because a server at home often has no
+certificate. Then **your username, password and sign-in token, and what you
+read, cross your home network unencrypted**, where anyone on that network
+could see them. Whisper says so beside the field before you sign in, and
+again on the Account page afterwards. The check is made on the address the
+connection actually reaches, on every redirect: a server on the internet is
+never reached over plain http, even under a name that looks like a home
+one, and a redirect from your server out to the internet is refused.
+Tailscale addresses count as home, because Tailscale already encrypts that
+traffic. Up to 1.0.8, plain http was refused outright. Use https if you can.
 
 This is also the one part of Whisper allowed to reach an address on your own
 network, because a self-hosted server is usually *on* your own network: at
@@ -180,11 +205,18 @@ Turn the switch off and no request is ever made.
 
 ## What Whisper refuses to do
 
-- **No plaintext HTTP request ever leaves the device.** Android is told to
-  refuse cleartext traffic outright, at the platform level, so this holds for
-  every request the app makes rather than for the ones we remembered to check.
-  It matters because article HTML is rendered in a WebView, and anyone on the
-  network can rewrite a page in transit.
+- **No plaintext HTTP request leaves your home network.** Up to 1.0.8,
+  Android was told to refuse cleartext traffic outright, at the platform
+  level. From 1.0.9 that platform rule cannot stay, because Android can only
+  allow cleartext by name, not for "addresses on my home network", and a sync
+  server at home needs it (section 5). So the rule is enforced in the app
+  instead: every network client it builds either upgrades `http` to `https`
+  before a connection opens or, for the sync server alone, allows plain http
+  only to an address on your own network. A test reads the source and fails
+  the build if a client carries neither guard. It matters because article
+  HTML is rendered in a WebView, and anyone on the network can rewrite a
+  page in transit: the WebView upgrades its own page loads to https and
+  refuses http content inside an https page.
 
   What happens to an `http://` address depends on what is at the other end of
   it, and the difference is deliberate:
@@ -198,7 +230,8 @@ Turn the switch off and no request is ever made.
     socket.** Typing `http://` in the account screen rewrites the field to
     `https://` and says so. Same host, checked against the system's own
     certificate list — but a password is the wrong thing to reroute quietly,
-    so it happens in front of you instead.
+    so it happens in front of you instead. The one exception, from 1.0.9, is
+    a server on your own home network, described in section 5.
 - **Private and local network addresses are refused.** A feed or an article link
   pointing at `192.168.x.x`, `10.x.x.x`, `localhost` or similar is not fetched,
   on every redirect hop rather than only the first. A hostile feed cannot use
