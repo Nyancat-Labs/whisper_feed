@@ -72,6 +72,8 @@ import com.saulhdev.feeder.utils.extensions.koinNeoViewModel
 import com.saulhdev.feeder.utils.extensions.launchView
 import com.saulhdev.feeder.utils.extensions.shareIntent
 import com.saulhdev.feeder.utils.readerBody
+import com.saulhdev.feeder.utils.sizedImageUrl
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.saulhdev.feeder.utils.readerBodyText
 import com.saulhdev.feeder.utils.formatArticleTime
 import com.saulhdev.feeder.ui.overlay.ArticleMeta
@@ -343,7 +345,9 @@ fun ArticlePage(
                     article?.leadImage?.let { picture ->
                         item {
                             AsyncImage(
-                                model = picture,
+                                // Edge to edge, so as wide as the window from a
+                                // server that sizes on request (Szept 934).
+                                model = sizedImageUrl(picture, LocalWindowInfo.current.containerSize.width),
                                 contentDescription = null,
                                 placeholder = painterResource(placeholder),
                                 error = painterResource(placeholder),

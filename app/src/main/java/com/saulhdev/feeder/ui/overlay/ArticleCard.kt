@@ -82,6 +82,7 @@ import com.saulhdev.feeder.utils.LAYOUT_CARDS
 import com.saulhdev.feeder.utils.LAYOUT_LIST_PICTURES
 import com.saulhdev.feeder.utils.LAYOUT_MAGAZINE
 import com.saulhdev.feeder.utils.shortSourceName
+import com.saulhdev.feeder.utils.sizedImageUrl
 import com.saulhdev.feeder.utils.TIME_RELATIVE
 import com.saulhdev.feeder.utils.formatArticleTime
 
@@ -294,14 +295,16 @@ fun ArticleCard(
     // already read out; what was missing was any hint that the thing read
     // out can be opened at all.
     val openLabel = stringResource(R.string.action_open_article)
-    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val windowSize = LocalWindowInfo.current.containerSize
+    val windowHeight = windowSize.height
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .cardClick(openLabel, onClick)
     ) {
-        val image = item.imageUrl
+        // Full width, so ask a server that sizes on request for the full width.
+        val image = item.imageUrl?.let { sizedImageUrl(it, windowSize.width) }
         // Edge to edge, square corners, outside the text's margin — the way the
         // launcher's own feed does it. A photograph inset by sixteen points and
         // rounded reads as a component on a page; the same photograph running
@@ -606,7 +609,9 @@ fun ArticleMosaicTile(
     // out can be opened at all.
     val openLabel = stringResource(R.string.action_open_article)
     val large = size == FeedEmphasis.Large
-    val image = item.imageUrl
+    // A Large tile spans both columns; the others take one.
+    val windowWidth = LocalWindowInfo.current.containerSize.width
+    val image = item.imageUrl?.let { sizedImageUrl(it, if (large) windowWidth else windowWidth / 2) }
     // A URL is a promise, not a picture. Until it resolves — and if it 404s,
     // for ever — there is nothing there, and the tile was still drawing the
     // scrim and the two buttons over the nothing: a grey band and a gap above

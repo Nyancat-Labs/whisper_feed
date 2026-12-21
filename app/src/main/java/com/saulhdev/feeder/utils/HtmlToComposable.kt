@@ -872,12 +872,22 @@ private fun withoutExtension(identity: String): String =
  * those carry the size and the crop, which is exactly what differs between
  * the copy in the feed and the copy in the page.
  */
-internal fun imageIdentity(url: String): String =
-    url.substringBefore('#')
-        .substringBefore('?')
-        .substringAfter("://")
-        .trimEnd('/')
-        .lowercase()
+internal fun imageIdentity(url: String): String {
+    val noFragment = url.substringBefore('#')
+    val path = noFragment.substringBefore('?').substringAfter("://").trimEnd('/').lowercase()
+    // A server that names its pictures in the query alone, The Register's
+    // `image.theregister.com/?imageId=N&width=800`, has no path to tell them
+    // apart: every picture was "image.theregister.com" and any body picture
+    // matched the lead (Szept 935). There the query is the identity, less the
+    // size, which still differs between the feed's copy and the page's.
+    if ('/' in path || '?' !in noFragment) return path
+    val query = noFragment.substringAfter('?').replace("&amp;", "&").split('&')
+        .filter { it.isNotEmpty() && it.substringBefore('=').lowercase() !in SIZE_PARAMS }
+        .sorted()
+    return if (query.isEmpty()) path else path + "?" + query.joinToString("&")
+}
+
+private val SIZE_PARAMS = setOf("width", "height", "w", "h")
 
 private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4")
 
