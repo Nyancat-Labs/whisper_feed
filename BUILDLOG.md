@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Preview 8a724bd built (Szept 927)
+- What: the third 1.0.9 preview, from main at 8a724bd, after the 6513aec round ended (Block P passed: 330/341 MB on a phone-fetched pull, 849 closed). scripts/preview.sh: 1,744 tests, pictures and lint pass; signed with the release key. Card 927 (owner T1-T5, rig R1-R5), plan docs/ADB_PLAN_8a724bd.md, rig jobs 929-933 for 22 December.
+- Found on the way: rome 2.1.2 broke assemblePreview (stray jars excluded by exact name; now `rome-*.jar`), and preview.sh assumed the SDK at /opt/android-sdk (now read from local.properties first).
+- The APK upload to Szept needs SZEPT_UPLOAD_KEY as an environment variable; a network secret on the header was refused.
+
 ## 21 December 2026 — Compose BOM 2026.12.00, core-ktx 1.20.0, Kotlin 2.5.0 (Szept 905)
 - What: Dependabot GitHub #39 (Compose BOM 2026.11.01 → 2026.12.00, core-ktx 1.19.1 → 1.20.0; it replaced #31) and #32 (Kotlin 2.4.21 → 2.5.0, KSP 2.3.14 → 2.3.16), one commit each, at the start of the next build (898) rather than mid-round, as planned.
 - Tested: full suite, picture tests (no picture changed) and lint after each. Not tested: a release (R8) build and a device; that is the next preview.
