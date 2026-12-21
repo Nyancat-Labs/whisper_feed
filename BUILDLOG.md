@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Rig helper: SyncDue no longer reads finished jobs as the live one (Szept 903); Romanian started on Weblate
+- What: docs/adb/jobs.py ends a job's details at the first line indented no deeper than its JOB line, so the "Recently completed jobs" section of `dumpsys jobscheduler` can't overwrite the live sync job's constraints; each field is taken once per job. The period is read from `interval=` as well as `period=` (SDK 35 prints `interval=`, so SyncJobs never showed it). New docs/adb/test_jobs.py (3 tests, a dump with a history section).
+- Why: on 20 December (#901) `rig SyncDue` said "sync job due" while job 720 still waited on TIMING_DELAY: the last history entry has an empty Unsatisfied list. The fast Doze plan trusts SyncDue, so R3 of build 6513aec (Szept 882) couldn't run.
+- Tested: test_jobs.py passes (the old jobs.py fails two of its three tests); the CLI on the sample prints "not due yet: waiting on TIMING_DELAY", exit 1. Not tested on the phone: the rig's next fast Doze run.
+- Undo: revert the commit (jobs.py, test_jobs.py).
+- Also: ReadAndSkippedPictureTest (Szept 832) fixed its articles at 20 December 19:33, but the card shows the age from the real clock, so its 10 pictures failed from an hour later ("12h" against the stored "1h"). The article is now 90 minutes before the real clock, as ScreensInEveryLanguageTest does; the stored pictures are unchanged. Full suite 1,731 tests and pictures pass.
+- Weblate: someone started Romanian on 21 December (15 of 813 strings, 1.8%). Nothing in the repo yet; Szept decides what to do with it.
+
 ## 20 December 2026 — Read and skipped told apart: read mutes the headline, skipped fades the card (Szept 832)
 - What: the card fade (80%, picture 62% within) now means only "a source you skip". A read article, with Articles you have read set to Fade (button renamed "Grey out"; German "Ausgrauen"), keeps its card and picture and draws its headline in onSurfaceVariant instead of onSurface (LocalHeadlineMuted, headlineColor(), isHeadlineMuted; all four headline Texts). Pins are exempt from both. The setting's summary names the headline in all ten languages; the other eight button labels already meant dim or mute and stay.
 - Why: owner, 20 December: two meanings on one fade could not be told apart; a tick was rejected as clutter. Muted headline is the visited-link convention (Feedly, Inoreader).

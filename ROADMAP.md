@@ -3507,6 +3507,10 @@ rather than closing the app, so the reader no longer lands on the desktop
 
 ## Translations — later, and whole (seventh in the order)
 
+**21 December 2026: Romanian started on Weblate** by a contributor (15 of
+813 strings). The 4 December stop still stands until the owner decides
+(Szept); a partly translated language would show mixed Romanian and English.
+
 **5 December 2026: Ukrainian and Russian approved** in full by a native
 speaker (the owner's friend, Szept 619), with «Захід сонця» / «Схід сонця» and
 «Малооблачно» included.

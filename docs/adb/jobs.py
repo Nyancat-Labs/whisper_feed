@@ -19,29 +19,39 @@ DOZE = {"DEVICE_NOT_DOZING", "DEV_NOT_DOZING", "IDLE"}
 
 
 def parse(lines, package):
-    jobs, cur = {}, None
+    """A job's details are the lines indented deeper than its JOB line. A line at the JOB line's indent
+    or less (a section header such as "Recently completed jobs:", or a history entry) ends the job, so
+    a later section can't overwrite the live job's constraints (Szept 903). Each field is also taken
+    only once per job."""
+    jobs, cur, indent = {}, None, 0
     for line in lines:
         m = JOB.match(line)
         if m:
             cur = None
             if m.group("pkg") == package and m.group("id") not in jobs:
                 cur = jobs[m.group("id")] = {"ns": m.group("ns") or "-", "svc": m.group("svc").rsplit(".", 1)[-1],
-                                             "required": [], "unsatisfied": None, "satisfied": [], "ready": None,
-                                             "period": None}
+                                             "required": None, "unsatisfied": None, "satisfied": None,
+                                             "ready": None, "period": None}
+                indent = len(line) - len(line.lstrip())
             continue
-        if cur is None:
+        if cur is None or not line.strip():
+            continue
+        if len(line) - len(line.lstrip()) <= indent:
+            cur = None
             continue
         s = line.strip()
         for key, field in (("Required constraints:", "required"), ("Satisfied constraints:", "satisfied"),
                            ("Unsatisfied constraints:", "unsatisfied")):
-            if s.startswith(key):
+            if s.startswith(key) and cur[field] is None:
                 cur[field] = [w for w in s[len(key):].split() if re.fullmatch(r"[A-Z_]+", w)]
-        if s.startswith("Ready:"):
+        if s.startswith("Ready:") and cur["ready"] is None:
             cur["ready"] = s.split()[1].lower() == "true"
-        m = re.search(r"period=\+?(\S+?)[ ,]", s + " ")
-        if s.startswith("PERIODIC") or "period=" in s:
-            if m:
-                cur["period"] = m.group(1)
+        m = re.search(r"(?:period|interval)=\+?(\S+?)[ ,]", s + " ")
+        if (s.startswith("PERIODIC") or "period=" in s) and m and cur["period"] is None:
+            cur["period"] = m.group(1)
+    for j in jobs.values():
+        j["required"] = j["required"] or []
+        j["satisfied"] = j["satisfied"] or []
     return jobs
 
 
