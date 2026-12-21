@@ -29,8 +29,9 @@ class SecurityAuditTest {
     @Test
     fun `no jar is built in from a folder, and Rome's stray jars are left out`() {
         assertFalse(gradle.contains("implementation(fileTree("))
-        assertTrue(gradle.contains("""resources.excludes.add("rome-2.1.0.jar")"""))
-        assertTrue(gradle.contains("""resources.excludes.add("rome-utils-2.1.0.jar")"""))
+        // Any version (rome-utils too): a pinned name broke the build at 2.1.2.
+        assertTrue(gradle.contains("""resources.excludes.add("rome-*.jar")"""))
+        assertFalse(Regex("""excludes\.add\("rome[-a-z]*-\d""").containsMatchIn(gradle))
     }
 
     @Test

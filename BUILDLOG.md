@@ -11,6 +11,7 @@ and Google Play builds on two other devices.
 ## 21 December 2026 — Compose BOM 2026.12.00, core-ktx 1.20.0, Kotlin 2.5.0 (Szept 905)
 - What: Dependabot GitHub #39 (Compose BOM 2026.11.01 → 2026.12.00, core-ktx 1.19.1 → 1.20.0; it replaced #31) and #32 (Kotlin 2.4.21 → 2.5.0, KSP 2.3.14 → 2.3.16), one commit each, at the start of the next build (898) rather than mid-round, as planned.
 - Tested: full suite, picture tests (no picture changed) and lint after each. Not tested: a release (R8) build and a device; that is the next preview.
+- Caught at the preview build, not by the tests: rome's artefacts carry copies of their own jars, which app/build.gradle.kts dropped by exact name ("rome-2.1.0.jar"), so at 2.1.2 two copies clashed and assemblePreview failed. The exclude is now `rome-*.jar`, any version; SecurityAuditTest checks no version is pinned there. The APK has no stray jars and is the same size as 6513aec's.
 - Then (owner, Szept 925): GitHub #36 rome 2.1.0 → 2.1.2, #37 simple-storage 3.0.1 → 3.1.0, #38 roborazzi 1.79.0 → 1.82.0, one commit each, full suite, pictures and lint after each; no picture changed. For 898's device test: feeds parse as before (rome) and OPML import/export works (storage).
 - Undo: revert either commit.
 

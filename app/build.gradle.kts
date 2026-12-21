@@ -285,9 +285,9 @@ android {
     packaging {
         // Rome's artefact carries copies of its own jars as plain files.
         // Nothing reads them; they were 265 KB of dead weight in the APK
-        // (security audit, 9 November).
-        resources.excludes.add("rome-2.1.0.jar")
-        resources.excludes.add("rome-utils-2.1.0.jar")
+        // (security audit, 9 November). Any version: the names carried
+        // 2.1.0 and broke the build at 2.1.2 (Dependabot GitHub #36).
+        resources.excludes.add("rome-*.jar")
     }
 
     // The dependency list Android Studio writes into the APK is encrypted
