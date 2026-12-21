@@ -156,6 +156,10 @@ is ready in time.
   Expressive overhaul (§19e), where type weights are decided together. Note
   for then: Inter is bundled at Regular, Medium and Bold only, so "bolder"
   is a full step unless SemiBold is added.
+  **Headline size too** (owner, 21 December 2026, Szept 923): picture cards
+  are 16sp and rows without a picture 14sp; beside Discover, Boost and
+  Harmony the 16sp cards hold their own (Inter is wide) but the 14sp rows
+  are the smallest text of the four. Decide sizes with the weights then.
 - [x] **Batch 7 (board 117, 118, 120)**, preview 6a97e06, 19 November:
   feeds with junk after their end, sites that block apps, readable error
   names, the Expressive loading indicator, one message box. Passed.
