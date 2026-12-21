@@ -22,10 +22,10 @@ Package `com.nyancatlabs.whisper.dev`. Test phone only.
   charger, on Wi-Fi, signed in to the test FreshRSS account.
 - Can it be profiled? `adb shell getprop ro.build.type`. heapprofd can
   profile any app on a `userdebug` or `eng` build; on a `user` build only a
-  profileable app (preview builds after a8c5f85). On a `user` build, run
-  `adb shell dumpsys package com.nyancatlabs.whisper.dev | grep -i
-  profileable`; if it isn't profileable, stop here and report "needs a
-  profileable build".
+  profileable app (preview builds after a8c5f85). On a `user` build don't
+  rely on `dumpsys package` (Android 15 doesn't list profileable, 6513aec
+  A8): run Block H, and if heapprofd records nothing, stop and report "needs
+  a profileable build".
 - The summary script needs the `perfetto` Python package: in the run
   folder, `python3 -m venv pfv && pfv/bin/pip install perfetto` (only if
   the job's item says the owner agreed; it fetches trace_processor on

@@ -277,6 +277,15 @@ Lessons from the 961098f run (Szept 792, 793), for every ADB_PLAN_<hash>.md:
   <hash>` in the run folder, then `InstallOver` the path it prints". The
   rig can't install from a card attachment any other way (#830 stopped there
   on 16 December).
+- From the 6513aec run (Szept 883, 21 December): a link's text isn't the
+  screen it opens. The What's new card's link says "All changes"; the screen
+  it opens is titled "Changelog", with "Coming in the next release" on a
+  preview. Quote the screen's own title string for "you should see".
+- Whether a build can be profiled: on Android 15 `dumpsys package` doesn't
+  list `profileable`, so grepping for it proves nothing (6513aec A8). Use
+  `getprop ro.build.type` (`userdebug`: any app can be profiled, as on the
+  OnePlus 6) or the profile itself: a heapprofd trace that records is the
+  proof (#886).
 
 ## What stays with the owner
 Steps that need a day, the real network, or a person's judgement: the
