@@ -118,7 +118,7 @@ S6. Sign-in (914), interactive, as #911, last: Account page, Sign out, then
 Change: the password field is empty (on 6513aec it kept the old one). Sign
 in again with the https address: it signs in. Then `rig PhoneNormal`.
 
-## Block T – an unprofiled pull with the switch off (about 20 min; #926)
+## Block T – an unprofiled pull with the switch off, then search on a quiet phone (about 30 min; #926, #937)
 Block P's pulls on 6513aec took 6-8 minutes with the profiler running,
 against 74 s for S3's plain pull. This times one without the profiler.
 
@@ -128,6 +128,13 @@ history's newest row isn't "running". Record its line and length (feeds N s).
 T3. Switch it back on, `rig PullRefresh`, wait, record the line.
 Expect T2 well under the eight-minute line, near S3's 74 s; if it's over
 3 minutes, say so on #926.
+T4. Search again on a quiet phone (Szept 937). After T3, wait until
+`rig SyncJobs` shows no Whisper job running and 2 more minutes have passed
+(full text after a sync, 910, writes to the database search reads). Then
+search "arch" on All, News and Misc, 3 times each, and record the time to the
+first results. Against A7 (All 4.0-4.5 s, News 6.5-7.0, Misc 2.5-3.3) and
+6513aec's A9 (3.7-4.1, 4.5-4.9, 0.9-1.0): back near 6513aec means A7 was
+measured during that work; still slow means the build itself. Report on #937.
 
 ## Block N – the long idle run (arm; 8 hours, any time of day)
 On USB, screen off, Whisper not on screen, as a phone on a charger. `rig
