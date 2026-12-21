@@ -315,6 +315,17 @@ internal suspend fun syncFeeds(
                     forceNetwork = forceNetwork && freshSince == null
                 ).filter { it.id !in skipFeeds }
 
+                // The feeds the server just served got their new articles
+                // before this sync, and aren't in the fetch below, so they
+                // ask for full text here (Szept 910). Without this a sync
+                // whose feeds all came from the server, the 837 default,
+                // never ran full text in the background.
+                if (skipFeeds.isNotEmpty() &&
+                    servedNeedFullText(sRepository.getAllSources(), skipFeeds, fullTextForAll)
+                ) {
+                    needFullTextSync = true
+                }
+
                 // Slow feeds rest between checks; see recheckAfterMs. Only
                 // for the whole-list syncs nobody asked for at that moment:
                 // a pull means everything, and a sync of one source is a
@@ -540,6 +551,13 @@ internal suspend fun syncFeeds(
     Log.d(TAG, "Completed in $time ms")
     return result
 }
+
+/**
+ * Whether any feed the sync server served ([served]) fetches full text, so the
+ * articles it brought are downloaded in advance like fetched ones (Szept 910).
+ */
+internal fun servedNeedFullText(feeds: List<Feed>, served: Set<Long>, fullTextForAll: Boolean): Boolean =
+    served.isNotEmpty() && feeds.any { it.id in served && it.fetchesFullText(fullTextForAll) }
 
 private suspend fun syncFeed(
     context: Context,

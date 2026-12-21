@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Full text runs after a sync whose articles came from the sync server (Szept 910)
+- What: syncFeeds sets needFullTextSync when any feed the sync server just served (skipFeeds) fetches full text (new servedNeedFullText), as well as for the feeds it fetches itself.
+- Why: the rig's 6513aec idle night (#888, R6 on Szept 882): none of the 8 background syncs since the install was followed by a full-text run, although the server brought about 1,500 articles and 3,472 waited. needFullTextSync was only set inside feedsToFetch.map, and with articles from the server on (837, the default) a background sync often fetches no feed itself, so scheduleFullTextParse() was never called. Full text ran only when the app was on screen.
+- Tested: ServedFullTextTest (4: a served feed with full text, full text for every feed, switched-off and plain feeds, nothing served); full suite 1,735 tests, pictures and app lint pass. Not tested: on a device, in the next build (898): after a background sync with the switch on, Sync history shows a full-text row.
+- Undo: revert the commit.
+
 ## 21 December 2026 — Rig helper: SyncDue no longer reads finished jobs as the live one (Szept 903); Romanian started on Weblate
 - What: docs/adb/jobs.py ends a job's details at the first line indented no deeper than its JOB line, so the "Recently completed jobs" section of `dumpsys jobscheduler` can't overwrite the live sync job's constraints; each field is taken once per job. The period is read from `interval=` as well as `period=` (SDK 35 prints `interval=`, so SyncJobs never showed it). New docs/adb/test_jobs.py (3 tests, a dump with a history section).
 - Why: on 20 December (#901) `rig SyncDue` said "sync job due" while job 720 still waited on TIMING_DELAY: the last history entry has an empty Unsatisfied list. The fast Doze plan trusts SyncDue, so R3 of build 6513aec (Szept 882) couldn't run.
