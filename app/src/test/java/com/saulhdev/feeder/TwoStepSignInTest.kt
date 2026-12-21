@@ -64,7 +64,9 @@ class TwoStepSignInTest {
     fun `the typed address and username survive the screen being rebuilt`() {
         assertTrue(page.contains("var server by rememberSaveable(state.serverUrl)"))
         assertTrue(page.contains("var username by rememberSaveable(state.username)"))
-        assertTrue("the password is not saved with the screen", page.contains("var password by remember { mutableStateOf(\"\") }"))
+        // Kept in memory only, and emptied on sign-in and sign-out (Szept 914).
+        assertTrue("the password is not saved with the screen", page.contains("var password by remember(state.signedIn) { mutableStateOf(\"\") }"))
+        assertTrue("the password is not saved with the screen", !page.contains("var password by rememberSaveable"))
     }
 
     @Test

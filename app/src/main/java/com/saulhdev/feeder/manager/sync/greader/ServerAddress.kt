@@ -109,7 +109,10 @@ fun serverCandidates(address: String): List<String> {
  * reached, or whose certificate is wrong, will not do better at another path
  * on the same host. When none accepts, the failure reported is the one that
  * says most - "wrong password" from the API rather than "nothing here" from
- * the path that was only a guess.
+ * the path that was only a guess, and rather than a redirect elsewhere from
+ * the bare address (Szept 914: Cloudflare Access sends the site's root to its
+ * login page while /api goes through, so the root's redirect hid the API's
+ * own answer).
  */
 suspend fun signInAtAny(
     candidates: List<String>,
@@ -125,7 +128,8 @@ suspend fun signInAtAny(
             }
         }
     }
-    return failures.firstOrNull { it.second.problem !in NOTHING_THERE }
+    return failures.firstOrNull { it.second.problem !in NOTHING_THERE && it.second.problem != AccountProblem.MOVED }
+        ?: failures.firstOrNull { it.second.problem == AccountProblem.MOVED }
         ?: failures.firstOrNull()
         ?: ("" to GoogleReaderApi.AuthResult.Failed(AccountProblem.BAD_ADDRESS))
 }

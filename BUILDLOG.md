@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Sign-in: the API's answer beats a redirect elsewhere; the password field empties on sign-out (Szept 914)
+- What: signInAtAny reports a failure from the FreshRSS API path ahead of a redirect to another server from the bare address (MOVED now ranks between a real answer and "nothing there"). AccountPage's password is `remember(state.signedIn)`, so it empties on sign-in and sign-out.
+- Why: T4 on 6513aec (#911): after Sign out → Change → Next the old password was still in the field and the new one was appended (34 characters for 17). With a server behind Cloudflare Access (only /api let through), the bare address redirects to the Access login; the API path was tried, but its answer (likely "wrong password", from the doubled password: not confirmed) was hidden behind the redirect message.
+- Not changed: system Back on the address step leaves the page (normal navigation).
+- Tested: ServerPathTest +4 (API answer beats the redirect; API signs in behind a redirect; redirect beats nothing there; the password's remember key); TwoStepSignInTest's guard now checks "not saveable" rather than the old line. Full suite 1,739, pictures, lint pass. Not tested on a device: next build (898).
+- Undo: revert the commit.
+
 ## 21 December 2026 — Rig plan Block P: memory on a pull the phone fetches itself (Szept 849)
 - What: docs/ADB_PLAN_6513aec.md Block P: "Articles from your sync server" off, the heap-profile Block H twice, summaries only if the rig already has trace_processor (nothing downloaded), switch back on. Posted as a rig job for 21 Dec 14:35.
 - Why: job 4 (#886) measured only server-article pulls (no feeds parsed on the phone); the 848 fix was for the path where the phone parses every feed.

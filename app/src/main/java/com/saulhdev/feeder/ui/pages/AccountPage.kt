@@ -113,7 +113,10 @@ fun AccountPage(
     // than silently inside the HTTP client.
     var corrected by rememberSaveable { mutableStateOf(false) }
     var username by rememberSaveable(state.username) { mutableStateOf(state.username) }
-    var password by remember { mutableStateOf("") }
+    // Emptied whenever the reader signs in or out (Szept 914): the page lives
+    // on while signed in, so after Sign out the old password was still in the
+    // field and a password manager appended the new one to it.
+    var password by remember(state.signedIn) { mutableStateOf("") }
     // Past the address and on to the username and password. Starts there
     // when an address is already known, as after signing out.
     var addressDone by rememberSaveable { mutableStateOf(state.serverUrl.isNotBlank()) }

@@ -101,6 +101,43 @@ class ServerPathTest {
     }
 
     @Test
+    fun `the API's answer beats a redirect elsewhere from the bare address`() = runBlocking {
+        // Szept 914: behind Cloudflare Access the root redirects to the Access
+        // login, /api goes through. A wrong password there must say so.
+        val (address, result) = signInAtAny(serverCandidates("https://rss.example.com")) {
+            if (it.endsWith("greader.php")) AuthResult.Failed(AccountProblem.CREDENTIALS)
+            else AuthResult.Failed(AccountProblem.MOVED, "team.example.org")
+        }
+        assertEquals("https://rss.example.com/api/greader.php", address)
+        assertEquals(AccountProblem.CREDENTIALS, (result as AuthResult.Failed).problem)
+    }
+
+    @Test
+    fun `behind a redirect elsewhere, the API path still signs in`() = runBlocking {
+        val (address, result) = signInAtAny(serverCandidates("https://rss.example.com")) {
+            if (it.endsWith("greader.php")) AuthResult.Success("t")
+            else AuthResult.Failed(AccountProblem.MOVED, "team.example.org")
+        }
+        assertEquals("https://rss.example.com/api/greader.php", address)
+        assertEquals(AuthResult.Success("t"), result)
+    }
+
+    @Test
+    fun `a redirect elsewhere beats nothing there`() = runBlocking {
+        val (_, result) = signInAtAny(serverCandidates("https://rss.example.com")) {
+            if (it.endsWith("greader.php")) AuthResult.Failed(AccountProblem.NOT_FOUND)
+            else AuthResult.Failed(AccountProblem.MOVED, "team.example.org")
+        }
+        assertEquals(AccountProblem.MOVED, (result as AuthResult.Failed).problem)
+    }
+
+    @Test
+    fun `the password field empties on sign-in and sign-out`() {
+        val page = File("src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt").readText()
+        assertTrue(page.contains("var password by remember(state.signedIn) { mutableStateOf(\"\") }"))
+    }
+
+    @Test
     fun `nothing there anywhere reports the address as given`() = runBlocking {
         val (address, result) = signInAtAny(serverCandidates("https://rss.example.com")) {
             AuthResult.Failed(AccountProblem.NOT_FOUND, detail = it)
