@@ -215,6 +215,7 @@ fun FeedArticleItem(
         CompositionLocalProvider(
             LocalPictureFade provides if (cardFaded) PICTURE_FADE else 1f,
             LocalHeadlineMuted provides headlineMuted,
+            LocalSourceGreyed provides cardFaded,
             LocalCardLongPress provides { previewing = true },
         ) {
         when (feedCardShape(index, hasImage, layout, emphasis)) {
@@ -888,7 +889,12 @@ internal fun ArticleMeta(
         modifier = modifier,
         content = {
             Box(identity.clearAndSetSemantics { }) {
-                SourceMark(iconUrl = iconUrl, sourceName = source, onImage = onImage)
+                SourceMark(
+                    iconUrl = iconUrl,
+                    sourceName = source,
+                    onImage = onImage,
+                    greyed = LocalSourceGreyed.current,
+                )
             }
             Text(
                 text = categoryText,
@@ -1065,6 +1071,9 @@ internal const val PICTURE_FADE = 0.62f
 
 /** Read by every picture in a card; 1 unless the card is faded. */
 val LocalPictureFade = compositionLocalOf { 1f }
+
+/** Whether this card's source mark is grey: a skipped source (Szept 906). */
+val LocalSourceGreyed = compositionLocalOf { false }
 
 /** Whether this card's headline is drawn muted: read, with Fade chosen. */
 val LocalHeadlineMuted = compositionLocalOf { false }

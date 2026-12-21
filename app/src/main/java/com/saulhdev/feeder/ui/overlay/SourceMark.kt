@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -55,6 +57,10 @@ import coil.compose.AsyncImage
  *
  * @param onImage true over a photograph, where the theme's containers cannot
  *   be relied on and the mark needs its own opaque ground.
+ * @param greyed true on a card from a skipped source (Szept 906, owner, 21
+ *   December): the monogram loses its colour and an icon is drawn in grey, so
+ *   a skipped card differs from a read one even with no picture, where the
+ *   card fade and the read headline otherwise look much alike.
  */
 @Composable
 fun SourceMark(
@@ -63,6 +69,7 @@ fun SourceMark(
     modifier: Modifier = Modifier,
     size: Dp = 18.dp,
     onImage: Boolean = false,
+    greyed: Boolean = false,
 ) {
     // Coil reports a failure asynchronously, so the monogram cannot simply be
     // an else-branch on a null URL — a 404 favicon would otherwise leave a
@@ -83,6 +90,8 @@ fun SourceMark(
                 if (hasIcon) {
                     if (onImage) Color.White.copy(alpha = 0.9f)
                     else MaterialTheme.colorScheme.surfaceContainerHighest
+                } else if (greyed) {
+                    GREYED_MONOGRAM
                 } else {
                     monogramColor(sourceName, onImage)
                 }
@@ -99,6 +108,7 @@ fun SourceMark(
                 // does not touch the circle's edge.
                 contentScale = ContentScale.Fit,
                 onError = { failed = true },
+                colorFilter = if (greyed) GREYSCALE else null,
                 modifier = Modifier
                     .size(size)
                     .padding(1.dp),
@@ -130,6 +140,11 @@ private fun monogram(name: String): String {
         ?: name
     return word.firstOrNull()?.uppercase().orEmpty()
 }
+
+/** A skipped source's monogram: white on it is 4.6:1, as on the coloured ones. */
+internal val GREYED_MONOGRAM = Color(0xFF757575)
+
+private val GREYSCALE = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 /**
  * A stable colour for a source with no icon.
