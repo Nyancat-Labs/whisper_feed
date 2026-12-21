@@ -100,7 +100,28 @@ fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it =
  * then something other than a slash where the host should begin — so that is
  * all that is read, and nothing is allocated.
  */
-fun usableImageUrl(url: String?): String? = url?.takeIf(::isFetchableImageUrl)
+fun usableImageUrl(url: String?): String? =
+    url?.takeIf { isFetchableImageUrl(it) && !isSvgAddress(it) }
+
+/**
+ * An address whose path ends in .svg or .svgz, query and fragment aside.
+ *
+ * Android has no SVG decoder of its own, so every one of these came back as
+ * "BitmapFactory returned a null bitmap (served as svg+xml)" (Szept 563, 919).
+ * Most feed SVGs are logos and icons rather than article photographs, so the
+ * owner chose (21 December) to treat them as no picture, the card drawn
+ * without one, rather than add a decoder. Read character by character, as
+ * above: nothing is allocated.
+ */
+internal fun isSvgAddress(url: String): Boolean {
+    var end = url.length
+    val query = url.indexOf('?')
+    if (query in 0 until end) end = query
+    val fragment = url.indexOf('#')
+    if (fragment in 0 until end) end = fragment
+    return url.regionMatches(end - 4, ".svg", 0, 4, ignoreCase = true) ||
+        url.regionMatches(end - 5, ".svgz", 0, 5, ignoreCase = true)
+}
 
 internal fun isFetchableImageUrl(url: String): Boolean {
     val hostStart = when {

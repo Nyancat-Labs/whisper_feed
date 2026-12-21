@@ -44,6 +44,32 @@ class ImageAddressTest {
     }
 
     @Test
+    fun `an SVG picture is no picture, so the card is drawn without one (Szept 919)`() {
+        assertNull(usableImageUrl("https://cdn.example.org/logo.svg"))
+        assertNull(usableImageUrl("https://cdn.example.org/LOGO.SVG?v=3"))
+        assertNull(usableImageUrl("https://cdn.example.org/logo.svgz#top"))
+        assertNull(usableImageUrl("https://cdn.example.org/a.svg?w=1200#x"))
+        // Only the path's end counts: these are ordinary pictures.
+        assertEquals(
+            "https://cdn.example.org/svg/photo.jpg",
+            usableImageUrl("https://cdn.example.org/svg/photo.jpg"),
+        )
+        assertEquals(
+            "https://cdn.example.org/photo.jpg?fmt=.svg",
+            usableImageUrl("https://cdn.example.org/photo.jpg?fmt=.svg"),
+        )
+        assertEquals("https://svg", usableImageUrl("https://svg"))
+    }
+
+    @Test
+    fun `an SVG that arrives under another address is not a failure`() {
+        assertTrue(ImageTrace.isSvg("image/svg+xml"))
+        assertTrue(ImageTrace.isSvg("image/svg+xml; charset=utf-8"))
+        assertFalse(ImageTrace.isSvg("image/jpeg"))
+        assertFalse(ImageTrace.isSvg(null))
+    }
+
+    @Test
     fun `cards and weighting read the checked address`() {
         val card = File("src/main/java/com/saulhdev/feeder/ui/overlay/ArticleCard.kt").readText()
         val weight = File("src/main/java/com/saulhdev/feeder/ui/overlay/FeedWeight.kt").readText()

@@ -121,6 +121,10 @@ class ImageTrace private constructor() : EventListener {
      * needed to tell a refusal from a timeout from a bad address.
      */
     override fun onError(request: ImageRequest, result: ErrorResult) {
+        // An SVG served under an address that does not say so: no decoder for
+        // it, by choice (Szept 919), so it is not counted as a failure.
+        // usableImageUrl already keeps .svg addresses from being asked for.
+        if (isSvg(mimeType)) return
         FeedTrace.imageFailed(reasonOf(result.throwable, mimeType), surfaceOf(request))
     }
 
@@ -241,6 +245,9 @@ class ImageTrace private constructor() : EventListener {
 
         /** Long enough for a sentence, short enough to stay a label. */
         private const val MAX_REASON_DETAIL = 60
+
+        internal fun isSvg(mimeType: String?): Boolean =
+            shortFormat(mimeType).startsWith("svg")
 
         internal fun shortFormat(mimeType: String?): String = when {
             mimeType.isNullOrBlank() -> "unknown"
