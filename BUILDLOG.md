@@ -8,6 +8,24 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Server down, feeds fetched here: the history reads "partial" (Szept 916)
+- What: when the sync server fails and the phone fetches the feeds anyway (837), GoogleReaderService keeps that fetch's SyncResult and returns it with the failure (`SyncOutcome.Failed(cause, feeds)`). The history line reads "partial (server not reached: <kind>, feeds fetched here, N feeds, …)" instead of "failed: IOException"; the worker counts it as a success. The Account page keeps the server's message and adds "Your feeds were still fetched on this phone. Read state and saves go to the server at the next sync that reaches it."
+- Why: S5(b) on 6513aec (#897): FreshRSS stopped, 502 from Cloudflare, the phone fetched 40 new articles, and the history and the Account page both said only that it failed.
+- Also: a failure after the feeds were fetched (matching, sending) now keeps their counts the same way.
+- Tested: SyncResultTest +3 (partial line; nothing fetched still "failed"; the wiring). AccountHistoryTest guard updated. Not tested on a device: next build (898), with the server stopped again.
+- Undo: revert the commit.
+
+## 21 December 2026 — SVG pictures count as no picture (Szept 919)
+- What: usableImageUrl turns away addresses whose path ends in .svg or .svgz (query and fragment aside; character test, no allocation), so the card is drawn without a picture and nothing is fetched. An SVG served under another address (svg+xml) is no longer counted as an image failure in Diagnostics.
+- Why: the 6513aec run's two "BitmapFactory returned a null bitmap" failures were both SVG (Szept 563). Owner, 21 December: no SVG decoder, card without picture.
+- Not covered: an SVG under an address that doesn't say so is only known once fetched; those cards still show the placeholder, but no longer count as failures. SVG source icons fall back to the monogram.
+- Tested: ImageAddressTest +2. Undo: revert the commit.
+
+## 21 December 2026 — A skipped source's card greys its source mark (Szept 906)
+- What: cards from a skipped source draw the source mark in grey (monogram #757575, white letter at 4.6:1; an icon desaturated). Read cards keep their colour. Pins are exempt, as from the fade.
+- Why: after 832, read (grey headline) and skipped (card at 80%) looked much alike on rows without a picture. Owner, 21 December: the third option, grey the source badge only.
+- Tested: the 10 read/skipped pictures re-recorded (rows 3 and 4, skipped and both, now have the grey mark). Undo: revert the commit.
+
 ## 21 December 2026 — Sign-in: the API's answer beats a redirect elsewhere; the password field empties on sign-out (Szept 914)
 - What: signInAtAny reports a failure from the FreshRSS API path ahead of a redirect to another server from the bare address (MOVED now ranks between a real answer and "nothing there"). AccountPage's password is `remember(state.signedIn)`, so it empties on sign-in and sign-out.
 - Why: T4 on 6513aec (#911): after Sign out → Change → Next the old password was still in the field and the new one was appended (34 characters for 17). With a server behind Cloudflare Access (only /api let through), the bare address redirects to the Access login; the API path was tried, but its answer (likely "wrong password", from the doubled password: not confirmed) was hidden behind the redirect message.
