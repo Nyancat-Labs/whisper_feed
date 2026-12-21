@@ -21,12 +21,20 @@ step is one helper; nothing here outlives the run.
 ## Block D – a sync inside forced Doze windows
 - `rig DeviceCheck`. `rig PhoneQuiet`. `rig SyncJobs`: note the sync job (the one
   that needs CONNECTIVITY) and what it waits on.
-- D1. `rig SyncDue`, every 5 minutes, until it says "sync job due" (up to 45
-  minutes: a rig run has 90. If it isn't due by then, record what it waits on,
-  skip to D6 and say on the item when it will be, so the job can be re-posted).
-- D2. `rig DozeOn`. Expect `deep=IDLE` and both powered lines false.
-  `rig SyncJobs`: the sync now waits on Doze only. If a later step finds deep
-  back at ACTIVE or INACTIVE, run `rig DozeOn` again and note it.
+- D1. `rig SyncDue`: it says in how many minutes the sync is due. If more than
+  45 (a rig run has 90), record it, skip to D6 and say on the item when it
+  will be, so the job can be re-posted. If it says "sync job due" already,
+  the awake phone has just run it or is about to: record that, skip to D6
+  and say when the next one is due.
+- D2. `rig SyncDozeAhead 3`, again each time it exits 1 ("call again"), until it
+  exits 0. It forces Doze 3 minutes before the sync is due, then waits until
+  it is due (21 December, Szept 915: on an awake phone the sync runs the
+  second it falls due, so waiting for "due" and then forcing Doze never
+  catches it). Expect `deep=IDLE`, both powered lines false, and its last
+  line "sync job due". Then `rig SyncJobs`: the sync waits on Doze only. If a
+  later step finds deep back at ACTIVE or INACTIVE, run `rig DozeOn` again
+  and note it. If the sync ran before Doze held it, record its start time
+  and go to D6.
 - D3. `rig DozeStep` until it says `deep=IDLE_MAINTENANCE`, then at once
   `rig DozeWindow`: it prints when the window closed and how long it lasted.
 - D4. Pull Sync history (docs/ADB_TESTING.md "Writing a build's plan"). Record

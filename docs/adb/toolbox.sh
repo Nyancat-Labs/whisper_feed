@@ -219,7 +219,11 @@ NightWatch() {                                   # run by the unit, not by hand
 #   rig DozeState       deep and light idle, standby bucket, power, one line
 #   rig DozeOff         back to normal: unforce, battery reset (always end with this)
 #   rig SyncJobs        Whisper's scheduled jobs: id, namespace, what each waits on (docs/adb/jobs.py)
-#   rig SyncDue         exit 0 when the sync's time has come (it waits only on Doze), else 1
+#   rig SyncDue         exit 0 when the sync's time has come (it waits only on Doze), else 1; says when
+#   rig SyncDozeAhead [lead_min]   forces Doze once the sync is due within lead_min (default 3) minutes,
+#                       so it falls due while Doze holds it (Szept 915: an awake phone runs it the
+#                       second it's due), then waits until it is due and prints SyncDue. Up to about
+#                       9 min a call: exit 0 Doze on and sync due, 1 call again, 2 due time unknown
 DozeState() {
   echo "deep=$(adb shell dumpsys deviceidle get deep | tr -d '\r') light=$(adb shell dumpsys deviceidle get light | tr -d '\r') bucket=$(adb shell am get-standby-bucket $P | tr -d '\r') $(adb shell dumpsys battery | grep -E 'AC powered|USB powered' | tr -d '\r' | sed 's/^ *//' | paste -sd' ')"
 }
@@ -242,3 +246,20 @@ DozeWindow() {
 }
 SyncJobs() { adb shell dumpsys jobscheduler $P | tr -d '\r' | python3 -I "$_TB/jobs.py" $P; }
 SyncDue()  { adb shell dumpsys jobscheduler $P | tr -d '\r' | python3 -I "$_TB/jobs.py" $P --due; }
+SyncMinutes() { adb shell dumpsys jobscheduler $P | tr -d '\r' | python3 -I "$_TB/jobs.py" $P --minutes; }
+SyncDozeAhead() {
+  local lead=${1:-3} m w
+  m=$(SyncMinutes) || { echo "$(date +%T) sync due time unknown"; return 2; }
+  if [ "$m" -gt "$lead" ]; then
+    w=$(( (m - lead) * 60 )); [ "$w" -gt 300 ] && w=300
+    echo "$(date +%T) sync due in $m min: waiting $(( w / 60 )) min"
+    sleep "$w"
+    m=$(SyncMinutes) || { echo "$(date +%T) sync due time unknown"; return 2; }
+  fi
+  if [ "$m" -gt "$lead" ]; then echo "$(date +%T) sync due in $m min: call SyncDozeAhead again"; return 1; fi
+  echo "$(date +%T) sync due in $m min: forcing Doze now"
+  DozeOn
+  sleep $(( m * 60 + 30 ))
+  SyncDue
+  return 0
+}

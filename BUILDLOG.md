@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Fast Doze plan forces Doze before the sync falls due (Szept 915)
+- What: jobs.py reads each job's earliest run time (`--minutes`; `--due` adds "earliest in N min"). New toolbox helper `rig SyncDozeAhead [lead_min]`: once the sync is due within lead_min (default 3) minutes it runs DozeOn, waits until the sync is due and prints SyncDue; otherwise it waits up to 5 minutes and asks to be called again. docs/ADB_PLAN_fast-doze.md D1/D2 use it instead of waiting for "due" and then forcing Doze. test_jobs.py: 8 tests (the history entry's time isn't read either).
+- Why: R3's third try (#912, 21 Dec 10:40-11:11): the #903 fix worked, but on an awake phone JobScheduler runs the sync the second TIMING_DELAY clears (11:07:00, between polls at 11:05 and 11:10), so a due-but-held sync never existed to catch.
+- Tested: test_jobs.py 8 pass; SyncDozeAhead against a fake adb (due in 2 min: Doze, wait, SyncDue, exit 0; due in 30: waits 5 min, exit 1; no time: exit 2); plancheck 0 problems; full suite 1,735, pictures, lint pass. Not tested on the phone: R3, re-posted for 12:55.
+- Undo: revert the commit.
+
 ## 21 December 2026 — Whole-project lint passes again (google-gsa), and a picture-test race
 - What: OverlayControllerCallback.java (the launcher panel's window) used bare numbers lint rejects (WrongConstant): flags 8650752 is now FLAG_SPLIT_TOUCH | FLAG_WATCH_OUTSIDE_TOUCH, gravity 3 Gravity.LEFT, type 4 TYPE_DRAWN_APPLICATION. Same values, so the compiled class has the same instructions (javap compared, constant-pool numbering aside). ReadAndSkippedPictureTest no longer closes its in-memory database in @After: that runs before the compose rule takes the cards down, and a card's menu query still running failed one run in about six ("re-open an already-closed object").
 - Why: `./gradlew lintDebug` across the project failed on these three errors, so a real one in google-gsa would have hidden among them. CI and preview.sh lint only :app, which is why "lint clean" held.
