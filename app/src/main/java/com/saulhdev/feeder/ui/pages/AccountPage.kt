@@ -437,11 +437,22 @@ fun AccountPage(
 
             state.error?.let { problem ->
                 item {
+                    Column {
                     Text(
                         text = accountProblemText(problem, state.detail),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
+                    // The server failing is not the reader losing their news
+                    // (Szept 837): say the feeds came anyway (Szept 916).
+                    if (state.fetchedHere) {
+                        Text(
+                            text = stringResource(R.string.account_problem_fetched_here),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    }
                 }
             }
 

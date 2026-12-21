@@ -84,7 +84,7 @@ class AccountHistoryTest {
     @Test
     fun `the worker tells the account screen what went wrong`() {
         val worker = source("manager/sync/FeedSyncer.kt")
-        assertTrue(worker.contains("output = accountProblemData(problemFrom(outcome.cause), outcome.cause?.message)"))
+        assertTrue(worker.contains("problemFrom(outcome.cause),\n                                outcome.cause?.message,"))
         assertTrue(worker.contains("output = accountProblemData(AccountProblem.SIGNED_OUT, null)"))
         assertTrue(worker.contains("true  -> Result.success(output)"))
         assertTrue(worker.contains("false -> Result.failure(output)"))

@@ -457,6 +457,7 @@
     <string name="account_problem_home_network">Android blocks apps from reaching addresses on your home network. Use your server\'s public address instead (one starting with https:// that works away from home).</string>
     <string name="account_problem_unknown">Could not reach that server. %1$s</string>
     <string name="account_problem_unknown_bare">Could not reach that server.</string>
+    <string name="account_problem_fetched_here">Your feeds were still fetched on this phone. Read state and saves go to the server at the next sync that reaches it.</string>
     <string name="feed_day_today">Today</string>
     <string name="feed_day_yesterday">Yesterday</string>
     <string name="account_tally_title">Last sync with the server</string>

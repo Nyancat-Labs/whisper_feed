@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.manager.sync.service
 
+import com.saulhdev.feeder.utils.errorKind
 import com.saulhdev.feeder.data.content.SyncAccount
 import com.saulhdev.feeder.utils.StepTrace
 
@@ -112,8 +113,17 @@ sealed interface SyncOutcome {
     /** The credential is no longer good. Distinct because it needs the reader. */
     data object SignedOut : SyncOutcome
 
-    /** Something transient. Worth retrying without telling anyone. */
-    data class Failed(val cause: Throwable?) : SyncOutcome
+    /**
+     * Something transient. Worth retrying without telling anyone.
+     *
+     * [feeds] is what fetching the feeds on the phone did, when it ran
+     * anyway (Szept 837): a server that is down still leaves the reader with
+     * their news, and the history says so rather than "failed" (Szept 916).
+     */
+    data class Failed(
+        val cause: Throwable?,
+        val feeds: com.saulhdev.feeder.utils.SyncResult? = null,
+    ) : SyncOutcome
 }
 
 /**
@@ -123,7 +133,8 @@ sealed interface SyncOutcome {
 fun SyncOutcome.toSyncResult(): com.saulhdev.feeder.utils.SyncResult = when (this) {
     is SyncOutcome.Success -> feeds ?: com.saulhdev.feeder.utils.SyncResult.uncounted
     SyncOutcome.SignedOut -> com.saulhdev.feeder.utils.SyncResult(due = 0, error = "signed out")
-    is SyncOutcome.Failed -> cause?.let(com.saulhdev.feeder.utils.SyncResult::broken)
+    is SyncOutcome.Failed -> feeds?.copy(serverDown = cause?.let(::errorKind) ?: "error")
+        ?: cause?.let(com.saulhdev.feeder.utils.SyncResult::broken)
         ?: com.saulhdev.feeder.utils.SyncResult(due = 0, error = "error")
 }
 

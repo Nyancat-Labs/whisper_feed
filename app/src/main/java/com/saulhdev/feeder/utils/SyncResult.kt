@@ -70,6 +70,12 @@ data class SyncResult(
     val account: AccountTally? = null,
     /** The feeds that took longest, title to milliseconds; see slowestOf. */
     val slowest: List<Pair<String, Long>> = emptyList(),
+    /**
+     * The account's server failed, with this kind of error, but the feeds
+     * were fetched here all the same (Szept 837). Not [error]: the reader got
+     * their news, so the line reads "partial", not "failed" (Szept 916).
+     */
+    val serverDown: String? = null,
 ) {
     /** Not broken. Nothing due is fine; some feeds failing is still a sync. */
     val ok: Boolean get() = error == null
@@ -122,7 +128,9 @@ fun errorKind(error: Throwable): String {
  * ("queued", "foreground"), kept at the end.
  */
 fun syncOutcome(result: SyncResult, notes: List<String> = emptyList()): String {
-    val (head, details) = when {
+    val serverDown = result.serverDown?.takeIf { result.error == null }
+        ?.let { "server not reached: $it, feeds fetched here" }
+    val (head, counts) = when {
         result.error != null -> "failed: ${result.error}" to emptyList()
         !result.counted -> "ok" to emptyList()
         result.due == 0 -> "nothing due" to emptyList()
@@ -141,8 +149,11 @@ fun syncOutcome(result: SyncResult, notes: List<String> = emptyList()): String {
     val deferred = if (result.deferred > 0 && result.error == null) "${result.deferred} left for the next sync" else null
     val slow = result.slowest.takeIf { it.isNotEmpty() && result.error == null }
         ?.joinToString(", ", prefix = "slowest ") { (title, ms) -> "${title.take(SLOW_TITLE)} ${seconds(ms)}" }
+    val details = listOfNotNull(serverDown) + counts
     val all = details + listOfNotNull(resting, resumed, deferred, agedOut, data, slow) + notes
-    val line = if (all.isEmpty()) head else "$head (${all.joinToString(", ")})"
+    // "partial" rather than "ok" where the server failed (Szept 916).
+    val lead = if (serverDown != null) "partial" else head
+    val line = if (all.isEmpty()) lead else "$lead (${all.joinToString(", ")})"
     return result.account?.takeIf { result.error == null }?.let { "$line; ${accountSummary(it)}" } ?: line
 }
 

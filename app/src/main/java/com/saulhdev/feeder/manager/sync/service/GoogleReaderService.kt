@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.manager.sync.service
 
+import com.saulhdev.feeder.utils.SyncResult
 import com.saulhdev.feeder.manager.sync.backgroundFeedDeadline
 import com.saulhdev.feeder.manager.sync.greader.isCatchAllFolder
 import android.content.Context
@@ -138,9 +139,10 @@ class GoogleReaderService(
         background: Boolean = false,
     ): SyncOutcome {
         val accountStarted = System.currentTimeMillis()
-        // Whether the feeds were fetched before anything went wrong; if not,
-        // they are fetched here after all (see the catch below).
-        var feedsFetched = false
+        // What fetching the feeds did, once it has run; until then null, and
+        // if something goes wrong first they are fetched after all (see the
+        // catch below). Kept either way for the history (Szept 916).
+        var fetchedHere: SyncResult? = null
         return try {
             // The order is the design. Feeds first, both ways, so the
             // articles fetched next come from the right list. Then the
@@ -197,7 +199,7 @@ class GoogleReaderService(
                     skipFeeds = read?.served.orEmpty(),
                 )
             }
-            feedsFetched = true
+            fetchedHere = feeds
 
             // Fetching here: a feed the phone couldn't fetch is read from the
             // server instead (Szept 716), before the matching so its articles
@@ -245,17 +247,17 @@ class GoogleReaderService(
             // anyway, so a server that is down still leaves the reader with
             // their news (Szept 837). Not for a revoked token, which needs the
             // reader. The sync still reports the server's failure.
-            if (!feedsFetched && t.message?.contains("401") != true) {
-                runCatching {
+            if (fetchedHere == null && t.message?.contains("401") != true) {
+                fetchedHere = runCatching {
                     syncFeeds(context = context, feedId = ID_ALL, forceNetwork = forceNetwork,
                         feedDeadlineMs = backgroundFeedDeadline(background))
-                }.onFailure { if (it is CancellationException) throw it }
+                }.onFailure { if (it is CancellationException) throw it }.getOrNull()
             }
             // A 401 means the token has been revoked server-side, which needs
             // the reader rather than a retry. Anything else is worth retrying
             // quietly — a server being down is not a reason to log someone out.
             if (t.message?.contains("401") == true) SyncOutcome.SignedOut
-            else SyncOutcome.Failed(t)
+            else SyncOutcome.Failed(t, feeds = fetchedHere)
         }
     }
 

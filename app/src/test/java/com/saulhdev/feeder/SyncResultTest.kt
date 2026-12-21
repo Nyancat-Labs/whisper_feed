@@ -18,6 +18,8 @@
 package com.saulhdev.feeder
 
 import android.net.ConnectivityManager
+import com.saulhdev.feeder.manager.sync.service.SyncOutcome
+import com.saulhdev.feeder.manager.sync.service.toSyncResult
 import com.saulhdev.feeder.utils.SyncResult
 import com.saulhdev.feeder.utils.errorKind
 import com.saulhdev.feeder.utils.restrictsBackground
@@ -152,5 +154,36 @@ class SyncResultTest {
         assertTrue(name.contains("source = feedTitle,"))
         assertFalse(name.contains("linkTextStyle"))
         assertFalse(name.contains("clickable"))
+    }
+
+    // Szept 916: FreshRSS stopped, Cloudflare answering 502, the phone
+    // fetched 40 new articles anyway, and the history said "failed".
+    @Test
+    fun `a server that failed while the phone fetched the feeds is partial, not failed`() {
+        val fetched = SyncResult(due = 40, failed = 2, bytes = 5_600_000)
+        val result = SyncOutcome.Failed(java.io.IOException("HTTP 502 for reader/api/0/subscription/list"), feeds = fetched)
+            .toSyncResult()
+        assertTrue(result.ok)
+        assertEquals(
+            "partial (server not reached: IOException, feeds fetched here, 40 feeds, 2 failed, 5.6 MB, foreground)",
+            syncOutcome(result, listOf("foreground")),
+        )
+    }
+
+    @Test
+    fun `a server that failed with nothing fetched still reads failed`() {
+        val result = SyncOutcome.Failed(java.io.IOException("HTTP 401")).toSyncResult()
+        assertFalse(result.ok)
+        assertEquals("failed: IOException", syncOutcome(result))
+    }
+
+    @Test
+    fun `the fallback keeps what it fetched and the account page is told`() {
+        val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
+        assertTrue(service.contains("SyncOutcome.Failed(t, feeds = fetchedHere)"))
+        val syncer = File("src/main/java/com/saulhdev/feeder/manager/sync/FeedSyncer.kt").readText()
+        assertTrue(syncer.contains("fetchedHere = outcome.feeds != null"))
+        val page = File("src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt").readText()
+        assertTrue(page.contains("R.string.account_problem_fetched_here"))
     }
 }

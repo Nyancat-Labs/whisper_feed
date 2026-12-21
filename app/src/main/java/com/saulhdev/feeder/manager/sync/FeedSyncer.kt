@@ -31,6 +31,7 @@ import androidx.work.CoroutineWorker
 import com.saulhdev.feeder.manager.sync.service.LocalRssService
 import com.saulhdev.feeder.manager.sync.service.RssServiceDispatcher
 import com.saulhdev.feeder.manager.sync.service.SyncOutcome
+import com.saulhdev.feeder.manager.sync.service.toSyncResult
 import org.koin.java.KoinJavaComponent.inject
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
@@ -271,8 +272,12 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
 
                         is SyncOutcome.Failed -> {
                             Log.e(TAG, "Account sync failed", outcome.cause)
-                            output = accountProblemData(problemFrom(outcome.cause), outcome.cause?.message)
-                            outcome.cause?.let(SyncResult::broken) ?: SyncResult(due = 0, error = "error")
+                            output = accountProblemData(
+                                problemFrom(outcome.cause),
+                                outcome.cause?.message,
+                                fetchedHere = outcome.feeds != null,
+                            )
+                            outcome.toSyncResult()
                         }
                     }
                 } else {
@@ -457,8 +462,15 @@ private const val TAG_STALE_NOTICE = "SyncNotice"
 const val ACCOUNT_PROBLEM_KEY = "account_problem"
 const val ACCOUNT_DETAIL_KEY = "account_detail"
 
-private fun accountProblemData(problem: AccountProblem, detail: String?): Data =
-    workDataOf(ACCOUNT_PROBLEM_KEY to problem.name, ACCOUNT_DETAIL_KEY to detail)
+/** The server failed but the feeds were fetched on the phone (Szept 916). */
+const val ACCOUNT_FETCHED_HERE_KEY = "account_fetched_here"
+
+private fun accountProblemData(problem: AccountProblem, detail: String?, fetchedHere: Boolean = false): Data =
+    workDataOf(
+        ACCOUNT_PROBLEM_KEY to problem.name,
+        ACCOUNT_DETAIL_KEY to detail,
+        ACCOUNT_FETCHED_HERE_KEY to fetchedHere,
+    )
 
 /** The unique name one-time syncs of [feedId] are queued under. */
 fun oneTimeSyncName(feedId: Long) = "feeder_sync_onetime_$feedId"

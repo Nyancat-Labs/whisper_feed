@@ -21,6 +21,7 @@ import android.app.Application
 import androidx.work.WorkManager
 import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.manager.sync.ACCOUNT_DETAIL_KEY
+import com.saulhdev.feeder.manager.sync.ACCOUNT_FETCHED_HERE_KEY
 import com.saulhdev.feeder.manager.sync.ACCOUNT_PROBLEM_KEY
 import com.saulhdev.feeder.manager.sync.oneTimeSyncName
 import com.saulhdev.feeder.manager.sync.requestFeedSync
@@ -69,6 +70,8 @@ data class AccountState(
      */
     val error: AccountProblem? = null,
     val detail: String? = null,
+    /** With [error]: the feeds were still fetched on the phone (Szept 916). */
+    val fetchedHere: Boolean = false,
 )
 
 class AccountViewModel(
@@ -197,6 +200,7 @@ class AccountViewModel(
                     _state.value = read().copy(
                         error = problem,
                         detail = info.outputData.getString(ACCOUNT_DETAIL_KEY),
+                        fetchedHere = info.outputData.getBoolean(ACCOUNT_FETCHED_HERE_KEY, false),
                     )
                 }
         }
