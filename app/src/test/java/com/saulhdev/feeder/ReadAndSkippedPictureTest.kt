@@ -74,7 +74,9 @@ class ReadAndSkippedPictureTest {
         db.close()
     }
 
-    private val at = Instant.fromEpochMilliseconds(1_797_800_000_000)
+    // Relative to the real clock: the card shows the article's age, so a fixed date
+    // changed the pictures every hour. 90 minutes ago always reads "1h".
+    private val at = Instant.fromEpochMilliseconds(System.currentTimeMillis() - 90 * 60_000)
 
     private fun item(id: String, read: Boolean) = FeedItem(
         article = Article(
