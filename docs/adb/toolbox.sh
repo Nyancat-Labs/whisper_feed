@@ -260,6 +260,12 @@ SyncDozeAhead() {
   echo "$(date +%T) sync due in $m min: forcing Doze now"
   DozeOn
   sleep $(( m * 60 + 30 ))
+  # Up to 2 minutes more if the scheduler hasn't marked it due yet (Szept 920).
+  local i
+  for i in 1 2 3 4; do
+    SyncDue >/dev/null && break
+    sleep 30
+  done
   SyncDue
   return 0
 }

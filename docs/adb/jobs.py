@@ -91,7 +91,9 @@ def main(argv):
         if not j or j["earliest_s"] is None:
             print("unknown")
             return 2
-        print(max(0, int(j["earliest_s"] // 60)))
+        # Rounded up (Szept 920): "3" means due within 3 minutes, so a wait of
+        # that many minutes never ends before the sync is due.
+        print(max(0, -int(-j["earliest_s"] // 60)))
         return 0
     if "--due" in argv:
         j = sync_job(jobs)
@@ -101,7 +103,7 @@ def main(argv):
         left = [c for c in waiting(j) if c not in DOZE]
         when = ""
         if left and j["earliest_s"] is not None and j["earliest_s"] > 0:
-            when = f" (earliest in {int(j['earliest_s'] // 60)} min)"
+            when = f" (earliest in {-int(-j['earliest_s'] // 60)} min)"
         print("sync job due" if not left else "sync job not due yet: waiting on " + " ".join(left) + when)
         return 0 if not left else 1
     if not jobs:

@@ -31,7 +31,9 @@ step is one helper; nothing here outlives the run.
   it is due (21 December, Szept 915: on an awake phone the sync runs the
   second it falls due, so waiting for "due" and then forcing Doze never
   catches it). Expect `deep=IDLE`, both powered lines false, and its last
-  line "sync job due". Then `rig SyncJobs`: the sync waits on Doze only. If a
+  line "sync job due". Then `rig SyncJobs`: TIMING_DELAY is met and the sync
+  waits only on CONNECTIVITY (Doze cuts the network, so on SDK 35 it shows
+  as that rather than a Doze constraint; Szept 920). If a
   later step finds deep back at ACTIVE or INACTIVE, run `rig DozeOn` again
   and note it. If the sync ran before Doze held it, record its start time
   and go to D6.

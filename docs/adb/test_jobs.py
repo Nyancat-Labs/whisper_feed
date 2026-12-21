@@ -96,9 +96,9 @@ class EarliestTest(unittest.TestCase):
         self.assertEqual(int(parsed["711"]["earliest_s"]), 21420)
 
     def test_minutes_and_due_line(self):
-        self.assertEqual(self.run_cli("--minutes"), (0, "26"))
+        self.assertEqual(self.run_cli("--minutes"), (0, "27"))
         self.assertEqual(self.run_cli("--due"),
-                         (1, "sync job not due yet: waiting on TIMING_DELAY (earliest in 26 min)"))
+                         (1, "sync job not due yet: waiting on TIMING_DELAY (earliest in 27 min)"))
 
     def test_minutes_past_due_is_zero(self):
         self.assertEqual(self.run_cli("--minutes", dump=DUMP.replace("+26m3s123ms", "-2m0s")), (0, "0"))

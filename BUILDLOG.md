@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Fast Doze (R3) passes; SyncDozeAhead waits until the sync is really due (Szept 920)
+- R3 on 6513aec (fourth try, Szept 917): Doze forced 4 min ahead, the sync fell due under Doze and ran in the first maintenance window (79 s of an 81 s window), "nothing due", no asleep note. PASS.
+- What: `jobs.py --minutes` and the "earliest in N min" note round up rather than down, and SyncDozeAhead polls SyncDue for up to 2 more minutes before its last line. The fast-Doze plan's D2 now expects the sync to wait on CONNECTIVITY under Doze (how SDK 35 shows it), not a Doze constraint.
+- Why: the run's last SyncDozeAhead line said "not due yet" because it checked about 25 s early.
+- Tested: test_jobs.py (8, two updated for rounding up); toolbox syntax; plancheck 0 problems. Undo: revert the commit.
+
 ## 21 December 2026 — Server down, feeds fetched here: the history reads "partial" (Szept 916)
 - What: when the sync server fails and the phone fetches the feeds anyway (837), GoogleReaderService keeps that fetch's SyncResult and returns it with the failure (`SyncOutcome.Failed(cause, feeds)`). The history line reads "partial (server not reached: <kind>, feeds fetched here, N feeds, …)" instead of "failed: IOException"; the worker counts it as a success. The Account page keeps the server's message and adds "Your feeds were still fetched on this phone. Read state and saves go to the server at the next sync that reaches it."
 - Why: S5(b) on 6513aec (#897): FreshRSS stopped, 502 from Cloudflare, the phone fetched 40 new articles, and the history and the Account page both said only that it failed.
