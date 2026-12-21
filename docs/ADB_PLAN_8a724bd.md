@@ -49,7 +49,11 @@ with a picture (`rig ScrollFor 10` as needed) and `rig Shot pic-6513aec`.
 `rig FetchApk 927 8a724bd` in the run folder, then `rig InstallOver` the path
 it prints. After A1, the same card again: `rig Shot pic-8a724bd`. Look at
 both: is the 8a724bd picture blockier (decoded small and stretched) than the
-6513aec one? Report both shots and the imageUrl lines on #934. `rig OpenApp`. Version ends in **8a724bd**, else stop. Counts
+6513aec one? Then scroll that card off screen and back (`rig ScrollFor 3`, then
+back up) and `rig Shot pic-8a724bd-back`; `rig Restart`, find it again and
+`rig Shot pic-8a724bd-restart`. Sharp after either means a small decode was
+reused from the cache; blocky every time means it is decoded small each time.
+Report the shots and the imageUrl lines on #934. `rig OpenApp`. Version ends in **8a724bd**, else stop. Counts
 unchanged (articles may differ by a sync's worth).
 
 ## Block A – the app (about 45 min)
