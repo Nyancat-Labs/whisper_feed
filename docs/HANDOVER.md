@@ -60,7 +60,7 @@ release day (215). The What's new card waits for 1.0.9 (404).
   fix first (suspects: full text after syncs, 910; library updates 9160ce3,
   0f0a91c). The round then restarts with a new card. Rig jobs 930-933 run on
   22 Dec as planned; checks at 03:15 and 12:00 are scheduled, but the 20:35
-  check failed with an access error, so ProLiant 2 was asked to message this
+  check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
 - **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview.
