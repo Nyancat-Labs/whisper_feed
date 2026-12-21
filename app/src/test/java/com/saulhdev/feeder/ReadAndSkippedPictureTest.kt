@@ -68,10 +68,12 @@ class ReadAndSkippedPictureTest {
         }
     }
 
+    // The in-memory database isn't closed: @After runs before the compose rule
+    // takes the cards down, and a card's menu query still running then failed
+    // with "re-open an already-closed object". It goes with the test.
     @After
     fun noKoin() {
         stopKoin()
-        db.close()
     }
 
     // Relative to the real clock: the card shows the article's age, so a fixed date

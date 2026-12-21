@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 21 December 2026 — Whole-project lint passes again (google-gsa), and a picture-test race
+- What: OverlayControllerCallback.java (the launcher panel's window) used bare numbers lint rejects (WrongConstant): flags 8650752 is now FLAG_SPLIT_TOUCH | FLAG_WATCH_OUTSIDE_TOUCH, gravity 3 Gravity.LEFT, type 4 TYPE_DRAWN_APPLICATION. Same values, so the compiled class has the same instructions (javap compared, constant-pool numbering aside). ReadAndSkippedPictureTest no longer closes its in-memory database in @After: that runs before the compose rule takes the cards down, and a card's menu query still running failed one run in about six ("re-open an already-closed object").
+- Why: `./gradlew lintDebug` across the project failed on these three errors, so a real one in google-gsa would have hidden among them. CI and preview.sh lint only :app, which is why "lint clean" held.
+- Tested: full suite 1,735, pictures, lintDebug on every module, all pass. Not tested on a device: the launcher panel opens as before, in the next build (898).
+- Undo: revert the commit.
+
 ## 21 December 2026 — PRIVACY.md reviewed for 1.0.9 (Szept 891)
 - What: "Last reviewed" now names 1.0.9 and its three changes. Section 1: with a sync server, articles for the feeds it carries come from the server by default and the phone doesn't fetch those feeds (837, 716). Section 5: plain http to a server on the home network, what crosses the network unencrypted, the two warnings, the check on the reached address and every redirect, Tailscale. "What Whisper refuses to do": the platform-wide cleartext ban (up to 1.0.8) is now enforced per client in code, with GuardedClientsTest; the WebView upgrades and refuses mixed content. Each change says "from 1.0.9", because main's PRIVACY.md is what Play links to while 1.0.8 is live. docs/PLAY_DATA_SAFETY.md: weather line updated, the "before 1.0.9" note closed; the two Console changes on release (encrypted in transit No, untick Precise) are unchanged.
 - Why: the policy still said plain http is refused outright, which 1.0.9 is no longer true of; it must match before 1.0.9 is published.

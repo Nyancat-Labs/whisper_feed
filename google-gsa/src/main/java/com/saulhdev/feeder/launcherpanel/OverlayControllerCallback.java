@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Message;
 import android.util.Log;
 import android.util.Pair;
+import android.view.Gravity;
 import android.view.WindowManager.LayoutParams;
 import android.widget.FrameLayout;
 
@@ -163,13 +164,14 @@ abstract class OverlayControllerCallback extends BaseCallback {
 
         layoutParams.width = LayoutParams.MATCH_PARENT;
         layoutParams.height = LayoutParams.MATCH_PARENT;
-        layoutParams.flags |= 8650752
+        layoutParams.flags |= LayoutParams.FLAG_SPLIT_TOUCH
+                | LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
                 | LayoutParams.FLAG_NOT_FOCUSABLE
                 | LayoutParams.FLAG_NOT_TOUCHABLE;
         layoutParams.alpha = 0f;
         layoutParams.dimAmount = 0f;
-        layoutParams.gravity = 3;
-        layoutParams.type = 4;
+        layoutParams.gravity = Gravity.LEFT;
+        layoutParams.type = LayoutParams.TYPE_DRAWN_APPLICATION;
         layoutParams.softInputMode = LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED;
 
         controller.window.setAttributes(layoutParams);
