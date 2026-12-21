@@ -47,6 +47,22 @@ release day (215). The What's new card waits for 1.0.9 (404).
   has a fresh article before FreshRSS crawls it; the match reads one small
   page instead (739). Left for 1.0.8: T6 (802), T7, 796, 801. 1.0.9 is
   planned in ROADMAP and starts only once 1.0.8 is ready (owner).
+- **Latest (21 December, evening): preview 8a724bd, card 927, being tested;
+  the next build is decided.** Owner's T1-T4 pass, T5 (daily driver) running.
+  Rig job 1 (929) passed A1-A5, run early at the owner's request (7th run of
+  21 Dec). Owner saw The Register's pictures blocky: the cause is the feed's
+  800-pixel pictures stretched on a 1080-pixel card, worst on the 4:3 lead
+  card; fixed on main a4b03ac (sizedImageUrl asks Labrador-style servers for
+  1200/1600; imageIdentity keeps the query for path-less addresses, 935). Not
+  the Compose update. Search timed slower in A7 (937): re-timed on a quiet
+  phone in tonight's job 3 (931, Block T T4, plan 73fe87e). **Next build (939)
+  waits for T4**: if search is back near 6513aec, build main as it is; else
+  fix first (suspects: full text after syncs, 910; library updates 9160ce3,
+  0f0a91c). The round then restarts with a new card. Rig jobs 930-933 run on
+  22 Dec as planned; checks at 03:15 and 12:00 are scheduled, but the 20:35
+  check failed with an access error, so ProLiant 2 was asked to message this
+  session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
+  (probe gives 400 when it's good).
 - **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview.
   Round over (18 December):** owner's T1-T5 pass; rig R1/R2 pass (862, 863:
   charger night, syncs 66-78 s, none at the eight-minute line); deep-Doze
