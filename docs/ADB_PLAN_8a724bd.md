@@ -41,8 +41,15 @@ Jobs, in this order, one Szept `rig-run` item each:
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
 Before installing, pull the database and keep the doubles count for S2: the
 query in S2, run on the pulled copy (as 6513aec's db-s5a).
+Blurry pictures (Szept 934, owner on the Pixel, 21 December): still on
+6513aec, run on the pulled copy
+`sqlite3 <copy> "SELECT title, imageUrl FROM Article WHERE link LIKE '%theregister.com%' ORDER BY pubDate DESC LIMIT 5"`
+and keep the result. In Cards on the Tech chip, scroll to a The Register card
+with a picture (`rig ScrollFor 10` as needed) and `rig Shot pic-6513aec`.
 `rig FetchApk 927 8a724bd` in the run folder, then `rig InstallOver` the path
-it prints. `rig OpenApp`. Version ends in **8a724bd**, else stop. Counts
+it prints. After A1, the same card again: `rig Shot pic-8a724bd`. Look at
+both: is the 8a724bd picture blockier (decoded small and stretched) than the
+6513aec one? Report both shots and the imageUrl lines on #934. `rig OpenApp`. Version ends in **8a724bd**, else stop. Counts
 unchanged (articles may differ by a sync's worth).
 
 ## Block A – the app (about 45 min)
