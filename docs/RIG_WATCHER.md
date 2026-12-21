@@ -17,7 +17,13 @@ only side that can poll.
    card's R-steps: the app session attaches the APK to the build-test card itself
    (`curl -X POST https://<szept>/drop/<card> -H "x-upload-key: $SZEPT_UPLOAD_KEY"
    -H 'x-filename: <apk name>' --data-binary @<apk>`; the key is in the cloud
-   environment, Szept 774; no connector tool uploads), then post the
+   environment, Szept 774; no connector tool uploads). The key must be an
+   environment *variable* named SZEPT_UPLOAD_KEY: saved as a network secret
+   on the x-upload-key header instead, /drop answered 401 "unauthorised"
+   every time (21 December 2026, build 8a724bd). If the variable is empty,
+   the owner sets it in the environment's settings; a running session sees
+   it at once. Probe the key with a tiny body first: a 400 "Only .apk files"
+   means the key passed, a 401 means it didn't. Then post the
    `rig-run` item naming the card and its plan. The rig gets the APK with
    `rig FetchApk <card> <hash>` in the run folder (an APK already there,
    else Szept: GET /api/reminders/<card>/files lists file ids, GET
