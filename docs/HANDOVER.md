@@ -83,8 +83,19 @@ release day (215). The What's new card waits for 1.0.9 (404).
   R2 (884) S2 FAILS, doubled articles from the sync server, same remoteId
   (896); S5 needs the owner (897); R3 re-posted as 901. 886 and 887 hit the
   rig's usage limit, rescheduled Mon 21 Dec 00:05 / 00:06, 888 Mon 09:30.
-  Owner says "check 882" Monday (902, 10:45). Session-scheduled checks fail
-  (ACCESS_DENIED), so wait for the owner's prompt.
+  Owner says "check 882" Monday (902, 10:45). Session-scheduled checks
+  (send_later) work again since 21 December: schedule one after each rig job.
+- **21 December (daytime):** R4 passes (304/277 MB on server-article pulls),
+  R5/R6 pass (charger night, 808 closed). Fixed on main for the next build:
+  910 (full text after server-article syncs, 73a6f82), 903 and 915 (rig
+  helpers: SyncDue, SyncDozeAhead), the read/skipped picture test (clock and
+  a teardown race), google-gsa lint (lint passes on every module). PRIVACY.md
+  reviewed for 1.0.9 (891; Console changes on release are 913). Closed with
+  6513aec results: 404, 856, 716, 712, 696, 788, 808. Rig jobs today: R3
+  fourth try 917 (12:55, fast Doze with SyncDozeAhead), Block P 918 (14:35,
+  memory on a phone-fetched pull, 849). Still with the owner: T4 (911), S5
+  (897), T5, decisions 906, 909 (Romanian on Weblate), 919 (SVG pictures).
+  905 (Dependabot) waits for the round to end.
   **Do not build yet** (owner): the next-build queue is Szept 898 (892
   weather one decimal, already on main 80499397; 896 doubled articles, fixed on main 20 December late (ServerDoublesTest); 904
   GitHub #34 List rows' source tap target, on main 3ea05fa, reporter told "next update"; 832
