@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
  *
  * It is also simply better. Dropbox, OneDrive, Nextcloud and an SD card all
  * appear in the same picker, so this is not a Google feature that happens to
- * be spelled generically — it works with wherever the reader already keeps
+ * be spelled generically - it works with wherever the reader already keeps
  * things. And there is no Google dependency to declare, which matters for a
  * build that goes to F-Droid.
  *
@@ -77,7 +77,7 @@ class BackupStore(
          *
          * Two names rather than one, because a backup is two files and saying
          * only the OPML's name understates what left the phone. [settingsName]
-         * is null when the settings file could not be written — the
+         * is null when the settings file could not be written - the
          * subscriptions are still safe, and the screen should say which half
          * it got rather than claim both.
          */
@@ -156,9 +156,9 @@ class BackupStore(
             // has to stay one. See SettingsBackup.
             //
             // Caught separately from the OPML above. A settings file that
-            // cannot be written is not a failed backup — the subscriptions,
+            // cannot be written is not a failed backup - the subscriptions,
             // which are the part nobody could reconstruct, are already on
-            // disk — and reporting it as one would have the reader believe
+            // disk - and reporting it as one would have the reader believe
             // they have no backup at all when they have most of it.
             val settingsWritten = runCatching {
                 makeRoomFor(DocumentBackupFolder(tree), SettingsBackup.FILE_NAME)
@@ -276,7 +276,7 @@ class BackupStore(
      * deliberate rather than an inconsistency. There, restoring the settings is
      * a separate button because overwriting every preference on a phone the
      * reader has already arranged is dangerous. Here there is nothing to
-     * overwrite — the app was installed minutes ago — so making somebody pick
+     * overwrite - the app was installed minutes ago - so making somebody pick
      * two files out of the same folder would be ceremony protecting nothing.
      *
      * The folder is remembered as the backup destination while it is open.

@@ -33,7 +33,7 @@
 
         So it stays, and the one place that explains it is the launcher screen,
         where somebody is setting that integration up. It is no longer demanded
-        by a modal dialog on the home screen — that fired on every launch, for
+        by a modal dialog on the home screen - that fired on every launch, for
         every reader, including the great majority who will never attach this
         to a launcher.
     -->
@@ -48,9 +48,9 @@
 
     <!--
         allowBackup is on, but nothing is handed over unless the reader has
-        said so. `allowBackup` is a manifest attribute with no runtime switch —
+        said so. `allowBackup` is a manifest attribute with no runtime switch -
         BackupManager can request a backup pass but cannot enable or disable
-        one — so leaving it off would have made the choice for everybody, and
+        one - so leaving it off would have made the choice for everybody, and
         turning it on without a gate would have made the opposite choice just
         as silently.
 
@@ -66,7 +66,7 @@
         Who Whisper is allowed to see.
 
         Android 11 stopped an app from enumerating the others by default, and
-        nothing here declared an exception — so `getPackageInfo("app.lawnchair")`
+        nothing here declared an exception - so `getPackageInfo("app.lawnchair")`
         threw NameNotFound on every modern phone whether or not Lawnchair was
         installed, and the launcher setup screen told everybody they had no
         supported launcher. `getLaunchIntentForPackage` returned null for the

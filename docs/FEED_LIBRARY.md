@@ -1,8 +1,8 @@
 # The bundled feed library
 
 Whisper ships a directory of feeds so that somebody with an empty reader has
-somewhere to start. Every other route in — paste an address, import OPML, scan
-bookmarks, wait a week for it to notice what your reading links to — assumes
+somewhere to start. Every other route in - paste an address, import OPML, scan
+bookmarks, wait a week for it to notice what your reading links to - assumes
 you already know the answer.
 
 ## Two tranches
@@ -15,7 +15,7 @@ is described under **The country tranche** below.
 ## Where the first tranche comes from
 
 [plenaryapp/awesome-rss-feeds](https://github.com/plenaryapp/awesome-rss-feeds),
-under **CC0 1.0** — public domain, no attribution required, no friction with
+under **CC0 1.0** - public domain, no attribution required, no friction with
 GPL-3.0. It is the directory a different Android reader uses for the same
 purpose, which is some evidence it is maintained for the job.
 
@@ -38,7 +38,7 @@ anything shipped.
 
 **Dropped** means one of: HTTP 404 or 410; a 200 that served HTML rather than
 a feed, which is a site that has removed or moved its feed; or a DNS, TLS or
-connection failure. The last of those matters more here than it looks — the
+connection failure. The last of those matters more here than it looks - the
 app refuses cleartext, so a host with no working certificate cannot be read at
 all.
 
@@ -50,14 +50,14 @@ retry. They ship.
 
 Two packs did not survive at all. **Iran**: nothing in it verified. **Russia**:
 the source file has unescaped double quotes inside quoted attributes, which is
-ambiguous rather than merely wrong — see below. Russia has since been added
+ambiguous rather than merely wrong - see below. Russia has since been added
 back from hand-picked addresses rather than repaired; Iran has not.
 
 ## The ampersands
 
 Thirteen of the twenty-four country files are not well-formed XML. They carry
-bare `&` in attribute values — "Breaking news, showbiz & celebrity photos",
-"World & Nation" — 479 of them across the set.
+bare `&` in attribute values - "Breaking news, showbiz & celebrity photos",
+"World & Nation" - 479 of them across the set.
 
 This was not only a problem for building the library. Whisper's OPML importer
 uses SAX, which is strict and right to be, so a single unescaped ampersand two
@@ -66,7 +66,7 @@ by string concatenation produces this, which is most things that write OPML, so
 the importer now escapes ampersands that do not begin an entity before parsing.
 
 Only ampersands. Unclosed tags and stray quotes are ambiguous, and guessing at
-somebody's subscription list is worse than declining it — which is why Russia
+somebody's subscription list is worse than declining it - which is why Russia
 is absent rather than repaired.
 
 ## The country tranche
@@ -87,14 +87,14 @@ So a second set was assembled by hand: national broadcasters and major papers,
 
 Two rounds of probing rather than one. The first lost 39, and roughly a
 quarter of those were a publication that still has a feed at a different
-address — an `arc/outboundfeeds` path, a `?outputType=xml`, a section id that
+address - an `arc/outboundfeeds` path, a `?outputType=xml`, a section id that
 has moved on. Trying a second address for each recovered eight, which is worth
 one extra round of anybody's time.
 
 **Dropped** is the same three cases as before: 404 or 410; a 200 serving HTML,
 which is a site that has retired its feed; or DNS, TLS or connection failure.
-**Unverifiable** is a refusal to serve rather than an absence — fourteen 403s
-from bot walls and one 451 — kept for the same reason the first tranche keeps
+**Unverifiable** is a refusal to serve rather than an absence - fourteen 403s
+from bot walls and one 451 - kept for the same reason the first tranche keeps
 them, that a datacentre IP is not a phone.
 
 Ireland, Japan and Poland already had packs and were merged into rather than
@@ -107,7 +107,7 @@ The Russia pack is Meduza, The Moscow Times, Kommersant and Interfax. RT and
 Sputnik are not in it. Both are widely carried, so their absence is a choice
 rather than an oversight: a pack labelled "Russia" in a reader's library reads
 as a recommendation, and state outlets under EU sanction are not something to
-recommend silently. Anybody who wants them can paste the address — the app
+recommend silently. Anybody who wants them can paste the address - the app
 takes any feed, and this is a starting list rather than a permitted one.
 
 ## The cleartext sweep
@@ -115,7 +115,7 @@ takes any feed, and this is a starting list rather than a permitted one.
 Checking the new packs turned up 119 `http://` addresses in the *first*
 tranche, carried over from upstream and never looked at. They matter more than
 they look: Whisper tells Android to refuse cleartext outright, so an `http://`
-feed does not merely travel in the clear — it cannot be fetched at all, and a
+feed does not merely travel in the clear - it cannot be fetched at all, and a
 new reader picking one gets a subscription that fails on its first sync and
 lands in Broken feeds.
 
@@ -126,20 +126,20 @@ feed to offer somebody on their first day.
 
 ## Five is the floor
 
-The first pass left 28 of the 50 countries with fewer than five feeds — four
-had two — while the United States had nine. That is a directory with an
+The first pass left 28 of the 50 countries with fewer than five feeds - four
+had two - while the United States had nine. That is a directory with an
 opinion about whose news matters, arrived at by nobody deciding anything: it
 is simply where the upstream list was thickest and where the first round of
 probing happened to succeed.
 
 So every pack now carries at least five, countries and topics alike. A third
 tranche of 131 addresses was probed to get there, and the four countries still
-short after it — Indonesia, China, Kenya, Vietnam — were given a round of
+short after it - Indonesia, China, Kenya, Vietnam - were given a round of
 their own rather than left at four.
 
 A pack of two is worse than no pack. Somebody opening "Denmark" and finding a
 pair of feeds learns that the app does not really cover Denmark, which is a
-more damaging thing to learn than that Denmark is not listed — and the reader
+more damaging thing to learn than that Denmark is not listed - and the reader
 in a country the directory skimped on is the one who most needs it to work.
 
 The floor is now a test rather than an intention: `FeedLibraryAssetTest` fails
@@ -154,12 +154,12 @@ Asia and The Diplomat filled the pack out.
 ## The same publication twice
 
 Filling the packs out to five put some publications in twice under two
-addresses — Tagesschau, Hong Kong Free Press, Republika at `/rss` and `/rss/`,
+addresses - Tagesschau, Hong Kong Free Press, Republika at `/rss` and `/rss/`,
 the Japan Times. A pack of five with two rows for one masthead is really a
 pack of four, so this undercuts the floor rather than merely looking untidy.
 
-Eight were removed. A heuristic found them — same registrable domain, one
-title containing the other — and **three of its eight were wrong**, which is
+Eight were removed. A heuristic found them - same registrable domain, one
+title containing the other - and **three of its eight were wrong**, which is
 the useful part of the story:
 
 - **Al-Ahram** alongside **Ahram Online** is the Arabic edition beside the
@@ -173,7 +173,7 @@ the useful part of the story:
 So the automated check that ships is the narrow one: the same address twice,
 including the `/rss` versus `/rss/` case that let Republika through. Deciding
 that two *publications* are the same needs a person, and the scan is a tool to
-put candidates in front of one — `FeedLibraryAssetTest` does not attempt it,
+put candidates in front of one - `FeedLibraryAssetTest` does not attempt it,
 because a matcher confident enough to decide it silently deleted three feeds
 that belonged.
 
@@ -182,9 +182,9 @@ that belonged.
 The country packs were levelled first, and levelling them made the topic
 packs' own problem visible. Their counts were fine; their contents were not.
 
-**Origin.** Business & Economy was fifteen feeds, thirteen of them American —
+**Origin.** Business & Economy was fifteen feeds, thirteen of them American -
 Bloomberg, Forbes, Fortune, CNBC, Business Insider, Yahoo Finance, Seeking
-Alpha and five US podcasts — with no Financial Times, no Economist, no Nikkei,
+Alpha and five US podcasts - with no Financial Times, no Economist, no Nikkei,
 nothing from continental Europe. News was the BBC, the New York Times, the
 Guardian and Google News. The counts said the packs were full; what they were
 full of said something else.
@@ -196,13 +196,13 @@ Australia and Euronews to News; The Register, heise, Rest of World and Golem
 to Tech; L'Équipe, Marca, Gazzetta and Eurosport to Sports; and so on through
 Science, Film, Books, Food, Travel, Architecture, Photography and Music.
 
-The packs where origin does not change what you read — Programming, iOS
-Development, Web Development, UI/UX — were left alone. A Swift blog is a Swift
+The packs where origin does not change what you read - Programming, iOS
+Development, Web Development, UI/UX - were left alone. A Swift blog is a Swift
 blog, and adding feeds to hit a quota there would be arithmetic rather than
 balance.
 
 **Names.** 41 rows carried a title that named no publication, and four were
-*blank* — an unlabelled checkbox in a picker. The rest were search-engine
+*blank* - an unlabelled checkbox in a picker. The rest were search-engine
 furniture: "All News", "World", "Science Latest", "US Top News and Analysis",
 or the whole of "Cricket News Today, Latest Cricket Updates, Cricket…". A feed
 reports its own title, and a site optimising that string for a search engine
@@ -238,7 +238,7 @@ every sync.
 (FXStreet, Forex Factory, FX Leaders, GolfWRX, bunkered, F1Technical), which
 the older tranches would have kept; ESPN's 202s; a redirect to plain http
 (Bitcoin Magazine's old address; its current one ships); and three feeds that
-answered but had gone quiet — DL News at 143 days, The Roar's rugby section at
+answered but had gone quiet - DL News at 143 days, The Roar's rugby section at
 249, FXEmpire at 54.
 
 The category a subscribed feed is filed under is the pack's name, except
@@ -256,7 +256,7 @@ publish, and their own feeds are the source the brokers' blogs are quoting.
 Re-run the fetch and verification against the upstream repository, then
 regenerate `app/src/main/assets/library/`. The manifest is `index.json`: slug,
 display name, `topic` or `country`, and a feed count. Verification is the part
-worth repeating — a directory ages in exactly the way the 62 dropped addresses
+worth repeating - a directory ages in exactly the way the 62 dropped addresses
 show.
 
 ## No Reddit feeds

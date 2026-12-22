@@ -29,7 +29,7 @@ import java.io.File
  *
  * **One at a time, deliberately.** Multiple accounts would mean an `accountId`
  * on every feed and article, a migration, and a decision about what the feed
- * shows when two accounts disagree — for a case almost nobody has. One account
+ * shows when two accounts disagree - for a case almost nobody has. One account
  * means the local database simply *is* that account's, and every sync is a
  * reconciliation between it and the server. If two ever turn out to be wanted,
  * that is a schema change made deliberately rather than one carried from the
@@ -47,7 +47,7 @@ import java.io.File
  * from a library Google has since deprecated. It is moved out once, at the
  * first start after the update, and the old file and its key are deleted.
  *
- * The token rather than the password is stored where the server allows it —
+ * The token rather than the password is stored where the server allows it -
  * ClientLogin returns one that can be revoked server-side, which a password
  * cannot.
  */
@@ -205,7 +205,7 @@ class SyncAccount internal constructor(
         prefs.edit().apply { values.forEach { (name, value) -> putString(name, value) } }.apply()
     }
 
-    /** Where the account lives — a FreshRSS instance, Miniflux, Inoreader. */
+    /** Where the account lives - a FreshRSS instance, Miniflux, Inoreader. */
     val serverUrl: String get() = read(KEY_SERVER)
 
     val username: String get() = read(KEY_USER)
@@ -232,7 +232,7 @@ class SyncAccount internal constructor(
     /**
      * Forgets the account. Subscriptions and articles stay.
      *
-     * Signing out is not "throw away my reading" — the local database is the
+     * Signing out is not "throw away my reading" - the local database is the
      * source of truth and works perfectly well without a server, which is the
      * whole point of the local-first arrangement. Someone who wants the
      * articles gone can remove the sources.

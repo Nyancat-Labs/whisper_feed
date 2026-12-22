@@ -1,11 +1,11 @@
-# UPSTREAM_NOTES.md — Milestone 0: Launcher Feasibility Spike
+# UPSTREAM_NOTES.md - Milestone 0: Launcher Feasibility Spike
 
 Status: **Milestone 0 passed.** Upstream builds, the provider mechanism is
 documented from source on both sides, and minus-one replacement is
-**confirmed working on-device** — Lawnchair debug menu configured, APK
+**confirmed working on-device** - Lawnchair debug menu configured, APK
 installed, Discover replacement functioning, as predicted in §3. Everything
 below that is not explicitly marked "on-device" is verified by building the
-real upstream source and reading the real Lawnchair source — not assumption.
+real upstream source and reading the real Lawnchair source - not assumption.
 
 The remaining §5 item is re-confirming the same behaviour after the
 `applicationId` rename to `com.nyancatlabs.whisper` (first `io.zero76.whisper`,
@@ -20,7 +20,7 @@ changed again on 4 October 2026 for Nyancat Labs), which has since been made.
 - Output: `app/build/outputs/apk/debug/Neo_Feed_1.9.0_debug.apk` (24.8 MB).
 - `aapt dump badging` confirms: `package: name='com.saulhdev.neofeed.dev' versionCode='1900' versionName='1.9.0'`, `minSdk=26`, `targetSdk=37`.
 
-**Important nuance:** the **debug** build variant appends `applicationIdSuffix = ".dev"`, so it installs as `com.saulhdev.neofeed.dev`, not `com.saulhdev.neofeed`. This matters for provider discovery — see §3.
+**Important nuance:** the **debug** build variant appends `applicationIdSuffix = ".dev"`, so it installs as `com.saulhdev.neofeed.dev`, not `com.saulhdev.neofeed`. This matters for provider discovery - see §3.
 
 No APK was installed on a device (none available here). The APK above is ready to sideload for the on-device tests in §5.
 
@@ -49,18 +49,18 @@ No APK was installed on a device (none available here). The APK above is ready t
 `OverlayService` (`com.saulhdev.feeder.manager.service.OverlayService`) is a plain
 `Service` that delegates `onBind`/`onUnbind` to a
 `ConfigurationOverlayController`, which implements
-`com.google.android.libraries.gsa.d.a.OverlaysController` — an AIDL-based
+`com.google.android.libraries.gsa.d.a.OverlaysController` - an AIDL-based
 reimplementation of Google's private launcher-overlay protocol (the same one
 Google Now Launcher / Pixel Launcher's Discover integration uses). This AIDL
 layer lives in the separate `:google-gsa` Gradle module and is credited in
 the README to `DrawerOverlayService` by FabianTerhorst, itself a
 reverse-engineering of `com.google.android.libraries.launcherclient` (the
 matching client-side AIDL is literally still named that in Lawnchair's own
-source — see §3).
+source - see §3).
 
 Other manifest components: `MainActivity` (LAUNCHER category + deep-link
 intent filters for `neofeed.saulhdev.com` and a `nf-mastodon://callback`
-scheme used for Mastodon OAuth — irrelevant to us but present), and the
+scheme used for Mastodon OAuth - irrelevant to us but present), and the
 `NeoApp` Application class. No content providers, no other services besides
 the standard WorkManager `SystemForegroundService`.
 
@@ -68,7 +68,7 @@ the standard WorkManager `SystemForegroundService`.
 
 This is the load-bearing finding for the whole package-rename question, so
 it's worth being precise. Lawnchair does **not** just scan for any app that
-answers `WINDOW_OVERLAY` — it filters that list through a signature
+answers `WINDOW_OVERLAY` - it filters that list through a signature
 whitelist:
 
 ```kotlin
@@ -106,10 +106,10 @@ So a package not in `whitelist` gets `signatureHash == -1` and is rejected
 **unless** the user-facing preference `pref_ignoreFeedWhitelist` is `true`.
 That preference is a real toggle, not a hidden build flag, but it is not on
 the About screen (there's no Android-style "tap the version number" easter
-egg in this codebase — an earlier draft of this doc guessed that and was
+egg in this codebase - an earlier draft of this doc guessed that and was
 wrong). The actual unlock, read from `AllAppsSearchInput.kt`, is a hidden
 text command: **open the App Drawer, tap the search field, and type
-`/lawnchairdebug`** — that flips `pref_enableDebugMenu`. Once enabled, a
+`/lawnchairdebug`** - that flips `pref_enableDebugMenu`. Once enabled, a
 hammer/build icon appears in the overflow bar of Lawnchair's main
 Preferences screen (`PreferencesDashboard.kt`); tapping it opens the "Debug
 menu" screen, which is where "Ignore feed whitelist" actually lives. No
@@ -119,22 +119,22 @@ where the user picks which discovered package to use.
 
 ### Direct answer to Milestone 0's mandatory question ("does a package rename break detection?")
 
-**Yes, by default** — `com.nyancatlabs.whisper` is not in the hardcoded whitelist, so
+**Yes, by default** - `com.nyancatlabs.whisper` is not in the hardcoded whitelist, so
 it will not appear in Lawnchair's Feed Provider picker and will not be
 auto-selected.
 
-**No, if the user does one manual one-time setup step** — enable
+**No, if the user does one manual one-time setup step** - enable
 Lawnchair's "Ignore feed whitelist" debug toggle, then manually pick the
 renamed package in Home screen → Feed provider. At that point
 `CustomBridgeInfo.isSigned()` returns `true` unconditionally and the
 launcher binds to it exactly as it does today for Neo Feed. This requires
-**no root, no LSPosed, no Shizuku, and no change to Lawnchair itself** — it
+**no root, no LSPosed, no Shizuku, and no change to Lawnchair itself** - it
 matches the handoff doc's "no root" requirement.
 
 Three longer-term options if we don't want to depend on a manual toggle:
 1. Keep relying on the toggle indefinitely (fine for a personal/enthusiast install, which is the stated primary use case).
-2. Upstream a PR to `LawnchairLauncher/lawnchair` adding `com.nyancatlabs.whisper`'s signature hash to the hardcoded `whitelist` map — puts us at the mercy of Lawnchair's release cadence and review, and only helps users of a Lawnchair build that includes it.
-3. Ship under the literal package `com.saulhdev.neofeed` — rejected; that's Neo Feed's real identity, not ours, and would be actively misleading.
+2. Upstream a PR to `LawnchairLauncher/lawnchair` adding `com.nyancatlabs.whisper`'s signature hash to the hardcoded `whitelist` map - puts us at the mercy of Lawnchair's release cadence and review, and only helps users of a Lawnchair build that includes it.
+3. Ship under the literal package `com.saulhdev.neofeed` - rejected; that's Neo Feed's real identity, not ours, and would be actively misleading.
 
 Recommendation: proceed with `com.nyancatlabs.whisper` + the toggle (option 1). It's
 consistent with "primary launcher target: Lawnchair" for a single
@@ -144,7 +144,7 @@ enthusiast device, not a mass-market whitelist submission.
 
 Because upstream's debug build type sets `applicationIdSuffix = ".dev"`,
 even *today's* unmodified Neo Feed, built as `assembleDebug`, installs as
-`com.saulhdev.neofeed.dev` — which is **also not** in the hardcoded
+`com.saulhdev.neofeed.dev` - which is **also not** in the hardcoded
 whitelist (only the exact string `com.saulhdev.neofeed` is). So on-device
 testing of the unmodified upstream app must either (a) build `assembleRelease`
 with a signing config so the applicationId is the bare
@@ -153,7 +153,7 @@ picker path described above even before any renaming happens. Worth keeping
 in mind so a "why doesn't the debug APK show up as a feed provider" moment
 isn't mistaken for a deeper problem.
 
-## 3b. SYSTEM_ALERT_WINDOW is required — for opening articles, not for drawing the feed
+## 3b. SYSTEM_ALERT_WINDOW is required - for opening articles, not for drawing the feed
 
 Upstream declares `android.permission.SYSTEM_ALERT_WINDOW` and `MainPage.kt`
 shows a blocking dialog until `Settings.canDrawOverlays()` returns true. It is
@@ -162,7 +162,7 @@ is not, and on-device behaviour confirms the split: **the feed renders fine
 without it**; what breaks is tapping an article.
 
 The reason is background activity launch (BAL) restrictions. The overlay is
-not a foreground activity of ours — the window is attached to the *launcher's*
+not a foreground activity of ours - the window is attached to the *launcher's*
 window token (`OverlayControllerCallback.setupOverlayController()` calls
 `window.setWindowManager(null, layoutParams.token, …)`), so a `startActivity()`
 from it is a background launch. Holding `SYSTEM_ALERT_WINDOW` is one of the
@@ -194,7 +194,7 @@ This is a second manual setup step on top of the Lawnchair whitelist toggle in
 the polish milestone: if article opening can be routed through a BAL-exempt
 path instead, the permission and this setup step both disappear, which would
 better match the handoff's minimum-permission principle (§25). Treat that as
-unproven until tested — the permission stays until a replacement is shown to
+unproven until tested - the permission stays until a replacement is shown to
 work.
 
 ## 4. Licensing (resolved)
@@ -223,14 +223,14 @@ notices. Both have since been done.
 This environment has no Android emulator, no physical device, and no adb
 target, so these were run by hand on the target Pixel 10 Pro:
 
-- [x] Sideload the built debug APK and unlock the whitelist override (`/lawnchairdebug` in the App Drawer search bar → Debug menu → "Ignore feed whitelist") — **done, works as §3 predicted.**
-- [x] With the toggle enabled and the app picked as feed provider: swipe-right-from-Home opens it — **confirmed, Discover replacement works.**
+- [x] Sideload the built debug APK and unlock the whitelist override (`/lawnchairdebug` in the App Drawer search bar → Debug menu → "Ignore feed whitelist") - **done, works as §3 predicted.**
+- [x] With the toggle enabled and the app picked as feed provider: swipe-right-from-Home opens it - **confirmed, Discover replacement works.**
 - [ ] Confirm the feed survives a Lawnchair restart.
 - [ ] Force-stop the feed process and confirm Lawnchair recovers (re-binds) on next swipe.
 - [ ] Re-confirm the above now that `applicationId` is `com.nyancatlabs.whisper` (the rename has been made; a fresh APK needs the same provider-picker check, since it installs as a *new* package alongside any existing Neo Feed install rather than upgrading it).
 
-The two unchecked resilience checks are not blockers for Milestone 1 — they
-test upstream's overlay lifecycle, which this fork does not modify — but they
+The two unchecked resilience checks are not blockers for Milestone 1 - they
+test upstream's overlay lifecycle, which this fork does not modify - but they
 are worth running once before any of it is built on heavily.
 
 ## 6. Conclusion / recommendation
@@ -242,8 +242,8 @@ has a concrete, low-risk answer (manual toggle, no root), and minus-one
 replacement is confirmed working on-device.
 
 **Milestone 0 is passed and Milestone 1 is unblocked.** The hardest risk in
-the project — whether a third-party app can own Lawnchair's minus-one page
-without root — is now retired. The two residual items are the resilience
+the project - whether a third-party app can own Lawnchair's minus-one page
+without root - is now retired. The two residual items are the resilience
 checks in §5 and the eventual decision on whether to rename the Kotlin
 namespace (`com.saulhdev.feeder`) to match the new application ID; the
 latter is best done after the UI replacement, since it would otherwise churn

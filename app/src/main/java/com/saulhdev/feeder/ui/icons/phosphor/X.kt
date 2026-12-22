@@ -15,7 +15,7 @@ import com.saulhdev.feeder.ui.icons.Phosphor
  * A plain cross, for clearing a field.
  *
  * The search field's clear button used SubtractSquare, which is a minus in a
- * box — at 22dp it reads as a copy or duplicate icon, and a tester reported it
+ * box - at 22dp it reads as a copy or duplicate icon, and a tester reported it
  * as exactly that. A cross is what a text field's clear button has looked like
  * for as long as text fields have had one.
  */

@@ -72,7 +72,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * The report goes to the shared Downloads collection rather than the app's own
  * storage, because app-private files and `Android/data` are both unreadable by
- * other apps on modern Android — Downloads is somewhere a terminal or file
+ * other apps on modern Android - Downloads is somewhere a terminal or file
  * manager can actually reach it.
  */
 object Diagnostics : KoinComponent {
@@ -657,7 +657,7 @@ object Diagnostics : KoinComponent {
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(
                 Intent.EXTRA_SUBJECT,
-                "Whisper ${BuildConfig.VERSION_NAME} — ${Build.MANUFACTURER} ${Build.MODEL}",
+                "Whisper ${BuildConfig.VERSION_NAME} - ${Build.MANUFACTURER} ${Build.MODEL}",
             )
             if (note.isNotBlank()) putExtra(Intent.EXTRA_TEXT, note.trim())
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -683,14 +683,14 @@ object Diagnostics : KoinComponent {
      *
      * A crash on launch is the one failure this app had no way to report. The
      * diagnostics above are collected from a running app by somebody pressing
-     * a button, and an app that dies before its first frame offers neither —
+     * a button, and an app that dies before its first frame offers neither -
      * so the only evidence was a host machine running adb, which is exactly
      * what this project does not assume anybody has. Three release cycles were
      * spent guessing at a crash for want of one stack trace.
      *
      * Deliberately small. It runs inside a process that is already dying, so
-     * it collects what is already in memory — the exception, the build, the
-     * device — and writes it. No database, no preferences, no logcat: each of
+     * it collects what is already in memory - the exception, the build, the
+     * device - and writes it. No database, no preferences, no logcat: each of
      * those can block or throw, and a crash reporter that crashes reports
      * nothing.
      *

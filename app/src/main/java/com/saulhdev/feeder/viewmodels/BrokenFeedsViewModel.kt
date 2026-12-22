@@ -39,7 +39,7 @@ import kotlinx.coroutines.plus
 sealed interface Recovery {
     data object Looking : Recovery
 
-    /** A different address that works — the useful case. */
+    /** A different address that works - the useful case. */
     data class Found(val feedUrl: String, val title: String, val declared: Boolean) : Recovery
 
     /** The site still advertises the address already subscribed to. */
@@ -50,7 +50,7 @@ sealed interface Recovery {
      *
      * Common rather than exotic: a feed goes quiet because the site moved it,
      * and the address it moved to is one the reader already has under another
-     * entry. `Feeds.url` is unique, so this cannot be applied — and until it
+     * entry. `Feeds.url` is unique, so this cannot be applied - and until it
      * was reported, attempting it threw out of the tap handler and killed the
      * app. The way out is to delete this one.
      */
@@ -77,8 +77,8 @@ class BrokenFeedsViewModel(
     /**
      * Asks the site whether its feed has moved.
      *
-     * This is the whole feature: a feed address changes — a site moves to a
-     * new CMS, drops `/rss` for `/feed`, switches host — and every reader in
+     * This is the whole feature: a feed address changes - a site moves to a
+     * new CMS, drops `/rss` for `/feed`, switches host - and every reader in
      * the world treats that as the feed having died. The site is usually still
      * there, still publishing, still advertising the new address in its own
      * head. Nobody looks, so nobody finds it.
@@ -136,7 +136,7 @@ class BrokenFeedsViewModel(
      *
      * A FeedBurner or YouTube address names the service. Asking
      * `feeds.feedburner.com` where Hackaday's feed moved to gets FeedBurner's
-     * answer about FeedBurner — and the screen would then offer that as a
+     * answer about FeedBurner - and the screen would then offer that as a
      * replacement for a Hackaday subscription, which is worse than finding
      * nothing. An article's link names the publisher, because that is where
      * the article lives, so for those hosts this asks the articles instead.
@@ -156,7 +156,7 @@ class BrokenFeedsViewModel(
      * Unsubscribes, with its articles.
      *
      * The screen offered to find a feed a new home and to stop asking about
-     * it, and nothing else — so a feed that is simply gone, or one whose
+     * it, and nothing else - so a feed that is simply gone, or one whose
      * replacement is already subscribed to, could only be dealt with by
      * leaving here and hunting for it in the sources list.
      */

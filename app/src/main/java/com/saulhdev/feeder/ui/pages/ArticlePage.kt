@@ -129,7 +129,7 @@ fun ArticlePage(
 
     // The readable article, fetched when this screen opens unless it is
     // already stored. It used to be shown only when the *feed* had "fetch full
-    // articles" set, which is off by default — so opening an article normally
+    // articles" set, which is off by default - so opening an article normally
     // showed the paragraph the feed sent rather than the article, which is
     // what sent people to the browser instead.
     val fullText by viewModel.fullText.collectAsState()
@@ -141,8 +141,8 @@ fun ArticlePage(
         // argument and changes instantly; `state` is fed by a database flow
         // and still holds the article that was open before. This effect used
         // to key on the id and the link alone, so it fired on the pair
-        // (new id, previous article's link) — which has never been a real
-        // article — and fetched the previous page into the new one's file.
+        // (new id, previous article's link) - which has never been a real
+        // article - and fetched the previous page into the new one's file.
         //
         // Permanently, because loadFullText returns early when the file
         // already exists. Every later opening of that article then showed the
@@ -167,7 +167,7 @@ fun ArticlePage(
 
     val appName = stringResource(R.string.app_name)
     // Both of these fell back to the literal "Neo Feed", which is the wrong
-    // app and, in the second case, not an address either — it was handed
+    // app and, in the second case, not an address either - it was handed
     // straight to the open-in-browser and share actions. An untitled article
     // now falls back to this app's own name, and a linkless one to nothing at
     // all, which is what it has.
@@ -260,7 +260,7 @@ fun ArticlePage(
             }
             // The reader kept upstream's heart while the feed moved to the
             // Whisper save mark, so the same action had two different icons
-            // depending on which screen it was pressed from — and this one was
+            // depending on which screen it was pressed from - and this one was
             // labelled "Share" for screen readers, which it has never done.
             SaveButton(
                 saved = state?.article?.bookmarked ?: false,

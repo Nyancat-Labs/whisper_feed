@@ -41,7 +41,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
  * pins them to the overlay's own lifetime.
  *
  * Upstream's controller only exposes `onCreate`, `onResume` and `onDestroy` as
- * overridable — `onPause` and `onStop` are private — so the lifecycle this
+ * overridable - `onPause` and `onStop` are private - so the lifecycle this
  * drives is deliberately coarse: it goes to RESUMED once the overlay is created
  * and stays there until the overlay is destroyed. That is sufficient for
  * Compose, which needs a registry that is restored before attach and a
@@ -86,8 +86,8 @@ class OverlayComposeHost : LifecycleOwner, ViewModelStoreOwner, SavedStateRegist
      * Which view this goes on is not a free choice, and getting it wrong throws
      * "ViewTreeLifecycleOwner not found" at attach time. Compose does not search
      * upward from the `ComposeView` itself: `View.windowRecomposer` first walks
-     * up to the window's *content child* — the view whose parent carries
-     * `android.R.id.content` — and only then calls `findViewTreeLifecycleOwner()`
+     * up to the window's *content child* - the view whose parent carries
+     * `android.R.id.content` - and only then calls `findViewTreeLifecycleOwner()`
      * starting at that node. Owners set anywhere below it are invisible to that
      * lookup. Here the content child is the overlay's `slidingPanelLayout`, so
      * that is the node that must carry them.

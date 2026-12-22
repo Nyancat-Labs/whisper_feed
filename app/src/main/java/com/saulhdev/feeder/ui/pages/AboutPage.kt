@@ -491,13 +491,13 @@ private val links = listOf(
  * A link out rather than an in-app purchase, and that is a decision rather
  * than a stage on the way to one. Play's billing library is proprietary, and
  * it would be the only proprietary dependency in an app whose whole claim is
- * that it has none — F-Droid would flag it, and the privacy statement would
+ * that it has none - F-Droid would flag it, and the privacy statement would
  * have to grow a paragraph explaining an exception. For a voluntary tip that
  * gates nothing, a link costs the reader one tap and costs the app nothing.
  *
  * It sits at the bottom of About, on its own, once. Nothing in the app is
  * withheld from anyone who ignores it, and nothing changes for anyone who
- * does not — which is the only arrangement that leaves the reader free to
+ * does not - which is the only arrangement that leaves the reader free to
  * decide it is not for them.
  *
  * Ko-fi rather than GitHub Sponsors: it needed no enrolment queue, and it

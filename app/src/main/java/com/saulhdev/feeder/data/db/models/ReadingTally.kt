@@ -24,14 +24,14 @@ import androidx.room.Entity
  * A count of reading, kept apart from the articles it was counted from.
  *
  * The statistics screen used to derive its charts from the Article table
- * directly — group by `date(readAt)`, count the rows. That reads correctly and
+ * directly - group by `date(readAt)`, count the rows. That reads correctly and
  * is wrong over time, because articles do not survive: the sync cleanup
  * deletes anything published longer ago than the sync range, which defaults to
  * a week. An article read today is usually published within a day or two of
  * today, so it is gone about a week after it was read.
  *
  * The consequence is a chart that rewrites its own past. A day that showed
- * fourteen articles read shows two a fortnight later, and then none — not
+ * fourteen articles read shows two a fortnight later, and then none - not
  * because the reading did not happen, but because the evidence was tidied
  * away. Somebody checking whether they read more on Sundays would be reading a
  * decay curve of the cleanup schedule and mistaking it for their own habits.
@@ -39,7 +39,7 @@ import androidx.room.Entity
  * So the count is recorded when the reading happens and kept on its own. It is
  * small by construction: one row per hour that had any reading in it, at most
  * 24 a day, about 8,800 a year, and rows past the window are deleted on sync.
- * It holds no article ids, no titles and no addresses — only how many, and
+ * It holds no article ids, no titles and no addresses - only how many, and
  * when.
  *
  * @param day local date as `YYYY-MM-DD`. Local rather than UTC because the
@@ -71,7 +71,7 @@ data class ReadingTally(
      * Counted on an article's *first* contribution only, so an article read
      * across the turn of an hour is one article rather than two. That places
      * it in the hour the reading started, which is the honest answer to "how
-     * many articles did I read" and slightly the wrong answer to "when" — the
+     * many articles did I read" and slightly the wrong answer to "when" - the
      * alternative counts one article twice, which is wrong about both.
      */
     @ColumnInfo(defaultValue = "0")

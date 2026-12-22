@@ -236,7 +236,7 @@ fun SortFilterSheet(
             item {
                 // The way back. Hiding read articles is set in Settings, but
                 // the filter that made something vanish is the one place a
-                // reader looks for it — and a switch buried two screens away
+                // reader looks for it - and a switch buried two screens away
                 // is indistinguishable from the articles being gone for good.
                 ComposeSwitchView(
                     titleId = R.string.show_read_articles,
@@ -388,7 +388,7 @@ internal fun DismissedRow(item: FeedItem, onBringBack: (FeedItem) -> Unit) {
  *
  * Everything else here is staged until Apply; these act the moment they are
  * tapped, close the sheet, and are offered back in the feed. So they are
- * buttons rather than chips, under their own heading, with a line saying so —
+ * buttons rather than chips, under their own heading, with a line saying so -
  * a control that looks like a filter and marks four hundred articles read is
  * the one mistake this sheet must not invite.
  *

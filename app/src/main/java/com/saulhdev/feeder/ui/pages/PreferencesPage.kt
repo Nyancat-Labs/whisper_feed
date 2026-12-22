@@ -81,7 +81,7 @@ fun PreferencesPage(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Above everything, because it is the one thing on this screen
-            // that is wrong rather than merely adjustable — and because the
+            // that is wrong rather than merely adjustable - and because the
             // backup screen already said it, to nobody, for however long it
             // took somebody to wander in there.
             if (backupStoppedAt > 0L) {

@@ -59,7 +59,7 @@ enum class FeedEmptyReason {
 /**
  * What an empty feed says for itself.
  *
- * It used to say nothing: no message, no spinner, no artwork — a header, the
+ * It used to say nothing: no message, no spinner, no artwork - a header, the
  * glance row, the category chips, and then a void. That is indistinguishable
  * from a broken app, and it made an empty feed impossible to diagnose from a
  * screenshot, since every cause looks identical.

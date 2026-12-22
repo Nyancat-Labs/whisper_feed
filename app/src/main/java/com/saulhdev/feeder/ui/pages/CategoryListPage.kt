@@ -62,12 +62,12 @@ import com.saulhdev.feeder.viewmodels.SourceListViewModel
  *
  * Until now a category existed only as text on a source, so it could be
  * created by typing it and lost by mistyping it, and nothing could rename one
- * after the fact — a typo across forty imported sources was permanent.
+ * after the fact - a typo across forty imported sources was permanent.
  *
  * Merging is deliberately not a separate action: renaming a category onto a
  * name that already exists *is* the merge, and one operation with an obvious
  * outcome beats two that overlap. Deleting removes the category from every
- * source and keeps the sources, which is the only sane reading — the
+ * source and keeps the sources, which is the only sane reading - the
  * alternative would be a screen where deleting a label silently unsubscribes
  * you from things. It happens straight away with Undo offered, as deleting a
  * source does, rather than behind a question asked first.

@@ -16,7 +16,7 @@ import java.util.Stack
 /**
  * TagSoup's HTMLSchema builds a large element table in its constructor, and the
  * converter used to build a fresh one for every article parsed. It is read-only
- * once constructed, so one shared instance serves every parse — including the
+ * once constructed, so one shared instance serves every parse - including the
  * parallel ones a sync runs.
  */
 private val sharedHtmlSchema: HTMLSchema by lazy { HTMLSchema() }

@@ -238,7 +238,7 @@ private fun FeedRow(feed: LibraryFeed, checked: Boolean, onToggle: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = feed.title, style = MaterialTheme.typography.titleSmall)
                 // The address, because a title is a claim and an address is
-                // checkable — and because two feeds called "News" are only
+                // checkable - and because two feeds called "News" are only
                 // told apart by where they come from.
                 Text(
                     text = feed.url,

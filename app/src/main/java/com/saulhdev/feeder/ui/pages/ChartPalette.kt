@@ -31,15 +31,15 @@ import androidx.compose.ui.graphics.luminance
  * Everything else in Whisper takes its colour from the Material scheme, and
  * with dynamic colour on that scheme is built from the reader's wallpaper.
  * That is right for chrome and wrong for a chart with more than two series:
- * a categorical palette has to stay separable — including for the eight per
- * cent of men who cannot tell red from green — and a set of hues derived from
+ * a categorical palette has to stay separable - including for the eight per
+ * cent of men who cannot tell red from green - and a set of hues derived from
  * whatever photograph somebody has on their home screen offers no such
  * guarantee. Material gives three or four harmonious hues; it does not promise
  * they are *distinguishable*, which is the only thing a colour carrying
  * identity has to be.
  *
- * So the marks are fixed and validated, and everything around them — every
- * label, axis, surface and legend word — stays on theme tokens. The chart sits
+ * So the marks are fixed and validated, and everything around them - every
+ * label, axis, surface and legend word - stays on theme tokens. The chart sits
  * in the reader's colours and encodes its data in colours that were checked.
  *
  * ## Checked how
@@ -48,8 +48,8 @@ import androidx.compose.ui.graphics.luminance
  * lightness band, chroma floor, CVD separation on the adjacent pairs, the
  * normal-vision floor, and contrast against the surface. Every gate passes.
  *
- * Three light-mode hues sit below 3:1 against a light surface — aqua at 2.74,
- * yellow 2.11, magenta 2.62 — which the method allows only with relief:
+ * Three light-mode hues sit below 3:1 against a light surface - aqua at 2.74,
+ * yellow 2.11, magenta 2.62 - which the method allows only with relief:
  * visible labels rather than colour alone. Both charts that use these carry
  * direct labels for that reason, and it is not a detail to drop later.
  *
@@ -83,14 +83,14 @@ object ChartPalette {
      * alone, and here the colours also have to mean something. Violet for the
      * small hours, orange for the morning, aqua for the afternoon and blue for
      * the evening reads as a day passing, and the ordering was re-validated
-     * after the change rather than assumed to survive it — worst adjacent CVD
+     * after the change rather than assumed to survive it - worst adjacent CVD
      * ΔE 9.2 light and 9.4 dark, both clear of the 8 target.
      */
     private val BANDS_LIGHT = listOf(
-        Color(0xFF4A3AA7), // night — violet
-        Color(0xFFEB6834), // morning — orange
-        Color(0xFF1BAF7A), // afternoon — aqua
-        Color(0xFF2A78D6), // evening — blue
+        Color(0xFF4A3AA7), // night - violet
+        Color(0xFFEB6834), // morning - orange
+        Color(0xFF1BAF7A), // afternoon - aqua
+        Color(0xFF2A78D6), // evening - blue
     )
 
     private val BANDS_DARK = listOf(

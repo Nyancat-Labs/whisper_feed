@@ -21,7 +21,7 @@ are easy to miss, and what to actually test once it is up.
 ## Why this exists
 
 Whisper is an Android RSS reader. Alongside fetching feeds directly, it can
-sync with a **Google Reader API–compatible server** — FreshRSS, Miniflux, The
+sync with a **Google Reader API–compatible server** - FreshRSS, Miniflux, The
 Old Reader and others all speak this protocol, which outlived Google Reader
 itself.
 
@@ -41,7 +41,7 @@ assumptions about this protocol are wrong".
 
 **Whisper refuses plaintext HTTP, in every build.** Its network security
 configuration sets `cleartextTrafficPermitted="false"`, so a server at
-`http://192.168.1.50:8080` will fail before the protocol is reached — the
+`http://192.168.1.50:8080` will fail before the protocol is reached - the
 error will look like a connection failure, not a configuration problem.
 
 Private IP addresses are *not* blocked for this particular client, so a LAN
@@ -81,7 +81,7 @@ services:
 Point the existing Cloudflare tunnel at `127.0.0.1:8080`.
 
 Verify the environment variable names against the current FreshRSS Docker
-documentation before relying on them — this list is written from memory and
+documentation before relying on them - this list is written from memory and
 that project does change them between releases.
 
 ---
@@ -148,12 +148,12 @@ Useful for reading the server logs, and for knowing where a failure happened:
 The protocol uses item ids in three shapes, and implementations disagree about
 which they return:
 
-- **Long form** — `tag:google.com,2005:reader/item/00000000cafebabe`
-- **Hex** — `00000000cafebabe`
-- **Decimal** — `3405691582`
+- **Long form** - `tag:google.com,2005:reader/item/00000000cafebabe`
+- **Hex** - `00000000cafebabe`
+- **Decimal** - `3405691582`
 
 Whisper normalises all three. FreshRSS is believed to use the long form. If
-sync half-works — subscriptions arrive but read state does nothing — this is
+sync half-works - subscriptions arrive but read state does nothing - this is
 the first place to look.
 
 There is a second, subtler problem the app works around. Whisper fetches
@@ -202,7 +202,7 @@ alongside the server's access log gives both ends of each request.
 
 ## Second pass: Miniflux
 
-**Do this after FreshRSS, not instead of it** — but do it.
+**Do this after FreshRSS, not instead of it** - but do it.
 
 The Google Reader API is a de facto standard with no specification authority
 and no conformance suite. Implementations genuinely differ, most of all on the
@@ -219,7 +219,7 @@ what makes the second test worth running.
 
 ### What differs
 
-Miniflux is a single Go binary plus PostgreSQL — lighter than FreshRSS, and
+Miniflux is a single Go binary plus PostgreSQL - lighter than FreshRSS, and
 with no PHP anywhere.
 
 ```yaml
@@ -266,7 +266,7 @@ Miniflux serves the protocol at:
 https://miniflux.example.com/googlereader
 ```
 
-That is the whole base URL to give the app — there is no `.php` and no `/api`
+That is the whole base URL to give the app - there is no `.php` and no `/api`
 prefix, which is the first thing to get wrong when moving across from FreshRSS.
 
 Miniflux, like FreshRSS, keeps **separate Google Reader credentials** from the
@@ -294,6 +294,6 @@ Send back the same raw JSON as for FreshRSS. The value is in the comparison.
 ## Scope note
 
 Nothing here needs changing in FreshRSS beyond its own settings. If a test
-fails, the fix belongs in Whisper's Android code, not on the server — please
+fails, the fix belongs in Whisper's Android code, not on the server - please
 report rather than work around, since a workaround on the server would hide a
 bug every other user of the app would still hit.

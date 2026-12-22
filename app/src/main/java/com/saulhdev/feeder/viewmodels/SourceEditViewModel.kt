@@ -72,13 +72,13 @@ class SourceEditViewModel : NeoViewModel() {
      *
      * Not suspend, and not run on the caller's scope. Saving used to be
      * awaited by the Save button before it dismissed the screen, and the wait
-     * is not the database write — it is what follows: enqueuing a WorkManager
+     * is not the database write - it is what follows: enqueuing a WorkManager
      * job writes to WorkManager's own database, and a filter change deletes
      * every article for the source first. Pressing Save did nothing visible
      * for a second or two, which reads as a button that has not worked.
      *
      * It also ran on `rememberCoroutineScope()`, so navigating away could
-     * cancel the save halfway through — the screen leaving is exactly when
+     * cancel the save halfway through - the screen leaving is exactly when
      * this must not stop.
      */
     /**
@@ -123,7 +123,7 @@ class SourceEditViewModel : NeoViewModel() {
         // the crash at least told you something had gone wrong.
         //
         // Reported rather than returned, because saving is deliberately
-        // fire-and-forget — the screen dismisses before the write finishes, so
+        // fire-and-forget - the screen dismisses before the write finishes, so
         // there is nobody left on it to hand a result to. The sources list
         // outlives the editor and has the snackbar.
         if (!saved) _saveFailed.emit(state.title.ifBlank { state.url })

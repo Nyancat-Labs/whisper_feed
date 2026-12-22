@@ -27,15 +27,15 @@ import java.util.zip.GZIPOutputStream
 /**
  * The characters an article's id may contain.
  *
- * Every id is a `UUID.randomUUID().toString()` — generated locally, never
+ * Every id is a `UUID.randomUUID().toString()` - generated locally, never
  * taken from a feed, and not the publisher's guid, which is a string somebody
  * else wrote. That was traced through the sync and the Google Reader client
  * before this was added, and it holds today.
  *
  * It is enforced anyway, because the file name is built by interpolation and
  * nothing at that line said the id was safe to interpolate. An id containing
- * `../` would put an article's cached text outside `filesDir` — into the
- * databases directory, or over the shared preferences — and the invariant
+ * `../` would put an article's cached text outside `filesDir` - into the
+ * databases directory, or over the shared preferences - and the invariant
  * that prevents it lives in a different file from the code that depends on
  * it. That is exactly the arrangement that stops being true without anyone
  * noticing.
@@ -50,7 +50,7 @@ private val SAFE_ID = Regex("[A-Za-z0-9_-]+")
  *
  * Throws rather than sanitising. Stripping the offending characters would
  * turn two different ids into one file, so an article could silently be
- * served another article's text — which is a worse bug than the one being
+ * served another article's text - which is a worse bug than the one being
  * prevented, and one this app has already had for different reasons.
  */
 internal fun safeArticleId(itemId: String): String = safeId(itemId)

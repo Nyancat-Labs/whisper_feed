@@ -33,7 +33,7 @@ fun feedAdapter(): JsonAdapter<JsonFeed> =
  * Parses a JSONFeed that has already been fetched.
  *
  * It used to be able to fetch one too, through its own OkHttpClient built by a
- * `cachingHttpClient` whose `trustAllCerts` parameter defaulted to *true* — an
+ * `cachingHttpClient` whose `trustAllCerts` parameter defaulted to *true* - an
  * all-accepting X509TrustManager and a hostname verifier that returned true for
  * everything, which is to say no TLS at all. Nothing ever called that path:
  * [com.saulhdev.feeder.manager.models.FeedParser] fetches with its own guarded

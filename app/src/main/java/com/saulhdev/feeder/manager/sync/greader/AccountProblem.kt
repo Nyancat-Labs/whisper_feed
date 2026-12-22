@@ -32,12 +32,12 @@ import javax.net.ssl.SSLPeerUnverifiedException
  * and useless: "Trust anchor for certification path not found" is a sentence
  * about a Java class hierarchy, offered to somebody who wanted their feeds. It
  * named neither what was wrong nor what to do, and the four most likely causes
- * — a typo, a wrong path, a wrong password, a certificate the phone will not
- * accept — were indistinguishable from one another and from a server being
+ * - a typo, a wrong path, a wrong password, a certificate the phone will not
+ * accept - were indistinguishable from one another and from a server being
  * down.
  *
  * An enum rather than a string, and it lives here rather than in the UI,
- * because [GoogleReaderApi] does the protocol and nothing else — including no
+ * because [GoogleReaderApi] does the protocol and nothing else - including no
  * deciding how to word things. The wording, and its translations, belong to
  * the screen.
  */
@@ -188,7 +188,7 @@ private fun problemFromChain(chain: List<Throwable>): AccountProblem {
  * 404 earns its own case because it is the likeliest real mistake and the one
  * the old message hid completely. A FreshRSS address ends in
  * `/api/greader.php`, people paste the address of the web interface, and "The
- * server said 404" gave them nothing to work with — the server is up, the
+ * server said 404" gave them nothing to work with - the server is up, the
  * certificate is fine, the password may well be right, and the only thing
  * wrong is a missing path segment.
  */

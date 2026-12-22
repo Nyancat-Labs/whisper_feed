@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit
  * Sunrises and sunsets are kept as the ISO local date-times the service
  * returned, for today and tomorrow, rather than as a single formatted "HH:mm".
  * Two reasons: after dark, today's sunset is in the past and showing it is
- * stale — the useful number is the next sunrise — and whether it is currently
+ * stale - the useful number is the next sunrise - and whether it is currently
  * day has to be derived at read time, because the response is cached for half
  * an hour and a cached is_day flag would be wrong for up to that long either
  * side of dusk.
@@ -60,7 +60,7 @@ data class GlanceWeather(
      */
     val precipitationChance: Int? = null,
 ) {
-    /** Now, in the place's own local time — not the device's. */
+    /** Now, in the place's own local time - not the device's. */
     private val localNow: LocalDateTime
         get() = Instant.ofEpochMilli(System.currentTimeMillis())
             .atOffset(ZoneOffset.ofTotalSeconds(utcOffsetSeconds))
@@ -98,7 +98,7 @@ data class GlancePlace(
  * Weather and sunrise/sunset, from Open-Meteo.
  *
  * Open-Meteo is used because it needs no API key and no account, does not
- * require Play Services, and states that it does not track users — which is
+ * require Play Services, and states that it does not track users - which is
  * what makes it compatible with the project's "no analytics, no telemetry" rule.
  * Its forecast endpoint returns the current conditions *and* today's sunrise and
  * sunset in one response, so both chips cost a single request.
@@ -166,7 +166,7 @@ class WeatherRepository {
                 sunsets = times("sunset"),
                 fetchedAt = System.currentTimeMillis(),
                 // Index 0 is today. Open-Meteo sends null for days it has no
-                // probability for, which optInt would quietly turn into 0 —
+                // probability for, which optInt would quietly turn into 0 -
                 // "no data" and "no chance of rain" are not the same answer.
                 precipitationChance = daily?.optJSONArray("precipitation_probability_max")
                     ?.let { if (it.isNull(0)) null else it.optInt(0) },

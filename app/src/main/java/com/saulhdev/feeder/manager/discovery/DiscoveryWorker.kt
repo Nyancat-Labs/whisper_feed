@@ -53,7 +53,7 @@ import java.util.concurrent.TimeUnit
  *
  * Runs weekly rather than on every sync, because the question it answers
  * changes over weeks: three articles linking somewhere is a habit, and a habit
- * is not visible in an hour. Weekly also keeps the cost invisible — this reads
+ * is not visible in an hour. Weekly also keeps the cost invisible - this reads
  * article bodies off disk and parses them, which is not something to do while
  * somebody is holding the phone.
  */
@@ -88,8 +88,8 @@ class DiscoveryWorker(
             // The full page first, the feed's own summary only as a fallback.
             //
             // This read the summary alone, which is why the screen stayed
-            // empty. An RSS description is a teaser — a paragraph and a link
-            // back to the article — so its only outbound link is to the
+            // empty. An RSS description is a teaser - a paragraph and a link
+            // back to the article - so its only outbound link is to the
             // publisher, which is excluded as the article's own host. The
             // links that say anything about what a reader might follow next
             // are in the body of the piece, and the body is in a different
@@ -110,12 +110,12 @@ class DiscoveryWorker(
             LinkHarvest.tally(counts, LinkHarvest.domainsIn(html, ownHost))
         }
 
-        // Everything already subscribed to, and everything already offered —
+        // Everything already subscribed to, and everything already offered -
         // including what was refused, because saying no once should mean no.
         // A hosted feed's own address names the service, not the publisher, so
         // a FeedBurner subscription to Android Authority would register as
         // "feedburner.com" and leave androidauthority.com looking unfollowed
-        // — and then be suggested, as a site the reader already reads. The
+        // - and then be suggested, as a site the reader already reads. The
         // articles know where they live even when the feed address does not.
         val subscribed = feeds.loadAllFeeds()
             .flatMap { feed ->
@@ -134,8 +134,8 @@ class DiscoveryWorker(
         val parser: FeedParser by inject(FeedParser::class.java)
         candidates.forEach { (host, mentions) ->
             // The same autodiscovery adding a feed by hand uses. A domain that
-            // publishes no feed is not a suggestion — there would be nothing to
-            // subscribe to — so it is dropped rather than recorded.
+            // publishes no feed is not a suggestion - there would be nothing to
+            // subscribe to - so it is dropped rather than recorded.
             val home = sloppyLinkToStrictURLNoThrows("https://$host")
             val found = runCatching { parser.getAlternateFeedLinksAtUrl(home) }
                 .getOrDefault(emptyList())
@@ -164,7 +164,7 @@ class DiscoveryWorker(
      *
      * The other half of discovery, and the half that works for somebody who
      * reads the news. Link harvesting asks what the things you read point at,
-     * which a BBC article answers with the BBC — so a reader of large news
+     * which a BBC article answers with the BBC - so a reader of large news
      * sites got an empty screen while the obvious suggestion, that ITV and
      * Sky News exist and are not being followed, sat in a file shipped with
      * the app.
@@ -269,7 +269,7 @@ class DiscoveryWorker(
          * sources and wants to know what sits beside them should not be told
          * to wait for Sunday and a wifi network. It still needs *a* network,
          * because half the pass looks for feeds on sites it has only a domain
-         * for — though the library half needs none and will produce its
+         * for - though the library half needs none and will produce its
          * suggestions regardless.
          *
          * KEEP rather than REPLACE: pressing it twice should be one pass, not

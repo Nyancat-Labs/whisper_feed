@@ -48,7 +48,7 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * A filtered feed is a different list of a different length, and a scroll
  * position is an index into whichever list is on screen. Kept across the
- * change it therefore points at a different story — tap a source on one
+ * change it therefore points at a different story - tap a source on one
  * article and the filtered feed opens somewhere else entirely, which is
  * exactly how it looked. The way out has the same problem in reverse.
  *
@@ -94,7 +94,7 @@ fun AnchorFeedOnFocusChange(
         if (change == applied) return@LaunchedEffect
         applied = change
         val position = articles.indexOfFirst { it.id == id }
-        // Not in this list at all — the article that started the detour can be
+        // Not in this list at all - the article that started the detour can be
         // filtered out of the feed being returned to, by a category chip or by
         // hide-read. Leaving the scroll where it is beats guessing.
         if (position < 0) return@LaunchedEffect

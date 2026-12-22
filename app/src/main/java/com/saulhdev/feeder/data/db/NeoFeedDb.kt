@@ -399,7 +399,7 @@ object MIGRATION_22_23 : Migration(22, 23) {
         //
         // The view goes first, and this is not tidiness. A view is stored as
         // text and resolved lazily, so dropping the table underneath one is
-        // allowed and silent — but from SQLite 3.25 an ALTER TABLE ... RENAME
+        // allowed and silent - but from SQLite 3.25 an ALTER TABLE ... RENAME
         // re-parses every view in the schema to fix up references, and a view
         // pointing at a table that no longer exists stops the rename dead:
         //

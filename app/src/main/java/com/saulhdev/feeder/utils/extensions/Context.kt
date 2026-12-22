@@ -73,8 +73,8 @@ private fun Context.restartFeed() {
  * Opens an address in whichever app handles it, if it is one we will open.
  *
  * The scheme allowlist is [isViewable]; see it for why this is not simply
- * ACTION_VIEW on whatever a feed put in an href. Silent when it refuses — a
- * link that quietly does nothing beats a dialog explaining a URI scheme — and
+ * ACTION_VIEW on whatever a feed put in an href. Silent when it refuses - a
+ * link that quietly does nothing beats a dialog explaining a URI scheme - and
  * returns whether it went, for callers with a fallback.
  */
 fun Context.launchView(url: String): Boolean {
@@ -297,7 +297,7 @@ val Context.isDarkTheme: Boolean
     }
 
 /**
- * True black, which is now the switch rather than a theme entry — so this had
+ * True black, which is now the switch rather than a theme entry - so this had
  * to stop testing the mode or it would have reported false for everyone.
  */
 val Context.isBlackTheme: Boolean

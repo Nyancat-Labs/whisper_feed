@@ -71,7 +71,7 @@ import java.time.format.FormatStyle
  * What the reader's own reading looks like, over the last month.
  *
  * Every figure comes from two columns the app already keeps for its own
- * purposes — when an article reached the screen, and when one was opened. No
+ * purposes - when an article reached the screen, and when one was opened. No
  * new collection was added to build this, nothing here is sent anywhere, and
  * turning the screen off would not make the app record less. It is a view onto
  * data that was already there, which is the only kind of statistics screen a
@@ -290,8 +290,8 @@ private fun Summary(state: StatisticsState) {
  *
  * Theme containers rather than the chart palette, and the distinction is the
  * whole reason there are two sets of colour on this screen. A tile's colour
- * does not encode anything — the number is the number whatever shade sits
- * behind it — so it is chrome, and chrome follows the reader's scheme,
+ * does not encode anything - the number is the number whatever shade sits
+ * behind it - so it is chrome, and chrome follows the reader's scheme,
  * including whatever Material You built from their wallpaper. The chart marks
  * do encode something, so they come from a palette that was checked.
  */
@@ -393,7 +393,7 @@ private fun Footnote() {
  * Opened in the accent, everything else in neutral ink.
  *
  * Not a categorical pair. The two series are one quantity split in two, and
- * one half of it is the half the reader cares about — so this is emphasis
+ * one half of it is the half the reader cares about - so this is emphasis
  * against recession, which is the case a categorical palette is the wrong
  * test for. Both are taken from the theme rather than written as hex, because
  * the scheme is seeded from Whisper's own blue and may be replaced wholesale
@@ -484,7 +484,7 @@ private fun HourChart(hours: List<HourCount>) {
     else stringResource(R.string.stats_by_hour_description, busiest)
 
     // One colour per part of the day. The height already carries the value, so
-    // this is not encoding it twice — it answers a different question, and the
+    // this is not encoding it twice - it answers a different question, and the
     // one people actually ask of this chart: what kind of reader am I. A wall
     // of identical bars makes you count gridlines to find out; four blocks of
     // colour make "evenings, mostly" readable at a glance.
@@ -533,7 +533,7 @@ private fun HourChart(hours: List<HourCount>) {
  *
  * Required rather than decorative. Three of these hues sit below 3:1 against a
  * light surface, which the palette is allowed to do only where the marks are
- * labelled rather than left to colour alone — see [ChartPalette].
+ * labelled rather than left to colour alone - see [ChartPalette].
  */
 @Composable
 private fun DayBandLegend() {
@@ -571,8 +571,8 @@ private fun AxisLabel(text: String) {
  *
  * Opened at the bottom against the axis, because that is the series being
  * compared across bars and a segment that floats cannot be compared by eye.
- * Only the top of the stack is rounded — a rounded foot would lift the bar off
- * its own baseline and make short bars look shorter than they are — and the
+ * Only the top of the stack is rounded - a rounded foot would lift the bar off
+ * its own baseline and make short bars look shorter than they are - and the
  * two segments are separated by a gap of the surface rather than a border, so
  * the division survives both themes without a colour of its own.
  */
@@ -647,7 +647,7 @@ private fun String.toLocalDateOrNull(): LocalDate? =
  * Horizontal, because the labels are source names and a name under a vertical
  * bar is either rotated or truncated, and both are worse than turning the
  * chart on its side. Each source keeps its own colour, which is the one use of
- * colour on this screen that carries identity rather than emphasis — and the
+ * colour on this screen that carries identity rather than emphasis - and the
  * reason a validated categorical palette exists here at all.
  *
  * Every bar is labelled with its source and its count, so nothing depends on
@@ -663,7 +663,7 @@ private fun SourceChart(sources: List<SourceShare>) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         sources.forEachIndexed { index, row ->
             // The folded remainder is not one source, so it does not take a
-            // categorical slot — a colour that says "identity" over a bar that
+            // categorical slot - a colour that says "identity" over a bar that
             // has none would be the chart telling a small lie.
             val color = if (row.other) otherColor else ChartPalette.slot(index)
             val name = when {

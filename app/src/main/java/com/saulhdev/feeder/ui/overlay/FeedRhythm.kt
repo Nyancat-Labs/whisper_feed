@@ -52,18 +52,18 @@ enum class FeedCardShape {
  *    A hero opens, another lands every eighth item to reset the rhythm, a full
  *    card sits at a regular offset between, compact rows fill the rest.
  *  - **Magazine** commits to the image on every item. Fewer articles per
- *    screen, each one worth stopping at — for reading rather than triage.
+ *    screen, each one worth stopping at - for reading rather than triage.
  *  - **List** drops images entirely. Most articles per screen, for getting
  *    through a backlog.
  *  - **Mosaic** is a staggered grid of three tile sizes, the largest crossing
  *    both columns. Leaving the variation to the images' own aspect ratios was
  *    not enough in practice: news photography is overwhelmingly 16:9, so every
  *    tile came out the same height and the grid read as a table. Which article
- *    gets which size is the one thing here that is not positional — see
+ *    gets which size is the one thing here that is not positional - see
  *    FeedWeight.kt.
  *
  * The Cards pattern is positional rather than content-derived on purpose.
- * Deriving it from the article — image size, title length, source — would make
+ * Deriving it from the article - image size, title length, source - would make
  * the layout jump around as a sync reorders the list, and an article would
  * change shape depending on what happened to load near it.
  *
@@ -105,8 +105,8 @@ fun feedCardShape(
  * How much of the screen one article has earned.
  *
  * Shared by Cards and Mosaic rather than belonging to either. The two layouts
- * disagree about what emphasis *looks* like — Cards answers Large with a
- * full-bleed hero, Mosaic with a tile across both columns — but they should
+ * disagree about what emphasis *looks* like - Cards answers Large with a
+ * full-bleed hero, Mosaic with a tile across both columns - but they should
  * never disagree about which article deserves it. One scale, two renderings.
  *
  * See FeedWeight.kt for how an article gets one.
@@ -126,7 +126,7 @@ enum class FeedEmphasis {
  * Whether a layout wants a staggered grid rather than a single column.
  *
  * Kept here beside the shape rules so the container and the shape it holds
- * cannot disagree — a Tile in a LazyColumn is a full-width card with a
+ * cannot disagree - a Tile in a LazyColumn is a full-width card with a
  * grid tile's proportions, which looks like a mistake rather than a choice.
  */
 fun feedLayoutIsGrid(layout: String): Boolean = layout == LAYOUT_MOSAIC

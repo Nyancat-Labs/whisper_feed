@@ -57,7 +57,7 @@ import com.saulhdev.feeder.viewmodels.Upgrade
  * Subscriptions still stored with an `http://` address, and the offer to move
  * them.
  *
- * Nothing here is fetched in the clear — an interceptor already rewrites the
+ * Nothing here is fetched in the clear - an interceptor already rewrites the
  * scheme before any connection opens, and Android is told to refuse cleartext
  * besides. What this fixes is the address that is *stored*, which the
  * interceptor never touches: the sources list showing `http://`, an OPML
@@ -112,7 +112,7 @@ fun InsecureFeedsPage(
                         // Checking everything first, then applying what
                         // worked. Two steps rather than one button that does
                         // both, because the interesting outcome is the list of
-                        // sites that have no https at all — and a single
+                        // sites that have no https at all - and a single
                         // action would finish with that list unread.
                         ActionButton(
                             text = pluralStringResource(

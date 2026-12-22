@@ -30,8 +30,8 @@ import com.saulhdev.feeder.BuildConfig
  * already there.
  *
  * Logged rather than fatal. A crash on the first violation sounds rigorous and
- * is not: the platform itself trips this — the first WebView load, resource
- * loading, some vendor code in the launcher binding path — so a fatal policy
+ * is not: the platform itself trips this - the first WebView load, resource
+ * loading, some vendor code in the launcher binding path - so a fatal policy
  * would mean a build nobody can run, which is a build nobody turns on.
  *
  * Debug only, and not because it is expensive. StrictMode's cost is small, but

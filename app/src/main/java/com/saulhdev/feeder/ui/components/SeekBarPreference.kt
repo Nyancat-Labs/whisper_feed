@@ -57,7 +57,7 @@ fun SeekBarPreference(
             // Three quarters slider, one quarter value, and the value centred
             // in its quarter rather than pushed against either edge. Material's
             // slider puts the value in a fixed column beside the track so the
-            // track does not change length as the number does — a slider that
+            // track does not change length as the number does - a slider that
             // grows and shrinks while being dragged is very hard to aim.
             //
             // It used to be weight(1f) against a text with a minimum width and
@@ -93,7 +93,7 @@ fun SeekBarPreference(
                         .semantics { stateDescription = pref.specialOutputs(currentValue) },
                     // No tick marks. Material draws one per step, which was
                     // never a deliberate difference between these two sliders
-                    // — the opacity one has a hundred steps, so its ticks are
+                    // - the opacity one has a hundred steps, so its ticks are
                     // too dense to resolve and it reads as a solid bar, while
                     // ten steps read as a row of dots. Same control, same
                     // look, whatever the range happens to be.

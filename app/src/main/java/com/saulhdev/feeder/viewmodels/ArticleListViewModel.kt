@@ -69,7 +69,7 @@ class ArticleListViewModel(
      *
      * Local to what has already been downloaded: every article in the feed is
      * already in the database, so this needs no network, no account and no
-     * index — and it works on a train.
+     * index - and it works on a train.
      */
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -95,7 +95,7 @@ class ArticleListViewModel(
      *
      * A filtered feed is a different list of a different length, and the
      * scroll position is an index into whichever list is on screen. Keeping
-     * it across the change therefore points at a different story — tap a
+     * it across the change therefore points at a different story - tap a
      * source on one article and the filtered feed opens somewhere else
      * entirely, which is precisely what it looked like. The article id is the
      * one thing both lists agree on.
@@ -155,7 +155,7 @@ class ArticleListViewModel(
      *
      * A sync writes `currentlySyncing` to Feeds twice per source and inserts
      * that source's articles, and every one of those writes invalidates this
-     * query — which joins Feeds. Syncing fifty imported sources therefore
+     * query - which joins Feeds. Syncing fifty imported sources therefore
      * re-ran the whole query, its relation join and the processing below well
      * over a hundred times, each time handing Compose a fresh list to diff.
      *
@@ -198,7 +198,7 @@ class ArticleListViewModel(
             // read again inside flatMapLatest. distinctUntilChanged below
             // compares whatever comes through here, and with only the
             // categories in it, starting a search while no chip was selected
-            // would produce the same empty set twice — so the query would not
+            // would produce the same empty set twice - so the query would not
             // restart and the wider limit would never take effect.
             //
             // All itself - no chip, no search, no focus - is the one view that
@@ -220,7 +220,7 @@ class ArticleListViewModel(
                     if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit, scope.perSource) { feed -> scope.admits(feed) }
                     else articleRepo.getEnabledFeedItems(limit, everything = !scope.all, perSource = scope.perSource)
                 // The debounce that used to live here has moved into the
-                // repository, onto the invalidation signal itself — see
+                // repository, onto the invalidation signal itself - see
                 // ArticleRepository.whenChanged. Debouncing here dropped lists
                 // that had already been built, which is to say it saved the
                 // processing below and none of the cost that mattered.
@@ -233,7 +233,7 @@ class ArticleListViewModel(
             .conflate()
 
     /**
-     * The expensive part — deduplication, muting and sorting — kept off the flow
+     * The expensive part - deduplication, muting and sorting - kept off the flow
      * that carries sync status. `isSyncing` toggles independently of the
      * content, and combining the two meant every toggle re-sorted the whole
      * list for a result that was identical to the one before it.
@@ -252,7 +252,7 @@ class ArticleListViewModel(
         // any number of flows and hands back `Array<Any?>`, so the positions
         // are checked by nobody: when the hidden-sources flow was taken out of
         // the middle of this list, the two reads below it went on pointing at
-        // 4 and 5. Five flows, index 5 — every launch, on a background worker,
+        // 4 and 5. Five flows, index 5 - every launch, on a background worker,
         // as an ArrayIndexOutOfBoundsException with no line number in it.
         //
         // The five-flow overload is typed. One flow fewer and this stops
@@ -270,7 +270,7 @@ class ArticleListViewModel(
         ).also { FeedTrace.processed((System.nanoTime() - started) / 1_000) }
         // The narrowing travels with the list it produced rather than being
         // combined in beside it. Read separately, the screen can be handed a
-        // fresh focus with the previous list still attached — and the scroll
+        // fresh focus with the previous list still attached - and the scroll
         // that lands on the anchor article would then measure the list being
         // left rather than the one arriving.
         ProcessedFeed(processed, filter.focusedSource, scoped.categories)
@@ -305,7 +305,7 @@ class ArticleListViewModel(
     @OptIn(FlowPreview::class)
     private val processedBookmarks: Flow<List<FeedItem>> = combine(
         // Debounced in the repository now, on the signal rather than on the
-        // list — the same move as the feed above, and left here it would be
+        // list - the same move as the feed above, and left here it would be
         // the one flow still paying to build lists nobody reads.
         articleRepo.getBookmarkedFeedItems().conflate(),
         sortFilterState,
@@ -339,7 +339,7 @@ class ArticleListViewModel(
      * Articles marked read without the reader pressing anything, and still
      * recallable.
      *
-     * Opening an article is its own undo — the article is right there. A batch
+     * Opening an article is its own undo - the article is right there. A batch
      * is not: forty marked while scrolling, or a whole feed marked at once, is
      * gone before there is anything to look at. So those two accumulate here
      * and the feed offers them back.
@@ -362,7 +362,7 @@ class ArticleListViewModel(
      *
      * The tap handlers used to call [markRead], which recorded the same thing
      * for an article somebody chose to open as for forty that scrolled past
-     * — and then the ordering learned from the sum of the two as though they
+     * - and then the ordering learned from the sum of the two as though they
      * meant the same. They do not, and this is the one that is certain.
      */
     fun markOpened(id: String) {
@@ -394,7 +394,7 @@ class ArticleListViewModel(
      * The batching in [ArticleRepository.addDwell] exists to keep a scroll
      * from re-running the feed query once per article, and its timer is right
      * for that. Leaving the feed is the one moment it is wrong for: the reason
-     * to hold the increments — more are coming — has just stopped being true,
+     * to hold the increments - more are coming - has just stopped being true,
      * and waiting out the rest of the window would risk losing them to a
      * process the system is now free to kill.
      *
@@ -491,7 +491,7 @@ class ArticleListViewModel(
      * The source hidden most recently, for as long as it can still be undone.
      *
      * Hiding is one tap from a menu reached mid-scroll, with no confirmation
-     * step by design — so the way back has to be offered straight away, and
+     * step by design - so the way back has to be offered straight away, and
      * the feed the article vanished from is where to offer it.
      */
     private val _recentlyHidden = MutableStateFlow<FeedItem?>(null)
@@ -502,7 +502,7 @@ class ArticleListViewModel(
      *
      * These were two states: a feed switched off, and a feed in a hidden set.
      * Both kept the source's articles out of the feed, and the only thing
-     * separating them was whether it carried on syncing in the background —
+     * separating them was whether it carried on syncing in the background -
      * a distinction nobody asked for, expressed as two controls that looked
      * identical and lived on different screens.
      *
@@ -511,7 +511,7 @@ class ArticleListViewModel(
      * turns a source off, the switch on the sources list does the same thing,
      * and either can be undone from either place.
      *
-     * Safe to collapse only because saved articles no longer depend on it —
+     * Safe to collapse only because saved articles no longer depend on it -
      * until the previous commit, switching a source off took everything the
      * reader had bookmarked from it out of Bookmarks, and merging the two
      * would have made hiding do that too.
@@ -617,7 +617,7 @@ class ArticleListViewModel(
         val terms = query.trim().takeIf(String::isNotEmpty)
         // One pass rather than four. Each `let` here used to allocate a whole
         // new list, so a feed of a few thousand articles built three throwaway
-        // copies before the sort even started — on every emission.
+        // copies before the sort even started - on every emission.
         val seenLinks = if (removeDuplicate) HashSet<String>() else null
         val filtered = articles.asSequence()
             .filter { item ->
@@ -704,7 +704,7 @@ class ArticleListViewModel(
      * rather than dropped: those are still six articles the reader subscribed
      * to, they just stop being the whole of the screen.
      *
-     * One pass, and stable — the order within a source never changes, so an
+     * One pass, and stable - the order within a source never changes, so an
      * article can only ever move later, never earlier and never past one of
      * its own.
      */
@@ -738,7 +738,7 @@ internal fun hiddenAsRead(hideRead: Boolean, readAt: Long, pinned: Boolean, read
  * searchRank. The full article body is deliberately not searched: it lives in
  * a file per article rather than in the database, so covering it would mean
  * reading every one of them off disk on every keystroke, or building an
- * index — neither of which is worth it before the shorter fields prove too
+ * index - neither of which is worth it before the shorter fields prove too
  * thin.
  */
 internal fun FeedItem.matchesSearch(query: String): Boolean =
@@ -863,7 +863,7 @@ internal fun spreadSources(articles: List<FeedItem>, maxGapMs: Long = 0): List<F
     articles.forEach { item ->
         // A pin is never deferred. This rule exists to stop one source
         // filling the screen, and it has no business overruling an
-        // article the reader put at the top on purpose — pin four things
+        // article the reader put at the top on purpose - pin four things
         // from one source and the last of them was being posted to the
         // bottom of the feed, which looks exactly like the pin not
         // working.

@@ -28,7 +28,7 @@ import androidx.compose.runtime.remember
  * Fourteen screens wrote this out by hand as
  * `pref.get().collectAsState(initial = remember { pref.getValue() })`, and that
  * `remember` was itself a fix for something worse: without it, the initial
- * argument — a blocking read — was re-evaluated on every recomposition.
+ * argument - a blocking read - was re-evaluated on every recomposition.
  *
  * Even remembered it blocks once per screen, during the first composition,
  * which is the frame with the least room to spare. `peekOrDefault` answers

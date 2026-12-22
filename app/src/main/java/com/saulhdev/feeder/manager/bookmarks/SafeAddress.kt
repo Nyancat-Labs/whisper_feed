@@ -28,7 +28,7 @@ import java.net.URL
  * The usual reason to block private ranges is a server being tricked into
  * reaching its own network. Here it is the other way round and worse: a phone
  * would be reaching *the reader's own* network. A bookmark pointing at
- * `192.168.1.1` — or a redirect that lands there — would have Whisper probing
+ * `192.168.1.1` - or a redirect that lands there - would have Whisper probing
  * the household router, the printer and the NAS for `/feed.xml`, from inside
  * the firewall, using the reader's own device to do it.
  *
@@ -58,7 +58,7 @@ object SafeAddress {
         if (address.isMulticastAddress) return false
 
         return when (address) {
-            // 100.64/10, carrier-grade NAT — not the reader's LAN, but not
+            // 100.64/10, carrier-grade NAT - not the reader's LAN, but not
             // somewhere to be probing either.
             is Inet4Address -> {
                 val b = address.address
@@ -85,13 +85,13 @@ object SafeAddress {
  * is the whole point: OkHttp follows redirects itself, and an application
  * interceptor runs once for the call while a network interceptor runs for
  * every hop. Checking only the address that was typed would miss a public host
- * that redirects to `192.168.1.1`, which is exactly the trick worth stopping —
+ * that redirects to `192.168.1.1`, which is exactly the trick worth stopping -
  * a bookmark cannot be trusted to stay where it points.
  */
 /**
  * Asks for https, when a subscription still says http.
  *
- * Plaintext is refused outright since the September audit, and that is right —
+ * Plaintext is refused outright since the September audit, and that is right -
  * article HTML is rendered in a WebView, and anyone on the network can rewrite
  * a page in transit. What it missed is that a great many perfectly healthy
  * feeds are *stored* with an http address, from before their site moved, and
@@ -99,7 +99,7 @@ object SafeAddress {
  * because the redirect did the work.
  *
  * Refusing the connection means that redirect never arrives, so those feeds
- * stopped fetching and appeared as broken — not because the publisher had
+ * stopped fetching and appeared as broken - not because the publisher had
  * done anything, but because of the scheme written down years ago. Three of
  * them were visible in a single screen of one test device's source list.
  *
@@ -110,7 +110,7 @@ object SafeAddress {
  *
  * Nothing is weakened. No plaintext request is made either way; the only
  * change is that a host willing to serve https gets asked. A host that truly
- * only speaks http still fails, and should — that is the decision the audit
+ * only speaks http still fails, and should - that is the decision the audit
  * made, and this does not reverse it.
  *
  * The stored address is left alone. It is what the reader typed or imported,
@@ -132,7 +132,7 @@ class UpgradeToHttps : okhttp3.Interceptor {
  * Faking an OkHttp `Chain` means implementing a dozen members that have
  * nothing to do with what is being checked; the question worth asking is only
  * ever "what address comes out", and everything else about the request has to
- * survive — path, query, port. A lost query string turns a working fetch into
+ * survive - path, query, port. A lost query string turns a working fetch into
  * a 404, which would be worse than the problem this repairs.
  */
 internal fun upgradedUrl(url: okhttp3.HttpUrl): okhttp3.HttpUrl =
@@ -181,7 +181,7 @@ internal fun reachesPrivateNetwork(
 /**
  * Refuses the reader's own network. The guard every client needs.
  *
- * Applied by hand at each client, three were missed — the weather client, the
+ * Applied by hand at each client, three were missed - the weather client, the
  * Google Reader client, and the one in
  * [com.saulhdev.feeder.manager.sync.RssLocalSync] that fetches every
  * subscribed feed on every scheduled sync, which is most of the fetching this
@@ -238,7 +238,7 @@ internal fun phoneUsesProxy(): Boolean = runCatching {
  * The two are separate because they do not belong together everywhere.
  * Refusing a private address is right for every client without exception.
  * Quietly upgrading the scheme is right only where the thing being fetched is
- * public — a feed, an article page, an image — and is deliberately *not*
+ * public - a feed, an article page, an image - and is deliberately *not*
  * applied to anything carrying a credential, which is refused outright
  * instead. Guessing at https is reasonable for a public article and not
  * reasonable for somebody's password: a sync server written down as `http://`
@@ -258,7 +258,7 @@ fun okhttp3.OkHttpClient.Builder.onlyPublicHttps(): okhttp3.OkHttpClient.Builder
  *
  * A no-op that exists to be read, and to be found. Every other client refuses
  * private addresses, and the test that enforces that finds clients by looking
- * at the source — so an exemption has to be something it can see, or it is
+ * at the source - so an exemption has to be something it can see, or it is
  * indistinguishable from the omission it was written to catch.
  *
  * There is exactly one, and the difference is provenance rather than trust.
@@ -269,8 +269,8 @@ fun okhttp3.OkHttpClient.Builder.onlyPublicHttps(): okhttp3.OkHttpClient.Builder
  * then typed their own password underneath it.
  *
  * Refusing it breaks the thing the feature is for. Self-hosted FreshRSS and
- * Miniflux are the whole use case — the network security config says so in as
- * many words — and they live at `192.168.1.50`, at `nas.local`, and behind
+ * Miniflux are the whole use case - the network security config says so in as
+ * many words - and they live at `192.168.1.50`, at `nas.local`, and behind
  * Tailscale on `100.64/10`, all of which are refused. Guarding this client
  * protects nobody from anything and unsupports self-hosting, which is a poor
  * trade for a reader who went to the trouble of running their own server.

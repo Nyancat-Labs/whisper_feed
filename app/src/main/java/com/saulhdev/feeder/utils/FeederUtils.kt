@@ -44,8 +44,8 @@ const val LEGACY_THEME_SYSTEM_BLACK = "auto_system_black"
 const val LEGACY_THEME_BLACK = "black"
 
 fun getThemes(context: Context): Map<String, String> {
-    // Three modes. "Black" used to be a fourth and fifth entry — "Black" and
-    // "Automatically (from system; black)" — which crossed two independent
+    // Three modes. "Black" used to be a fourth and fifth entry - "Black" and
+    // "Automatically (from system; black)" - which crossed two independent
     // questions into one list: whether to be dark, and how dark. It is a
     // separate switch now, so the list only answers the first.
     return mapOf(
@@ -80,7 +80,7 @@ const val READ_HIDE = "hide"
  *
  * Keep is the default and the safe one: a read article already loses weight,
  * so it shrinks and sinks without disappearing. Hide is the traditional
- * reader's behaviour and belongs to people who treat a feed as an inbox — it
+ * reader's behaviour and belongs to people who treat a feed as an inbox - it
  * is offered, not assumed, because on a surface people scroll idly an article
  * that vanishes is indistinguishable from one that was never there.
  */
@@ -222,8 +222,8 @@ fun getBackgroundOptions(context: Context): Map<String, String> {
  * https, not http, and the difference is a bug rather than a preference.
  *
  * This is what the add-a-source search box runs on whatever is typed, so
- * somebody entering `collider.com/feed` — which is how anybody types an
- * address — had a subscription stored as `http://collider.com/feed`. Four of
+ * somebody entering `collider.com/feed` - which is how anybody types an
+ * address - had a subscription stored as `http://collider.com/feed`. Four of
  * them appeared on one test device in a single afternoon, all added by hand
  * that day, and all listed by the "Feeds still on http" screen as though the
  * publisher were at fault.
@@ -236,8 +236,8 @@ fun getBackgroundOptions(context: Context): Map<String, String> {
  * became the thing that concealed another.
  *
  * Nothing is lost by the new default. A host that genuinely speaks only http
- * cannot be fetched by this app either way — the upgrade interceptor tries
- * https regardless of what is stored — so an http default could only ever
+ * cannot be fetched by this app either way - the upgrade interceptor tries
+ * https regardless of what is stored - so an http default could only ever
  * produce an address that is wrong about a feed that works, which is precisely
  * what it did.
  */

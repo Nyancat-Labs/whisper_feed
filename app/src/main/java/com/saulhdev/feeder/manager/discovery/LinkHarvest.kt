@@ -28,7 +28,7 @@ import java.net.URL
  * small. There is no profile, no model and nothing sent anywhere: it counts
  * links in articles already on the phone, in articles the reader has already
  * read, and says which domain keeps coming up. The evidence is a number the
- * reader can be shown — "six articles you read linked to this" — which is both
+ * reader can be shown - "six articles you read linked to this" - which is both
  * the reason for the suggestion and the whole of it.
  *
  * What it will never do is match one reader's subscriptions against another's.
@@ -93,7 +93,7 @@ object LinkHarvest {
      * Counts one article's worth of domains into a running tally.
      *
      * Kept separate from [domainsIn] so the caller can stream articles past it
-     * without holding every article's HTML at once — there can be thousands,
+     * without holding every article's HTML at once - there can be thousands,
      * and they are gzipped files on disk rather than rows in memory.
      */
     fun tally(into: MutableMap<String, Int>, domains: Set<String>) {

@@ -31,16 +31,16 @@ private const val FEED_TAG = "FeedTrace"
  *
  * A diagnostics report showed the collector freeing 100–200MB per cycle on a
  * 256MB heap, every six to eight seconds, throughout a scroll. Reading the
- * source produced a plausible account — the feed query returns five hundred
+ * source produced a plausible account - the feed query returns five hundred
  * whole article rows including their full text, any write to the Article table
  * re-runs it, and the dwell tracker writes a row every time an article leaves
- * the screen — but plausible is where the last three days' worth of wrong
+ * the screen - but plausible is where the last three days' worth of wrong
  * guesses also started. The crash in this app's history was found by a stack
  * trace, and the card padding by measuring a screenshot; neither was found by
  * reading.
  *
  * So the pipeline counts itself. Emissions, the rows behind them, how long the
- * processing took, and how many dwell writes each flush collapsed — enough to
+ * processing took, and how many dwell writes each flush collapsed - enough to
  * say whether the account above is right and, afterwards, whether the change
  * made from it actually worked.
  *
@@ -51,7 +51,7 @@ private const val FEED_TAG = "FeedTrace"
  *
  * Summarised on a cadence rather than logged per event. The report carries the
  * last 2000 lines of logcat, and a line per emission during a fast scroll
- * would push everything else — the GC lines this exists to explain — out of
+ * would push everything else - the GC lines this exists to explain - out of
  * the window before it was read.
  *
  * Nothing is written unless the reader has turned Debugging on; every counter
@@ -168,7 +168,7 @@ object FeedTrace {
      * for altogether.
      *
      * The counters above are drained every five seconds, and the report
-     * carries the last two thousand log lines — so a failure reaches the
+     * carries the last two thousand log lines - so a failure reaches the
      * developer only if it happened in roughly the last window before the
      * reader pressed the button. "I thought some images were going missing but
      * I wasn't able to catch it" is that gap described from the outside, and
@@ -272,7 +272,7 @@ object FeedTrace {
         val seconds = windowMs / 1000.0
         val perSecond = if (seconds > 0) e / seconds else 0.0
         // Rows per emission rather than total: the total is the product and
-        // says less. Five hundred rows an emission is the whole point — it is
+        // says less. Five hundred rows an emission is the whole point - it is
         // what makes an emission expensive.
         val perEmission = if (e > 0) r / e else 0L
         val avgMs = if (p > 0) micros / p / 1000.0 else 0.0
@@ -294,7 +294,7 @@ object FeedTrace {
      * `Log.println` rather than `Log.d`, for the reason
      * [com.saulhdev.feeder.ui.overlay.gateLog] gives: proguard-rules.pro strips
      * `Log.d`/`v`/`i`, so a trace written with those exists only in the debug
-     * build — which is the one build where the question this answers cannot
+     * build - which is the one build where the question this answers cannot
      * come up.
      */
     fun report(windowMs: Long, cache: CacheState? = null) {
@@ -312,7 +312,7 @@ object FeedTrace {
      * what is kept. Those want opposite answers, and the numbers to tell them
      * apart were sitting unread on the loader.
      *
-     * A point-in-time reading rather than a rate, because that is what it is —
+     * A point-in-time reading rather than a rate, because that is what it is -
      * an occupancy, sampled when the line is written.
      */
     data class CacheState(val usedBytes: Int, val maxBytes: Int, val entries: Int) {
@@ -320,7 +320,7 @@ object FeedTrace {
             val used = usedBytes / 1_048_576.0
             val max = maxBytes / 1_048_576.0
             // Long, because 100 * usedBytes overflows a signed Int once the
-            // cache passes 21MB — which is to say for every value this is
+            // cache passes 21MB - which is to say for every value this is
             // actually going to be asked about. A full cache reported itself
             // as negative.
             val full = if (maxBytes > 0) 100L * usedBytes / maxBytes else 0L

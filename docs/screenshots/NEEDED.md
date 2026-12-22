@@ -28,7 +28,7 @@ what the app looks like that the app cannot keep.
 
 - **Portrait, one device, one theme per image.** A gallery of mixed devices
   looks like a gallery of different apps.
-- **Use plausible real feeds** — the BBC, the Guardian, Ars Technica. A feed
+- **Use plausible real feeds** - the BBC, the Guardian, Ars Technica. A feed
   called "Test Feed 1" makes the app look unfinished.
 - **Have a few articles read** so the dimming is visible, and one bookmarked.
 - **Turn the glance row on** for at least the first shot; it is distinctive and
@@ -40,6 +40,6 @@ what the app looks like that the app cannot keep.
 
 ## Sizing
 
-Straight off the device is fine — GitHub scales them. If they are enormous
+Straight off the device is fine - GitHub scales them. If they are enormous
 (over ~1 MB each) run them through `oxipng` or `pngquant` first; a README that
 takes ten seconds to load is a README nobody scrolls.

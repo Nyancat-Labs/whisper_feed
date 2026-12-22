@@ -583,7 +583,7 @@ ships, so his corrections go into the release.
 
 ## Weblate (set up 8 November 2026)
 
-hosted.weblate.org/projects/whisper — one component, App (strings.xml, all
+hosted.weblate.org/projects/whisper - one component, App (strings.xml, all
 plurals included; the Plurals component and plurals.xml went on 16 November),
 base file read-only there, French added 16 November, project **locked** until
 Claude's translations land; Libre hosting **approved 30 November 2026** (Szept 215 has the steps: reset its 2 old French commits, read the session branch until 1.0.8 is on main, suggestions only). Weblate cannot push to

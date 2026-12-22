@@ -111,7 +111,7 @@ fun TourOverlay(
     LaunchedEffect(current) {
         if (current < 0) {
             // Nothing has announced itself yet. onGloballyPositioned runs
-            // after composition, so on the first frame this map is empty —
+            // after composition, so on the first frame this map is empty -
             // and an earlier version treated that as "no targets exist",
             // finished the tour on the spot, and wrote the flag that stops it
             // ever running again. The tour was consumed without appearing.
@@ -173,7 +173,7 @@ fun TourOverlay(
             .fillMaxSize()
             // Look, don't touch. Advancing is always the tooltip's own button,
             // so the tour never has to guess whether the real interaction
-            // happened the way it expected — and a mis-tap on a spotlighted
+            // happened the way it expected - and a mis-tap on a spotlighted
             // control cannot navigate away mid-tour.
             .pointerInput(Unit) { detectTapGestures { } }
     ) {
@@ -261,7 +261,7 @@ internal fun spotlightBounds(
  * The card, placed so it does not cover the thing it is talking about.
  *
  * Below the target, above it when there is no room below, and at the foot of
- * the screen when the target is too tall for either — which is the case for a
+ * the screen when the target is too tall for either - which is the case for a
  * large article card on a short phone.
  */
 @Composable
@@ -296,7 +296,7 @@ private fun TourTooltip(
         // foot of the screen when the target is too tall for either.
         //
         // The comparison used to be written inside a graphicsLayer block,
-        // where `size` is the card's own size rather than the screen's — so
+        // where `size` is the card's own size rather than the screen's - so
         // "does it fit below?" compared the card against itself, always failed,
         // and fell through to a fallback that worked out to zero. The card sat
         // at the very top of the display on every step, under the status bar
@@ -405,7 +405,7 @@ private const val FADE_MS = 200
  *
  * It was 0.78, which buried the feed so completely that the tour looked like
  * it was describing a black rectangle. The point is to say "look here", not to
- * hide everything else — the reader should still recognise the screen they are
+ * hide everything else - the reader should still recognise the screen they are
  * being shown around.
  */
 private const val SCRIM_ALPHA = 0.55f

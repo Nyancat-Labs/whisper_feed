@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.asSharedFlow
  * The alternative asked for was a wrist flick, read off the accelerometer.
  * That wants a sensor listening the whole time the feed is open, which is the
  * opposite of what the battery work is for, and it cannot tell a deliberate
- * flick from taking the phone out of a pocket — every false positive moves the
+ * flick from taking the phone out of a pocket - every false positive moves the
  * page under the reader. The volume keys are already under the thumb, cost
  * nothing when unused, and are the convention e-readers settled on decades ago.
  *
@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.asSharedFlow
  * useful relationship between them to thread it through.
  *
  * **Only works in the app.** The launcher overlay is a window owned by the
- * launcher's process, so key events never reach us there — nothing to fix,
+ * launcher's process, so key events never reach us there - nothing to fix,
  * that is what an overlay is.
  */
 object VolumeScroll {

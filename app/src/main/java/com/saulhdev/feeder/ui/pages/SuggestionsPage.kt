@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
  *
  * A screen they come to, never something injected into the feed. The moment
  * articles from sites somebody did not choose start appearing among the ones
- * they did, the feed stops being theirs — and that difference is the whole
+ * they did, the feed stops being theirs - and that difference is the whole
  * argument for this app over the thing it replaces.
  *
  * Every row carries its evidence, because a suggestion that cannot say why it
@@ -159,7 +159,7 @@ private fun SuggestionRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
-            // The evidence, in the row rather than behind it — and each
+            // The evidence, in the row rather than behind it - and each
             // mechanism says its own. "Six articles you read linked to this"
             // is a fact about the reader; "also in United Kingdom, where two
             // of your sources are" is a fact about a file that ships with the

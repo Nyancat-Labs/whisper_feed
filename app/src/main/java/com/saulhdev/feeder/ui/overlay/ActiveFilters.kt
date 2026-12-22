@@ -55,7 +55,7 @@ import org.koin.compose.koinInject
  * The funnel in the header goes solid when a filter is on, which answers
  * *whether* and not *what*. A reader who has muted a category, forgotten, and
  * come back a day later sees a shorter feed and a filled icon, and has to open
- * a sheet to find out why — which is the one moment they are most likely to
+ * a sheet to find out why - which is the one moment they are most likely to
  * conclude the app has lost their articles.
  *
  * So each active narrowing is a chip, named, with its own cross. Removing one
@@ -66,8 +66,8 @@ import org.koin.compose.koinInject
  *
  * Reads its own state rather than taking it as parameters. Both surfaces show
  * this, the launcher's scaffold takes thirty arguments already, and every
- * other cross-surface reader here — the emphasis, the dimming, the pinned
- * sources — does the same.
+ * other cross-surface reader here - the emphasis, the dimming, the pinned
+ * sources - does the same.
  */
 @Composable
 fun ActiveFilterBar(modifier: Modifier = Modifier) {
@@ -170,8 +170,8 @@ private fun FilterChip(text: String, onRemove: () -> Unit) {
  * The muted sources that still name something, as id and title.
  *
  * A filter holds ids, and an id is not a thing to show anybody. A source
- * deleted while muted leaves an id naming nothing — the same shape as the
- * pinned-source ghost — and it is dropped rather than drawn as a blank chip
+ * deleted while muted leaves an id naming nothing - the same shape as the
+ * pinned-source ghost - and it is dropped rather than drawn as a blank chip
  * with a cross that removes an invisible thing.
  *
  * In the order the sources come in, so the chips follow the list rather than

@@ -155,7 +155,7 @@ class FeedParser {
                 }
             }
 
-        // Android's decoder handles PNG, JPEG, WebP and friends — not ICO. A
+        // Android's decoder handles PNG, JPEG, WebP and friends - not ICO. A
         // site declaring both a PNG and a favicon.ico must yield the PNG, or
         // the card falls back to a monogram for a source that does have a
         // usable mark. .ico is kept as a last resort rather than dropped: some

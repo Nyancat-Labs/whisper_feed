@@ -115,7 +115,7 @@ class OverlayView(val context: Context) :
     /**
      * Whether the panel is in front of the user, for [LocalFeedVisible].
      *
-     * The Compose host cannot answer this — see OverlayComposeHost, whose
+     * The Compose host cannot answer this - see OverlayComposeHost, whose
      * lifecycle is RESUMED for the overlay's whole lifetime because upstream
      * gives us no pause to hook. [setState] does report it, so that is where
      * this comes from.
@@ -152,7 +152,7 @@ class OverlayView(val context: Context) :
      *
      * This was read once, at construction. The overlay is created when the
      * launcher binds and lives until it unbinds, so turning Debugging on in
-     * settings had no effect on an overlay that already existed — which is
+     * settings had no effect on an overlay that already existed - which is
      * every overlay, since the launcher binds long before anybody goes
      * looking for a setting. A trace that only works if you enabled it before
      * the thing you want to trace started is not a trace.
@@ -186,7 +186,7 @@ class OverlayView(val context: Context) :
      * Whether the sort-and-filter sheet is showing.
      *
      * Held here rather than inside the composition so that the hardware back
-     * gesture can close the sheet instead of the whole panel — the sheet is
+     * gesture can close the sheet instead of the whole panel - the sheet is
      * drawn in this window's own Compose tree, so nothing else knows it is up.
      */
     private val filterSheetOpen = mutableStateOf(false)
@@ -198,7 +198,7 @@ class OverlayView(val context: Context) :
      * The one source the panel is narrowed to, or null for all of them.
      *
      * The panel resolves its own ArticleListViewModel, so this is independent
-     * of whatever the app is showing — confirmed rather than assumed, since a
+     * of whatever the app is showing - confirmed rather than assumed, since a
      * shared one would let a filter set in the app quietly narrow somebody's
      * home screen. See ViewModelSharingTest.
      */
@@ -232,7 +232,7 @@ class OverlayView(val context: Context) :
      * than on the feed. The cause is in the overlay protocol, not in this app's
      * own handling: the launcher calls ILauncherOverlay.onPause() when it
      * pauses, which OverlayControllerBinder turns into closeOverlay(0), which
-     * arrives here as closePanelIfNeeded(0) — and flag 0 means *no animation*,
+     * arrives here as closePanelIfNeeded(0) - and flag 0 means *no animation*,
      * so the panel snaps shut and reveals the workspace while the browser is
      * still starting. The launcher then calls onResume() on the way back,
      * which closes it a second time.
@@ -265,7 +265,7 @@ class OverlayView(val context: Context) :
         override fun onReceive(c: Context?, intent: Intent?) {
             if (intent?.action != Intent.ACTION_CLOSE_SYSTEM_DIALOGS) return
             // Something else taking the screen is worth closing for. Us taking
-            // it is not — see keepingPanelForOurLaunch.
+            // it is not - see keepingPanelForOurLaunch.
             if (keepingPanelForOurLaunch) return
             closePanelIfNeeded(1)
         }
@@ -296,7 +296,7 @@ class OverlayView(val context: Context) :
 
         initInsets()
         // Compose content can only go in once the window exists, and the attach
-        // itself is the reliable signal for that — unlike onResume. post() keeps
+        // itself is the reliable signal for that - unlike onResume. post() keeps
         // the insertion out of the attach traversal, where mutating the hierarchy
         // is unsafe.
         rootView.doOnAttach { it.post { initFeed() } }
@@ -377,7 +377,7 @@ class OverlayView(val context: Context) :
         if (keepingPanelForOurLaunch) {
             // The launcher asks twice: once without the animation flag as it
             // pauses, once with it as it resumes. The resume one is the end of
-            // the trip, so it is what clears this — leaving the panel open and
+            // the trip, so it is what clears this - leaving the panel open and
             // the feed exactly where the article was tapped from.
             if (flags and 1 != 0) keepingPanelForOurLaunch = false
             return
@@ -508,7 +508,7 @@ class OverlayView(val context: Context) :
      *
      * Deliberately not done in [onCreate]: composition is created when a
      * ComposeView attaches to a window, and during onCreate the overlay's window
-     * has not been added yet, so the attach — and any failure in it — would
+     * has not been added yet, so the attach - and any failure in it - would
      * happen inside upstream's Java setup where it cannot be caught. Adding the
      * view to an already-attached parent makes the attach synchronous, so a
      * failure is catchable here.
@@ -638,7 +638,7 @@ class OverlayView(val context: Context) :
 
     private fun openArticle(item: FeedItem) {
         // Counts on the glance row have to reflect reading done here too, not
-        // only in the app — this is the surface most articles are opened from.
+        // only in the app - this is the surface most articles are opened from.
         // Tapping a second article is itself proof the reader came back from
         // the first. Cheap, and it catches the trip that neither resume nor a
         // panel-state change happened to report.
@@ -702,7 +702,7 @@ class OverlayView(val context: Context) :
         }
         // The other half of the read-on-scroll gate, under the same tag as
         // ReadOnScroll's own trace. If a launcher never calls this, that gate
-        // is stuck shut and the tracker silently does nothing — which a
+        // is stuck shut and the tracker silently does nothing - which a
         // diagnostics report with no panel lines in it says plainly.
         if (debugLogging) gateLog("panel $was -> $newState")
     }
@@ -710,8 +710,8 @@ class OverlayView(val context: Context) :
     /**
      * Records a read that happened in an external browser, if one did.
      *
-     * Everything uncertain — no trip outstanding, one longer than the limit,
-     * one already settled by the other hook — comes back null from the timer
+     * Everything uncertain - no trip outstanding, one longer than the limit,
+     * one already settled by the other hook - comes back null from the timer
      * and writes nothing.
      */
     private fun settleBrowserRead() {
@@ -733,7 +733,7 @@ class OverlayView(val context: Context) :
     override fun onClientMessage(action: String) {
         // Read once at construction, not per message. Every preference read
         // goes through runBlocking on a DataStore, so this was a disk read on
-        // the main thread each time the launcher said anything — including the
+        // the main thread each time the launcher said anything - including the
         // message that arrives as the panel is being swiped open, which is the
         // one frame that must not stall. Whether debug logging is on is not
         // something that needs to be true within one panel open.

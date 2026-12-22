@@ -115,7 +115,7 @@ const val TAG = "RssLocalSync"
 /**
  * One client for every feed. A fresh OkHttpClient was being built per feed, so a
  * sync of an imported OPML created dozens of connection pools and thread pools
- * that could share nothing — no connection reuse, no keep-alive across feeds.
+ * that could share nothing - no connection reuse, no keep-alive across feeds.
  */
 /**
  * How many feeds are fetched and parsed at the same time.
@@ -460,7 +460,7 @@ internal suspend fun syncFeeds(
                                 // it as one. `Throwable` includes
                                 // CancellationException, so closing the
                                 // launcher panel mid-sync recorded a failure
-                                // against every feed still in flight — three
+                                // against every feed still in flight - three
                                 // of those and a publisher appears under
                                 // "Feeds that stopped working" for the crime
                                 // of the reader having swiped away. A device
@@ -475,7 +475,7 @@ internal suspend fun syncFeeds(
                                 // NonCancellable because this coroutine is
                                 // already cancelled and a suspending write
                                 // would be cancelled with it, leaving the feed
-                                // marked as syncing for ever — a spinner that
+                                // marked as syncing for ever - a spinner that
                                 // never stops.
                                 withContext(NonCancellable) {
                                     feedsRepo.setCurrentlySyncingOn(
@@ -684,7 +684,7 @@ private suspend fun syncFeed(
 
     // The source's mark, for the line under each headline. Three places to
     // look, cheapest first: the feed's own <icon>, then whatever is already
-    // stored, then — only when both are empty — the site itself. That last
+    // stored, then - only when both are empty - the site itself. That last
     // step is a network round trip, so it runs once per source rather than on
     // every sync: a feed that declares no icon and whose site offers none
     // keeps looking, but a feed that has one never asks again.

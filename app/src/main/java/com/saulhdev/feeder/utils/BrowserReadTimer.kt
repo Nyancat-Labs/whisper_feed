@@ -33,7 +33,7 @@ import android.os.SystemClock
  * read for two and then answered messages, taken a call and made coffee.
  * Clamping would turn "we have no idea" into the confident claim that they
  * read for fifteen minutes. Recording nothing claims nothing, which is the
- * only honest thing left to say — the article keeps the plain opened band it
+ * only honest thing left to say - the article keeps the plain opened band it
  * already earned.
  */
 const val BROWSER_READ_MAX_MS = 15L * 60 * 1000
@@ -43,7 +43,7 @@ const val BROWSER_READ_MAX_MS = 15L * 60 * 1000
  *
  * The in-app clock cannot help here. Opening an article in the browser means
  * Whisper is not on screen, has no lifecycle to tick against, and could only
- * measure its own absence — so for a reader who prefers their own browser, and
+ * measure its own absence - so for a reader who prefers their own browser, and
  * many do, every article scored the same whether they read it or bounced.
  *
  * ## This one has to subtract, so the safety lives elsewhere
@@ -54,8 +54,8 @@ const val BROWSER_READ_MAX_MS = 15L * 60 * 1000
  * three-day read.
  *
  * **Nothing is persisted.** The pending trip lives in memory and nowhere else.
- * If the process is killed while the reader is in the browser — which is
- * exactly what Android does to a backgrounded app under pressure — the trip is
+ * If the process is killed while the reader is in the browser - which is
+ * exactly what Android does to a backgrounded app under pressure - the trip is
  * forgotten rather than resumed, and the next launch finds nothing to subtract
  * from. A start time written to disk is the whole bug; there is nowhere here
  * for one to be written.
@@ -87,7 +87,7 @@ object BrowserReadTimer {
     @Synchronized
     fun left(articleId: String, now: Long = SystemClock.elapsedRealtime()) {
         // A second departure replaces the first rather than queueing. Two
-        // trips cannot overlap — there is one screen — so an unsettled trip at
+        // trips cannot overlap - there is one screen - so an unsettled trip at
         // this point is one that never came back through a hook, and guessing
         // at its length now would be the worst of both approaches.
         pendingId = articleId
@@ -102,7 +102,7 @@ object BrowserReadTimer {
      * moved the clock underneath us.
      *
      * Clears the pending trip either way, so the two callers that both fire on
-     * a return — an Activity resuming and the launcher panel reopening —
+     * a return - an Activity resuming and the launcher panel reopening -
      * cannot record one read twice.
      */
     @Synchronized

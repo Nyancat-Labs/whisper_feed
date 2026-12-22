@@ -38,7 +38,7 @@ import com.saulhdev.feeder.R
  * Saving an article, everywhere it can be done.
  *
  * One mark, one meaning. A heart on the card saved an article while a bookmark
- * ribbon in the header listed the saved ones — two borrowed glyphs for one
+ * ribbon in the header listed the saved ones - two borrowed glyphs for one
  * idea, and a heart in a reader reads as "liked" rather than "kept".
  *
  * The saved state is a tinted disc behind the mark rather than a filled

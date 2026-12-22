@@ -30,7 +30,7 @@ package com.saulhdev.feeder.manager.sync.greader
  *     3405691582
  *
  * They are the same item. The hex is sixteen digits, unsigned, and larger than
- * `Long.MAX_VALUE` for half the range — parsing it with `toLong()` throws on
+ * `Long.MAX_VALUE` for half the range - parsing it with `toLong()` throws on
  * exactly the ids whose top bit is set, which is why a naive client works for
  * months and then falls over on one article. `toULong(16).toLong()` keeps the
  * bit pattern, which is what the protocol means, and the decimal form is the

@@ -66,7 +66,7 @@ import org.koin.dsl.module
  * FeedParser missing from the graph entirely, and the only thing that could
  * discover that was a reader opening the screen and watching the app die.
  *
- * Top-level, they can be verified by a unit test — see AppModulesTest, which
+ * Top-level, they can be verified by a unit test - see AppModulesTest, which
  * walks every constructor-injected definition and fails the build on a type
  * nothing provides.
  *
@@ -79,7 +79,7 @@ import org.koin.dsl.module
  * View models.
  *
  * Every one is declared with `viewModelOf`, which hands the constructor to
- * Koin as a reference rather than a lambda — which is exactly what lets the
+ * Koin as a reference rather than a lambda - which is exactly what lets the
  * verification test see what each one needs.
  */
 val modelModule = module {
@@ -106,7 +106,7 @@ val dataModule = module {
     singleOf(::ArticleRepository)
     singleOf(::SourcesRepository)
     singleOf(::SyncRestClient)
-    // Two things resolve this from Koin — FeedDiscovery and DiscoveryWorker —
+    // Two things resolve this from Koin - FeedDiscovery and DiscoveryWorker -
     // and nothing ever registered it, so "Feeds that stopped working" crashed
     // the app the moment it was opened and the suggestion worker threw on
     // every run. A singleton rather than a factory because each instance

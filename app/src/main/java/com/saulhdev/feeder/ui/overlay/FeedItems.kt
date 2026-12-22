@@ -67,7 +67,7 @@ import org.koin.compose.koinInject
  * result for whatever was typed; in a category, the first of that category;
  * and the same would have applied to a single-source view. None of those has
  * anything to do with a story breaking, so the hold fired in places where the
- * thing it claimed to be doing was meaningless — and a reader who had searched
+ * thing it claimed to be doing was meaningless - and a reader who had searched
  * for something got a card stuck over their results.
  *
  * It was also expensive to keep upright. A `stickyHeader` is drawn *over* the
@@ -80,7 +80,7 @@ import org.koin.compose.koinInject
  * What it was for survives, and was already on the card before any of this:
  * `CoverageLine` draws a megaphone and the number of sources carrying the
  * story, on the card, in its ordinary place in the feed. The clustering that
- * works that out is untouched — it still decides emphasis, still explains
+ * works that out is untouched - it still decides emphasis, still explains
  * itself in the weighting reasons, and a dismissal still gives back the
  * promotion. Only the sticking is gone.
  */
@@ -90,7 +90,7 @@ fun LazyListScope.feedItems(
      * Whether cards may move rather than appear.
      *
      * Passed rather than read here because this is a LazyListScope extension
-     * and the setting is a composable read — and passed at all because it was
+     * and the setting is a composable read - and passed at all because it was
      * honoured on one of the four feed paths and ignored on the other three.
      * Somebody who has turned animations off has said what they want, and the
      * answer should not depend on which layout they chose or which surface

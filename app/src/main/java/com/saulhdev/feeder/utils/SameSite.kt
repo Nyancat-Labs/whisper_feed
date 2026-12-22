@@ -28,7 +28,7 @@ import java.net.URL
  * List, which is thousands of entries and a dependency; this is the short tail
  * that actually turns up in feed addresses.
  *
- * Being incomplete makes this *under*-group — an unlisted suffix leaves two
+ * Being incomplete makes this *under*-group - an unlisted suffix leaves two
  * feeds in separate groups rather than merging unrelated ones. That is the
  * safe direction for a screen whose whole job is to suggest candidates.
  */
@@ -66,8 +66,8 @@ fun registrableDomain(host: String): String {
  * domain would offer all sixteen as one another's duplicates, which is not a
  * flawed suggestion so much as a flood that buries the real ones.
  *
- * YouTube is the same shape — three channel feeds share `youtube.com` and
- * have nothing else in common — and so are the rest of these.
+ * YouTube is the same shape - three channel feeds share `youtube.com` and
+ * have nothing else in common - and so are the rest of these.
  *
  * A domain here contributes no grouping key at all, rather than a cleverer
  * one. FeedBurner's identity lives in the path and YouTube's in a query
@@ -109,7 +109,7 @@ private val GENERIC_TITLE_WORDS = setOf(
  * The parts of a title that could identify a publication.
  *
  * Feeds name themselves inconsistently, and the name is not reliably first:
- * "Hack a Day — Fresh hacks every day" leads with it, "Blog – Hackaday" ends
+ * "Hack a Day - Fresh hacks every day" leads with it, "Blog – Hackaday" ends
  * with it. Taking the first segment gets one of those right and the other
  * badly wrong, so every segment is offered and two feeds are related if any
  * segment matches.
@@ -136,7 +136,7 @@ fun titleKeys(title: String): Set<String> =
  * **These are candidates, not duplicates.** The Guardian's World, Europe and
  * Culture feeds share a domain and are three different things; so do NPR's
  * topic feeds. Anything built on this has to show the groups and let the
- * reader decide, never act on them — which is exactly why this is separate
+ * reader decide, never act on them - which is exactly why this is separate
  * from [normalizeFeedUrl], where a match means the same address and can be
  * trusted.
  *

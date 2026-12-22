@@ -27,14 +27,14 @@ class SourceToRoom internal constructor(daoForTest: FeedSourceDao?) : ParserToDa
      * scheme, all of which reach the same feed.
      *
      * When the feed is already here, the stored row wins and only its
-     * categories grow. That is the opposite of what this did before — it called
+     * categories grow. That is the opposite of what this did before - it called
      * `update(item)` with the *imported* row, which carried `id = ID_UNSET`, so
      * the update matched no primary key and silently did nothing at all, and
      * would have overwritten the user's own title and settings if it had
      * worked.
      */
     override suspend fun saveItem(item: Feed) {
-        // Recorded over https, like every other way a source arrives — see
+        // Recorded over https, like every other way a source arrives - see
         // SourcesRepository.insertSource, whose reasoning this follows. This
         // is the one import path that writes to the DAO directly rather than
         // through the repository, so it is also the one that would have gone

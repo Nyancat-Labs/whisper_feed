@@ -14,7 +14,7 @@ Whisper is a fork of **Neo Feed**.
 - Licence: GPLv3+
 
 Neo Feed contributed the entire initial codebase, and most importantly the
-launcher minus-one overlay integration — the `OverlayService` and the
+launcher minus-one overlay integration - the `OverlayService` and the
 `:google-gsa` module that together implement the
 `com.android.launcher3.WINDOW_OVERLAY` provider protocol. Whisper retains
 that work rather than reimplementing it.
@@ -23,9 +23,9 @@ that work rather than reimplementing it.
 
 Neo Feed is itself derived from earlier work, and those credits carry forward:
 
-- **HomeFeeder** by [iTaysonLab](https://github.com/iTaysonLab) — the project Neo Feed was originally forked from.
-- **[DrawerOverlayService](https://github.com/FabianTerhorst/DrawerOverlayService)** by Fabian Terhorst — the basis for the overlay service implementation.
-- **[Phosphor Icons](https://phosphoricons.com/)** by Helena Zheng and Tobias Fried — icon set used in the app.
+- **HomeFeeder** by [iTaysonLab](https://github.com/iTaysonLab) - the project Neo Feed was originally forked from.
+- **[DrawerOverlayService](https://github.com/FabianTerhorst/DrawerOverlayService)** by Fabian Terhorst - the basis for the overlay service implementation.
+- **[Phosphor Icons](https://phosphoricons.com/)** by Helena Zheng and Tobias Fried - icon set used in the app.
 
 Neo Feed's translations are contributed by its community via
 [Weblate](https://hosted.weblate.org/engage/neo-feed/); translated strings

@@ -162,8 +162,8 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * True black rather than dark grey, for OLED screens.
      *
      * Separate from the theme rather than two more entries in its list. "Dark"
-     * and "Black" answered two different questions — whether to be dark, and
-     * how dark — and crossing them meant the list had to carry a "follow
+     * and "Black" answered two different questions - whether to be dark, and
+     * how dark - and crossing them meant the list had to carry a "follow
      * system, but black" entry as well. One switch alongside three modes says
      * the same thing without the combinatorics.
      */
@@ -337,7 +337,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * Replaces the old openInBrowser/offlineReader boolean pair, which encoded
      * three modes across two switches and required the user to guess the
      * combination. "Offline reader" was the worst of it: it selected the built-in
-     * reader but read as if it controlled caching, which it never did — articles
+     * reader but read as if it controlled caching, which it never did - articles
      * are cached at sync time regardless of this setting (see RssLocalSync).
      */
     var articleOpenMode = StringSelectionPref(
@@ -365,7 +365,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      *
      * The per-source switch stays: this is the blanket answer for people who
      * always want the whole article, and turning it on means never visiting
-     * forty source screens to say so. It only widens — a source with its own
+     * forty source screens to say so. It only widens - a source with its own
      * switch on still prefetches when this is off.
      */
     var fullTextForAllFeeds = BooleanPref(
@@ -416,7 +416,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
     /**
      * Volume keys page the feed instead of changing the volume.
      *
-     * Off by default — an app quietly taking over the volume keys is a
+     * Off by default - an app quietly taking over the volume keys is a
      * surprise, and this one only pays off for people who read one-handed.
      * See VolumeScroll for why this rather than a motion gesture.
      */
@@ -447,7 +447,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * Give a story several sources are covering the biggest slot.
      *
      * Off by default. This is the one thing in the weighting that infers
-     * rather than counts — everything else is a tally of something that
+     * rather than counts - everything else is a tally of something that
      * happened, while this is a judgement that two headlines are about the
      * same event, and it will occasionally be wrong in public. A reader who
      * did not ask for it and finds the wrong article filling the screen has no
@@ -580,7 +580,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
     /**
      * Whether the welcome panes have been shown.
      *
-     * Not a setting anybody sees — a fact the app remembers. It is stamped
+     * Not a setting anybody sees - a fact the app remembers. It is stamped
      * true without showing anything when the app first starts on an install
      * that already has sources, which is how an upgrade is told from a fresh
      * install without a version number to compare against: somebody who has
@@ -596,7 +596,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * for a frame, and it was long enough to fetch the wrong page.
      *
      * The fetch skips a file that already exists, so those never corrected
-     * themselves — the reader kept showing the previous article under the
+     * themselves - the reader kept showing the previous article under the
      * right headline for as long as the file survived. Nothing distinguishes a
      * wrong one from a right one by looking at it, so the only honest repair
      * is to drop them all and let them be fetched again.
@@ -627,7 +627,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * Separate from [onboardingSeen] because the two wait for different
      * things. The welcome panes can be shown to an empty app; the tour points
      * at real controls holding real articles, so it has to wait for a first
-     * sync — which on a new install is minutes after the welcome, not seconds.
+     * sync - which on a new install is minutes after the welcome, not seconds.
      */
     var tourSeen = BooleanPref(
         titleId = R.string.pref_show_tour,
@@ -657,7 +657,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      *
      * It used to be reachable only from a dropdown behind the feed's overflow
      * button, which is a strange place for the second most important screen in
-     * the app — and a place nobody looks for it, because a three-dot menu next
+     * the app - and a place nobody looks for it, because a three-dot menu next
      * to a title usually means "settings".
      */
     var sources = StringPref(
@@ -810,14 +810,14 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
         maxValue = 10f,
         // Nine intermediate marks over nought to ten is ten intervals of
         // exactly one second. It was twenty, which Compose reads as
-        // twenty-one intervals — 0.476s each — so the slider could not be set
+        // twenty-one intervals - 0.476s each - so the slider could not be set
         // to a whole number of seconds and reported things like "6.2s".
         steps = 9,
         // A list of five fixed options was both arbitrary and ungrammatical
         // at one of them. The honest shape for a number nobody knows the right
         // value of is the number itself.
         // Short enough to sit in a quarter of the row. It used to be a whole
-        // sentence — "After 5.7 seconds on screen, once scrolled past" — which
+        // sentence - "After 5.7 seconds on screen, once scrolled past" - which
         // is a summary rather than a value, and it squeezed the track it was
         // meant to be labelling down to nothing. The sentence is in the
         // summary above, where a sentence belongs.
@@ -900,7 +900,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * battery-not-low one the scheduled sync already carries: not-low holds
      * most of the time, charging holds for a few hours a night and for some
      * people not every night. A phone that is rarely plugged in can therefore
-     * open the panel to a feed a day and a half old — which is why the summary
+     * open the panel to a feed a day and a half old - which is why the summary
      * says what it costs and names pull-to-refresh as the way round it, and
      * why the source list's never-updated and not-updating marks had to exist
      * before this could ship. See MainActivity.configurePeriodicSync.
@@ -1098,7 +1098,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
 
     /* Sort & Filter */
     /**
-     * Categories the feed is narrowed to — an INCLUDE list, empty meaning "All".
+     * Categories the feed is narrowed to - an INCLUDE list, empty meaning "All".
      *
      * Deliberately separate from [tagsFilter], which the filter sheet uses as an
      * EXCLUDE list ("hide these"). Both were previously the same preference read
@@ -1128,7 +1128,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * Sources the user has asked never to see again, by feed id.
      *
      * Separate from [sourcesFilter] on purpose, even though both end up hiding
-     * a source's articles. That one is the filter sheet's scratchpad — set
+     * a source's articles. That one is the filter sheet's scratchpad - set
      * while browsing, reset by the Reset button, and expected to be temporary.
      * This is an answer to "hide this source", which should survive a filter
      * reset and be undone deliberately, from the sources screen.
@@ -1138,8 +1138,8 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * [com.saulhdev.feeder.viewmodels.MAX_PINNED_SOURCES] of them.
      *
      * Chosen over a drag-to-reorder handle, and the reason is worth keeping.
-     * A hand-made order has no meaning while the list is sorted by name —
-     * name ordering is already total — so a handle either does nothing in
+     * A hand-made order has no meaning while the list is sorted by name -
+     * name ordering is already total - so a handle either does nothing in
      * three of the four sorts or silently overrides the sort that was picked.
      * Both are controls that lie about what they do. A short pinned list
      * composes with every sort instead: these few sit on top, everything else
@@ -1188,7 +1188,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      *
      * Stored as `feedId:score` strings, because DataStore has no map type and a
      * string set is what every other multi-value preference here already uses.
-     * Nothing reads this back yet — Milestone 5 will. It is written from the
+     * Nothing reads this back yet - Milestone 5 will. It is written from the
      * start anyway so that the menu entries do something real from the day they
      * appear, rather than being two buttons that lie until the ranking arrives.
      */
@@ -1196,7 +1196,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * When the reader last pressed "Forget everything", in epoch millis.
      *
      * Read counts are the other half of what the Learned screen shows, and the
-     * larger half — they carry ArticleWeight.HABIT_MAX, where More/Less
+     * larger half - they carry ArticleWeight.HABIT_MAX, where More/Less
      * carries 0.35 at full tilt. Clearing them by unmarking articles is not an
      * option: read state is a record of what happened, and "forget what you
      * have learned" does not mean "mark a month of articles unread". So the
@@ -1309,8 +1309,8 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * reset every time the screen was left. Somebody who sorts a hundred
      * sources by category means it, and means it tomorrow.
      *
-     * Stored as the enum's name. An unknown value — an order removed in a
-     * later version, or a downgrade — falls back to Title rather than
+     * Stored as the enum's name. An unknown value - an order removed in a
+     * later version, or a downgrade - falls back to Title rather than
      * throwing, which is the whole reason this is not an ordinal.
      */
     var sourcesSort = StringPref(

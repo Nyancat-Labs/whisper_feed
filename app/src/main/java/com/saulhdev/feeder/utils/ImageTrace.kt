@@ -33,7 +33,7 @@ import coil.request.SuccessResult
  * Times image decodes and records what format they were.
  *
  * A scroll's logcat showed six `c2.android.av1-dav1d.decoder` instances being
- * created — a full MediaCodec each, with its own native buffer pools. Nothing
+ * created - a full MediaCodec each, with its own native buffer pools. Nothing
  * in this app plays video. They are AVIF images: Android decodes AVIF and HEIF
  * through MediaCodec rather than through the ordinary bitmap path, so a
  * publisher serving AVIF silently turns each picture into a codec
@@ -46,14 +46,14 @@ import coil.request.SuccessResult
  *
  * Which leaves a question worth answering before anything is changed: whether
  * it costs enough to matter. The obvious remedy is to stop advertising AVIF in
- * the Accept header, so a content-negotiating CDN sends WebP or JPEG instead —
+ * the Accept header, so a content-negotiating CDN sends WebP or JPEG instead -
  * but that trades a smaller download for a cheaper decode, and which way that
  * trade falls depends on numbers nobody has yet. Six decoder instantiations in
  * a minute might be forty milliseconds each or four.
  *
  * So this measures it: how many images were served, where from, how many
  * needed decoding at all, and how long each format took. The cache figures
- * come along for free and answer the other open question — whether the memory
+ * come along for free and answer the other open question - whether the memory
  * cache is big enough, or whether scrolling back re-decodes everything.
  *
  * One instance per request, which is what makes the timing simple: the start
@@ -100,7 +100,7 @@ class ImageTrace private constructor() : EventListener {
      * Where the picture came from, decoded or not.
      *
      * A memory-cache hit never reaches [decodeEnd], so counting only decodes
-     * would say nothing about how often one was avoided — which is the whole
+     * would say nothing about how often one was avoided - which is the whole
      * question about the cache's size.
      */
     override fun onSuccess(request: ImageRequest, result: SuccessResult) {
@@ -111,7 +111,7 @@ class ImageTrace private constructor() : EventListener {
      * A picture that did not arrive, and roughly why.
      *
      * The trace counted successes and decodes only, so an image that failed
-     * left no trace at all — the line simply had a smaller number in it. When
+     * left no trace at all - the line simply had a smaller number in it. When
      * article images came back as placeholders, the report could say nothing
      * about them, and the cause had to be argued from the source instead.
      *
@@ -132,7 +132,7 @@ class ImageTrace private constructor() : EventListener {
      * Which part of the app asked for a picture that did not arrive.
      *
      * "Some images are going missing" is two different bugs depending on the
-     * answer — the reader's own image pipeline, or the feed cards' — and a
+     * answer - the reader's own image pipeline, or the feed cards' - and a
      * count that does not say which leaves the next report to settle it.
      *
      * Only the article body builds an explicit [ImageRequest]; the cards and
@@ -142,7 +142,7 @@ class ImageTrace private constructor() : EventListener {
      * something this cannot actually check.
      *
      * A tag is not part of the memory cache key. `setParameter` would have
-     * been — it derives one from the value unless told not to — and tagging
+     * been - it derives one from the value unless told not to - and tagging
      * every article image would then have given each one its own cache entry.
      */
     private fun surfaceOf(request: ImageRequest): String =
@@ -222,13 +222,13 @@ class ImageTrace private constructor() : EventListener {
          * app and named nothing whatsoever: the class is thrown by a zero
          * decode size, by a malformed address and by a handful of things
          * inside Coil, and picking between them meant guessing at the source
-         * and shipping the guess. The message says which — "px must be > 0."
+         * and shipping the guess. The message says which - "px must be > 0."
          * is the whole answer to one of those.
          *
          * But these go into a file the reader sends to a stranger, and a
          * message is the one place a URL turns up uninvited. So every token
-         * that could be an address — anything carrying a colon, a slash, an
-         * at-sign, or a dot followed by letters — is dropped rather than
+         * that could be an address - anything carrying a colon, a slash, an
+         * at-sign, or a dot followed by letters - is dropped rather than
          * trimmed, and what is left is capped. A message that was nothing but
          * an address comes back empty and the class name stands alone, which
          * is where this started.

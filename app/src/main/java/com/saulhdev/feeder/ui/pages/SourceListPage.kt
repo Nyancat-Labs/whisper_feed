@@ -177,7 +177,7 @@ fun SourceListPage(
     val paneNavigator = rememberListDetailPaneScaffoldNavigator<Any>()
     val sourceId = remember { mutableLongStateOf(-1L) }
 
-    // Removing a source is confirmed on the editor screen, which then closes —
+    // Removing a source is confirmed on the editor screen, which then closes -
     // so the offer to undo has to be made here, on the screen the user lands
     // back on. The repository holds the removed row until this is answered.
     val snackbarHostState = remember { SnackbarHostState() }
@@ -305,7 +305,7 @@ fun SourceListPage(
         viewModel.setDuplicatesOnly(false)
         // In the screen's scope rather than this effect's, and that is the
         // whole of the fix. `duplicatesOnly` is a key of this effect, so the
-        // line above cancels the coroutine it is running in — and took the
+        // line above cancels the coroutine it is running in - and took the
         // snackbar down with it, every time, before it could be shown.
         //
         // So the filter armed, found nothing, disarmed itself and returned the
@@ -415,7 +415,7 @@ fun SourceListPage(
                     // running: count on the left, close where the back arrow
                     // was, actions on the right. This used to be a card in the
                     // list with the actions in a horizontally scrolling row,
-                    // which put Delete sixth — off the right edge of a phone,
+                    // which put Delete sixth - off the right edge of a phone,
                     // with nothing to say the row scrolled at all. A
                     // destructive action that has to be discovered by swiping
                     // is one that will be found by accident.
@@ -440,7 +440,7 @@ fun SourceListPage(
                         if (!selecting) {
                             // A plain FAB, not an extended one. The extended
                             // variant is for a button carrying a label, and
-                            // this one never had text — so it drew as a wide
+                            // this one never had text - so it drew as a wide
                             // pill with a single + adrift in the middle of it,
                             // which is why it read as something other than a
                             // button to add a source.
@@ -587,7 +587,7 @@ fun SourceListPage(
                             // The search field stays put while a selection is
                             // running. It used to be replaced by the selection
                             // bar, which hid a filter that was still in force
-                            // — so Select all appeared to take what was on
+                            // - so Select all appeared to take what was on
                             // screen while actually taking the whole database.
                             OutlinedTextField(
                                 value = query,
@@ -605,7 +605,7 @@ fun SourceListPage(
                                             // An X. This was SubtractSquare, a
                                             // minus in a box, which at icon
                                             // size reads as two stacked
-                                            // squares — so the control for
+                                            // squares - so the control for
                                             // emptying the field looked like a
                                             // copy button, and nothing about
                                             // it suggested clearing anything.
@@ -1117,7 +1117,7 @@ private fun bannerButtonColors() =
  * Says why the list is short, while the duplicates filter is on.
  *
  * Without it the screen is indistinguishable from a search that matched
- * almost nothing, and the way out — the same menu entry, tapped again — is
+ * almost nothing, and the way out - the same menu entry, tapped again - is
  * not somewhere anyone would look.
  */
 @Composable
@@ -1217,8 +1217,8 @@ private fun TagPickerDialog(
         confirmButton = {
             val result = picked + typed.split(",").map(String::trim).filter(String::isNotEmpty)
             TextButton(
-                // Replace with nothing is a legitimate action — it clears every
-                // category off the selection — so only Add and Remove need a
+                // Replace with nothing is a legitimate action - it clears every
+                // category off the selection - so only Add and Remove need a
                 // non-empty result.
                 enabled = result.isNotEmpty() || action == TagAction.Replace,
                 onClick = { onConfirm(result) },

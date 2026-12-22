@@ -19,8 +19,8 @@ class OverlayService(): Service() {
     }
 
     override fun onBind(intent: Intent): IBinder? {
-        // This service has to be exported — a launcher in another process is
-        // the entire point — but exported meant any installed app could bind
+        // This service has to be exported - a launcher in another process is
+        // the entire point - but exported meant any installed app could bind
         // it, hand over a window token of its own, and have Whisper render the
         // reader's feed inside it. Titles, sources, what has been read: an app
         // holding no permissions at all could have collected the lot.
@@ -33,7 +33,7 @@ class OverlayService(): Service() {
         // The caller is identified from the bind Uri rather than from
         // Binder.getCallingUid(): onBind is dispatched on the main thread,
         // outside the binder transaction, where getCallingUid answers with
-        // *this* process's uid — so a check written that way would have
+        // *this* process's uid - so a check written that way would have
         // admitted everybody. See LauncherLink.callerIsALauncher.
         if (!LauncherLink.callerIsALauncher(this, intent)) {
             // The Uri's host here is the caller's package name, not an address.

@@ -73,7 +73,7 @@ fun ComposeWebView(
 
     // What the WebView was last told to load, as opposed to where the reader
     // has since navigated. The update block used to compare the live URL
-    // against pageUrl and call loadUrl whenever they differed — which is after
+    // against pageUrl and call loadUrl whenever they differed - which is after
     // the first tap on any link, on the very next recomposition, of which the
     // progress bar alone causes dozens. Following a link snapped straight back
     // to the article. Held outside composition so it survives one.
@@ -82,7 +82,7 @@ fun ComposeWebView(
 
     // Back walks the browser's own history first, then leaves the screen. It
     // used to consult a rememberNavController() created here and attached to
-    // no graph, whose current entry is therefore always null — so the else
+    // no graph, whose current entry is therefore always null - so the else
     // branch never ran and the first press called activity.finish(), closing
     // the whole app from a page the reader had opened to read.
     //
@@ -204,7 +204,7 @@ fun ComposeWebView(
                         loadUrl(webPageOverHttps(pageUrl))
                     }
                 },
-                // Only when the screen is pointed at a different address —
+                // Only when the screen is pointed at a different address -
                 // never because the reader has followed a link.
                 update = { view ->
                     if (loaded.value != pageUrl) {

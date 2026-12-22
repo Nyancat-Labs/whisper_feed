@@ -35,7 +35,7 @@ import org.koin.core.context.GlobalContext
  * The reader's answer to Android's own backup, asked before anything is sent.
  *
  * `allowBackup` is a manifest attribute read by the system at install time and
- * there is no API to change it — `BackupManager` can request a backup pass but
+ * there is no API to change it - `BackupManager` can request a backup pass but
  * cannot enable or disable one. So a settings switch cannot turn the platform
  * backup on and off directly. What it *can* do is decide what the app hands
  * over when the system asks, which is what this is: the system starts a backup,
@@ -56,8 +56,8 @@ class PlatformBackupAgent : BackupAgent() {
 
     override fun onFullBackup(data: FullBackupDataOutput) {
         // getTransportFlags arrived in API 28, and this app runs on 26. Below
-        // that there is no device-to-device transfer to tell apart — the
-        // feature did not exist — so every backup is a cloud backup and is
+        // that there is no device-to-device transfer to tell apart - the
+        // feature did not exist - so every backup is a cloud backup and is
         // gated by the stricter of the two switches.
         val deviceToDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
                 (data.transportFlags and FLAG_DEVICE_TO_DEVICE_TRANSFER) != 0
@@ -79,7 +79,7 @@ class PlatformBackupAgent : BackupAgent() {
      * Reads the choice, refusing if it cannot be read.
      *
      * The agent runs in the app's own process, so the DataStore singleton is
-     * the one everything else uses — opening a second one against the same
+     * the one everything else uses - opening a second one against the same
      * file would throw. If the graph is not up for any reason, the answer is
      * no: failing closed sends nothing, and failing open would send everything.
      */
@@ -95,7 +95,7 @@ class PlatformBackupAgent : BackupAgent() {
     private fun route(deviceToDevice: Boolean) =
         if (deviceToDevice) "device-to-device transfer" else "cloud backup"
 
-    // Key/value backup is not used — everything here is full-data backup, and
+    // Key/value backup is not used - everything here is full-data backup, and
     // these two are abstract on the base class rather than optional.
     override fun onBackup(
         oldState: ParcelFileDescriptor?,

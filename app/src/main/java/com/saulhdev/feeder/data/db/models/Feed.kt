@@ -56,7 +56,7 @@ data class Feed(
      * When Whisper last fetched this feed successfully, or [NEVER_SYNCED].
      *
      * The default used to be `Clock.System.now()`, which is the moment the
-     * *row* was built rather than the moment a sync succeeded — so a feed that
+     * *row* was built rather than the moment a sync succeeded - so a feed that
      * had never once been fetched was indistinguishable from one fetched the
      * instant it was added. Importing an OPML wrote the same millisecond to
      * every row in the file, and the feeds in it that could not be fetched at
@@ -82,7 +82,7 @@ data class Feed(
      *
      * A removed source is normally deleted outright. It is kept, marked, and
      * hidden from every listing only when it still holds articles the reader
-     * bookmarked or pinned — because the articles carry a foreign key onto
+     * bookmarked or pinned - because the articles carry a foreign key onto
      * this row with `onDelete = CASCADE`, so deleting it is what destroyed
      * them. A bookmark is meant to last until it is taken back, and
      * unsubscribing from a site is not taking it back.
@@ -101,7 +101,7 @@ data class Feed(
      * A failure used to be logged and forgotten: the syncing flag was cleared,
      * `lastSync` was left alone, and nothing anywhere said the feed had
      * stopped working. A reader could only find out by noticing that a source
-     * had gone quiet — which is indistinguishable from a source that has
+     * had gone quiet - which is indistinguishable from a source that has
      * nothing to say.
      *
      * Reset to zero by any success, so one bad afternoon on somebody's server
@@ -187,7 +187,7 @@ data class Feed(
     /**
      * The feed's categories.
      *
-     * `tag` is a comma-separated list, not a single value — the source editor
+     * `tag` is a comma-separated list, not a single value - the source editor
      * writes one and the tag list splits one. Several places treated it as a
      * single value anyway and quietly failed on any feed with more than one
      * category, so the split lives here now and everything reads it from one

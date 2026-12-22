@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.saulhdev.feeder.R
 
 /**
- * Inter, bundled — the typeface the brand specifies.
+ * Inter, bundled - the typeface the brand specifies.
  *
  * Four static weights rather than the variable font, so rendering is identical
  * on every supported release without depending on variable-font support.
@@ -36,7 +36,7 @@ val InterFontFamily = FontFamily(
  * Only `bodyLarge` used to be overridden, so every other style fell back to the
  * M3 default and the app could never actually be set in one typeface. Each
  * style is now derived from the M3 baseline with the family swapped, which
- * keeps Material's sizes and spacing while letting the whole app be Inter — or
+ * keeps Material's sizes and spacing while letting the whole app be Inter - or
  * the device font, if that is what the user prefers.
  */
 fun typographyFor(family: FontFamily): Typography {

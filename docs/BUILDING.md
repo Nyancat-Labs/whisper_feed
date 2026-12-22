@@ -49,8 +49,8 @@ Feeds that once broke Whisper are kept as samples in
 `app/src/test/resources/feeds` (see its README).
 
 `app/debug.keystore` is committed deliberately. It is the standard Android
-debug key — `android` / `androiddebugkey`, the same credentials every SDK
-install ships — so it grants nobody anything, and having it in the repository
+debug key - `android` / `androiddebugkey`, the same credentials every SDK
+install ships - so it grants nobody anything, and having it in the repository
 is what makes a build here and a build on your machine interchangeable. It must
 never sign a release.
 

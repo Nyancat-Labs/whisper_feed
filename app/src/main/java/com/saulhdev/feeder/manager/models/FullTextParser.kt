@@ -111,7 +111,7 @@ internal fun enqueueUnlessWaiting(workManager: WorkManager, name: String, reques
  * Saving is reading later, and reading later has to work offline: the empty
  * Saved screen promises exactly that. Saved articles were already in the
  * advance download whatever their source's setting, but that runs after a
- * sync, so an article saved on the train waited up to an hour — and one
+ * sync, so an article saved on the train waited up to an hour - and one
  * saved just before losing signal was not there to read at all.
  *
  * Its own unique work, so it never cancels the after-sync run, and never more
@@ -134,7 +134,7 @@ private const val SAVED_ONLY = "saved_only"
 private const val SAVED_WORK = "FullTextSaved"
 
 // This fetches and parses the body of every article the reader has, which is
-// the heaviest thing the app does — and it carried no constraints at all. With
+// the heaviest thing the app does - and it carried no constraints at all. With
 // no network requirement it would start on a phone with no connection, fail
 // article by article, and be retried; with no battery requirement it would do
 // that on a flat one.
@@ -434,8 +434,8 @@ val fullTextClient: OkHttpClient by lazy {
         // The same guard the feed client has, and needed here more than there.
         // A feed address is at least something the reader typed or imported;
         // an article link is a string a publisher put in an XML file, and this
-        // client fetches every one of them in the background. A hostile — or
-        // merely compromised — feed listing <link>http://192.168.1.1/admin</link>
+        // client fetches every one of them in the background. A hostile - or
+        // merely compromised - feed listing <link>http://192.168.1.1/admin</link>
         // would otherwise have the phone reach into its own network and store
         // what came back. A network interceptor rather than a check on the
         // address, because OkHttp follows redirects itself and a public host

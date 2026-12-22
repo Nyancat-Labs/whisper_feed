@@ -127,9 +127,9 @@ class FloatPref(
  * Every preference's current value, in memory, so reading one costs nothing.
  *
  * `getValue()` used to be `runBlocking(Dispatchers.IO) { flow.first() }` at
- * every one of its fifty-odd call sites. That is not fifty disk reads —
+ * every one of its fifty-odd call sites. That is not fifty disk reads -
  * DataStore keeps the loaded file in memory and serves later collections from
- * it — but it is fifty occasions on which a thread stops dead until a
+ * it - but it is fifty occasions on which a thread stops dead until a
  * coroutine dispatched to the IO pool comes back. On the main thread that is
  * the shape of an ANR: not slow in the normal case, and arbitrarily slow on
  * the one occasion the IO pool is busy, which for this app is during a sync,
@@ -139,8 +139,8 @@ class FloatPref(
  * reference, so they are a field load and a map lookup, on any thread, with no
  * dispatch and nothing to wait for.
  *
- * The blocking path stays for the window before the first value arrives — see
- * [prime], which closes that window at startup — because returning a default
+ * The blocking path stays for the window before the first value arrives - see
+ * [prime], which closes that window at startup - because returning a default
  * that is not the reader's setting is worse than a pause nobody will see.
  */
 internal object PrefCache {
@@ -151,7 +151,7 @@ internal object PrefCache {
      * The app has exactly one DataStore, so a single snapshot would work and
      * was what this held first. It was wrong anyway: global mutable state
      * belonging to no particular store is state that a second store silently
-     * corrupts, and the first test written against it did exactly that —
+     * corrupts, and the first test written against it did exactly that -
      * warmed the cache from one store and read it back through another.
      *
      * Keying it costs a hash lookup and makes the thing testable, which is the
@@ -169,7 +169,7 @@ internal object PrefCache {
      *
      * Called from the preferences singleton's constructor, which runs before
      * any screen is composed. One read at startup in place of every read after
-     * it — and it is the read that would otherwise have happened during the
+     * it - and it is the read that would otherwise have happened during the
      * first composition, where the frame budget is already spent.
      */
     fun start(dataStore: DataStore<Preferences>) {
@@ -187,7 +187,7 @@ internal object PrefCache {
      * Takes the state a write just committed, without waiting to be told.
      *
      * The collector below is how the cache normally learns, and it learns
-     * whenever the coroutine it runs on next gets scheduled — which is not
+     * whenever the coroutine it runs on next gets scheduled - which is not
      * before the line after a write. So `setValue(x)` followed immediately by
      * `getValue()` could return the old value: the store was authoritative
      * and the cache, which is what peek reads, had not caught up.
@@ -225,7 +225,7 @@ abstract class PrefDelegate<T>(
      *
      * For composition, where waiting is not on offer. Reachable as the default
      * only before the cache is warm, which is before the app has drawn
-     * anything — and one frame of a default beats a stalled first frame. The
+     * anything - and one frame of a default beats a stalled first frame. The
      * flow replaces it on the frame after.
      */
     fun peekOrDefault(): T = peek() ?: defaultValue
@@ -247,7 +247,7 @@ abstract class PrefDelegate<T>(
     /**
      * Writes and waits for the write to land.
      *
-     * A real disk write, so never call it from the main thread — use [set].
+     * A real disk write, so never call it from the main thread - use [set].
      * Kept blocking for workers and for the places that must know the value is
      * stored before they go on.
      */

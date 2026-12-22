@@ -25,8 +25,8 @@ coordinates are rounded more coarsely (section 4). Where a section says
 Nothing.
 
 There is no account with us, no server we operate, no database we hold, and no
-analytics, crash-reporting, advertising or tracking library in the app. Not one
-— that is a statement about the dependency list, which you can read.
+analytics, crash-reporting, advertising or tracking library in the app. Not one -
+that is a statement about the dependency list, which you can read.
 
 We could not tell you how many people use Whisper, which feeds are popular, or
 whether anyone opened it today. That is not restraint; there is simply no
@@ -45,8 +45,8 @@ All of it:
   the app records: it is the difference between a headline you hurried past and
   one you stopped at, which is exactly what the ordering needs and exactly what
   nobody would expect an RSS reader to know. It is measured only while the feed
-  is actually in front of you — not while the app is in the background or the
-  panel is shut — and never leaves the device
+  is actually in front of you - not while the app is in the background or the
+  panel is shut - and never leaves the device
 - **How long you spend inside an article you open**, capped at ten minutes.
   More personal again than the line above, and recorded for the same reason:
   opening an article and coming straight back out is a judgement that it was
@@ -62,7 +62,7 @@ All of it:
 
   For an article you open in your **own browser**, Whisper is not on screen
   and cannot time anything directly, so it records how long it was away
-  instead — from the moment it hands the link over to the moment you come
+  instead - from the moment it hands the link over to the moment you come
   back. That is a weaker measurement and is treated as one: it is held in
   memory only and lost if the app is closed in the meantime, and anything over
   fifteen minutes is **thrown away entirely** rather than rounded down,
@@ -70,7 +70,7 @@ All of it:
   one would be a guess wearing a number's clothes.
 
   Whisper never learns which page you were on, what you did while you were
-  away, or whether you were reading at all — only how long it was until you
+  away, or whether you were reading at all - only how long it was until you
   returned to it.
 - Which bundled collections your own sources fall into, so the app can suggest
   a publication that sits beside them. Worked out on the device against a file
@@ -89,7 +89,7 @@ Android's "clear storage".
 
 ## What leaves your phone, and where it goes
 
-Whisper makes network requests. It has to — a reader that never fetches
+Whisper makes network requests. It has to - a reader that never fetches
 anything is a blank screen. Here is the complete list.
 
 ### 1. The feed servers you chose
@@ -135,7 +135,7 @@ The weather and sunrise strip is optional. When it is on, Whisper asks
 Whisper **does not request location permission and cannot read your device's
 location.** You type a place name. That name is sent to Open-Meteo's geocoding
 service to turn it into coordinates, and the coordinates are then **rounded to
-one decimal place — an area of roughly ten kilometres across — before any
+one decimal place - an area of roughly ten kilometres across - before any
 forecast is requested.** (Up to 1.0.8 it was two decimal places, about a
 kilometre.)
 Open-Meteo sees an approximate area and your IP address, and nothing else.
@@ -144,8 +144,8 @@ Turn the glance row off and no request is ever made.
 
 ### 5. A sync server, only if you set one up
 
-If you connect a Google Reader–compatible server — FreshRSS, Miniflux, or
-similar — Whisper signs in with the username and password you give it and
+If you connect a Google Reader–compatible server - FreshRSS, Miniflux, or
+similar - Whisper signs in with the username and password you give it and
 syncs read state, saved articles and subscriptions with **your** server.
 From 1.0.9 it also reads new articles from that server, unless you turn that
 off (section 1). The password is used to sign in and is not kept: what is
@@ -155,7 +155,7 @@ hardware-backed keystore, and is left out of every backup.
 
 **HTTPS, with one exception at home.** If you type the address as `http://`,
 Whisper corrects it to `https://` in the field, before the password is sent,
-and tells you it did. Nothing is guessed behind your back — you can see the
+and tells you it did. Nothing is guessed behind your back - you can see the
 address that will be used, and it is the corrected one that gets saved.
 
 From 1.0.9 there is one exception: a server on your own home network
@@ -180,7 +180,7 @@ from publishers. This one came from you.
 ### 6. Your own backup destination
 
 If you turn on backups, the OPML, settings and saved-articles files are written to a folder
-**you** pick with Android's document picker — local storage, an SD card, or a
+**you** pick with Android's document picker - local storage, an SD card, or a
 cloud folder if that is what you choose. Whisper writes the file; where that
 folder actually lives is between you and whoever provides it.
 
@@ -229,7 +229,7 @@ Turn the switch off and no request is ever made.
   - **A sync server is corrected where you can see it, not on the way to the
     socket.** Typing `http://` in the account screen rewrites the field to
     `https://` and says so. Same host, checked against the system's own
-    certificate list — but a password is the wrong thing to reroute quietly,
+    certificate list - but a password is the wrong thing to reroute quietly,
     so it happens in front of you instead. The one exception, from 1.0.9, is
     a server on your own home network, described in section 5.
 - **Private and local network addresses are refused.** A feed or an article link
@@ -238,8 +238,8 @@ Turn the switch off and no request is ever made.
   your phone to reach inside your own network. This holds for every client the
   app builds, not only the ones checked by hand: a test reads the source and
   fails the build if a client neither carries the guard nor declares, in a name
-  that test can find, that it is the exception. There is one exception — your
-  own sync server, above — and the same test fails if a second one appears.
+  that test can find, that it is the exception. There is one exception - your
+  own sync server, above - and the same test fails if a second one appears.
 - **The in-app browser opens `http` and `https` only.** Not `file:`, not
   `content:`, not `javascript:`.
 
@@ -258,7 +258,7 @@ There is no location permission, no contacts, no camera, no microphone, and no
 ## Your rights
 
 The GDPR gives you rights over personal data a controller holds about you.
-Nyancat Labs is that controller, and holds none of yours — so there is nothing
+Nyancat Labs is that controller, and holds none of yours - so there is nothing
 for us to disclose, correct, export or delete. You are welcome to ask, and the
 answer will be that we have nothing, which the rest of this document explains
 how to verify for yourself.
@@ -282,12 +282,12 @@ view of what a feed will contain. It is not designed or directed at children.
 
 ## Changes
 
-This file lives in the repository. Its history is the change log — every
+This file lives in the repository. Its history is the change log - every
 revision is a commit, with a date and a diff.
 
 ## Contact
 
-**Nyancat Labs** — [hej@nyancatlabs.com](mailto:hej@nyancatlabs.com)
+**Nyancat Labs** - [hej@nyancatlabs.com](mailto:hej@nyancatlabs.com)
 
 That address reaches us for anything: a data protection question, a bug, or a
 disagreement with something written here. Bug reports are usually better raised

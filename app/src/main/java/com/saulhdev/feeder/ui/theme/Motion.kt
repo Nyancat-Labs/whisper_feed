@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.LocalContext
  *
  * Android has no "reduce motion" switch of its own the way iOS does; what it
  * has is the developer-options animation scale, which accessibility guidance
- * treats as the signal — set it to zero and the system itself stops animating.
+ * treats as the signal - set it to zero and the system itself stops animating.
  * Somebody who has turned that off has said something, and an app that keeps
  * sliding things around anyway is ignoring it.
  *

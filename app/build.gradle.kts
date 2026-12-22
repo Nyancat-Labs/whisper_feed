@@ -4,7 +4,7 @@ import java.util.Properties
  * The release signing key, if this machine has one.
  *
  * `keystore.properties` is gitignored and names a keystore that lives outside
- * the repository. Absent — on a fresh clone, or in CI — this is null and the
+ * the repository. Absent - on a fresh clone, or in CI - this is null and the
  * build still works: `assembleRelease` produces an unsigned APK as it always
  * has, and `assemblePreview` falls back to the debug key.
  *
@@ -23,7 +23,7 @@ val releaseKeystore: Properties? = rootProject.file("keystore.properties")
  * The commit this build was made from, or null outside a git checkout.
  *
  * Every preview APK carries the same `1.0.0 (1)`, so a tester holding two of
- * them cannot tell which is which and neither can a diagnostics report — and
+ * them cannot tell which is which and neither can a diagnostics report - and
  * the reports are the whole of how this app is debugged on a device. A report
  * has already been read against the wrong build once, and the cost of that is
  * an afternoon spent explaining a fix by numbers that predate it.
@@ -92,7 +92,7 @@ android {
         targetSdk = 37
         // Whisper's own first release, not Neo Feed's ninth. The package
         // com.nyancatlabs.whisper has never been published, so there is no version
-        // history to preserve and nothing to keep monotonic against — 1.9.0
+        // history to preserve and nothing to keep monotonic against - 1.9.0
         // would have claimed eight earlier releases that do not exist.
         versionCode = 9
         versionName = "1.0.8"
@@ -126,7 +126,7 @@ android {
          * The test-signing key, held in the repository on purpose.
          *
          * Without this block AGP falls back to `~/.android/debug.keystore`,
-         * which is generated per machine — so a debug or preview APK built
+         * which is generated per machine - so a debug or preview APK built
          * here and one built on a laptop carry different signatures, and
          * Android refuses to install one over the other. A tester handed a
          * second build would have to uninstall the first and lose their feeds.
@@ -134,8 +134,8 @@ android {
          * and simply never wired up; that is what it is for.
          *
          * Committing a key is normally indefensible. This one is the standard
-         * Android debug key — `android`/`androiddebugkey`, the same credentials
-         * every SDK install uses — so it is already public knowledge and grants
+         * Android debug key - `android`/`androiddebugkey`, the same credentials
+         * every SDK install uses - so it is already public knowledge and grants
          * nobody anything they did not have. Every Android project's debug key
          * is effectively shared.
          *
@@ -156,8 +156,8 @@ android {
          * The real key, declared only when this machine has one.
          *
          * Registered conditionally rather than with empty strings, so a clone
-         * without the keystore fails by having no config to reference — which
-         * the build types handle — instead of by trying to sign with nothing
+         * without the keystore fails by having no config to reference - which
+         * the build types handle - instead of by trying to sign with nothing
          * and failing somewhere less obvious.
          */
         releaseKeystore?.let { props ->
@@ -197,9 +197,9 @@ android {
         /**
          * The shippable build, made installable for testing.
          *
-         * Minified and resource-shrunk exactly as release is — so it exercises
+         * Minified and resource-shrunk exactly as release is - so it exercises
          * R8, which is the only thing that can break the reflective Moshi and
-         * Google Reader models, and which a debug build never runs — while
+         * Google Reader models, and which a debug build never runs - while
          * carrying the `.dev` application id, so it installs alongside a real
          * Whisper rather than replacing it.
          *
@@ -212,7 +212,7 @@ android {
          * was true and beside the point: Google Play Protect blocks the
          * install of anything signed `CN=Android Debug` outright, so a build
          * nobody can install is not a build that can be handed over either.
-         * Verified on a Pixel 10 Pro — identical code and permissions, blocked
+         * Verified on a Pixel 10 Pro - identical code and permissions, blocked
          * under the debug key and installed under a real one.
          *
          * The fallback is deliberate: without a keystore this is debug-signed
@@ -302,7 +302,7 @@ android {
     lint {
         // The report is clean, so it can be a gate rather than a document.
         // With this off, a lint error changed nothing about the build and was
-        // only ever found by somebody reading the report on purpose — which is
+        // only ever found by somebody reading the report on purpose - which is
         // how an API-28 call in a minSdk-26 app, a crash on every Android 8
         // phone, sat in it unnoticed.
         abortOnError = true
@@ -311,8 +311,8 @@ android {
             "MissingTranslation",
             "ExtraTranslation",
             // Every site is a context.getString inside a coroutine or a
-            // callback — a snackbar being shown, a subscription being written
-            // — not a value read during composition. The check cannot tell
+            // callback - a snackbar being shown, a subscription being written
+            // - not a value read during composition. The check cannot tell
             // those apart and flags all of them, and seven standing errors
             // hide the ones that matter: an API-28 call on a minSdk-26 app sat
             // in this report behind them for a day.

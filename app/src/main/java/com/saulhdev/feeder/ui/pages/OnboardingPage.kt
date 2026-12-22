@@ -90,7 +90,7 @@ import org.koin.compose.koinInject
  * The first screen anybody sees.
  *
  * Three panes and a button. It says what the app is for and gets out of the
- * way — the controls are taught by the tour, standing on the real screen,
+ * way - the controls are taught by the tour, standing on the real screen,
  * because a picture of a button somebody has not got to yet teaches nothing.
  */
 @Composable
@@ -103,7 +103,7 @@ fun OnboardingPage(
 ) {
     // The starter list is a step of its own rather than a fourth pane. It
     // needs to scroll, and a scrolling list inside a horizontal pager fights
-    // the pager for every drag — which on the reader's first minute with the
+    // the pager for every drag - which on the reader's first minute with the
     // app would read as the app being broken rather than as a gesture clash.
     // Saveable, so a rotation while the system folder picker is open (it
     // recreates the activity) comes back to this step rather than the first
@@ -279,7 +279,7 @@ private data class OnboardingPane(
  * The starter feeds, offered.
  *
  * Everything is ticked when the screen opens except a regional feed that does
- * not match where the phone says it is — so the default is a working feed
+ * not match where the phone says it is - so the default is a working feed
  * rather than an empty one, and the reader can see every name they are
  * agreeing to before agreeing to it.
  */
@@ -295,7 +295,7 @@ private fun StarterSourcesStep(
     var restoring by remember { mutableStateOf(false) }
     // Seeded where the map is created rather than in a second remember whose
     // only job was the side effect. A remember that returns Unit is not
-    // guaranteed to run — Compose is free to skip it — so the ticks could
+    // guaranteed to run - Compose is free to skip it - so the ticks could
     // simply not appear.
     // Kept across a rotation too, as the addresses ticked.
     val selected = rememberSaveable(saver = tickedSaver) {
@@ -321,7 +321,7 @@ private fun StarterSourcesStep(
 
     // A folder, not a file. Somebody restoring has one backup folder holding
     // both files, and asking them to find each of the two in it would be
-    // ceremony — on a fresh phone there are no settings to lose, which is the
+    // ceremony - on a fresh phone there are no settings to lose, which is the
     // only reason the settings screen keeps the two apart.
     val chooseBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()

@@ -30,7 +30,7 @@ import java.util.Locale
  * Offered, never applied on its own: the reader sees exactly which ones they
  * are getting and can take any of them off before agreeing. That matters more
  * here than it would in most apps, because the screen this appears on says
- * "no algorithm decides what you see" — subscribing somebody silently on the
+ * "no algorithm decides what you see" - subscribing somebody silently on the
  * same screen would make that a lie.
  *
  * Nothing marks these as built in. Once subscribed they are ordinary sources,
@@ -52,8 +52,8 @@ data class StarterSource(
      * The region this belongs to, or null for the ones everybody gets.
      *
      * A reader in Berlin should not be handed an Australian national
-     * broadcaster by default. It is still listed and still one tap away —
-     * hiding it entirely would be worse — but it starts unticked.
+     * broadcaster by default. It is still listed and still one tap away -
+     * hiding it entirely would be worse - but it starts unticked.
      */
     val region: String? = null,
 )
@@ -130,7 +130,7 @@ object StarterSources {
      * Each address is re-checked against what is already subscribed rather
      * than trusted from the screen. `Feeds.url` is uniquely indexed with an
      * insert strategy of REPLACE, so adding a feed somebody already has would
-     * not sit beside the original — it would replace the row and take that
+     * not sit beside the original - it would replace the row and take that
      * feed's articles with it.
      *
      * `description` and `feedImage` are left empty on purpose: they are the
@@ -145,7 +145,7 @@ object StarterSources {
     ): Int {
         // One batch; see SourcesRepository.insertSources. The starter list is
         // the first thing a new reader does, on a database that is empty, so
-        // the scan it saves is small — but this and the library pack are the
+        // the scan it saves is small - but this and the library pack are the
         // same operation and were written twice, which is how they came to
         // differ in what they counted.
         return repository.insertSources(

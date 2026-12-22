@@ -30,7 +30,7 @@ data class TourStep(
 /**
  * The tour.
  *
- * Six stops, which is already the limit — the point of a tour is that somebody
+ * Six stops, which is already the limit - the point of a tour is that somebody
  * finishes it, and each extra stop is another chance for them not to. Every
  * one names a control that is on the screen; nothing here explains a feature
  * that has to be gone looking for, because that is what the settings screen
@@ -50,8 +50,8 @@ val TOUR_STEPS: List<TourStep> = listOf(
  *
  * Pure, and separate from the overlay, because this is the part with rules in
  * it and the overlay is the part with pixels in it. A control can be missing
- * for perfectly ordinary reasons — the glance row is a setting, the chips need
- * categories to exist — and a tour that stops dead pointing at nothing is
+ * for perfectly ordinary reasons - the glance row is a setting, the chips need
+ * categories to exist - and a tour that stops dead pointing at nothing is
  * worse than one that is a step shorter.
  *
  * Returns `null` when there is nothing left, which is how the tour ends.

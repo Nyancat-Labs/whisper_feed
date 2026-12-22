@@ -75,8 +75,8 @@ import kotlinx.coroutines.launch
 /**
  * Feeds that have stopped working, and the offer to fix them.
  *
- * A feed's address changes — a site moves to a new CMS, drops `/rss` for
- * `/feed`, changes host — and every reader in the world treats that as the
+ * A feed's address changes - a site moves to a new CMS, drops `/rss` for
+ * `/feed`, changes host - and every reader in the world treats that as the
  * feed having died. The site is usually still there, still publishing, still
  * advertising its new address in its own head. Nobody looks, so nobody finds
  * it, and the reader eventually notices a silence and unsubscribes from
@@ -311,9 +311,9 @@ private fun BrokenRow(
             }
 
             // On every row, not only on the ones that came back with nothing.
-            // A feed can be gone for reasons looking will not settle — the
+            // A feed can be gone for reasons looking will not settle - the
             // site is dead, the replacement is already subscribed to, or the
-            // reader has simply stopped wanting it — and until now the only
+            // reader has simply stopped wanting it - and until now the only
             // way out was to leave this screen and hunt for the source in the
             // main list.
             // The site itself, to see whether it is still there before

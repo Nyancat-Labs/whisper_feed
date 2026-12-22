@@ -37,24 +37,24 @@ For production-ready use, the final logo/icon set should be recreated cleanly as
 - **Theme direction:** Android / Material You
 
 ## Color palette
-- Cobalt — `#2563EB`
-- Indigo — `#4F46E5`
-- Sky — `#7DD3FC`
-- Slate — `#475569`
-- Soft — `#E5E7EB`
+- Cobalt - `#2563EB`
+- Indigo - `#4F46E5`
+- Sky - `#7DD3FC`
+- Slate - `#475569`
+- Soft - `#E5E7EB`
 
 ---
 
 ## How these are used in the app
 
-- **Palette** — Cobalt `#2563EB` is the seed the app's Material 3 scheme is
+- **Palette** - Cobalt `#2563EB` is the seed the app's Material 3 scheme is
   generated from (`OverlayTheme.WhisperSeed`), rather than the roles being
   hand-picked. The full palette is also in `res/values/colors.xml`.
-- **Launcher icon** — `res/mipmap-*/ic_launcher_foreground.png` is the supplied
+- **Launcher icon** - `res/mipmap-*/ic_launcher_foreground.png` is the supplied
   `07_production/symbol_white.png`, cropped to its alpha bounds and centred in
   the adaptive-icon safe zone. Nothing is redrawn. The same file backs the
   `<monochrome>` layer; the background is flat Cobalt `#2563EB`.
-- **Not yet used** — the wordmark lockups, favicons and splash/onboarding
+- **Not yet used** - the wordmark lockups, favicons and splash/onboarding
   mockups. The splash screen and About screen are the obvious next places for
   them.
 

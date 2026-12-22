@@ -45,8 +45,8 @@ import com.saulhdev.feeder.ui.overlay.SourceMark
 /**
  * Says which source the feed has been narrowed to, and how to stop.
  *
- * Deliberately the same shape as [FeedSearchBar] — a back arrow, the subject,
- * and an X — because it is the same kind of state: a detour the reader is
+ * Deliberately the same shape as [FeedSearchBar] - a back arrow, the subject,
+ * and an X - because it is the same kind of state: a detour the reader is
  * currently on, with two ways back. Learning one teaches the other.
  *
  * What it is **not** is that bar with a source's name typed into it, which was

@@ -129,15 +129,15 @@ fun SourceAddPage(
     }
 
     // Filing a feed used to mean adding it, leaving, finding it in the source
-    // list and opening the editor — four steps to answer a question the reader
+    // list and opening the editor - four steps to answer a question the reader
     // was already thinking about when they added it.
     val sourcesState by sourcesViewModel.state.collectAsState()
     val filed = remember { mutableStateMapOf<String, String>() }
 
     // "Subscribed already" and "just subscribed" both read as Added, which
     // meant searching for a feed you already follow looked exactly like
-    // successfully adding it. The search already knows the difference — it
-    // checks the database per candidate — so the screen only had to say it.
+    // successfully adding it. The search already knows the difference - it
+    // checks the database per candidate - so the screen only had to say it.
     val addedNow = remember { mutableStateListOf<String>() }
 
     // Subscribing happens when a result is tapped. It used to happen when the
@@ -489,7 +489,7 @@ fun SearchResultView(
                 if (alreadyAdded) {
                     // A tick in the primary colour is the language of "that
                     // worked". A feed the reader already had did not just
-                    // work — nothing happened — so it says so plainly and in
+                    // work - nothing happened - so it says so plainly and in
                     // the quieter colour.
                     val tint = if (justAdded) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant
@@ -524,7 +524,7 @@ fun SearchResultView(
 
             // Only after it is in. Asking before would put a decision between
             // the reader and the one thing they came here to do, and a feed
-            // with no category is a perfectly good feed — this is an offer at
+            // with no category is a perfectly good feed - this is an offer at
             // the moment it is easiest to accept, not a required field.
             if (justAdded) {
                 CategoryPicker(

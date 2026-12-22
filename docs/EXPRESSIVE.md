@@ -1,4 +1,4 @@
-# The Expressive redesign — design brief
+# The Expressive redesign - design brief
 
 Draft for the owner, 25 October 2026. Nothing here is built yet; this is what
 to agree before any code. Where a choice is the owner's, it says so.

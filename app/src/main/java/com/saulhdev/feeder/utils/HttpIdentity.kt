@@ -54,7 +54,7 @@ object HttpIdentity {
      *
      * The point of the full-text fetch is to end up with the same document the
      * reader would have seen had they opened the link, so this asks as that
-     * reader's browser. It is not a disguise for getting past a paywall — it
+     * reader's browser. It is not a disguise for getting past a paywall - it
      * carries no cookies and no account, so anything gated stays gated; it is
      * about not being handed the no-JavaScript stub when the real page was
      * available all along.
@@ -71,7 +71,7 @@ object HttpIdentity {
     /**
      * Fetching a picture: ask as the page it belongs to would.
      *
-     * Images had no identity at all — the loader was built with the network
+     * Images had no identity at all - the loader was built with the network
      * guards and nothing else, so every picture went out as `okhttp/5.5.0`
      * with no Accept header. This file's own reasoning applies to them as
      * much as to pages: a publisher's image CDN is exactly the sort of host
@@ -83,7 +83,7 @@ object HttpIdentity {
      * JPEG and cheap to decode. The first half is true and the second is not,
      * on this hardware: across one scroll, 49 WebP images averaged **45.8ms**
      * to decode against 28 JPEGs at **24.4ms** and 17 PNGs at 8.4ms. Before
-     * that header existed the same feeds served almost no WebP at all — so
+     * that header existed the same feeds served almost no WebP at all - so
      * asking for it moved publishers onto the slower format and made decoding
      * the feed nearly twice as expensive.
      *
@@ -94,7 +94,7 @@ object HttpIdentity {
      * So JPEG and PNG are preferred outright, WebP is accepted at a lower
      * quality value, and AVIF is left off. A content-negotiating CDN sends the
      * best format the client claims to want, and what this app wants is the
-     * one that draws fastest — bytes over the wire are cheap next to a decode
+     * one that draws fastest - bytes over the wire are cheap next to a decode
      * that competes with the scroll.
      */
     private const val IMAGE_ACCEPT =

@@ -78,7 +78,7 @@ class SourceListViewModel(
 
     init {
         // A chosen category can stop existing while the reader is looking at
-        // it, and moving the last source out of it is all it takes — which is
+        // it, and moving the last source out of it is all it takes - which is
         // exactly what the edit screen is for. Recategorising the only feed in
         // "Android Development" left the filter holding a name nothing carries
         // any more, so every source was filtered out; and because the chip row
@@ -111,7 +111,7 @@ class SourceListViewModel(
      * the same way, and differ entirely in what they mean. The exact filter
      * answers "which of these are literally the same address", and acting on
      * its answer is safe. This one answers "which of these look like the same
-     * publication", which is a guess — so the banner has to say which is on,
+     * publication", which is a guess - so the banner has to say which is on,
      * or somebody deletes a Guardian section thinking it is a duplicate.
      */
     private val _sameSite = MutableStateFlow(false)
@@ -212,7 +212,7 @@ class SourceListViewModel(
             .sortedWith(comparator)
             // Pinned first, then whatever the chosen sort produced.
             // sortedBy is stable, so this lifts a handful to the top without
-            // disturbing the order of anything — including the pinned
+            // disturbing the order of anything - including the pinned
             // among themselves, which keep the sort the reader asked for
             // rather than the order they happened to tick them in.
             .sortedByDescending { it.id in pinned }
@@ -226,8 +226,8 @@ class SourceListViewModel(
             pinned = pinned,
         )
     }
-        // A sync writes to every feed row twice — once to mark it syncing and
-        // once to record when it finished — and each of those invalidates the
+        // A sync writes to every feed row twice - once to mark it syncing and
+        // once to record when it finished - and each of those invalidates the
         // query behind this. Without conflation the list is rebuilt, sorted
         // and regrouped for every one of those writes, which is why adding a
         // source felt slow: the add triggers a sync, and the sync then talks
@@ -244,7 +244,7 @@ class SourceListViewModel(
      * The saved articles, fetched when something actually needs them.
      *
      * This used to be a fifth flow in the combine above, which meant a join
-     * across Article and Feeds re-ran on every article a sync inserted — to
+     * across Article and Feeds re-ran on every article a sync inserted - to
      * keep a list ready for a button pressed once in a blue moon, if ever.
      */
     /**
@@ -347,7 +347,7 @@ class SourceListViewModel(
      * Arms the loose filter: sources that look like the same publication.
      *
      * Catches what the exact filter cannot, which is most of what a list this
-     * old actually contains — a FeedBurner alias beside a site's own address,
+     * old actually contains - a FeedBurner alias beside a site's own address,
      * two paths to one feed, a publication subscribed to twice under slightly
      * different names. It is a suggestion, and the screen says so.
      */
@@ -371,7 +371,7 @@ class SourceListViewModel(
     /**
      * Picks an order, or reverses the one already picked.
      *
-     * Choosing the row that is already chosen is not a no-op — it is the only
+     * Choosing the row that is already chosen is not a no-op - it is the only
      * way to ask for the other direction, and it is what tapping a sorted
      * column header does everywhere else. Choosing a different one always
      * starts ascending rather than inheriting the last direction, so the same
@@ -410,7 +410,7 @@ class SourceListViewModel(
      * Takes everything between the last pick and this one.
      *
      * `shown` is the list as drawn, so the run selected is the run the user
-     * can see between their finger and the anchor — sorting or filtering the
+     * can see between their finger and the anchor - sorting or filtering the
      * list changes what "between" means, and the answer should be the one on
      * screen rather than one computed from the database's order.
      *
@@ -551,7 +551,7 @@ class SourceListViewModel(
             val url = sloppyLinkToStrictURL(result.url)
             // Re-checked here rather than trusted from the UI: results can be
             // minutes old, and Feeds.url is uniquely indexed with an insert
-            // strategy of REPLACE — an unnoticed duplicate would delete the
+            // strategy of REPLACE - an unnoticed duplicate would delete the
             // original row and cascade to its articles.
             if (feedsRepo.findSourceByUrl(url) != null) return@launch
             feedsRepo.insertSource(
@@ -572,7 +572,7 @@ class SourceListViewModel(
      * Files a source under a category, found by its address.
      *
      * By url rather than by id because the screen that needs this has just
-     * added the feed and never saw the id — the insert happens in a coroutine
+     * added the feed and never saw the id - the insert happens in a coroutine
      * and returns nothing. The url is what the reader was looking at, and it
      * is unique in the table.
      */
@@ -606,7 +606,7 @@ data class SourceListState(
      * [allSources]. Select-all used to take every source in the database,
      * which meant searching for "bbc", starting a selection and tapping
      * Select all quietly picked up two hundred sources the user could not
-     * see — in a bar whose next button is Delete.
+     * see - in a bar whose next button is Delete.
      */
     val shownSources: List<Feed> get() = enabledSources + disabledSources
 }
@@ -665,7 +665,7 @@ enum class SourceSort(
      *
      * Ascending puts the quietest first, which is the useful end.
      *
-     * A feed with no articles at all sorts as zero — before everything —
+     * A feed with no articles at all sorts as zero - before everything -
      * which is right: it is the quietest of the lot, and usually broken.
      */
     LatestPost(R.string.sort_by_latest_post, Phosphor.Clock) {
@@ -697,7 +697,7 @@ enum class SourceSort(
  *
  * One pass over the sources rather than one pass per tag. `Feed.tags`
  * splits a comma-separated string every time it is read, so the old shape
- * — filtering the whole list once for each tag — split every source's tags
+ * - filtering the whole list once for each tag - split every source's tags
  * once per tag that exists. Ten categories and a hundred sources meant a
  * thousand string splits, on every one of those sync writes.
  *
@@ -709,7 +709,7 @@ internal fun groupByTag(sources: List<Feed>, tags: List<String>): Map<String, Li
     val untagged = mutableListOf<Feed>()
     sources.forEach { source ->
         // Matched against the split list rather than with `tag.contains`,
-        // which made "New" match a source tagged "News" — and made the ""
+        // which made "New" match a source tagged "News" - and made the ""
         // bucket match every source, so an export wrote each feed twice.
         val own = source.tags
         if (own.isEmpty()) untagged += source
@@ -721,8 +721,8 @@ internal fun groupByTag(sources: List<Feed>, tags: List<String>): Map<String, Li
 /**
  * The ids between two picks, in the order the list is drawn.
  *
- * Empty when there is nothing to extend from — no anchor, or an anchor that
- * has since been filtered off the screen — which the caller treats as a plain
+ * Empty when there is nothing to extend from - no anchor, or an anchor that
+ * has since been filtered off the screen - which the caller treats as a plain
  * toggle. Selecting a run computed from a row the user can no longer see would
  * sweep up an arbitrary stretch of the list.
  *
@@ -740,8 +740,8 @@ internal fun rangeBetween(shown: List<Long>, anchor: Long?, id: Long): List<Long
 /**
  * The three ways the list can be narrowed, as one value.
  *
- * They compose rather than replace one another — a search inside a category is
- * a reasonable thing to want — with one exception enforced at the setters:
+ * They compose rather than replace one another - a search inside a category is
+ * a reasonable thing to want - with one exception enforced at the setters:
  * arming the duplicates filter clears the other two, because "duplicates, but
  * only the ones matching 'bbc'" is a question nobody is asking while trying to
  * clean up a list.
@@ -805,10 +805,10 @@ internal fun List<Feed>.toSourceGroup() = SourceGroup(
  * What to call a group of duplicates.
  *
  * The site they share, which is what the reader recognises and what the
- * grouping was mostly done on. A feed service is no answer — sixteen
+ * grouping was mostly done on. A feed service is no answer - sixteen
  * publications behind one FeedBurner domain are sixteen publications, and
  * naming the group "feedburner.com" would describe the plumbing rather than
- * the thing — so those fall back to the title the members have in common,
+ * the thing - so those fall back to the title the members have in common,
  * which is what joined them in the first place.
  */
 internal fun groupLabel(feeds: List<Feed>): String {

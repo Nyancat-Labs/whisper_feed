@@ -3,7 +3,7 @@ CHANGELOG
 
 Whisper's own history starts at 1.0.0. Everything below that is **Neo Feed's**,
 kept because Whisper is a fork of it and the work is inherited rather than
-replaced — but those are not Whisper releases, and the version numbers are not
+replaced - but those are not Whisper releases, and the version numbers are not
 Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 
 Unreleased
@@ -52,7 +52,7 @@ Unreleased
   which it's gone, or put it away with the ×. Once per version, never after a
   fresh install.
 
-1.0.8 — 15 December 2026
+1.0.8 - 15 December 2026
 ------------------------
 
 - **Whisper in ten languages.** French, German, Italian, Polish, Portuguese
@@ -105,7 +105,7 @@ Unreleased
   article; backups no longer leave "(1)" copies; Your reading's legends wrap
   at larger text sizes.
 
-1.0.7 — 29 November 2026
+1.0.7 - 29 November 2026
 ------------------------
 
 - **Open articles with: In-app.** A third choice beside Reader and Browser:
@@ -135,7 +135,7 @@ Unreleased
   opened a source from; it stays where you left it.
 - Opening an article no longer flashes the one you read before it.
 
-1.0.6 — 22 November 2026
+1.0.6 - 22 November 2026
 ------------------------
 
 - A clearer sort icon, and Feeds that stopped working says when a feed
@@ -424,7 +424,7 @@ Unreleased
 
 These came from running the reader over 476 articles from 129 real feeds.
 
-1.0.5 — 18 October 2026
+1.0.5 - 18 October 2026
 -----------------------
 
 - **Article text size.** Settings → Article text size, under Reading: Small,
@@ -469,7 +469,7 @@ These came from running the reader over 476 articles from 129 real feeds.
 - **The tour's highlight stays on screen.** Around a full-width card or the
   gear in the corner, two sides of the box ran off the edge of the display.
 
-1.0.4 — 12 October 2026
+1.0.4 - 12 October 2026
 -----------------------
 
 - **Contact us, in the app.** About now opens with a Contact us section: the
@@ -480,7 +480,7 @@ These came from running the reader over 476 articles from 129 real feeds.
   a row that ran off the side of the screen, so the website, the fourth of
   them, only appeared after swiping. They now wrap onto a second line.
 
-1.0.3 — 11 October 2026
+1.0.3 - 11 October 2026
 -----------------------
 
 - **Comfortable line length in the reader.** On a phone turned sideways or a
@@ -562,7 +562,7 @@ These came from running the reader over 476 articles from 129 real feeds.
   night before it took half a minute, and the report could not say which side
   had slowed. Counts and times only, never what was matched.
 
-1.0.2 — 5 October 2026
+1.0.2 - 5 October 2026
 ----------------------
 
 - **F-Droid's scan passes.** F-Droid built 1.0.1 and then failed its scan
@@ -571,7 +571,7 @@ These came from running the reader over 476 articles from 129 real feeds.
   code inherited from Neo Feed, and they are under Whisper's own name now.
   Nothing else changes; the panel speaks to Lawnchair exactly as before.
 
-1.0.1 — 5 October 2026
+1.0.1 - 5 October 2026
 ----------------------
 
 - **F-Droid can build it.** F-Droid deletes every line that sets a signing
@@ -593,7 +593,7 @@ These came from running the reader over 476 articles from 129 real feeds.
 - The store title is "Whisper: RSS Reader", and the About page names
   Nyancat Labs.
 
-1.0.0 — 4 October 2026
+1.0.0 - 4 October 2026
 ----------------------
 
 First Whisper release, from Nyancat Labs.
@@ -601,14 +601,14 @@ First Whisper release, from Nyancat Labs.
 Rather than list several hundred commits, the position is documented where it
 is maintained:
 
-- [`ROADMAP.md`](ROADMAP.md) — every section, what is built, and what was left
+- [`ROADMAP.md`](ROADMAP.md) - every section, what is built, and what was left
   undone on purpose
-- [`docs/AUDIT_2026-09.md`](docs/AUDIT_2026-09.md) — the security, correctness
+- [`docs/AUDIT_2026-09.md`](docs/AUDIT_2026-09.md) - the security, correctness
   and performance audit, and the four items it left open
 
 Two things are repeated here so a release note cannot be read as more than it
-is: **sync is supported with FreshRSS only** — proven against a live server
-with 114 feeds, on a phone and a tablet at once — and **there are no
+is: **sync is supported with FreshRSS only** - proven against a live server
+with 114 feeds, on a phone and a tablet at once - and **there are no
 instrumentation or screenshot tests**: the 1066 unit tests cover logic, and
 every on-device check has been manual.
 

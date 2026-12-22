@@ -221,7 +221,7 @@ fun ArticleListPage(
     val state by viewModel.articleListState.collectAsState()
     // Collected once rather than read inside onClick. getValue() is a
     // runBlocking DataStore read, so reading it there blocked the main thread
-    // on every article tap — the one moment the UI most has to stay responsive.
+    // on every article tap - the one moment the UI most has to stay responsive.
     val openMode by prefs.articleOpenMode.asState()
     val bookmarked by viewModel.bookmarksState.collectAsState()
     val layout by prefs.feedLayout.get().collectAsState(initial = LAYOUT_CARDS)
@@ -273,8 +273,8 @@ fun ArticleListPage(
         else viewModel.forgetDismissed()
     }
 
-    // Articles marked read without the reader pressing anything — by scrolling
-    // past them, or by marking the lot from Settings — are offered back. An
+    // Articles marked read without the reader pressing anything - by scrolling
+    // past them, or by marking the lot from Settings - are offered back. An
     // article they opened is not: they know they opened it.
     val undoableReads by viewModel.undoableReads.collectAsState()
     val resources = LocalResources.current
@@ -430,12 +430,12 @@ fun ArticleListPage(
     // Whether something is covering the feed. A screen reader does not care
     // what is drawn on top of what: without this the feed behind the welcome
     // panes and the tour stayed in the accessibility tree, so a swipe went
-    // straight past the tooltip into the articles underneath — the overlay was
+    // straight past the tooltip into the articles underneath - the overlay was
     // modal for everybody except the people it matters most to.
     val covered = !onboardingSeen || (!tourSeen && state.articles.isNotEmpty() && !searching)
 
     // The way out that the reader will reach for first. The filter is not a
-    // navigation destination — it narrows the feed in place — so there is no
+    // navigation destination - it narrows the feed in place - so there is no
     // back stack entry for the system to pop, and without this the gesture
     // leaves the app with the feed still narrowed.
     BackHandler(enabled = focusedSource != null) { viewModel.clearFocusedSource() }
@@ -515,9 +515,9 @@ fun ArticleListPage(
                                     scrolledContainerColor = MaterialTheme.colorScheme.background,
                                 ),
                                 // The overlay's header, to the digit. Both were
-                                // meant to be sized to the mockup — the mark
+                                // meant to be sized to the mockup - the mark
                                 // standing about twice the cap height of the
-                                // name — and only the overlay actually was; this
+                                // name - and only the overlay actually was; this
                                 // one kept the number it already had while its
                                 // drawable was swapped underneath it, so the two
                                 // headers have been quietly different sizes
@@ -545,7 +545,7 @@ fun ArticleListPage(
                                         // "Filters", not "Sorting order": the
                                         // active state tracks whether the feed
                                         // is being narrowed, so that is what
-                                        // the control should be called — and
+                                        // the control should be called - and
                                         // it is what the overlay calls it.
                                         description = stringResource(id = R.string.pref_cat_filters),
                                         active = state.isFilterModified,
@@ -571,7 +571,7 @@ fun ArticleListPage(
                                     // that belong in Settings and one was
                                     // Settings itself, so the menu existed to
                                     // ask which kind of settings the reader
-                                    // wanted — a question with one answer.
+                                    // wanted - a question with one answer.
                                     HeaderAction(
                                         icon = Phosphor.GearSix,
                                         description = stringResource(R.string.title_settings),
@@ -643,7 +643,7 @@ fun ArticleListPage(
                             //
                             // They are drawn inside the scrolling container,
                             // which is why read-on-scroll now matches articles
-                            // by key rather than by layout position — with
+                            // by key rather than by layout position - with
                             // headers in the list those two stopped agreeing.
                             val freshnessBesideHeading =
                                 !showBookmarks && firstSegmentHasHeading(segments)
@@ -733,7 +733,7 @@ fun ArticleListPage(
                                             // The overflow menu offers Pin on
                                             // every card, and this list was
                                             // the one that wired nothing to
-                                            // it — so pinning from Bookmarks
+                                            // it - so pinning from Bookmarks
                                             // silently did nothing at all.
                                             onPin = { viewModel.setPinned(item.id, it) },
                                             onBookmark = { viewModel.bookmarkArticle(item.id, it) },
@@ -755,7 +755,7 @@ fun ArticleListPage(
 
                                 // The same shapes and the same rhythm the launcher feed
                                 // draws, so the two surfaces are not mistaken for
-                                // different apps — and the same container, which for
+                                // different apps - and the same container, which for
                                 // Mosaic is a staggered grid rather than a column.
                                 else          -> {
                                     val dimRead = rememberDimRead()
@@ -971,7 +971,7 @@ fun ArticleListPage(
                                             // default is 8dp on all four
                                             // sides, which the launcher feed
                                             // overrides and this one did not
-                                            // — so the same card was full
+                                            // - so the same card was full
                                             // bleed on one surface and inset
                                             // by eight points on the other,
                                             // and a photograph with a margin
@@ -1046,7 +1046,7 @@ fun ArticleListPage(
         }
     )
 
-    // The welcome first, then the tour — and the tour waits for articles.
+    // The welcome first, then the tour - and the tour waits for articles.
     // Spotlighting an empty feed would teach nothing and look broken, which on
     // a new install is exactly the wrong first impression: the sync that fills
     // it takes a moment longer than the app takes to open.
@@ -1068,7 +1068,7 @@ fun ArticleListPage(
  * How long a run of automatic read marks has to stop before the undo is
  * offered.
  *
- * It was 1.2 seconds, which is not a pause — it is what happens between two
+ * It was 1.2 seconds, which is not a pause - it is what happens between two
  * flicks of a thumb, or while looking at a headline. So the offer arrived
  * every few seconds throughout a scroll, covering the article being read to
  * report a number nobody had asked for. Half a minute of genuine stillness

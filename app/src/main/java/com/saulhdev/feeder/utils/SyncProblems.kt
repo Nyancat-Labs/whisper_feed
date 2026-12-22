@@ -20,7 +20,7 @@ package com.saulhdev.feeder.utils
 /**
  * What, if anything, is worth a notification.
  *
- * Syncing itself never is — a background sync that works is silent, and the
+ * Syncing itself never is - a background sync that works is silent, and the
  * "Updated 12m ago" line under the chips is where anyone looks for it. These
  * are the two cases that line cannot reach, because nobody is looking at the
  * feed while they happen.
@@ -37,7 +37,7 @@ const val RENOTIFY_STUCK_AFTER_MS = 24 * 60 * 60_000L
  * [newestSyncMs] is the newest successful fetch among enabled sources, null
  * when there are none. [stoppedSources] counts enabled sources that have
  * failed [com.saulhdev.feeder.data.repository.FAILURES_BEFORE_BROKEN] times
- * in a row — the ones "Feeds that stopped working" lists.
+ * in a row - the ones "Feeds that stopped working" lists.
  *
  * A stuck sync comes first and hides the rest: with the phone offline for a
  * day every feed would be failing, and naming a hundred of them would bury
@@ -69,7 +69,7 @@ fun mayRenotifyStuck(nowMs: Long, lastNotifiedMs: Long): Boolean =
  *
  * Only a larger count is. A dead feed stays dead until somebody removes it, so
  * a daily reminder about the same three would be a notification to swipe away
- * every morning — the kind that ends with the whole channel switched off, and
+ * every morning - the kind that ends with the whole channel switched off, and
  * the stuck-sync one with it.
  */
 fun sourcesAreNews(stopped: Int, lastNotifiedCount: Int): Boolean =
@@ -80,7 +80,7 @@ enum class StuckReason { Charger, WiFi, BatterySaver, MoreBattery, Unknown }
 
 /**
  * Asked of the phone's state *now*, not of whatever held the sync back
- * overnight — which is all anyone can see, and usually the same thing.
+ * overnight - which is all anyone can see, and usually the same thing.
  *
  * Never empty: [StuckReason.Unknown] when every condition is met, which means
  * Android itself has been putting it off.

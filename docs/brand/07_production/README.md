@@ -18,7 +18,7 @@ files carry white type for dark ones.
 
 | File | Size | What it is |
 |---|---|---|
-| `symbol_gradient.png` | 1254×1254 | Symbol, full-colour gradient — the master |
+| `symbol_gradient.png` | 1254×1254 | Symbol, full-colour gradient - the master |
 | `symbol_gradient_alt.png` | 1254×1254 | Alternate gradient cut |
 | `symbol_navy_flat.png` | 1254×1254 | Symbol as one flat navy shape |
 | `symbol_white_flat.png` | 1254×1254 | Symbol as one flat white shape |
@@ -35,19 +35,19 @@ navy, and its `09_logo_horizontal_with_tagline` is a **stacked** lockup, not a
 horizontal one.
 
 Every file is 8-bit RGBA, antialias band ~1.5 px, no interior translucency and
-no isolated stray pixels — checked, not assumed. The flat variants are true
+no isolated stray pixels - checked, not assumed. The flat variants are true
 single shapes, so they tint cleanly.
 
 ## What the app uses
 
-- **Launcher icon** — `symbol_gradient.png` is the source of
+- **Launcher icon** - `symbol_gradient.png` is the source of
   `res/mipmap-*/ic_launcher_foreground.png`, and `symbol_navy_flat.png` of
   `ic_launcher_monochrome.png`. Both are used unmodified apart from being
   cropped to their alpha bounds, scaled and centred on a transparent
   108×108-unit canvas so that every opaque pixel falls inside the adaptive
   icon's recommended 66-unit safe circle (the mark lands at ~47×54 units). The
   background layer is flat `#FBFCFE`.
-- **Notification icon** — `symbol_white_flat.png` is the source of
+- **Notification icon** - `symbol_white_flat.png` is the source of
   `res/drawable-*/ic_notification.png` at 24 dp. Android renders the alpha
   channel only and tints it, which is why the flat variant is used rather than
   the gradient. It is legible at 24 dp but the gaps between the bands are down

@@ -99,7 +99,7 @@ fun SelectChip(
     onSelected: () -> Unit = {},
 ) {
     // A shape morph on selection, which is Material You behaviour in its own
-    // right — both ends sit on the shape scale rather than beside it.
+    // right - both ends sit on the shape scale rather than beside it.
     val selectionCornerRadius by animateDpAsState(
         when {
             checked -> CHIP_CHECKED_CORNER

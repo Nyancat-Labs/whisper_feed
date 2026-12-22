@@ -69,7 +69,7 @@ class ArticleViewModel(
     /**
      * Whether the readable version of the open article is here yet.
      *
-     * A feed entry is usually a paragraph and a link — that is what RSS is —
+     * A feed entry is usually a paragraph and a link - that is what RSS is -
      * so a reader that shows only what the feed sent shows a teaser. The full
      * page is fetched and put through Readability, which is what "open in the
      * browser" was really being used for.
@@ -79,9 +79,9 @@ class ArticleViewModel(
     /**
      * A full-text state, and the article it is about.
      *
-     * The id is the whole point. This view model is scoped to the activity —
+     * The id is the whole point. This view model is scoped to the activity -
      * see koinNeoViewModel, which does that deliberately so screens share one
-     * instance across navigation — so every article the reader opens uses the
+     * instance across navigation - so every article the reader opens uses the
      * same one, and during a navigation transition the outgoing and incoming
      * pages are both composed against it at once.
      *
@@ -89,7 +89,7 @@ class ArticleViewModel(
      * resetFullText, and it can land after the incoming page has already
      * reported Ready: the new article then renders the paragraph the feed sent
      * instead of the page that was just fetched for it. The reverse happens
-     * too — a Ready left by the previous article, read by the next one before
+     * too - a Ready left by the previous article, read by the next one before
      * its own file exists, shows "not found" for an article that is fine.
      *
      * Neither is reliable enough to see every time, which is exactly what

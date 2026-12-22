@@ -14,7 +14,7 @@ you type into it.
 ## What Whisper is not
 
 **It is not a publisher, and it does not choose your sources.** Every feed in
-the app is one you added — by typing an address, importing an OPML file,
+the app is one you added - by typing an address, importing an OPML file,
 scanning your bookmarks, or accepting a suggestion you were shown and could
 decline. Whisper ships with a short starter list you may take or leave, and
 which you can remove entirely.
@@ -31,12 +31,12 @@ is yours.
 ## Content and copyright
 
 Articles, images and feed content belong to whoever made them, and their terms
-apply. Whisper's licence covers Whisper — the reader — and nothing that arrives
+apply. Whisper's licence covers Whisper - the reader - and nothing that arrives
 through it.
 
 Feeds are published in order to be fetched by readers, and that is all the app
 does with them. Full-text fetching, which is off unless you turn it on, requests
-the article's own page and keeps a reading copy on your device — the same page a
+the article's own page and keeps a reading copy on your device - the same page a
 browser would load, for you to read once, on your own phone. It sends no
 cookies and no account, so material behind a paywall or a login stays there. It
 is not a way around either, and using it to redistribute anything is not
@@ -57,7 +57,7 @@ Practically: Nyancat Labs is a very small company, and Whisper is maintained by
 one person within it. Naming a company on this page changes who is responsible
 for the app; it does not conjure a support desk. Whisper may lose an article,
 fail to fetch a feed, or stop working after an Android update. Keep a backup of
-anything you would mind losing — the Backup screen exists for exactly that.
+anything you would mind losing - the Backup screen exists for exactly that.
 
 ## Third-party services
 
@@ -68,5 +68,5 @@ the complete list of what is sent where, and for who the data controller is.
 
 ## Getting in touch
 
-[hej@nyancatlabs.com](mailto:hej@nyancatlabs.com) for anything — including a
+[hej@nyancatlabs.com](mailto:hej@nyancatlabs.com) for anything - including a
 complaint, or a request from a publisher about their feed.

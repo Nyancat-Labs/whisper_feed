@@ -32,8 +32,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
  * The controls the tour can point at.
  *
  * An enum rather than the string selectors the web version uses. There is no
- * `querySelector` in Compose and no way to build one — a composable is not
- * addressable from outside itself — so the targets announce themselves instead
+ * `querySelector` in Compose and no way to build one - a composable is not
+ * addressable from outside itself - so the targets announce themselves instead
  * of being looked up. The compiler then guarantees that a step names a control
  * that exists, which the string version could never do.
  */
@@ -67,7 +67,7 @@ fun ProvideTourTargets(content: @Composable () -> Unit) {
  * Marks a control as something the tour can spotlight.
  *
  * Costs one `onGloballyPositioned` per target whether or not a tour is
- * running, which is a layout callback and not a measure — the alternative was
+ * running, which is a layout callback and not a measure - the alternative was
  * conditioning it on the tour being active, and a modifier that appears
  * halfway through a layout pass is a worse trade than a callback that writes
  * to a map nobody reads.
@@ -80,8 +80,8 @@ fun Modifier.tourTarget(target: TourTarget, targets: MutableMap<TourTarget, Rect
 fun Modifier.tourTarget(target: TourTarget): Modifier {
     val targets = LocalTourTargets.current
     // Forgotten when the control leaves the screen. Without this a rect
-    // outlives what it measured — a category chip row whose last category was
-    // deleted, say — and the tour lights a hole over empty background.
+    // outlives what it measured - a category chip row whose last category was
+    // deleted, say - and the tour lights a hole over empty background.
     DisposableEffect(target) { onDispose { targets.remove(target) } }
     return this.tourTarget(target, targets)
 }

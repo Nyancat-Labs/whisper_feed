@@ -31,7 +31,7 @@ import com.saulhdev.feeder.utils.StepTrace
  * actually supports.
  *
  * That is what keeps sync additive rather than a mode. [LocalRssService] is
- * not a null object standing in until a real one arrives — it is the real
+ * not a null object standing in until a real one arrives - it is the real
  * default and the app is complete without ever having an account. A provider
  * adds replication to something that already works, and nothing above this
  * layer has to ask which case it is in.
@@ -48,7 +48,7 @@ abstract class RssService {
      *
      * The only thing a provider must implement. For the local service this is
      * fetching the feeds; for a remote one it is a reconciliation, which is a
-     * different job with the same name — and the reason it is the one method
+     * different job with the same name - and the reason it is the one method
      * nothing can be assumed about.
      */
     abstract suspend fun sync(

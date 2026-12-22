@@ -55,7 +55,7 @@ import org.koin.compose.koinInject
  * A background sync is silent on purpose, so this is where somebody finds out
  * whether one happened. It says "Updating…" while any sync runs, and turns to
  * the error colour with a pull-down hint once the gap is longer than the
- * schedule can explain — see [syncOverdueAfterMs].
+ * schedule can explain - see [syncOverdueAfterMs].
  *
  * Reads the repository itself, as [ActiveFilterBar] does, so the app and the
  * launcher panel draw the same line from the same source without either

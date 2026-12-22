@@ -1,6 +1,6 @@
 # Whisper on your launcher's home screen (optional)
 
-Whisper can occupy **Lawnchair's left-most page** — the slot the Pixel Launcher
+Whisper can occupy **Lawnchair's left-most page** - the slot the Pixel Launcher
 reserves for Google Discover.
 
 ```
@@ -19,7 +19,7 @@ lives on its own screen in Settings and is written as an offer rather than a
 step you have missed.
 
 Lawnchair has listed Whisper as a feed provider since October 2026. It works
-with Lawnchair and, very probably, its forks — they inherit the same
+with Lawnchair and, very probably, its forks - they inherit the same
 `FeedBridge`, though nobody has tested one. The Pixel Launcher cannot do this
 and never will: it is hardwired to Google's own app, with no public API and no
 setting. [`ROADMAP.md`](../ROADMAP.md) has the launcher-by-launcher position under
@@ -36,7 +36,7 @@ Lawnchair releases built after that need nothing more. On earlier versions,
 unlock Lawnchair's debug menu and turn the check off:
 
 1. Open the App Drawer, tap the search field, type `/lawnchairdebug`
-2. Open Lawnchair Settings — a build icon appears in the overflow — and go to
+2. Open Lawnchair Settings - a build icon appears in the overflow - and go to
    **Debug menu**
 3. Enable **Ignore feed whitelist**
 4. In **Home screen settings → Feed provider**, select **Whisper**
@@ -47,13 +47,13 @@ Lawnchair accepted is in [`docs/LAWNCHAIR_WHITELIST.md`](LAWNCHAIR_WHITELIST.md)
 
 ## Granting "Display over other apps"
 
-Needed to open articles you tap from the launcher panel — the feed renders
+Needed to open articles you tap from the launcher panel - the feed renders
 without it, but taps do nothing. Whisper does not use it to draw anything;
 holding it is what exempts the app from Android's background-activity-launch
 restriction.
 
 Whisper explains this on **Settings → Launcher** rather than demanding it on
 launch. On a sideloaded build the toggle may be greyed out, because Android
-restricts sensitive permissions for apps not installed from a store — unblock
+restricts sensitive permissions for apps not installed from a store - unblock
 it via **Settings → Apps → Whisper → ⋮ → Allow restricted settings**, then
 grant it.

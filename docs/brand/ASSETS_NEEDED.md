@@ -10,11 +10,11 @@ app is currently making do without, or a screen not yet built.
 
 ## One correction first
 
-I said the symbol needed a light colourway. It does not — both are already in
+I said the symbol needed a light colourway. It does not - both are already in
 `07_production/`:
 
-- `symbol_white_flat.png` — the mark for dark grounds
-- `symbol_navy_flat.png` — the mark for light grounds
+- `symbol_white_flat.png` - the mark for dark grounds
+- `symbol_navy_flat.png` - the mark for light grounds
 
 Nothing to export. Ignore that request if you had it on a list.
 
@@ -34,7 +34,7 @@ Apply to everything below.
 
 ---
 
-## 1. Article placeholder — the one I would do first
+## 1. Article placeholder - the one I would do first
 
 Seen on every card whose article has no image, which on a real feed is
 constant. Currently a flat grey rectangle.
@@ -44,8 +44,8 @@ constant. Currently a flat grey rectangle.
 | `placeholder_article_light.png` | 1280 × 720 (16:9) | For light theme |
 | `placeholder_article_dark.png` | 1280 × 720 (16:9) | For dark theme |
 
-It gets cropped to several aspect ratios — 16:9 on small mosaic tiles, 2:1 on
-large ones, 4:3 on the hero — so **keep anything meaningful inside the middle
+It gets cropped to several aspect ratios - 16:9 on small mosaic tiles, 2:1 on
+large ones, 4:3 on the hero - so **keep anything meaningful inside the middle
 60% both ways**. It repeats down a scrolling list, so it wants to be quiet:
 a texture or a soft wave field reads better than the mark repeated forty times.
 
@@ -61,14 +61,14 @@ height that line renders at about 5 px and turns to mush.
 | `lockup_horizontal_notag_light.png` | ~1200 px wide, height to suit | Symbol + wordmark only |
 | `lockup_horizontal_notag_dark.png` | ~1200 px wide, height to suit | Same, for dark grounds |
 
-Trim tight to the ink — no surrounding transparent margin.
+Trim tight to the ink - no surrounding transparent margin.
 
 ---
 
 ## 3. Onboarding backgrounds
 
 For the onboarding screen, which is not built yet. Flagged in the spec as **the
-only asset with no derivable source** — everything else can be reconstructed
+only asset with no derivable source** - everything else can be reconstructed
 from the mark, this cannot.
 
 | File | Size | Notes |
@@ -78,11 +78,11 @@ from the mark, this cannot.
 
 Text sits over the **upper third**, so keep that area calm and low-contrast.
 A layered SVG or mesh gradient would be better than a flat PNG if it is easy
-for you — it would scale to any screen without a second export.
+for you - it would scale to any screen without a second export.
 
 ---
 
-## 4. Empty states — lower priority
+## 4. Empty states - lower priority
 
 Small illustrations for two screens that currently show text alone.
 
@@ -93,7 +93,7 @@ Small illustrations for two screens that currently show text alone.
 
 ---
 
-## 5. Vector masters — whenever, if ever
+## 5. Vector masters - whenever, if ever
 
 Nothing needs them. They would remove every rasterisation step and fix the
 small-size cases properly.
@@ -107,5 +107,5 @@ small-size cases properly.
 
 ## Delivery
 
-Anywhere is fine — a zip, or dropped into `docs/brand/07_production/`. Names as
+Anywhere is fine - a zip, or dropped into `docs/brand/07_production/`. Names as
 written above; I will place them and generate the densities.

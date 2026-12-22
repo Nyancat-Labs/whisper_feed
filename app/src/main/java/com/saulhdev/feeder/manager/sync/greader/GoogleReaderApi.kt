@@ -239,8 +239,8 @@ class GoogleReaderApi(
      * both sides know.
      *
      * Only the id and the alternate link are read. The rest of the payload is
-     * the article itself, which this app already has in a better form —
-     * extracted full text, a chosen image, a built summary — so taking the
+     * the article itself, which this app already has in a better form -
+     * extracted full text, a chosen image, a built summary - so taking the
      * server's copy would mean losing those or fetching twice.
      */
     suspend fun streamContents(
@@ -359,7 +359,7 @@ class GoogleReaderApi(
             add("T", token)
             addTag?.let { add("a", it) }
             removeTag?.let { add("r", it) }
-            // One parameter per item, repeated — the protocol has no list form.
+            // One parameter per item, repeated - the protocol has no list form.
             itemIds.forEach { add("i", it) }
         }.build()
 

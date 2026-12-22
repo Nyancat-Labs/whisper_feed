@@ -23,7 +23,7 @@ package com.saulhdev.feeder.manager.discovery
  * [LinkHarvest] answers "what do the things you read point at", which is a
  * good question about blogs and a useless one about news: a BBC article links
  * to the BBC. Somebody who reads the BBC, the Guardian and RTÉ generates
- * almost no outbound links, and got an empty screen — while the obvious
+ * almost no outbound links, and got an empty screen - while the obvious
  * suggestion, that ITV or Sky News exist and they are not following them, was
  * sitting in the app the whole time.
  *
@@ -43,8 +43,8 @@ object LibraryNeighbours {
     /**
      * How many of the reader's sources must share a pack before it counts.
      *
-     * Two. One is a coincidence — everybody's list touches some pack
-     * somewhere — and requiring three would rule out the case this exists
+     * Two. One is a coincidence - everybody's list touches some pack
+     * somewhere - and requiring three would rule out the case this exists
      * for, which is somebody with a short, focused subscription list.
      */
     const val MIN_SHARED = 2
@@ -57,8 +57,8 @@ object LibraryNeighbours {
      *
      * A plain count of shared sources does not work, and the reason is worth
      * stating because it is the whole design. The BBC is in eight of these
-     * packs and the Guardian is in fourteen — cricket, tennis, football, food,
-     * travel — because a large publication has a feed for everything. Counting
+     * packs and the Guardian is in fourteen - cricket, tennis, football, food,
+     * travel - because a large publication has a feed for everything. Counting
      * heads, somebody who follows those two "belongs to" the cricket pack
      * exactly as much as the United Kingdom one, and would be offered cricket
      * feeds for reading the news.

@@ -34,7 +34,7 @@ interface ReadingTallyDao {
      * Two statements rather than an upsert. `INSERT … ON CONFLICT DO UPDATE`
      * arrived in SQLite 3.24, which is Android 11; this app runs back to
      * Android 8, where that statement is a syntax error at runtime and not at
-     * compile time — the worst kind. `INSERT OR IGNORE` then `UPDATE` has
+     * compile time - the worst kind. `INSERT OR IGNORE` then `UPDATE` has
      * worked since long before that, and the transaction makes the pair atomic.
      */
     @Transaction

@@ -21,16 +21,16 @@ package com.saulhdev.feeder.utils
 /**
  * What scheme an address names, decided without `android.net.Uri`.
  *
- * Two reasons for not using the platform parser. It is a stub in a unit test —
- * every method throws "not mocked" — so a check written with it can only be
+ * Two reasons for not using the platform parser. It is a stub in a unit test -
+ * every method throws "not mocked" - so a check written with it can only be
  * verified on a device, and these two checks are the ones standing between a
  * feed's contents and an intent leaving the app. And `Uri.parse` is lenient
  * where this needs to be strict: it will hand back a scheme for strings no
  * caller should be treating as addressable at all.
  *
  * RFC 3986: a scheme is a letter followed by letters, digits, `+`, `-` or `.`,
- * up to the first colon. Anything else — a leading space, a leading digit, no
- * colon, a colon inside a path — has no scheme, and is refused rather than
+ * up to the first colon. Anything else - a leading space, a leading digit, no
+ * colon, a colon inside a path - has no scheme, and is refused rather than
  * guessed at.
  */
 fun schemeOf(url: String): String? {
@@ -48,7 +48,7 @@ fun schemeOf(url: String): String? {
  * Every caller is handing over a string somebody else wrote: an `<a href>`
  * inside an article body, a link on a page in the in-app browser, a URL out of
  * a feed. Firing ACTION_VIEW at whatever they put there makes the app a
- * general-purpose launcher for other people's URIs — a `content://` pointed at
+ * general-purpose launcher for other people's URIs - a `content://` pointed at
  * a provider, a `file://` inside the app's own storage, an `android-app://`
  * aimed at another app's deep links.
  *
@@ -68,9 +68,9 @@ fun isViewable(url: String): Boolean = schemeOf(url) in VIEWABLE_SCHEMES
  * Only http and https, which is stricter than [isViewable] on purpose: those
  * open in whichever app handles them, this one opens *inside Whisper*, in a
  * WebView with JavaScript enabled. The screen is reachable by an explicit
- * intent from any app on the device — MainActivity is exported, as a launcher
+ * intent from any app on the device - MainActivity is exported, as a launcher
  * activity must be, and `nf-navigation://androidx.navigation/webview/{url}` is
- * a registered deep link — so the address arriving there is not necessarily
+ * a registered deep link - so the address arriving there is not necessarily
  * one of ours.
  */
 fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it == "https" }
@@ -79,8 +79,8 @@ fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it =
  * The address, if it is one an image can actually be fetched from; else null.
  *
  * `java.net.URL` is lenient in a way OkHttp is not. It accepts
- * `https:/wp-content/x.jpg` — one slash, so the path is read as the whole
- * address and the host is empty — and `https:///x.jpg`, and hands either back
+ * `https:/wp-content/x.jpg` - one slash, so the path is read as the whole
+ * address and the host is empty - and `https:///x.jpg`, and hands either back
  * as a perfectly good URL. A feed that writes its image paths like that got
  * them stored as the article's picture, and OkHttp then refused each one with
  * `Invalid URL host: ""` every time the card scrolled into view. One broken
@@ -88,7 +88,7 @@ fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it =
  * failures in one device report.
  *
  * Anything that fails is no picture at all, which the card already knows how
- * to draw — the compact shape rather than an image box that is never filled.
+ * to draw - the compact shape rather than an image box that is never filled.
  *
  * ## A character test, not a parse
  *
@@ -96,8 +96,8 @@ fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it =
  * this runs thousands of times a second while a list is changing, on an app
  * whose collector is already the bottleneck. Parsing each address into an
  * `HttpUrl` to ask for its host would allocate for every one of them. The two
- * shapes that break are both visible in the first characters — the scheme,
- * then something other than a slash where the host should begin — so that is
+ * shapes that break are both visible in the first characters - the scheme,
+ * then something other than a slash where the host should begin - so that is
  * all that is read, and nothing is allocated.
  */
 fun usableImageUrl(url: String?): String? =

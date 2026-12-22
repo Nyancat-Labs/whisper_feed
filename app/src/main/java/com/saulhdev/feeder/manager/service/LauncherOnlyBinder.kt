@@ -28,8 +28,8 @@ private const val TAG = "LauncherOnlyBinder"
 /**
  * Passes calls to the overlay only when the kernel says a launcher made them.
  *
- * [OverlayService] must be exported — a launcher in another process is the
- * whole point — and the check at `onBind` reads the caller's identity out of
+ * [OverlayService] must be exported - a launcher in another process is the
+ * whole point - and the check at `onBind` reads the caller's identity out of
  * the bind Uri, because `Binder.getCallingUid()` is meaningless there:
  * `onBind` runs on the main thread, outside any binder transaction, and
  * answers with this process's own uid.
@@ -39,7 +39,7 @@ private const val TAG = "LauncherOnlyBinder"
  * proves the pair is genuine and proves nothing about the sender: any app can
  * write Lawnchair's package and Lawnchair's uid into a Uri and be admitted.
  * The comment at that call site describes precisely the attack it does not
- * stop — an app with no permissions binding this, handing over a window token
+ * stop - an app with no permissions binding this, handing over a window token
  * of its own, and having the reader's feed rendered inside it: headlines,
  * sources, and what they have read.
  *
@@ -49,15 +49,15 @@ private const val TAG = "LauncherOnlyBinder"
  * as a cheap first filter; this is the one that has to hold.
  *
  * Wrapping rather than replacing, because the binder being guarded belongs to
- * the GSA overlay library. Nothing here interprets the protocol — it forwards
+ * the GSA overlay library. Nothing here interprets the protocol - it forwards
  * a transaction or refuses it.
  */
 /**
  * The decision, with no Android type anywhere in it.
  *
  * Kept apart from the binder that applies it so it can be tested. A `Binder`
- * subclass cannot even be constructed in a JVM unit test — the framework
- * classes are stubs that throw — and `onTransact` wants a Parcel and a live
+ * subclass cannot even be constructed in a JVM unit test - the framework
+ * classes are stubs that throw - and `onTransact` wants a Parcel and a live
  * transaction on top of that. The rule needs none of it, and a security rule
  * that can only be checked by hand on a phone is one that stops being checked.
  */
@@ -103,8 +103,8 @@ class LauncherOnlyBinder(
     /**
      * Whether a uid belongs to a launcher.
      *
-     * Injected so [admits] — which is the security decision, caching and all
-     * — can be exercised without a device. `onTransact` needs a Parcel and a
+     * Injected so [admits] - which is the security decision, caching and all
+     * - can be exercised without a device. `onTransact` needs a Parcel and a
      * real binder transaction; the rule it applies needs neither, and a rule
      * that can only be checked by hand on a phone is a rule that stops being
      * checked.
@@ -133,7 +133,7 @@ class LauncherOnlyBinder(
      *
      * A caller checks the interface it was handed before using it. Answering
      * with our own name would fail that check and the overlay would simply
-     * never start — a guard that breaks the feature it protects.
+     * never start - a guard that breaks the feature it protects.
      */
     override fun getInterfaceDescriptor(): String? = delegate.interfaceDescriptor
 

@@ -38,7 +38,7 @@ import com.saulhdev.feeder.R
 /**
  * Saved articles, when there are none.
  *
- * The bookmarks view showed a blank screen — no artwork, no words, nothing to
+ * The bookmarks view showed a blank screen - no artwork, no words, nothing to
  * distinguish "you have not saved anything" from "this failed to load". It is
  * the one view somebody arrives at deliberately, by pressing a button, so
  * arriving at nothing is a worse answer here than anywhere else in the app.

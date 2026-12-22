@@ -91,8 +91,8 @@ interface FeedArticleDao {
      * Empties several feeds without emptying the reader.
      *
      * Bookmarked and pinned articles are kept. Clearing a source is a tidying
-     * action — "this feed is sitting on nine hundred items I will never read"
-     * — and someone who saved an article did the opposite of asking for it to
+     * action - "this feed is sitting on nine hundred items I will never read"
+     * - and someone who saved an article did the opposite of asking for it to
      * go. The next sync refills the feed from the server anyway, so the only
      * thing this can destroy for good is the one thing it excludes.
      */
@@ -288,7 +288,7 @@ interface FeedArticleDao {
      *
      * Capped in SQL rather than in Kotlin so a read-modify-write race between
      * the feed and the overlay cannot lose an increment or exceed the ceiling
-     * — both surfaces run this against the same row, and the arithmetic is the
+     * - both surfaces run this against the same row, and the arithmetic is the
      * thing that has to be atomic.
      */
     @Query(
@@ -305,7 +305,7 @@ interface FeedArticleDao {
      * An increment rather than a total, and that is the whole design. A
      * setter taking a duration would need somebody to have worked that
      * duration out, and the only way to work it out is to subtract a stored
-     * start time from the present — which is exactly the arithmetic that
+     * start time from the present - which is exactly the arithmetic that
      * produces a three-day read when the reader closes the app mid-article
      * and comes back on Thursday. There is no start time here to subtract.
      *
@@ -399,7 +399,7 @@ interface FeedArticleDao {
      * What each source earned, in the four engagement bands.
      *
      * The CASE is ordered strongest first, so an opened article is counted as
-     * opened whatever its time on screen — an article read in a browser may
+     * opened whatever its time on screen - an article read in a browser may
      * have spent a second in the list on the way there, and that is not the
      * interesting fact about it.
      *
@@ -599,7 +599,7 @@ interface FeedArticleDao {
      * It had no cap at all: every article of every enabled source, whole rows
      * including the full article text, rebuilt on every emission. Forty-five
      * sources is a few thousand of those held in memory to show the twenty on
-     * screen. The cap is a window rather than a page — see FEED_WINDOW — and
+     * screen. The cap is a window rather than a page - see FEED_WINDOW - and
      * search passes a larger one, because a search that only covered the
      * newest few hundred would quietly stop being true.
      */
@@ -609,7 +609,7 @@ interface FeedArticleDao {
      * The same query, run once on demand.
      *
      * The Flow above re-runs on every write to Article or Feeds, and a sync
-     * writes to both constantly — measured at thirty invalidations a second
+     * writes to both constantly - measured at thirty invalidations a second
      * while sources were being added. Each one rebuilt five hundred whole
      * rows, and the debounce downstream then threw most of them away, because
      * a debounce discards a value it has already paid for.
@@ -697,9 +697,9 @@ interface FeedArticleDao {
      *
      * This used to require `Feeds.isEnabled = 1`, so turning a source off
      * took every article the reader had saved from it out of Bookmarks. A
-     * bookmark is the strongest thing anybody says about an article — the
+     * bookmark is the strongest thing anybody says about an article - the
      * feed's own hide-read rule already exempts saved and pinned articles for
-     * exactly this reason — and a switch about whether to keep *fetching* a
+     * exactly this reason - and a switch about whether to keep *fetching* a
      * source has no business revoking it.
      *
      * The rows were never deleted, so they come back for anybody who had
@@ -711,7 +711,7 @@ interface FeedArticleDao {
      * [getAllBookmarkedFeedItems], run once on demand; see
      * [loadAllEnabledFeedItems].
      *
-     * The query is the one above, character for character — the join that
+     * The query is the one above, character for character - the join that
      * looks redundant is not (an article whose feed is gone must not appear),
      * and the pinned-first ordering is what Bookmarks shows. A "simplified"
      * copy here would be a second, quietly different Bookmarks screen.

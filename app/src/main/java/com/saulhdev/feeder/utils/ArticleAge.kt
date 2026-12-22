@@ -35,7 +35,7 @@ private const val WEEK = 7 * DAY
  *
  * Steps up a unit at a time: minutes below an hour, hours below a day, days
  * below a week, weeks below roughly a month, then months, then years. This is
- * the granularity a feed wants — the difference between 09:14 and 09:22 does
+ * the granularity a feed wants - the difference between 09:14 and 09:22 does
  * not matter once an article is a day old, and the previous format spelled out
  * "3 minutes ago" in full, which was long enough to push the source name into
  * an ellipsis on a compact row.
@@ -43,7 +43,7 @@ private const val WEEK = 7 * DAY
  * Each step **floors** rather than rounds. Rounding would let something 31
  * minutes old read as "1h", which claims the article is older than it is;
  * flooring only ever under-states, which is the safer direction for a
- * timestamp. A future date — feeds do publish them — reads as "now" rather
+ * timestamp. A future date - feeds do publish them - reads as "now" rather
  * than as a negative age.
  *
  * Kept free of Context so the boundaries can be tested directly; see

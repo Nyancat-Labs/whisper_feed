@@ -1,4 +1,4 @@
-# Whisper — build log
+# Whisper - build log
 
 What was done, when, and anything worth knowing next time. Newest first.
 What changed for users is in [`CHANGELOG.md`](CHANGELOG.md); what is next is
@@ -8,13 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
-## 22 December 2026 — Account and backup wording brought up to date (Szept 953)
+## 22 December 2026 - Account and backup wording brought up to date (Szept 953)
 - What: the owner spotted the Account page footer still saying articles are fetched from the feeds themselves, which 837 changed. All strings about the server, syncing and fetching were checked against 1.0.9. Three changed, in English and all nine languages: the footer now only names the services; the paragraph under it says the "feeds the server can fetch but this phone can't" behaviour is with "Articles from your sync server" off; and the backup screen no longer says it is the only part of the app that can send data anywhere (a sync account does too). The rest still holds (the phone-only list is feeds not on the server, still fetched here).
 - Not touched: older title-case labels (Sync Frequency, Sync Range, Sync on Wifi Only), only style.
 - Tested: full suite 1,760, picture tests and lint pass (translation coverage and format tests included). Not on a device yet: the next build, after the f85d4c7 round.
 - Undo: revert the commit.
 
-## 22 December 2026 — Background syncs no longer re-read old server articles; preview f85d4c7 (Szept 946, 947)
+## 22 December 2026 - Background syncs no longer re-read old server articles; preview f85d4c7 (Szept 946, 947)
 - What: on 8a724bd's charger night the three background syncs spent 248-310 s reading articles from the sync server, each "0 new … rest next time" (6513aec's nights: 11-70 s). The rig measured, read-only: FreshRSS answers a 200-item page in 0.24-0.38 s, but asked oldest first (r=o) it also returns items taken in before `ot` (72 of 200, back eleven days); newest first it returns none. Whisper then stored each of those again (row update, one or two text files, the feed's clean-up), which in the background without a foreground service took minutes a page, and the 2-minute limit was only checked between pages.
 - Fix (f85d4c7): readFromServer leaves out items taken in before the read's start (`takenInSince`); storeServerArticles leaves an article alone when it is stored exactly as the server has it and its text file exists (`unchangedHere`); the time limit is checked after each feed, and a page stopped partway is read again next time rather than skipped (the cursor moves only after a whole page).
 - Not explained: why 6513aec's nights were short; fewer old items in the window then fits, not proven.
@@ -22,7 +22,7 @@ and Google Play builds on two other devices.
 - Not tested on a device: the rig's S1-S4 with timed pulls and a night run (docs/ADB_PLAN_f85d4c7.md, card 947). M2 is the real test.
 - Undo: revert f85d4c7; install fbd2d02 over it.
 
-## 22 December 2026 — Preview fbd2d02 built (Szept 942, from 939)
+## 22 December 2026 - Preview fbd2d02 built (Szept 942, from 939)
 - What: the fourth 1.0.9 preview, from main at fbd2d02, replacing 8a724bd mid-round (owner: build once search was re-timed; finish 8a724bd's idle-run reading first). One app change since 8a724bd: The Register's picture width and picture identity (a4b03ac, Szept 934, 935). scripts/preview.sh: 1,754 tests, pictures and lint pass; release key. Card 942 (owner T1-T5, rig R1), plan docs/ADB_PLAN_fbd2d02.md (Block A only, about 40 min); 8a724bd's S1-S4, T and N/M carry over, as no code they test changed. S5/S6 with the owner move to this build (940).
 - Rig T4 on 8a724bd (Szept 937, 926): search on a quiet phone is back near 6513aec, so A7's slowdown was measured during full text; an unprofiled switch-off pull took 67 s, so Block P's 6-8 minutes were the profiler. A one-off 12-32 s phone stall on the first search after full text is to watch (941).
 - Found: the first APK came out "fbd2d02-dirty" because the new plan file was untracked: preview.sh only checked app/ for changes, while the build stamps "-dirty" for any change in the tree. It now checks the whole tree. The APK was rebuilt with the file moved aside (same commit, tests already passed).
@@ -33,84 +33,84 @@ and Google Play builds on two other devices.
 - Plan wording for next time: the database column is pubDateV2, not pubDate; Sign out goes straight to step 1, so "Change" is on step 2.
 - Rig to app session: a message from the home-server session wakes this session (scheduled checks can't, as it is limited to the owner's trusted devices).
 
-## 21 December 2026 — The Register's pictures: ask for the card's width; pictures named only in the query told apart (Szept 934, 935)
+## 21 December 2026 - The Register's pictures: ask for the card's width; pictures named only in the query told apart (Szept 934, 935)
 The owner saw every The Register picture blocky on 8a724bd while other sources were sharp. Rig job 1 found the stored address the same on both builds and the blocky card was the lead (4:3, 1080×810), sharp-ish again as an ordinary 16:9 card after a restart. The cause is not the app's decoding but the size asked for: The Register's feed (now Labrador CMS) names each picture `image.theregister.com/?imageId=N&width=800`, 800 pixels for a 1080-pixel card, and the taller lead card stretches it about 1.5 times. Their server makes any width on request (1200, 1600, 2000 checked, all sharp). New `sizedImageUrl()` raises the `width` of such addresses (an `imageId` and a `width` parameter) to 1200, or 1600 on a wider window, when the slot is wider than the width asked for; thumbnails keep the feed's address, and a stray `&amp;` in a stored address is read as `&`. Used by the full-width card (and lead), the mosaic tiles (half or full width) and the article page's lead picture. Coil still decodes to the slot, so it costs download, not memory.
 Also `imageIdentity()` (Szept 935): an address with no path now keeps its query, less width/height/w/h, so every Register picture is no longer "image.theregister.com" and a body picture no longer matches the lead by accident. Tests: SizedImageTest (10). The Compose update was not the cause.
 
-## 21 December 2026 — Preview 8a724bd built (Szept 927)
+## 21 December 2026 - Preview 8a724bd built (Szept 927)
 - What: the third 1.0.9 preview, from main at 8a724bd, after the 6513aec round ended (Block P passed: 330/341 MB on a phone-fetched pull, 849 closed). scripts/preview.sh: 1,744 tests, pictures and lint pass; signed with the release key. Card 927 (owner T1-T5, rig R1-R5), plan docs/ADB_PLAN_8a724bd.md, rig jobs 929-933 for 22 December.
 - Found on the way: rome 2.1.2 broke assemblePreview (stray jars excluded by exact name; now `rome-*.jar`), and preview.sh assumed the SDK at /opt/android-sdk (now read from local.properties first).
 - The APK upload to Szept needs SZEPT_UPLOAD_KEY as an environment variable; a network secret on the header was refused.
 
-## 21 December 2026 — Compose BOM 2026.12.00, core-ktx 1.20.0, Kotlin 2.5.0 (Szept 905)
+## 21 December 2026 - Compose BOM 2026.12.00, core-ktx 1.20.0, Kotlin 2.5.0 (Szept 905)
 - What: Dependabot GitHub #39 (Compose BOM 2026.11.01 → 2026.12.00, core-ktx 1.19.1 → 1.20.0; it replaced #31) and #32 (Kotlin 2.4.21 → 2.5.0, KSP 2.3.14 → 2.3.16), one commit each, at the start of the next build (898) rather than mid-round, as planned.
 - Tested: full suite, picture tests (no picture changed) and lint after each. Not tested: a release (R8) build and a device; that is the next preview.
 - Caught at the preview build, not by the tests: rome's artefacts carry copies of their own jars, which app/build.gradle.kts dropped by exact name ("rome-2.1.0.jar"), so at 2.1.2 two copies clashed and assemblePreview failed. The exclude is now `rome-*.jar`, any version; SecurityAuditTest checks no version is pinned there. The APK has no stray jars and is the same size as 6513aec's.
 - Then (owner, Szept 925): GitHub #36 rome 2.1.0 → 2.1.2, #37 simple-storage 3.0.1 → 3.1.0, #38 roborazzi 1.79.0 → 1.82.0, one commit each, full suite, pictures and lint after each; no picture changed. For 898's device test: feeds parse as before (rome) and OPML import/export works (storage).
 - Undo: revert either commit.
 
-## 21 December 2026 — Fast Doze (R3) passes; SyncDozeAhead waits until the sync is really due (Szept 920)
+## 21 December 2026 - Fast Doze (R3) passes; SyncDozeAhead waits until the sync is really due (Szept 920)
 - R3 on 6513aec (fourth try, Szept 917): Doze forced 4 min ahead, the sync fell due under Doze and ran in the first maintenance window (79 s of an 81 s window), "nothing due", no asleep note. PASS.
 - What: `jobs.py --minutes` and the "earliest in N min" note round up rather than down, and SyncDozeAhead polls SyncDue for up to 2 more minutes before its last line. The fast-Doze plan's D2 now expects the sync to wait on CONNECTIVITY under Doze (how SDK 35 shows it), not a Doze constraint.
 - Why: the run's last SyncDozeAhead line said "not due yet" because it checked about 25 s early.
 - Tested: test_jobs.py (8, two updated for rounding up); toolbox syntax; plancheck 0 problems. Undo: revert the commit.
 
-## 21 December 2026 — Server down, feeds fetched here: the history reads "partial" (Szept 916)
+## 21 December 2026 - Server down, feeds fetched here: the history reads "partial" (Szept 916)
 - What: when the sync server fails and the phone fetches the feeds anyway (837), GoogleReaderService keeps that fetch's SyncResult and returns it with the failure (`SyncOutcome.Failed(cause, feeds)`). The history line reads "partial (server not reached: <kind>, feeds fetched here, N feeds, …)" instead of "failed: IOException"; the worker counts it as a success. The Account page keeps the server's message and adds "Your feeds were still fetched on this phone. Read state and saves go to the server at the next sync that reaches it."
 - Why: S5(b) on 6513aec (#897): FreshRSS stopped, 502 from Cloudflare, the phone fetched 40 new articles, and the history and the Account page both said only that it failed.
 - Also: a failure after the feeds were fetched (matching, sending) now keeps their counts the same way.
 - Tested: SyncResultTest +3 (partial line; nothing fetched still "failed"; the wiring). AccountHistoryTest guard updated. Not tested on a device: next build (898), with the server stopped again.
 - Undo: revert the commit.
 
-## 21 December 2026 — SVG pictures count as no picture (Szept 919)
+## 21 December 2026 - SVG pictures count as no picture (Szept 919)
 - What: usableImageUrl turns away addresses whose path ends in .svg or .svgz (query and fragment aside; character test, no allocation), so the card is drawn without a picture and nothing is fetched. An SVG served under another address (svg+xml) is no longer counted as an image failure in Diagnostics.
 - Why: the 6513aec run's two "BitmapFactory returned a null bitmap" failures were both SVG (Szept 563). Owner, 21 December: no SVG decoder, card without picture.
 - Not covered: an SVG under an address that doesn't say so is only known once fetched; those cards still show the placeholder, but no longer count as failures. SVG source icons fall back to the monogram.
 - Tested: ImageAddressTest +2. Undo: revert the commit.
 
-## 21 December 2026 — A skipped source's card greys its source mark (Szept 906)
+## 21 December 2026 - A skipped source's card greys its source mark (Szept 906)
 - What: cards from a skipped source draw the source mark in grey (monogram #757575, white letter at 4.6:1; an icon desaturated). Read cards keep their colour. Pins are exempt, as from the fade.
 - Why: after 832, read (grey headline) and skipped (card at 80%) looked much alike on rows without a picture. Owner, 21 December: the third option, grey the source badge only.
 - Tested: the 10 read/skipped pictures re-recorded (rows 3 and 4, skipped and both, now have the grey mark). Undo: revert the commit.
 
-## 21 December 2026 — Sign-in: the API's answer beats a redirect elsewhere; the password field empties on sign-out (Szept 914)
+## 21 December 2026 - Sign-in: the API's answer beats a redirect elsewhere; the password field empties on sign-out (Szept 914)
 - What: signInAtAny reports a failure from the FreshRSS API path ahead of a redirect to another server from the bare address (MOVED now ranks between a real answer and "nothing there"). AccountPage's password is `remember(state.signedIn)`, so it empties on sign-in and sign-out.
 - Why: T4 on 6513aec (#911): after Sign out → Change → Next the old password was still in the field and the new one was appended (34 characters for 17). With a server behind Cloudflare Access (only /api let through), the bare address redirects to the Access login; the API path was tried, but its answer (likely "wrong password", from the doubled password: not confirmed) was hidden behind the redirect message.
 - Not changed: system Back on the address step leaves the page (normal navigation).
 - Tested: ServerPathTest +4 (API answer beats the redirect; API signs in behind a redirect; redirect beats nothing there; the password's remember key); TwoStepSignInTest's guard now checks "not saveable" rather than the old line. Full suite 1,739, pictures, lint pass. Not tested on a device: next build (898).
 - Undo: revert the commit.
 
-## 21 December 2026 — Rig plan Block P: memory on a pull the phone fetches itself (Szept 849)
+## 21 December 2026 - Rig plan Block P: memory on a pull the phone fetches itself (Szept 849)
 - What: docs/ADB_PLAN_6513aec.md Block P: "Articles from your sync server" off, the heap-profile Block H twice, summaries only if the rig already has trace_processor (nothing downloaded), switch back on. Posted as a rig job for 21 Dec 14:35.
 - Why: job 4 (#886) measured only server-article pulls (no feeds parsed on the phone); the 848 fix was for the path where the phone parses every feed.
 - T4 (http sign-in, Szept 911) isn't in it: FreshRSS sign-in is a needs-owner step on the rig (RIG_WATCHER.md).
 - Tested: plancheck 0 problems for Block P. Docs only.
 
-## 21 December 2026 — Fast Doze plan forces Doze before the sync falls due (Szept 915)
+## 21 December 2026 - Fast Doze plan forces Doze before the sync falls due (Szept 915)
 - What: jobs.py reads each job's earliest run time (`--minutes`; `--due` adds "earliest in N min"). New toolbox helper `rig SyncDozeAhead [lead_min]`: once the sync is due within lead_min (default 3) minutes it runs DozeOn, waits until the sync is due and prints SyncDue; otherwise it waits up to 5 minutes and asks to be called again. docs/ADB_PLAN_fast-doze.md D1/D2 use it instead of waiting for "due" and then forcing Doze. test_jobs.py: 8 tests (the history entry's time isn't read either).
 - Why: R3's third try (#912, 21 Dec 10:40-11:11): the #903 fix worked, but on an awake phone JobScheduler runs the sync the second TIMING_DELAY clears (11:07:00, between polls at 11:05 and 11:10), so a due-but-held sync never existed to catch.
 - Tested: test_jobs.py 8 pass; SyncDozeAhead against a fake adb (due in 2 min: Doze, wait, SyncDue, exit 0; due in 30: waits 5 min, exit 1; no time: exit 2); plancheck 0 problems; full suite 1,735, pictures, lint pass. Not tested on the phone: R3, re-posted for 12:55.
 - Undo: revert the commit.
 
-## 21 December 2026 — Whole-project lint passes again (google-gsa), and a picture-test race
+## 21 December 2026 - Whole-project lint passes again (google-gsa), and a picture-test race
 - What: OverlayControllerCallback.java (the launcher panel's window) used bare numbers lint rejects (WrongConstant): flags 8650752 is now FLAG_SPLIT_TOUCH | FLAG_WATCH_OUTSIDE_TOUCH, gravity 3 Gravity.LEFT, type 4 TYPE_DRAWN_APPLICATION. Same values, so the compiled class has the same instructions (javap compared, constant-pool numbering aside). ReadAndSkippedPictureTest no longer closes its in-memory database in @After: that runs before the compose rule takes the cards down, and a card's menu query still running failed one run in about six ("re-open an already-closed object").
 - Why: `./gradlew lintDebug` across the project failed on these three errors, so a real one in google-gsa would have hidden among them. CI and preview.sh lint only :app, which is why "lint clean" held.
 - Tested: full suite 1,735, pictures, lintDebug on every module, all pass. Not tested on a device: the launcher panel opens as before, in the next build (898).
 - Undo: revert the commit.
 
-## 21 December 2026 — PRIVACY.md reviewed for 1.0.9 (Szept 891)
+## 21 December 2026 - PRIVACY.md reviewed for 1.0.9 (Szept 891)
 - What: "Last reviewed" now names 1.0.9 and its three changes. Section 1: with a sync server, articles for the feeds it carries come from the server by default and the phone doesn't fetch those feeds (837, 716). Section 5: plain http to a server on the home network, what crosses the network unencrypted, the two warnings, the check on the reached address and every redirect, Tailscale. "What Whisper refuses to do": the platform-wide cleartext ban (up to 1.0.8) is now enforced per client in code, with GuardedClientsTest; the WebView upgrades and refuses mixed content. Each change says "from 1.0.9", because main's PRIVACY.md is what Play links to while 1.0.8 is live. docs/PLAY_DATA_SAFETY.md: weather line updated, the "before 1.0.9" note closed; the two Console changes on release (encrypted in transit No, untick Precise) are unchanged.
 - Why: the policy still said plain http is refused outright, which 1.0.9 is no longer true of; it must match before 1.0.9 is published.
 - Tested: each claim checked against the code (normalisedServerUrl, PlainHttpOnlyAtHome, the AccountPage warnings, network_security_config, GuardedClientsTest). Docs only.
 - Undo: revert the commit.
 
-## 21 December 2026 — Full text runs after a sync whose articles came from the sync server (Szept 910)
+## 21 December 2026 - Full text runs after a sync whose articles came from the sync server (Szept 910)
 - What: syncFeeds sets needFullTextSync when any feed the sync server just served (skipFeeds) fetches full text (new servedNeedFullText), as well as for the feeds it fetches itself.
 - Why: the rig's 6513aec idle night (#888, R6 on Szept 882): none of the 8 background syncs since the install was followed by a full-text run, although the server brought about 1,500 articles and 3,472 waited. needFullTextSync was only set inside feedsToFetch.map, and with articles from the server on (837, the default) a background sync often fetches no feed itself, so scheduleFullTextParse() was never called. Full text ran only when the app was on screen.
 - Tested: ServedFullTextTest (4: a served feed with full text, full text for every feed, switched-off and plain feeds, nothing served); full suite 1,735 tests, pictures and app lint pass. Not tested: on a device, in the next build (898): after a background sync with the switch on, Sync history shows a full-text row.
 - Undo: revert the commit.
 
-## 21 December 2026 — Rig helper: SyncDue no longer reads finished jobs as the live one (Szept 903); Romanian started on Weblate
+## 21 December 2026 - Rig helper: SyncDue no longer reads finished jobs as the live one (Szept 903); Romanian started on Weblate
 - What: docs/adb/jobs.py ends a job's details at the first line indented no deeper than its JOB line, so the "Recently completed jobs" section of `dumpsys jobscheduler` can't overwrite the live sync job's constraints; each field is taken once per job. The period is read from `interval=` as well as `period=` (SDK 35 prints `interval=`, so SyncJobs never showed it). New docs/adb/test_jobs.py (3 tests, a dump with a history section).
 - Why: on 20 December (#901) `rig SyncDue` said "sync job due" while job 720 still waited on TIMING_DELAY: the last history entry has an empty Unsatisfied list. The fast Doze plan trusts SyncDue, so R3 of build 6513aec (Szept 882) couldn't run.
 - Tested: test_jobs.py passes (the old jobs.py fails two of its three tests); the CLI on the sample prints "not due yet: waiting on TIMING_DELAY", exit 1. Not tested on the phone: the rig's next fast Doze run.
@@ -118,25 +118,25 @@ Also `imageIdentity()` (Szept 935): an address with no path now keeps its query,
 - Also: ReadAndSkippedPictureTest (Szept 832) fixed its articles at 20 December 19:33, but the card shows the age from the real clock, so its 10 pictures failed from an hour later ("12h" against the stored "1h"). The article is now 90 minutes before the real clock, as ScreensInEveryLanguageTest does; the stored pictures are unchanged. Full suite 1,731 tests and pictures pass.
 - Weblate: someone started Romanian on 21 December (15 of 813 strings, 1.8%). Nothing in the repo yet; Szept decides what to do with it.
 
-## 20 December 2026 — Read and skipped told apart: read mutes the headline, skipped fades the card (Szept 832)
+## 20 December 2026 - Read and skipped told apart: read mutes the headline, skipped fades the card (Szept 832)
 - What: the card fade (80%, picture 62% within) now means only "a source you skip". A read article, with Articles you have read set to Fade (button renamed "Grey out"; German "Ausgrauen"), keeps its card and picture and draws its headline in onSurfaceVariant instead of onSurface (LocalHeadlineMuted, headlineColor(), isHeadlineMuted; all four headline Texts). Pins are exempt from both. The setting's summary names the headline in all ten languages; the other eight button labels already meant dim or mute and stay.
 - Why: owner, 20 December: two meanings on one fade could not be told apart; a tick was rejected as clutter. Muted headline is the visited-link convention (Feedly, Inoreader).
 - Seen in the new pictures: with no picture on the card, read and skipped still look alike (grey headline against an 80% card), most of all in dark. With a picture they differ clearly (skipped fades it, read doesn't). Raised on Szept 832 for the owner.
 - Tested: ReadFadeTest (+2: muted headline 4.5:1 on background, panel, and faded; every shape uses headlineColor, pins exempt); ReadAndSkippedPictureTest (new, 10 pictures: five layouts, light and dark, rows unread / read / skipped / both); full suite 1,731, pictures verified, lint clean. Not seen on a device: next build (898).
 - Undo: revert the commit (strings, ArticleCard.kt, tests, pictures).
 
-## 20 December 2026 — List rows: the source opens only from a tap on what is drawn (Szept 904, GitHub #34)
+## 20 December 2026 - List rows: the source opens only from a tap on what is drawn (Szept 904, GitHub #34)
 - What: in List and List with pictures (ArticleTextRow) the byline's source target (mark, category, name) no longer gets the 48dp touch area Compose gives a small target. ArticleMeta takes `exactTarget`; when set, a ViewConfiguration with no minimum touch size is provided around the byline. Cards, Magazine and Mosaic keep the widened target.
 - Why: the GitHub #34 reporter uses List with pictures in the app, right thumb, and quick taps meant for the article often opened the source; they never open it on purpose. Under a short headline the widened area most likely reached up over the headline. Owner, 20 December: this fix rather than a setting (clutter) or a long press (already the card's preview).
 - Tested: SourceFilterTest (+1: only the List rows ask for the exact target, and it drops the minimum size); full suite 1,719 tests. Not measured or tried on a device: the touch area before and after, and that a deliberate tap on the name still opens the source, go to the next build's checks.
 - Undo: remove `exactTarget = true` from ArticleTextRow's byline.
 
-## 15 December 2026 — Play's debug-symbol warning left as it is; ADB plan lessons into the runbook (Szept 793)
+## 15 December 2026 - Play's debug-symbol warning left as it is; ADB plan lessons into the runbook (Szept 793)
 - Debug symbols: not added. Both native libraries (AndroidX graphics-path, DataStore's shared counter) come already stripped (no symbol table, no debug sections), so `ndk.debugSymbolLevel` could give Play nothing it doesn't already read from the library, and it would need the NDK wherever the bundle is built. The ROADMAP item now says so; the Play warning is expected.
 - 793: the wording and procedure lessons from the 961098f run (quote the app's own strings, poll Sync history for "running", `am start -S` after an export, the Pixel's trimmed block order, USB power and deep sleep) are now standing rules in docs/ADB_TESTING.md ("Writing a build's plan"), so every plan gets them rather than only the next.
 - Tested: the two quoted strings checked against the app; full suite. Docs only.
 
-## 15 December 2026 — Articles from the sync server by default, the phone as fallback (Szept 837, GitHub #23, #33)
+## 15 December 2026 - Articles from the sync server by default, the phone as fallback (Szept 837, GitHub #23, #33)
 - What: a switch on the Account page, "Articles from your sync server", on by default (pref_articles_from_server). On: the account sync reads the server's reading list (oldest first, 200 a page, up to 50 pages, 3 min on screen / 2 in the background, from the last read less an hour's overlap, never before the sync range), shares the items out to our feeds by the server's stream id, stores them newest first through storeServerArticles, attaches the server ids at once and checkpoints where it got to. The feeds it served are not fetched again (skipFeeds) and count as fetched (fetchedByServer: last sync now, failures cleared). The phone still fetches every feed the server doesn't carry.
 - Fallback each way: on, if the server can't be read (first page fails), every feed is fetched here as before; if the sync fails before the feeds step for any reason but a refused sign-in (401), the feeds are fetched here in the catch. Off: the phone fetches every feed, and the 716 step still reads only the feeds it can't fetch from the server.
 - The server's text is kept as the full article when it is 1,500 characters or more (SERVER_FULL_TEXT_MIN_CHARS), so a FreshRSS feed set to full content isn't fetched again here; a shorter one is a summary and full text works as before.
@@ -147,7 +147,7 @@ Also `imageIdentity()` (Szept 935): an address with no path now keeps its query,
 - Tested: FromSyncServerTest (+8: read window, share-out, order, default and placement, skip and fallback in the source, full-text threshold, history line, strings in every language); ScreensInEveryLanguageTest pictures re-recorded for the fourth note; full suite 1,698 tests, picture tests, lint clean. Not tested against a real server or on a device: next build's checks (Szept 835).
 - Undo: switch it off on the Account page; or revert the commit.
 
-## 15 December 2026 — Feeds only the server can fetch, read from the server (Szept 716, GitHub #33)
+## 15 December 2026 - Feeds only the server can fetch, read from the server (Szept 716, GitHub #33)
 - What: a new account-sync step, "from server", between the feeds and the matching. A feed that is switched on, whose fetch failed here, and that the FreshRSS server carries has its newest articles read from the server (stream/contents for that feed, newest items-per-feed, within the sync range) and stored as any feed's are: the cap, the sync range, blocked words, the clean-up (storeServerArticles). They carry the server's ids, so they are matched as they are stored and read state syncs at once. Bounded: 2 min on screen, 1 min in the background, longest-failing first, the rest next time. The history says "from the server N feeds the phone couldn't fetch, M new". On Feeds that stopped working, such a feed says its articles come from the sync server for now (broken_from_server, ten languages) instead of "may still be able to fetch it".
 - No doubles either way: the server doesn't pass on the feed's own guid, so its copy is kept as "server:" + the address; an article the phone already holds is not stored again, and when the phone can fetch the feed again it takes the server copy over by that address instead of adding a second.
 - A reply type of its own (ServerArticle) rather than more fields on StreamItem: the matching reads up to a thousand items a page and would otherwise hold every article's text (the #188 memory work).
@@ -158,7 +158,7 @@ Also `imageIdentity()` (Szept 935): an address with no path now keeps its query,
 - Tested: FromSyncServerTest (new, 7): a FreshRSS reply parsed and converted, no-address items left out, which feeds are asked and in what order, the history line, the takeover and step order in the source, the note in every language; full suite, picture tests, lint. Not tested against a real server or on a device: on the FreshRSS test server, PG essays and the HN XPath feed are the cases (#712).
 - Undo: revert the commit; such feeds go back to having no articles.
 
-## 15 December 2026 — 1.0.9 small fixes (Szept 777, 788, 563, 696)
+## 15 December 2026 - 1.0.9 small fixes (Szept 777, 788, 563, 696)
 - 777: a full-text run's Sync history line said "N for the next runs", which read as a backlog that would all be fetched; only the last two days' unread are tried again and older ones come when opened. Now "N more waiting (older than 2 days are fetched when opened)". Diagnostics only; English only, like the rest of the history.
 - 788: German About > Help translate summary shortened ("Auf Weblate übersetzen oder Texte verbessern", 44 characters against 55), so it should stay on two lines at font size 1.3 like Ukrainian (46). To be seen on the rig.
 - 563: a picture that arrives but won't decode now says what the server called it in the Images section, e.g. "IllegalStateException: BitmapFactory returned a null bitmap… (served as html)". The format only, never the address; HTTP refusals and requests that never got an answer carry none. Next rig run tells HTML pages, AVIF and broken files apart.
@@ -168,7 +168,7 @@ Also `imageIdentity()` (Szept 935): an address with no path now keeps its query,
 - Tested: CutOffSyncTest (reworded line), ImageFailureReasonTest (+2), SourceEditLateLoadTest (new, 4); full suite, picture tests, lint. Not tested on a device.
 - Undo: revert the commit.
 
-## 15 December 2026 — What's new as the feed's first story (Szept 836)
+## 15 December 2026 - What's new as the feed's first story (Szept 836)
 - What: the plain card became an article at the top of the feed, in the shape a top story takes in the reader's layout: a lead card on its panel in Cards and Magazine (picture four by three, capped at half the window), a tile across both columns in Mosaic (two by one), a row like the others in List, with a 56 dp picture in List with pictures. The byline is Whisper's icon, "UPDATES · Whisper" (whats_new_category in all ten languages); the notes show in full on the card and tile; the rows show the headline only. A tap opens the changelog; the × (white on the picture, at the row's end in the lists) closes it for the release. The picture is drawn, not fetched or made per release: Whisper's waves large in the middle on the brand blue, the version bottom right (owner's choice).
 - Why: owner, 15 December, from mocks on their own feed screenshot (archive, not in the repo): like a standard article until dismissed, prominent in every view; category Updates, provider Whisper.
 - Not an article in the database, so reading stats, Learned, search and sort are untouched.
@@ -177,108 +177,108 @@ Also `imageIdentity()` (Szept 935): an address with no path now keeps its query,
 - Tested: WhatsNewTest (one more: the shape per layout), ScreensInEveryLanguageTest with the lead card (no cut-off or English left, pictures re-recorded), all four shapes rendered and looked at in dark theme; ICONS.md regenerated; full suite 1,677 tests, picture tests, lint clean. Not tested on a device.
 - Undo: revert the commit; the plain card returns.
 
-## 15 December 2026 — What's new card after an update (Szept 404, board 131)
+## 15 December 2026 - What's new card after an update (Szept 404, board 131)
 - What: a card at the top of the feed (not in Saved) with "New in Whisper 1.0.9", three translated lines, "All changes" (the in-app changelog) and an ×. Shown when the welcome has been seen, the notes are for this build or the coming release, and the reader hasn't closed them for that release (pref_whats_new_seen, a version code). A fresh install, told apart by Android's install and update times (1.0.8 kept nothing to go by), starts as seen, so the card only ever follows an update. Previews of 1.0.9 (still version code 9) show 1.0.9's card once; the release then doesn't repeat it.
 - Why: owner, 12 December: held from 1.0.8 so its text ships translated. The design said the store notes; those are English only, so the lines are strings in all ten languages instead, and HANDOVER's release section says to set them with each release.
 - Tested: WhatsNewTest (8: update shows once, fresh install never, last release's notes stay away, preview then release, the card never older than the build, a release names its own card, lines in all ten languages, the feed wiring); the card added to ScreensInEveryLanguageTest (no cut-off text or English left in any language at 1.0 and 1.3, pictures re-recorded and looked at); docs/ICONS.md regenerated; full suite, picture tests, lint clean. Not tested on a device, including the fresh-install check on a real install.
 - Undo: revert the commit.
 
-## 15 December 2026 — Remove here what was removed on the server (Szept 417, GitHub #14)
+## 15 December 2026 - Remove here what was removed on the server (Szept 417, GitHub #14)
 - What: the account screen's "Removed on the server" list gets "Remove them here…": a dialog lists those feeds with a tick box each, all ticked, and removes the ticked ones by the usual rule (deleteSources: saved articles stay; there is no Undo on this screen, which is why it asks first). The sync now stores each missing feed's Whisper id with its title (still no addresses); entries written by 1.0.8 have none and are not offered until the next sync. Offered only when the last sync's server answered with at least one feed (removableHere). Nothing goes to the server, which no longer has them; the next sync forgets them as feeds it had. Four strings in all ten languages, each with its glossary word for a feed.
 - Why: GitHub #14, a FreshRSS user who deletes on the PC and expects the phone to follow. Owner, 15 December: a button on the existing list, no setting, since nothing happens without confirmation anyway.
 - Safety: a sync still never applies a removal (a partial answer or the wrong account would take somebody's feeds); an empty answer offers nothing; a sign-in clears what was known, so another account's feeds are never offered.
 - Tested: RemoveDeletedOnServerTest (8: offer rule, empty answer, id stored and old entries, no unsubscribe and forgotten after a removal here, a sync never removes, the dialog guards the removal, sign-in clears); AccountRecoveryTest follows the new line; full suite 1,668 tests, picture tests, lint clean. Not tested on a device.
 - Undo: revert the commit.
 
-## 15 December 2026 — Plain http for a FreshRSS server at home merged (Szept 641, GitHub #30)
+## 15 December 2026 - Plain http for a FreshRSS server at home merged (Szept 641, GitHub #30)
 - Merged branch feature/freshrss-home-http (7695cee4, 48985445, built 11 December) into main for 1.0.9. Only this log conflicted.
 - What: a sync server at a home address (192.168.x, 10.x, 172.16-31.x, 127.x, 169.254.x, *.local, *.lan, *.home.arpa, *.internal) may be signed in to over http://; anything else is still corrected to https. Android can't express "private addresses only" in network_security_config, so cleartext is now allowed there and refused in the app: feed, article, image, weather and update clients already rewrite http to https before connecting (onlyPublicHttps); the sync client gets plainHttpOnlyAtHome, a network interceptor that allows http only when the connection reached a private address, on every redirect hop (Tailscale's 100.64/10 counts); the reader's WebView upgrades its own page loads (webPageOverHttps) and still refuses http subresources. A red warning sits under the password before sign-in, and under the address while signed in. The cleartext error now says http works only at home. Strings in all nine languages; "plain http" in each glossary; the FreshRSS guide updated.
 - Why: GitHub #30; the owner chose home-network http with a warning (Szept 640, 6 December; confirmed 11 December).
 - Tested: full suite on the merge, 1,660 tests (PlainHttpAtHomeTest, ServerAddressTest, GuardedClientsTest among them), picture tests, lint clean. Not tested: on a phone against an http FreshRSS at home; Android's local network permission on the newest Android; a split-DNS name typed as http:// is corrected to https by design.
 - Undo: revert the merge commit (git revert -m 1); https-only returns.
 
-## 15 December 2026 — Memory (Szept 188): profileable previews and a heap profile plan
+## 15 December 2026 - Memory (Szept 188): profileable previews and a heap profile plan
 - What: owner, 15 December: "Carry on with the 1.0.9 list, starting with memory (#188)". The mid-sync PSS peaks (650-870 MB, nearly all native heap) need naming before fixing, and a Java heap dump can't. Preview builds (the .dev app) are now profileable by the shell (app/src/preview/AndroidManifest.xml), so heapprofd works on them on a user build; release and F-Droid builds unchanged (checked in both merged manifests). docs/ADB_PLAN_heap-profile.md: a one-off rig job, a heapprofd profile across a pull (docs/adb/heapprofd.cfg, a dump every 2 s) beside MemSample, twice; docs/adb/heap_summary.py prints the held total per dump, the peak, the top stacks and a by-library table. Also: HANDOVER said a preview installs over the Play build; it installs over the previous preview (owner).
 - Tested: heap_summary.py on a synthetic heapprofd trace (peak and attribution as built). The first version added cumulative values; Perfetto's parser (profile_packet_sequence_state.cc) stores each dump's change, which the test then confirmed. The config parses against Perfetto's TraceConfig schema. Full suite 1,648 tests; preview builds. Not tested: on the phone (the rig job, once the owner agrees to the perfetto pip package on the rig).
 
-## 15 December 2026 — Preview a8c5f85 for the rig's night on the charger
+## 15 December 2026 - Preview a8c5f85 for the rig's night on the charger
 - What: owner, 15 December: "Make the next preview build for the rig night". Preview a8c5f85 (1.0.8 + 805 About wording + 808), versionName 1.0.8-a8c5f85, release key, database 34. Plan docs/ADB_PLAN_a8c5f85.md: an evening job (install, A1-A5, arm a night on the charger without forced Doze) and a morning job (M1-M7 against the 961098f nights). Wednesday night, not tonight: tonight the rig runs the #813 Doze baseline on 961098f until 09:25, and the rig's sign-in is renewed on Wednesday evening (#824). The owner also runs it on the Pixel 10 as daily driver (the card's T-steps).
 
-## 15 December 2026 — 1.0.9 starts: charger syncs (Szept 808)
+## 15 December 2026 - 1.0.9 starts: charger syncs (Szept 808)
 - What: owner, 15 December: "Start 1.0.9 with the overnight sync fix". Android 12+ refuses a background sync the foreground (rig: "Background started FGS: Disallowed"), so the night's runs are made cheaper rather than faster. (1) The eight-minute line ends with the run's notes ("foreground refused"), as a finished run's line does; runNotes/withNotes in FeedSyncer. (2) Matching new remembers when it asked each stream (GoogleReaderState.recentAsks, saved per feed as it goes) and skips a stream asked in the last 30 minutes unless an article of it arrived since (askAgain; UnmatchedFeed.newest). (3) attachRemoteIds returns what a page matched, with read and saved state, so queueNewlyMatched no longer loads every matched article per page and per asked feed. (4) A feed under way at the background feeds deadline is cut off a minute after it (FEED_OVERRUN_MS) and left for next time, counted as deferred; before, the 180 s call limit let it run on. (5) FullTextWorker returns retry while any sync runs (syncsRunning, counted over the whole FeedSyncer run), linear backoff from a minute. Also the rig's finding: background full match 4 pages (was 2), no page started six minutes after the account sync began (MAP_BACKGROUND_STOP_MS).
 - Not changed: Lifehacker's "new 0 · 1 blocked" on every sync. A blocked item is never stored, so each fetch drops it again; counting only new ones would bring back the unexplained "new 0" that 743 fixed. Owner's decision.
 - Tested: ChargerSyncTest (new), MatchBatchTest (page hands back its matches, queueing reads nothing back), updated source checks; full suite 1,648 tests, picture tests and lint pass. Not tested: on a phone (next build, then one night on the charger).
 
-## 15 December 2026 (14:10) — Release 1.0.8 (build 9)
+## 15 December 2026 (14:10) - Release 1.0.8 (build 9)
 - What: owner, 15 December: "release 1.0.8". Released from 961098f, the tested build, on branch release-1.0.8: version 1.0.8 / 9, a full CHANGELOG section (the Unreleased list had missed the 34 commits since 1.0.7: blocked words, Sync history's dropped counts, Stop backups, FreshRSS matching, Hide source, alerts, Statistics and more), Play notes fastlane changelogs/9.txt (448 of 500 characters), README (badge, status, What's new, Translations: ten languages), FEATURES (blocked words, stop backups), F-Droid metadata 1.0.8 / 9. Release commit 07258aca, merged into main. The About wording change (805, on main after 961098f) is not in 1.0.8; it goes in the next build.
 - Signed AAB and APK built from the release commit; both verify with the release key (SHA-256 d45452456c89…). SHA-256: APK d536113e…66f4, AAB 4e7e550a…041b (out/release/SHA256SUMS.txt).
 - Tested: full suite 1,641 tests, picture tests, lint (10 warnings, no errors) on the release branch and again on merged main; F-Droid (fdroidserver 2.4.6, scratchpad venv): remove_signing_keys + scan_source 0 problems, keyless assembleRelease builds, scan_binary 0 problems. Not tested: fdroid lint (metadata only changed in its version lines); the signed APK on a phone (same code as 961098f, which both testers passed).
 - Left for the owner: Play upload, GitHub release with tag v1.0.8 on 07258aca (this environment can't push tags), then Weblate (215), the French user (180), GitHub #33 (779).
 - Undo: before Play/GitHub, nothing is public: revert the merge on main. After: a 1.0.9 with the fix.
 
-## 15 December 2026 — Pixel steps via the laptop session
+## 15 December 2026 - Pixel steps via the laptop session
 - What: owner, 15 December: where a test step needs the Pixel 10, the laptop session drives it over wireless ADB with the owner (as #771) and reports on the build card. Written into CLAUDE.md and HANDOVER ("One build, one card").
 - Why: the rig watcher covers the OnePlus only; the owner's phone still needs a way in for steps the rig can't do.
 - Undo: revert the commit.
 
-## 15 December 2026 (13:40) — Rig watcher live; memory gate settled (801, 812, 814)
+## 15 December 2026 (13:40) - Rig watcher live; memory gate settled (801, 812, 814)
 - What: the watcher runs (811, 810 closed): every 10 minutes the oldest open Whisper claude item tagged rig-run (not rig-failed) runs headless on the OnePlus 6. RIG_WATCHER.md gains due times, clearing rig-failed, and the lapsed-sign-in note. #814 on the rig: d702466 peaks 747/713/782 MB, 961098f 650/683/866, so not a regression; the earlier rising peaks were sparse sampling. #812 heap dump: bitmaps 47.6 MB of 579 MB native, so not pictures (SQLite, parsing or buffers; to #188 for 1.0.9). Handoffs 790 and 799 closed; 790's E2 contradicts 744's close, now #826.
 - Why: owner asked to investigate before releasing; the answer is release 1.0.8, memory in 1.0.9, pending the owner's word.
 - Tested: rig measurements as above. Not tested: a native heap profile.
 - Undo: revert the commit.
 
-## 15 December 2026 — Rig watcher: doc fixes from the build (820), memory plan (814)
+## 15 December 2026 - Rig watcher: doc fixes from the build (820), memory plan (814)
 - What: the home-server session built the watcher (two dry runs, #815 and #817, picked up by themselves) and sent eight doc points (#820), all now in docs/RIG_WATCHER.md: helpers through a one-helper-per-call `rig` wrapper (Claude Code refuses `source` and compound blocks in permission checks); `--add-dir` and `Edit(...)` rules for the run folder; one-off jobs get their own ADB_PLAN file before tagging; manual runs take the same lock; an item left open after exit 0 counts as failed; hooks off in headless runs; `claude setup-token` for unattended sign-in; the device check named. New toolbox helpers for unattended runs: DeviceCheck, InstallOver, PullRefresh, ScrollFor, MemSample, MemPeak, MemRound. New docs/ADB_PLAN_memory-compare.md turns #814 into a plan the watcher may run.
 - Why: as written, the watcher would have had to refuse #814 (its steps were only in the item), and couldn't write results.
 - Tested: bash -n on toolbox.sh; MemSample's awk on a sample meminfo block. Not tested: the helpers on the phone (the rig's first run will).
 - Undo: revert the commit.
 
-## 15 December 2026 — Rig watcher specified (810, 811)
+## 15 December 2026 - Rig watcher specified (810, 811)
 - What: owner, 15 December: the home server should pick up rig jobs by itself. docs/RIG_WATCHER.md describes it: Szept items tagged rig-run, a 10-minute systemd timer, headless Claude Code with a fixed preamble and a narrow allowlist, one run at a time, 6 a day, quiet hours 23:00-07:30, "needs owner" steps skipped and handed to the owner. HANDOVER links it. The home-server session builds it (811), then runs #796 (overnight check and memory gate) through it.
 - Why: #796 sat overdue because nobody started the home-server session; the owner was relaying between sessions.
 - Tested: nothing yet (spec only). Not tested: the watcher itself (811 has a dry run).
 - Undo: revert the commit; on the rig, disable the timer.
 
-## 15 December 2026 — Overnight charger syncs investigated (807)
+## 15 December 2026 - Overnight charger syncs investigated (807)
 - What: the Pixel's T6 export (782) passes the card's checks, but from 04:40 to 06:28 on the charger six scheduled syncs in a row stopped at eight minutes, and the full match and sending never ran (last matched 22:01). Very likely cause: Android 12+ refuses to start a foreground task from the background, so the charger rule in FeedSyncer never takes effect overnight; the lines read "background, working", not "visible". The loop comes from "matching new" starting over each retry (107-169 s), queueNewlyMatched reloading every matched article per feed asked, a 180 s feed timeout running past the 4-minute feed cutoff, and a full-text run alongside each sync. The eight-minute line leaves out the foreground note, so the export couldn't show the refusal.
 - Why: owner asked whether it holds 1.0.8. It's not a regression (same code as d702466) and nothing is lost; recommendation on 807 is to release and fix in 1.0.9.
 - Tested: read only (code and the export). Not tested: the refusal itself (proof needs the foreground note on the eight-minute line).
 - Undo: nothing to undo (no code change).
 
-## 15 December 2026 — About: the GitHub row says it is public (805)
+## 15 December 2026 - About: the GitHub row says it is public (805)
 - What: owner, 15 December, for the next build (not 961098f, frozen): the summary under "Report a bug on GitHub" now reads "Public, no diagnostics. For a private report, use Report a problem", in all ten languages. Nothing else changes; Report a problem still emails the report or saves it to Downloads, with no GitHub option.
 - Why: the two report rows in About looked alike. The diagnostics hold the feed list, settings, account counts and log, so they belong in a private email, never in a public issue.
 - Tested: full unit suite and picture tests. Not tested: lint, on a device.
 - Undo: revert the commit.
 
-## 14 December 2026 (21:15) — 961098f tested on both phones; MobSF; memory gate
+## 14 December 2026 (21:15) - 961098f tested on both phones; MobSF; memory gate
 - What: Pixel trimmed ADB run (771, handoff 798): 782 T1-T5 pass, first full sync after the install 91 s and 11.7 MB, 48 feeds show "· N blocked / too old". OnePlus (792 and follow-up): A1, A9-A13 pass; Block C cold 424 ms, warm 44 ms, scrolling 0.4 % janky; mid-sync memory peak 291 → 344 → 567 → 859 MB across builds, native memory, Java heap 35-47 MB. MobSF 4.7.2 on 961098f (637): 58/100, 0 high, 13 warnings, none real (the exported overlay service checks its caller by kernel uid; the rest deliberate or library noise). Closed 743, 787 (verified), 795 (IT Security Guru blocks readers: the site's issue, kept). New: 800 (option: diagnostics on Android 8-9 to the app's own folder), 801 (owner: memory repeat is a 1.0.8 release gate), 802 (T6 export reminder), 793 (plan wording and rig notes).
 - Why "match read nothing, all matched" didn't show: the full match is skipped only when nothing since its last point is unmatched in a server feed (fullMatchNeeded); Whisper usually fetches an article before FreshRSS does, so it reads one small page instead. 739's goal (no 3 MB reads) is met.
 - Tested: on both phones as above; code read for the overlay caller check, the diagnostics export path and the full-match skip. Not tested: T6, T7, the memory repeat.
 - Undo: nothing to undo (no code change).
 
-## 14 December 2026 (19:30) — 1.0.9 planned; tonight's Pixel run trimmed
+## 14 December 2026 (19:30) - 1.0.9 planned; tonight's Pixel run trimmed
 - What: ROADMAP gains a 1.0.9 section (What's new card, sources gone from the server, plain http per feed and for a home FreshRSS server, the memory thresholds moved up from "before 1.1.0", small fixes). Nothing added to 1.0.8: the round is frozen (test rounds rule, 14 December). Tonight's Pixel run (771) trimmed to Block O, A1 and the owner's-phone lines, since the OnePlus passed A1 and A9-A13 on 961098f (Szept 792); 743 and 787 closed on that evidence.
 - Why: anything added now restarts both testers and risks Saturday's release.
 - Undo: revert the commit.
 
-## 14 December 2026 (16:15) — Test rounds simplified
+## 14 December 2026 (16:15) - Test rounds simplified
 - What: owner, 14 December: from the build after 961098f, one build per round, frozen once sent; one Szept card per build with the owner's quick visual steps and the test phone's deep steps (reported on that card); no ADB plan on the owner's phone unless asked; the round ends when both pass. Written into CLAUDE.md and docs/HANDOVER.md. Tonight (961098f) still runs as planned: the Pixel ADB run (771), build test 782, test phone 785.
 - Why: today the candidate changed four times (d702466, 3eae8ef, f025904, 961098f) before either tester finished, across five cards; too much to keep track of.
 - Undo: revert the commit.
 
-## 14 December 2026 (16:30) — Preview 961098f, the new 1.0.8 candidate
+## 14 December 2026 (16:30) - Preview 961098f, the new 1.0.8 candidate
 - What: (787) Backup page: "Stop automatic backups", shown whenever a folder is set. It cancels the daily job, forgets the folder, gives up access to it and clears the "Backups have stopped" warning; backups already written stay. Owner, 14 December: in 1.0.8. (743) The feed history names what was dropped before storing: "new 0 · 36 blocked", "· N too old". The cause of CBS Sports' 0 articles was the owner's blocked word "sport": blocked words are matched as substrings of the link too, and every cbssports.com link holds it. (789) Owner, 14 December, before the release: blocked words now match whole words (with a plural or possessive) in the title, summary and author; links and full text no longer count, so "sport" no longer takes "transport" or "passport" stories, or every article from a site with "sport" in its address. The rule is part of the parse-settings key, so each feed is read once more. Signed preview of main, docs/ADB_PLAN_961098f.md (A11-A13 new). The APK is stamped 961098f, a docs-only commit on top of a72730b made while it built. f025904 was built first and never sent out.
 - Tested: StopBackupTest, DroppedItemsHistoryTest, BlockedWordsTest; full suite 1,641 tests, picture tests, lint clean (scripts/preview.sh). Not tested on a device.
 - Undo: revert a72730b, f025904 and 15ecfe4 (and the icon index 117722f), rebuild.
 
-## 14 December 2026 (15:00) — Test-phone run of d702466 read (Szept 783)
+## 14 December 2026 (15:00) - Test-phone run of d702466 read (Szept 783)
 - What: the OnePlus 6 ran ADB_PLAN_d702466: everything passes except 743 (CBS Sports still stores 0). 744 closed as measured (a muted category reaches further back, so the mute is applied before the 500-row cut). Minor findings filed in Szept: search on All 2.4–2.9 s to first results, no off switch for automatic backup, German "Help translate" 3 lines at font 1.3, a memory data point for 188.
 - 743: the sync parser gives correct ids, links and dates for the CBS feed, so "new 0" with 36 items means every item was dropped before the insert: by blocked words (matched against the link too, so "sport", "cbs" or "news" drop every CBS item) or by already being stored. Logcat showed nothing because release builds strip Log.d/i. The test phone checks its blocked words next (Szept 785), together with the 3eae8ef parts of the plan (A1, A9 FreshRSS, A10).
 - Tested: no code change. Not tested: syncFeed end to end with a database.
 - Undo: nothing to undo.
 
-## 14 December 2026 (14:20) — Preview 3eae8ef, the new 1.0.8 candidate
+## 14 December 2026 (14:20) - Preview 3eae8ef, the new 1.0.8 candidate
 
 - What: the owner put 739 (skip the full FreshRSS match when nothing waits
   for it) and 748 (card order at the bottom of the feed) into 1.0.8, once
@@ -293,7 +293,7 @@ Also `imageIdentity()` (Szept 935): an address with no path now keeps its query,
   APK attached to 782 through /drop. MobSF (637) is due on this APK before
   the release.
 
-## 14 December 2026 (14:00) — After-1.0.8 work on the session branch
+## 14 December 2026 (14:00) - After-1.0.8 work on the session branch
 
 Not on main: main stays the 1.0.8 candidate (d702466 code) until the tag.
 Merge these after it.
@@ -315,7 +315,7 @@ Merge these after it.
   with the d702466 run.
 - Tests: 1,627 passing, picture tests and lint clean.
 
-## 14 December 2026 (13:15) — Commit authorship
+## 14 December 2026 (13:15) - Commit authorship
 
 - What: commits from cloud sessions are now authored with the owner's GitHub
   noreply identity, and messages no longer carry Co-Authored-By or session
@@ -325,7 +325,7 @@ Merge these after it.
   plainly how the app is made. Earlier commits keep their author (no
   history rewrite).
 
-## 14 December 2026 (12:15) — d702466 APK attached for the test phone
+## 14 December 2026 (12:15) - d702466 APK attached for the test phone
 
 - What: no code changes. Read the home-server handoff (776, closes 753):
   on 5c963cb, Block B overnight passed (deep Doze from 16:38, syncs every
@@ -339,7 +339,7 @@ Merge these after it.
   articles from the last 2 days are queued (FULL_TEXT_WINDOW_MS), and ~1,600
   arrived in 19 h from 124 feeds. Only the wording overstates it (777).
 
-## 13 December 2026 (23:00) — New cloud session set up
+## 13 December 2026 (23:00) - New cloud session set up
 
 - What: no code changes. Szept upload key checked (774 step 3: 400, key
   accepted); the release key was uploaded again (SHA-256 starts
@@ -351,7 +351,7 @@ Merge these after it.
 - Next: the owner's 772 results and diagnostics; the Pixel ADB run (771),
   Monday morning.
 
-## 13 December 2026 (late night) — Preview d702466: the six small fixes for 1.0.8
+## 13 December 2026 (late night) - Preview d702466: the six small fixes for 1.0.8
 
 The owner chose to fix the remaining small bugs before releasing 1.0.8 next
 weekend, rather than release now.
@@ -387,7 +387,7 @@ The first preview-script run failed only on the icon index (the new card's
 gear icon); regenerated. 1,618 tests pass. Preview d702466, build test 772,
 docs/ADB_PLAN_d702466.md (replaces f841866's).
 
-## 13 December 2026 (night) — Preview f841866: search keeps the chips
+## 13 December 2026 (night) - Preview f841866: search keeps the chips
 
 The owner's build test of 708f6ce passed T1–T4 (768) with one note: with a
 search open, switching chips showed "Nothing matches" before the results
@@ -402,7 +402,7 @@ One preview-script run failed on a leak from SourceRemovalTest (an undo that
 starts a sync after its test ends); the rerun passed, 1607 tests. Filed as
 770. Preview f841866, build test 769, docs/ADB_PLAN_f841866.md.
 
-## 13 December 2026 (late evening) — Preview 708f6ce: every source in A–Z, search follows the chip
+## 13 December 2026 (late evening) - Preview 708f6ce: every source in A–Z, search follows the chip
 
 The owner chose to fix all of the Pixel run's feed bugs in 1.0.8 (767).
 
@@ -426,7 +426,7 @@ The owner chose to fix all of the Pixel run's feed bugs in 1.0.8 (767).
 NamedSortWindowTest (6) covers the window and the chip search. Preview
 708f6ce with docs/ADB_PLAN_708f6ce.md.
 
-## 13 December 2026 (evening) — Pixel run of 7af124b
+## 13 December 2026 (evening) - Pixel run of 7af124b
 
 The laptop session ran ADB_PLAN_7af124b on the owner's Pixel (handoff Szept
 766): every step it could run passed, no crashes, and the numbers improved
@@ -442,7 +442,7 @@ being cut before the sort; that window dates from 8 November, so 1.0.7 has
 it too. Whether to cut one more preview for the first is the owner's call
 (767).
 
-## 13 December 2026 — Test phone on 5c963cb; Pixel plan extended
+## 13 December 2026 - Test phone on 5c963cb; Pixel plan extended
 
 The test phone's handoff (Szept 753): overnight background syncs ran on time
 on 112631d; under simulated Doze one ran 70 min late, which is normal
@@ -454,7 +454,7 @@ points (758). Memory during a sync looked higher than on 112631d but the
 scroll pattern differed, so ADB_PLAN_7af124b now measures it the same way
 each time (Block C) and checks the polish points on the Pixel (A9).
 
-## 12 December 2026 (afternoon, later) — FreshRSS branch merged for 1.0.8
+## 12 December 2026 (afternoon, later) - FreshRSS branch merged for 1.0.8
 
 The home-server session's checks of 8ca09fe on the test phone all passed
 (Szept 725, handoff 737): matching on Wi-Fi and metered, the hide rule
@@ -473,7 +473,7 @@ Preview **5c963cb**, the 1.0.8 candidate, sent for the owner's Pixel (build
 test Szept 738); repetitive checks in docs/ADB_PLAN_5c963cb.md (Sunday's
 laptop run, 736).
 
-## 12 December 2026 (afternoon) — "Help translate Whisper", and the 1.0.8 plan
+## 12 December 2026 (afternoon) - "Help translate Whisper", and the 1.0.8 plan
 
 The owner's call: ship all ten languages in 1.0.8 at once, because nobody
 runs the previews and nobody will read the translations until a public
@@ -493,7 +493,7 @@ the release itself says where to fix them.
   What's new card in 1.0.9 (404). HANDOVER now opens with which build is on
   which device.
 
-## 12 December 2026 — A feed fetch has an end (Szept 721, GitHub #33)
+## 12 December 2026 - A feed fetch has an end (Szept 721, GitHub #33)
 
 The GitHub #33 user's sync history had a background sync at "feeds 22363s"
 and, that morning, one feed (Retro Handhelds) taking 518 s, in a run that
@@ -523,7 +523,7 @@ went to 539 s against its own 480.
   ran no other sync to the end from 13:18 to 21:19. To check on a device in
   the next preview: the history line of a run stopped after a long sleep.
 
-## 4 December 2026 (evening) — Feed stuck during a sync; launcher page in the old language
+## 4 December 2026 (evening) - Feed stuck during a sync; launcher page in the old language
 
 The owner's notes, Szept 624, app in Polish: the main feed sat on
 "Aktualizowanie…" with "Nic nie przyszło" while the launcher page had
@@ -549,7 +549,7 @@ articles, and loaded a few seconds later; the launcher page was in English.
 Preview 5b5df7a sent. The checklist is now two Szept items, A (Szept 622) and B
 (Szept 625): Szept had cut the single list at step 25 of 38.
 
-## 4 December 2026 — Removing sources, and labels that fit in every language
+## 4 December 2026 - Removing sources, and labels that fit in every language
 
 The owner, before deciding on 1.0.8: test the new database, deleting and
 switching off sources, and make sure no translation is cut off.
@@ -581,7 +581,7 @@ switching off sources, and make sure no translation is cut off.
 
 Preview a8f2254 sent; it replaces 2ca59b7 (Szept 622 tests it, 14 steps).
 
-## 4 December 2026 — "Nothing came back" after reading an article
+## 4 December 2026 - "Nothing came back" after reading an article
 
 The owner opened an article, went back, and the feed said "Nothing came back"
 for about four seconds before filling again (diagnostics 16:36, build
@@ -598,7 +598,7 @@ French sun labels in full, "Coucher du soleil" / "Lever du soleil" (owner said
 Yes to Szept 620). One character over the short-label check, so it is a
 named exception there; not in a preview yet.
 
-## 4 December 2026 — Full-text runs that hit no network; switched-off sources
+## 4 December 2026 - Full-text runs that hit no network; switched-off sources
 
 **Szept 613, a run that fails everything in seconds.** The diagnostics
 showed a run failing all 50 pages in under a second, each spending one of
@@ -629,7 +629,7 @@ deleted source goes at once, statistics too.
 **Preview f9ab120** sent (Szept 622): 0d9686f plus 613 and 614; it replaces
 0d9686f (621 cancelled). Language tests 615, 616 and 618 run on it.
 
-## 4 December 2026 — Ukrainian and Russian
+## 4 December 2026 - Ukrainian and Russian
 
 The owner picked these from Europe's ten biggest languages (Szept 617).
 Informal ти / ты, matching Polish's ty. 774 strings each, glossaries
@@ -665,7 +665,7 @@ labels, "У застосунку" and "В приложении", shrink a little
   (Szept 619); French "Coucher" / "Lever" waits on the owner (620).
 - The sync server's list of "uncategorised" folder names already had both.
 
-## 4 December 2026 — Portuguese (Brazil) and Italian
+## 4 December 2026 - Portuguese (Brazil) and Italian
 
 Owner asked to keep going with languages; these two were next on the list.
 Same method and safeguards as below: 774 strings each, glossaries pt-BR.csv
@@ -680,7 +680,7 @@ and it.csv, one choice-buttons picture each (both fit).
   test caught two: Disclaimer is Avvertenze, Asking… is Verifica….
 - Both ship in one preview with Spanish, Portuguese (Portugal) and German.
 
-## 4 December 2026 — Spanish, Portuguese (Portugal) and German
+## 4 December 2026 - Spanish, Portuguese (Portugal) and German
 
 The owner asked for all three at once, informal throughout (tú, tu, du).
 Each is 774 strings in English order with a glossary in `docs/translations/`
@@ -703,7 +703,7 @@ languages that have it (Spanish, Portuguese).
   do. Portuguese uses European words (ecrã, telemóvel, ficheiro,
   Definições, transferir).
 
-## 30 November 2026 — Library names translated; French narrow spaces
+## 30 November 2026 - Library names translated; French narrow spaces
 
 Owner approved the narrow no-break space (U+202F) before ; ? ! in French
 (8 places; normal no-break space stays before :); Inter has the glyph in
@@ -717,7 +717,7 @@ name until the weekly refresh). Android names Turkey "Türkiye"; index.json
 follows it so English and other languages agree. LibraryNamesTest: every
 pack mapped, English names unchanged, French names and order.
 
-## 30 November 2026 — French: test results (Szept 567)
+## 30 November 2026 - French: test results (Szept 567)
 
 All 7 steps passed on the Pixel; screenshots showed three faults. (1) The
 layout names in the dialog and "Title" in the sort sheet stayed English:
@@ -731,14 +731,14 @@ not the page (built once in LicensePage). The owner circled the space before
 « ; » and « : »: correct French typography, kept. Library pack names are
 still English (Szept item).
 
-## 30 November 2026 — Weblate Libre approved
+## 30 November 2026 - Weblate Libre approved
 
 Alice (Weblate Care) approved the Libre plan at 16:22 (screenshot in
 archive/screenshots). The trial deadline no longer matters; connecting it to
 GitHub waits until a few languages are in (Szept 215). Polish moves to second:
 the owner checks it himself, informal "ty" (Szept 568).
 
-## 30 November 2026 — French, and the translation safeguards
+## 30 November 2026 - French, and the translation safeguards
 
 Owner: translations next, French first, not waiting for Weblate (Szept 176
 unblocked from 215). Written by Claude to a glossary
@@ -753,7 +753,7 @@ French in Whisper's own language setting. Found on the way: the English
 "zero" plural of library_added never applies in English, so adding feeds
 already followed said "Added 0 sources"; now its own string.
 
-## 30 November 2026 — Feed library check (script and first run)
+## 30 November 2026 - Feed library check (script and first run)
 
 Owner: how often should the built-in list be checked? About monthly and
 before each release. `scripts/library-check.py` fetches all 911 library
@@ -766,7 +766,7 @@ Gear really 404. Result: 708 ok, 90 quiet, 80 unknown, 9 undated, 24 to
 replace (11 dead, 6 moved, 2 http, 5 empty), Szept 565, before 1.0.8.
 Monthly reminder Szept 566.
 
-## 30 November 2026 — Sort order: each type starts its natural way round
+## 30 November 2026 - Sort order: each type starts its natural way round
 
 Owner's note on test build a897dcb (Szept 561, 5 of 5 passed), screenshot
 archive/screenshots/2026-11-30-1356-*: the sheet showed Date with "Oldest
@@ -779,7 +779,7 @@ The diagnostics with it (archive/files/2026-11-30-1354-*) show 65 of 1,888
 pictures failing, 47 as "BitmapFactory returned a null bitmap": Szept 563.
 Preview 218f47b sent (Szept 564). 1443 tests, lint and picture tests pass.
 
-## 30 November 2026 — Compose BOM 2026.11.01 and compileSdk 37.1 (Szept 559)
+## 30 November 2026 - Compose BOM 2026.11.01 and compileSdk 37.1 (Szept 559)
 
 The rest of Dependabot #24, without its Material 3 alpha. SDK platform 37.1
 installed here (and added to `scripts/cloud-setup.sh`); `compileSdk` is now
@@ -793,7 +793,7 @@ accepted, as on F-Droid's servers, and the F-Droid checks run on the release
 commit before 1.0.8 as usual. `docs/BUILDING.md` asks for platform 37.1.
 Preview a897dcb sent (Szept 561). 9043b80 (Szept 558) passed 5 of 5 first.
 
-## 30 November 2026 — Dependabot #24-#28, applied by hand
+## 30 November 2026 - Dependabot #24-#28, applied by hand
 
 Five Dependabot PRs this morning; taken here in one commit, as on 23 November,
 after the full suite, picture tests and lint passed (1441, no picture changed):
@@ -813,7 +813,7 @@ after the full suite, picture tests and lint passed (1441, no picture changed):
 Preview 9043b80 sent (Szept 558, replacing the untested d9b965c, Szept 557):
 the start-up profile and these updates. 1441 tests, lint and picture tests pass.
 
-## 30 November 2026 — Preview d9b965c: 1.0.7 with the start-up profile
+## 30 November 2026 - Preview d9b965c: 1.0.7 with the start-up profile
 
 The profile went onto main on 29 November but no preview had been sent.
 Preview d9b965c (version 1.0.7 plus the profile, which the APK carries as
@@ -821,7 +821,7 @@ Preview d9b965c (version 1.0.7 plus the profile, which the APK carries as
 Android compiles the profile in idle maintenance, so the speed-up shows
 after a night on charge. 1441 tests, lint and picture tests pass.
 
-## 29 November 2026 — README: live CI badge, donations at the end
+## 29 November 2026 - README: live CI badge, donations at the end
 
 The hand-kept "1441 tests passing" badge is now GitHub's live badge for the
 Whisper CI workflow (unit tests and lint on every push to main; the last runs
@@ -829,7 +829,7 @@ were green). The Ko-fi and Sponsors buttons moved from the top to Support, so
 a first visit sees the app before a request for money, and the version block
 has its own "What's new" heading.
 
-## 29 November 2026 — README made short; detail moved to docs/
+## 29 November 2026 - README made short; detail moved to docs/
 
 Owner: clean, concise, to the point, with links for depth; and the line under
 the last screenshot didn't match the picture above it. README 402 → 157
@@ -843,7 +843,7 @@ setup and the overlay permission to `docs/LAUNCHER.md`; building, build
 types, scripts, the start-up profile and how it is tested to
 `docs/BUILDING.md`. `#privacy-and-terms` kept (the issue template links it).
 
-## 29 November 2026 — README tidied, and kept with each release
+## 29 November 2026 - README tidied, and kept with each release
 
 Owner: the GitHub README must match each release. It still said 1.0.5
 (version, status, test count, "no screenshot tests"). Now: Status at 1.0.7
@@ -856,7 +856,7 @@ start-up profile explained; Translations said plainly (English now, seven
 languages planned for 1.0.8). `ReadmeInStepTest` fails on a version bump
 until the README and CHANGELOG match; HANDOVER has the routine.
 
-## 29 November 2026 — Users, a first look
+## 29 November 2026 - Users, a first look
 
 Play Console export (archive/files/2026-11-29-play-installed-audience-*.csv):
 installed audience 0 until 15 Oct, 11 at 1.0.5 (18 Oct), a jump from 16 to
@@ -874,7 +874,7 @@ week in October, ~110-160 in November. Requests, not people (updates,
 retries, mirrors all count), but F-Droid looks like Whisper's largest
 channel. `scripts/fdroid/fdroid_metrics.py` prints the table.
 
-## 29 November 2026 — Startup profile recorded (Szept 451, 177)
+## 29 November 2026 - Startup profile recorded (Szept 451, 177)
 
 Recorded on the owner's Pixel 10 Pro (API 37) by the laptop's Claude, after
 three script fixes below: `baseline-prof.txt` and `startup-prof.txt`, 45,619
@@ -899,7 +899,7 @@ is start-up. Re-record before a big release. The suite failed on the laptop
 `app/build.gradle.kts` and `baselineprofile/build.gradle.kts` said otherwise
 and are fixed.
 
-## 29 November 2026 — Startup profile script: through the welcome panes
+## 29 November 2026 - Startup profile script: through the welcome panes
 
 First run of the recording on the owner's Pixel (Szept 451, from the laptop's
 Claude): it struggled to add the starter feeds. The welcome is three panes
@@ -923,7 +923,7 @@ at a time, every tap now goes through `tapFound` / `tap`: find, tap, and if
 the view went stale find it again, up to 3 tries. No `click()` is left
 outside it.
 
-## 29 November 2026 — 1.0.7 built for release
+## 29 November 2026 - 1.0.7 built for release
 
 Release commit 0ad9174 (version 1.0.7, build 8): the CHANGELOG section dated
 (new things first, then fixes), Play notes `changelogs/8.txt` (457 of 500
@@ -944,7 +944,7 @@ was created in the release form on 0ad9174, because this environment cannot
 push tags (403). APK attached; GitHub's digest matches. F-Droid follows the
 tag. Left: the Xperia's Play update once approved (Szept 491).
 
-## 26 November 2026 — GitHub #21 and #22 answered
+## 26 November 2026 - GitHub #21 and #22 answered
 
 Two feature requests from one FreshRSS user, both about breaking news: a
 configurable daily notification limit (#21) and breaking news for any chosen
@@ -953,7 +953,7 @@ the current behaviour and why, a good idea, on the list, not in this
 weekend's 1.0.7. Szept 508 and 509, to do with 262 as one batch; ROADMAP
 *After 1.0.6*.
 
-## 25 November 2026 — About: the Contact us intro paragraph removed
+## 25 November 2026 - About: the Contact us intro paragraph removed
 
 Owner, with a screenshot (archive/screenshots/2026-11-25-2053-*): the line
 under "Contact us" looked lost on its own. It repeated what the three rows
@@ -963,7 +963,7 @@ the heading and the Email us row that Play's News policy asks for stay, and
 Preview 89590d0 sent (Szept 505). 1439 tests, lint and picture tests pass.
 Owner's check: passed.
 
-## 25 November 2026 — Category buttons: one at a time (GitHub #3, Szept 503)
+## 25 November 2026 - Category buttons: one at a time (GitHub #3, Szept 503)
 
 Owner's decision: Chrizzle is right, one category at a time, no setting and
 no long-press; if anyone asks for several again, they come back as an
@@ -977,7 +977,7 @@ page. The tour already said "one subject at a time". Play notes updated
 Preview 92bbda1 sent (Szept 504). 1439 tests, lint and picture tests pass.
 Owner's test: 7 of 7 passed, in the app and on the launcher page. In 1.0.7.
 
-## 25 November 2026 — F-Droid checks on the 1.0.7 candidate
+## 25 November 2026 - F-Droid checks on the 1.0.7 candidate
 
 fdroidserver 2.4.6 in a scratchpad venv, on main at 3892171 (what 1.0.7 will
 be, bar the version bump). `fdroid lint` on the metadata with fdroiddata's
@@ -992,7 +992,7 @@ and that a selected category can sit off the end of the row. Szept 503
 (decide, 5 December): tap and long-press, or a setting; aim 1.0.8. It
 replaces 415, cancelled by accident.
 
-## 25 November 2026 — Mosaic: sync anchors on the tile being looked at (Szept 499)
+## 25 November 2026 - Mosaic: sync anchors on the tile being looked at (Szept 499)
 
 Owner's test of 6bb282e: Cards fine, Mosaic still a card out, both ways
 (screenshots archive/screenshots/2026-11-25-1950-* and -1951-*). The place was
@@ -1011,7 +1011,7 @@ use the launcher page; it ships in 1.0.7. Mosaic is sometimes a line out, and
 after a layout change the place only syncs once the reader scrolls (a place
 is recorded when a scroll ends). Fine-tuning left for later (Szept 502).
 
-## 25 November 2026 — Sync lands on the same pixel, not a card out (Szept 483, T5)
+## 25 November 2026 - Sync lands on the same pixel, not a card out (Szept 483, T5)
 
 Owner's test of dc4e5bb: 9 of 10. The sync worked but the article landed
 almost a card lower than it had been, both ways (screenshots in
@@ -1031,7 +1031,7 @@ stopped part-way through a card, land on the same pixel both ways.
 T6's brief blank was the feed finding its place (at most 0.6 s), as designed.
 Preview 6bb282e sent (Szept 499). 1433 tests, lint and picture tests pass.
 
-## 25 November 2026 — The app's feed and the launcher panel keep one place (Szept 481)
+## 25 November 2026 - The app's feed and the launcher panel keep one place (Szept 481)
 
 Owner: sync the scroll positions; agreed as sync on arrival, not live.
 `FeedPlace` (in memory; the panel and the app share Whisper's process) holds
@@ -1060,7 +1060,7 @@ while closed is for the device to show. Two more tests in `FeedPlaceTest`.
 Preview dc4e5bb sent (Szept 483, replacing the untested d851be3, Szept 482).
 1432 tests, lint and picture tests pass.
 
-## 25 November 2026 — Back from the panel lands on the article read (Szept 479)
+## 25 November 2026 - Back from the panel lands on the article read (Szept 479)
 
 Owner's quick test of af8ac5f, with screenshots: from the launcher page, an
 article and then Back landed on the app's feed at the top, which then
@@ -1078,7 +1078,7 @@ above without moving it, because the list keeps its place by article.
 Preview 2f542f3 sent (Szept 480, replacing the untested af8ac5f, Szept 478).
 1428 tests, lint and picture tests pass.
 
-## 25 November 2026 — No flash of the feed on the way to the tab (Szept 477)
+## 25 November 2026 - No flash of the feed on the way to the tab (Szept 477)
 
 Owner's test of bc0ba74: the feed sometimes showed for a moment before the
 tab or browser. bc0ba74 started the app first, which drew its feed, looked the
@@ -1093,7 +1093,7 @@ resume settles it. `openOutside` builds its intent in `outsideViewIntent`.
 `PanelOutsideTest` rewritten, 3 tests (Robolectric sees both starts, in order).
 Preview af8ac5f sent (Szept 478). 1424 tests, lint and picture tests pass.
 
-## 25 November 2026 — In-app and Browser from the panel close onto Whisper's feed (Szept 474)
+## 25 November 2026 - In-app and Browser from the panel close onto Whisper's feed (Szept 474)
 
 Same idea as the reader fix the day before. From the launcher panel, the tab
 or the browser was opened by the panel itself, on top of Lawnchair, so closing
@@ -1112,7 +1112,7 @@ Preview bc0ba74 sent (Szept 476). 1424 tests, lint and picture tests pass.
 Owner's test (25 November): 7 of 7 passed. Sometimes the feed shows for a
 moment before the tab or browser opens; a cleaner launch is Szept 477.
 
-## 24 November 2026 — Back from a panel article goes to Whisper's feed (Szept 470)
+## 24 November 2026 - Back from a panel article goes to Whisper's feed (Szept 470)
 
 Owner's test on the Pixel 10: Reader opened from the launcher panel, then
 Back, lands on the home screen; after visiting Settings first it returned to
@@ -1137,7 +1137,7 @@ Preview ff68716 sent (Szept 473); 1421 tests, lint and picture tests pass.
 Owner's test of ff68716 (25 November): 4 of 4 passed, both from the launcher
 page and in the app.
 
-## 24 November 2026 — A source can opt out of full articles (Szept 463)
+## 24 November 2026 - A source can opt out of full articles (Szept 463)
 
 Owner's note on test build da08e45: with Settings → Fetching → "Fetch full
 articles for every feed" on, each source's own switch was greyed out, so one
@@ -1159,7 +1159,7 @@ ROADMAP item 10.
 
 Preview d6c6eb9 sent (Szept 471). 1418 tests, lint and picture tests pass.
 
-## 24 November 2026 — Open articles with: In-app (Custom Tabs, Szept 461)
+## 24 November 2026 - Open articles with: In-app (Custom Tabs, Szept 461)
 
 Owner's choice: three choices, not Browser changed. New mode `tab`
 (`FeedPreferences.OPEN_MODE_TAB`) beside `reader` and `browser`, in Settings
@@ -1178,7 +1178,7 @@ Preview da08e45 sent (Szept 463, replacing the untested 9df8901, Szept 460):
 In-app, Back to top in Mosaic and the feed anchor fix. 1415 tests, lint and
 picture tests pass.
 
-## 24 November 2026 — Back to top in Mosaic; Swetha's second email
+## 24 November 2026 - Back to top in Mosaic; Swetha's second email
 
 Swetha confirmed she had used Reset in the Filters sheet, so 7254a64's fix
 (Szept 447) is the cause she hit. She also found no Back to top arrow in
@@ -1194,7 +1194,7 @@ She clarified her first request: an in-app browser tab (Custom Tabs), not
 the reader. Browser mode opens Chrome itself (`launchView`, a plain
 ACTION_VIEW). Decision for the owner.
 
-## 24 November 2026 — Next-preview batch (Szept 457, 437, 414)
+## 24 November 2026 - Next-preview batch (Szept 457, 437, 414)
 
 **457, feed jumped back to an old article.** Found on Test build 9d14297:
 open a source, back out, scroll to the top, go to Settings and back, and the
@@ -1223,7 +1223,7 @@ redirects in a loop. Needs the reporter to say whether it still happens.
 
 Preview 9df8901 sent (Szept 460): 1407 tests, lint and picture tests pass.
 
-## 24 November 2026 — "[IMG]" no longer shown as a card's summary (Szept 452)
+## 24 November 2026 - "[IMG]" no longer shown as a card's summary (Szept 452)
 
 The owner's "duplicate post" on Test build 7254a64 was two different
 GSMArena articles sharing a photo. The real glitch: the review's card read
@@ -1249,7 +1249,7 @@ to Swetha was recovered from the last session's transcript and is in Szept
 Szept's connector can now open attached files (`get_file`), so screenshots
 on Szept items no longer need sending in the session.
 
-## 24 November 2026 — Startup profile set up (board 66)
+## 24 November 2026 - Startup profile set up (board 66)
 
 Whisper had only its libraries' baseline profiles. New `:baselineprofile`
 module (com.android.test, Baseline Profile plugin 1.5.0, UiAutomator 2.4.1):
@@ -1267,7 +1267,7 @@ both). No emulator here (no `/dev/kvm`), so the journeys are untried on a
 device: the first recording on the Pixel will show whether the selectors
 hold. 1,401 tests, lint and the preview build pass.
 
-## 24 November 2026 — CI mirror, issue templates, Fade fix; preview 7254a64
+## 24 November 2026 - CI mirror, issue templates, Fade fix; preview 7254a64
 
 **CI** reads Maven Central through Google's mirror (`.github/ci/`, copied
 into `~/.gradle/init.d` by the workflow), after runs 558 and 567 failed on
@@ -1281,7 +1281,7 @@ on her answer (Szept 447). `scripts/preview.sh` now takes a 7-character
 hash, as the build stamps it: git's plain `--short` had grown to 8 and the
 script looked for an APK that didn't exist. Preview 7254a64 sent for testing.
 
-## 23 November 2026 — Second Dependabot round; 1.0.6 live on Play
+## 23 November 2026 - Second Dependabot round; 1.0.6 live on Play
 
 Dependabot opened six more pull requests overnight. Applied 16 to 20:
 AGP 9.5.2, Gradle 9.9.2 (distribution SHA-256 matches gradle.org),
@@ -1298,7 +1298,7 @@ Play published 1.0.6 on 23 November. The Play Console still shows the 5
 November trader-status notice; the declaration was sent on 8 November and
 the owner will check it was approved (Szept 436).
 
-## 22 November 2026 — Dependabot updates; Android SDK in the new container
+## 22 November 2026 - Dependabot updates; Android SDK in the new container
 
 **The five Dependabot updates** (pull requests 7 to 11, open since 9
 November) went in by version number rather than by merging, because the
@@ -1327,14 +1327,14 @@ are drafted for the owner to post (Szept 413). The issue templates still
 point at Neo Feed (Szept 411). A weekly Szept reminder now covers new
 issues and pull requests.
 
-## 22 November 2026 — Board numbers on Szept items (Szept 408)
+## 22 November 2026 - Board numbers on Szept items (Szept 408)
 
 The 19 open Szept items that started as review-board cards now carry
 `legacy_ref` WH-i<nnn> (three digits, e.g. board 56 → WH-i056), so each
 can be traced back to its card in the frozen sheet. The new Szept connector
 has the field; the earlier session's didn't. App code unchanged.
 
-## 22 November 2026 — Work moves from the review board to Szept
+## 22 November 2026 - Work moves from the review board to Szept
 
 Owner's choice: Szept is Whisper's work board from now on; build tests are
 one "Test build <hash>" item per preview (not one per step); the old review
@@ -1345,7 +1345,7 @@ of the board's 188 records in `archive/board-files/2026-11-22-board-export/`.
 CLAUDE.md, docs/HANDOVER.md (new *Work tracking*, current state refreshed)
 and the last line of `scripts/preview.sh` updated. App code unchanged.
 
-## 22 November 2026 — Weblate check
+## 22 November 2026 - Weblate check
 
 Libre hosting still pending; trial extended to 7 December, so nothing was
 lost tonight. Found and fixed with the owner: both components said "GPL
@@ -1354,7 +1354,7 @@ GPL-3.0-or-later like the repo; App was 60 commits behind GitHub, updated
 by rebase; App was unlocked though the plan says locked until the seven
 translations land, so locked. Szept reminder moved to Saturday 28 November.
 
-## 22 November 2026 — Release 1.0.6 (build 7)
+## 22 November 2026 - Release 1.0.6 (build 7)
 
 Board read first: nothing open blocks the release (translations and the
 startup profile are after 1.0.6; the Cyberspace photos were optional).
@@ -1375,7 +1375,7 @@ source at 3a108b2 (which also strips the signing config and the wrapper),
 warnings came from my bare local setup: both are in fdroiddata's list.
 Not done: building the stripped copy. Card 131 (What's new card) added.
 
-## 21 November 2026 — Card 130 for after 1.0.6
+## 21 November 2026 - Card 130 for after 1.0.6
 
 - Owner's screenshot of another reader's Settings (archive/screenshots
   2026-11-21-1044): search, groups, coloured icon circles. Today Whisper's
@@ -1383,13 +1383,13 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   and ROADMAP: search first, then three groups, then one theme-role tint per
   group.
 
-## 20 November 2026 — Release date set
+## 20 November 2026 - Release date set
 
 - Owner: two days of heavy testing, release Sunday night, 22 November. Code
   freeze from Saturday evening. Szept 179 moved to 22 November with the
   split of work.
 
-## 20 November 2026 — Card 129, preview 2caca82
+## 20 November 2026 - Card 129, preview 2caca82
 
 - 127 and 128 closed (build 20 passed; Quartz recovered before its new
   wording could show, covered by the empty-feed sample).
@@ -1402,7 +1402,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - First preview made with scripts/preview.sh: 1398 pass in verify mode,
   signed with the release key. Board build 21.
 
-## 20 November 2026 — Workflow tools
+## 20 November 2026 - Workflow tools
 
 - Board (version 12): a search box over every card in every tab, finished
   ones too (words, or a number); and a 'Latest preview' line taken from the
@@ -1429,7 +1429,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - 1398 pass in verify mode, lint clean. README badge and Building section,
   HANDOVER and ROADMAP updated.
 
-## 20 November 2026 — Icon and image index
+## 20 November 2026 - Icon and image index
 
 - Owner: keep track of where every asset is used, so changing one (the pin,
   say) means knowing all its places. `scripts/icon-index.py` writes
@@ -1449,7 +1449,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   regenerated: 76 icons, none unused, all Phosphor (exact or redrawn).
 - No app change, so no preview. 1390 pass, lint clean.
 
-## 20 November 2026 — Cards 127 and 128, preview 8c226e5
+## 20 November 2026 - Cards 127 and 128, preview 8c226e5
 
 - 127: the sort button's icon was a home-made 'SortAz' mark whose letters
   were unreadable at 24dp. Phosphor arrows-down-up (MIT, core 2.1.1) in all
@@ -1461,7 +1461,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   reads it, and Feeds that stopped working says the feed is empty.
 - 1388 pass, lint clean. Board build 20.
 
-## 20 November 2026 — Last release check passed
+## 20 November 2026 - Last release check passed
 
 - T7 of build 14 passed: Quartz returned an empty feed (under 1 KB, no
   items) at 10:04, 10:24, 11:04 and 11:22 and is listed under Feeds that
@@ -1474,7 +1474,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   A 304 would log 'unchanged', so the small size isn't that; unexplained.
 - Every release check has now passed on the phone.
 
-## 20 November 2026 — Board read, late morning
+## 20 November 2026 - Board read, late morning
 
 - Passed: build 18 (restore all ticked) and build 19 T1 and T3 (centred
   indicator); 123, 124, 125 closed. 114 closed by the owner. 12 and 18
@@ -1483,7 +1483,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   diagnostics show 14 syncs with sign-in at 0.1-0.4 s. Answered on the card.
 - Release gate left: empty feeds (T7 of build 14).
 
-## 20 November 2026 — Card 126 raised
+## 20 November 2026 - Card 126 raised
 
 - Owner: should the number of sources that makes a story breaking be
   adjustable, since more News subscriptions means more alerts? Today it is
@@ -1494,7 +1494,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - Owner: on the roadmap, automatic first, a user choice possibly later.
   Card 126 set to Later; ROADMAP 'After 1.0.6' section added.
 
-## 20 November 2026 — Cards 124 and 125, preview b304b23
+## 20 November 2026 - Cards 124 and 125, preview b304b23
 
 - 124: the welcome screen's restore line now names saved articles, which a
   restore from there brings back with sources and settings.
@@ -1504,19 +1504,19 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - 1386 pass, lint clean (one test of mine cut its text short at the first
   ')\n'; fixed to read a fixed span). Board build 19.
 
-## 20 November 2026 — Card 123, preview 6945d78
+## 20 November 2026 - Card 123, preview 6945d78
 
 - Owner (screenshot 10:06): What to restore should start with everything
   ticked. Settings was unticked on purpose (it replaces rather than adds);
   now all three start ticked, the 'Replaces the settings on this phone'
   note stays. 1384 pass, lint clean. Board build 18.
 
-## 20 November 2026 — Reset all settings confirmed
+## 20 November 2026 - Reset all settings confirmed
 
 - Owner, in chat: reset and restore from the settings backup passed. T1
   and T2 of build 17 passed; card 68 closed. Gate left: empty feeds (T7/14).
 
-## 20 November 2026 — Breaking news confirmed
+## 20 November 2026 - Breaking news confirmed
 
 - Owner's screenshots, 07:08 (archive/screenshots/2026-11-20-0708-…): two
   breaking-news notifications overnight, headline as title, 'Covered by 3 /
@@ -1524,14 +1524,14 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   passed; card 115 closed. Gate left: empty feeds (T7/14), Reset all
   settings (T2/17).
 
-## 20 November 2026 — Release gate narrowed
+## 20 November 2026 - Release gate narrowed
 
 - Owner: Cyberspace is an unusual feed, so its photo check (T4 of build 14)
   is optional; and a day or two of heavy testing can replace the week.
   Gate: breaking news (T2/14), empty feeds (T7/14), Reset all settings
   (T2/17). Target still 28 November, earlier if those pass.
 
-## 19 November 2026 — Card 68, preview 8afd9fc
+## 19 November 2026 - Card 68, preview 8afd9fc
 
 - `manager/backup/SettingsReset.kt`: removes every DataStore key not in
   KEEP, so each setting reads its default. KEEP = SettingsBackup's
@@ -1549,7 +1549,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   14). ResetSettingsTest (2, real preference store); 1383 pass, lint clean.
   Board build 17.
 
-## 19 November 2026 — Release date
+## 19 November 2026 - Release date
 
 - Agreed with the owner: 1.0.6 the weekend of 28 November, after this
   weekend's last checks and a week on the preview; translations to 1.0.7
@@ -1557,7 +1557,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   and the top Settings page behaves; those old tests were already off the
   board. Szept 179, 180 and 236 moved to 28 November.
 
-## 19 November 2026 — Results from f580c5f
+## 19 November 2026 - Results from f580c5f
 
 - T1 and T2 of build 16 passed (23:02): 121 closed. The owner's 'Still
   wrong' and 9to5Google screenshot (22:59-23:00, archive/screenshots) came
@@ -1567,14 +1567,14 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - 114: backup writing confirmed from the owner's files; restore unchecked
   on a phone.
 
-## 19 November 2026 — Board: OPML uploads (119)
+## 19 November 2026 - Board: OPML uploads (119)
 
 - The owner's backup OPML wouldn't attach on the board: the picker's accept
   list had no .opml. Board version 11 accepts .opml, .xml and .rss, sent as
   text/plain. The backup itself (archive/board-files/2026-11-19-2257-…)
   shows whisperShowInAll="false" on Cyberspace: half of T8 of build 14.
 
-## 19 November 2026 — Results from 6a97e06; card 121, preview f580c5f
+## 19 November 2026 - Results from 6a97e06; card 121, preview f580c5f
 
 - All seven steps of build 15 passed: 117, 118 and 120 closed. Darknet is
   back and updates; IT Security Guru shows the blocks-apps card. The
@@ -1590,7 +1590,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - 122 (new, to decide): the owner asked whether the light message box on
   the dark theme is right. Recommended keeping Material's inverse colours.
 
-## 19 November 2026 — Batch 7, preview 6a97e06
+## 19 November 2026 - Batch 7, preview 6a97e06
 
 - **117, Darknet.** `FeedParser.parseRssAtom` now reads the body as bytes
   and, only when the strict read fails, retries with everything after the
@@ -1624,7 +1624,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   Preview signed with the release key (D4:54…B1:64). Board: T1–T7 of build
   15, cards 117, 118, 120 to preview.
 
-## 19 November 2026 — Results from 1c18b40, board page
+## 19 November 2026 - Results from 1c18b40, board page
 
 - Passed: T1 (About), T3 ('Default'), T5 (home-network message on Add
   source: 73 closed), T6 (Edit and Preview: 116 closed), T10 (Sign out and
@@ -1641,7 +1641,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
 - 118 set to Fix by the owner: batch 7 with 117 and 120.
 - Screenshots saved to archive/screenshots/2026-11-19-22*.
 
-## 19 November 2026 — Batch 6, preview 1c18b40
+## 19 November 2026 - Batch 6, preview 1c18b40
 
 - **115** `BreakingAlert`: title is `contentTitle` (was `displayTitle`,
   which is source + " [RSS]"); at most one per update (`PER_UPDATE`); only
@@ -1691,7 +1691,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   "%d articles" (now a plural); `ReviewFixesTest` updated for Sign out.
   Preview signed; steps T1-T10 (`t014-*`). Not tested on a phone yet.
 
-## 19 November 2026 — Results from 3896ca3 (batches 4 and 5)
+## 19 November 2026 - Results from 3896ca3 (batches 4 and 5)
 
 - Passed and closed: batch 4 all ten steps (20, 23, 25, 26, 29, 33-39, 57,
   60, 61, 107, 110 done), and 52, 71, 80, 113 from batch 5.
@@ -1714,7 +1714,7 @@ Not done: building the stripped copy. Card 131 (What's new card) added.
   waits until there's a home address or a French source (Szept 242); 76
   set to Later, 73 back to Fix for the Add source part.
 
-## 19 November 2026 — Batch 5, preview 3896ca3
+## 19 November 2026 - Batch 5, preview 3896ca3
 
 Started the same day as batch 4, at the owner's request, so the owner tests
 one build while the next is made. 3896ca3 includes batch 4.
@@ -1754,7 +1754,7 @@ one build while the next is made. 3896ca3 includes batch 4.
   Preview signed with the release key; steps T1-T8 (`t013-*`) on the sheet.
   Not tested on a phone yet.
 
-## 19 November 2026 — Batch 4, preview f801bc3
+## 19 November 2026 - Batch 4, preview f801bc3
 
 - **About** (33-35, 37-39, 61): Contact us is an intro line and three
   joined icon rows (Email us, Report a bug on GitHub, Report a problem,
@@ -1796,7 +1796,7 @@ one build while the next is made. 3896ca3 includes batch 4.
   3788s"; Szept 233). Darknet – Hacking Tools has failed 303 times since
   2 November: a ready case for Open website (T7).
 
-## 18 November 2026 — Results from 43ee0b0
+## 18 November 2026 - Results from 43ee0b0
 
 - T1-T5 pass: install and version, Material's refresh indicator (106), the
   Feed layout dialog lined up (88), the Learned groups (91), Joho no Todai in
@@ -1811,7 +1811,7 @@ one build while the next is made. 3896ca3 includes batch 4.
 - Was open from the owner: whether to add a 'Forget what Whisper has
   learned' line under Your data (asked on T4, no answer yet).
 
-## 18 November 2026 — Preview 43ee0b0 (218a5b9 was never installed)
+## 18 November 2026 - Preview 43ee0b0 (218a5b9 was never installed)
 
 - About on the owner's phone showed d3ea2e7: the 218a5b9 APK never got
   installed, so its T2-T4 results were for the old build. Those steps set to
@@ -1828,7 +1828,7 @@ one build while the next is made. 3896ca3 includes batch 4.
 - The first build failed fetching a lint dependency from Maven Central (the
   file was there a minute later); a retry built. If it recurs, retry.
 
-## 18 November 2026 — Results from 218a5b9 (review sheet)
+## 18 November 2026 - Results from 218a5b9 (review sheet)
 
 - T1 install and T2 refresh indicator: Pass. T3 feed layout dialog: Problem
   (radios indented and centred on the description). T4 Learned groups:
@@ -1843,7 +1843,7 @@ one build while the next is made. 3896ca3 includes batch 4.
   feed), and perhaps add a 'Forget what Whisper has learned' line under
   Your data. Waiting for the owner's choice.
 
-## 16 November 2026 — Weblate: French added; plurals moved into strings.xml
+## 16 November 2026 - Weblate: French added; plurals moved into strings.xml
 
 - **Owner, on Weblate:** French added to the App component (687 strings).
   Libre hosting approval requested ("Pending approval"); trial ends
@@ -1859,7 +1859,7 @@ one build while the next is made. 3896ca3 includes batch 4.
 - **Owner, same evening:** pressed Update on App, which then showed
   693 strings to translate (655 + 38 plurals; 9 marked not translatable), then deleted the Plurals component. Licence on Weblate corrected from GPL-3.0-only to GPL-3.0-or-later at project level (App inherits it), to match `LICENSE` and the README. After approval: push to GitHub, repository hooks, unlock.
 
-## 15 November 2026 — Preview 218a5b9; everything open into Szept
+## 15 November 2026 - Preview 218a5b9; everything open into Szept
 
 - Preview 218a5b9 built and sent: Material's refresh indicator (106), the
   layout dialog aligned (88), the Learned groups (91). Steps T1-T4 on the
@@ -1874,7 +1874,7 @@ one build while the next is made. 3896ca3 includes batch 4.
   Each card's reply carries its Szept number. 130 and 131 moved to project
   Whisper.
 
-## 12 November 2026 — Results from d3ea2e7
+## 12 November 2026 - Results from d3ea2e7
 
 - Passed: T1 (database 29 -> 30 kept everything), T4, T5, T6, T8, T9.
   Items 99, 103, 104, 105 done.
@@ -1889,7 +1889,7 @@ one build while the next is made. 3896ca3 includes batch 4.
 - T6 question answered: the snackbar's inverse colours are Material's.
 - 1343 tests.
 
-## 12 November 2026 — Refresh indicator, Material's way (sheet 106)
+## 12 November 2026 - Refresh indicator, Material's way (sheet 106)
 
 Owner's screenshots of d3ea2e7 against Harmonic: the indicator sat on the
 "Today" line, clipped the first card, and while the list scrolled it lagged
@@ -1902,7 +1902,7 @@ TopCenter, which Material holds at its fixed spot for the update. The anchor
 `rememberRefreshing` still holds the state from pull to the end of the
 update. 1341 tests (one test of the removed geometry dropped).
 
-## 12 November 2026 — Batch for the next preview
+## 12 November 2026 - Batch for the next preview
 
 - 88: `SingleSelectionListItem` uses Settings row styles (titleMedium,
   bodyMedium) instead of bold 16sp; 10dp vertical padding with a
@@ -1922,7 +1922,7 @@ update. 1341 tests (one test of the removed geometry dropped).
   long-press multi-select with Forget in the bar.
 - 1342 tests (`Batch1112Test`, `FeedNameSearchTest`).
 
-## 12 November 2026 — Results from f6632d3
+## 12 November 2026 - Results from f6632d3
 
 Owner tested f6632d3; no build made (owner: read, don't build yet).
 
@@ -1950,7 +1950,7 @@ Owner tested f6632d3; no build made (owner: read, don't build yet).
   qz.com's Cloudflare resizer answers 403 to that and 200 to `%20`. Checked
   with curl. Feed's fault; a repair is proposed on the sheet.
 
-## 11 November 2026 — Review board upgrade
+## 11 November 2026 - Review board upgrade
 
 The review sheet got the four features added to the owner's Homelab board
 the same day. Only the page changed; no record was touched (176 before and
@@ -1969,7 +1969,7 @@ after, same versions). Source: `files/work-board.html`.
   upload button is the owner's to try, on card 102.
 - Rules for using it are in `docs/HANDOVER.md`. `archive/` is gitignored.
 
-## 9 November 2026 — Security audit
+## 9 November 2026 - Security audit
 
 Covered: repo and full history, manifest and network config, the
 security-sensitive code, the build and Actions, the container, and the built
@@ -1998,7 +1998,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - Owner's: 93 (unused cloud keys in the environment), 94 (signing key
   backup), 97 (repo security switches), 98 (2FA, rulesets on main and tags).
 
-## 9 November 2026 — Add source feedback; one refresh indicator
+## 9 November 2026 - Add source feedback; one refresh indicator
 
 - Add source, offline: `whisperHasNetwork` is asked before searching
   ("You're offline"). If the typed address itself gets no answer
@@ -2026,7 +2026,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   never reports). Fading and following the finger are one effect, so a
   finished update fades in place before the finger is followed again.
 
-## 5 November 2026 — Review batch 3: the feed
+## 5 November 2026 - Review batch 3: the feed
 
 - Preview e15f364 passed (all 11 fixes through To check).
 - Chips (11): the underline is gone; a selected category chip shows
@@ -2078,7 +2078,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - `ReviewBatch3Test`, `FoldUnfoldTest`; `ScreenshotGlitchesTest`,
   `SourceFilterTest`, `CardReadabilityTest`, `FeedDaysTest`, `FocusAnchorTest` and `ImageSizingTest` follow. 1316 tests, 1 skipped. Every Mosaic tile then went to ⋮ only (owner, 6 November); the update indicator moved to the freshness line, centred (7 November, item 87). 8 November, from the owner's tests: the pulled indicator stayed at its pulled place for the whole update (Material holds it there while refreshing), so it now draws nothing once refreshing; the line's indicator is centred on the window (`centreShift`), not on the slot beside "Today"; Save in the menu and the saved mark use `ic_whisper_save`; the layout dialog's names are `onSurface`, their descriptions `bodySmall`. 1317 tests.
 
-## 4 November 2026 — Review batch 2: filter sheet, title settle, stretch
+## 4 November 2026 - Review batch 2: filter sheet, title settle, stretch
 
 - Preview a58a672 tested: 7 of 8 steps passed; T6 (title let go halfway)
   failed. Category sync confirmed on device: a feed moved off "Test" stayed
@@ -2110,7 +2110,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - `ReviewBatch2Test`, `TitleSettleTest`; `ReviewBatch1Test` and
   `AccountHistoryTest` follow. 1292 tests, 1 skipped.
 
-## 29 October 2026 — Batch 1 follow-up: category sync, titles, red buttons
+## 29 October 2026 - Batch 1 follow-up: category sync, titles, red buttons
 
 - Batch 1 tested: 16 of 17 steps passed at once, T3 on clarification.
 - Category sync both ways (59): `planFolders` in `SyncOutbox.kt` decides
@@ -2132,7 +2132,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - `FolderSyncTest`; `AccountHistoryTest`, `SettingsStage2Test` and
   `ReviewBatch1Test` follow. 1282 passing, 1 skipped, lint no errors.
 
-## 27 October 2026 — Lawnchair accepted the whitelist request
+## 27 October 2026 - Lawnchair accepted the whitelist request
 
 - The owner heard from Lawnchair: Whisper is on the feed whitelist
   ([#7399](https://github.com/LawnchairLauncher/lawnchair/pull/7399)).
@@ -2141,7 +2141,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   Whisper as the feed" and keep the `/lawnchairdebug` steps only for older
   versions. Planned for review batch 4, before the translations.
 
-## 27 October 2026 — Review batch 1: foundations (for 1.0.6)
+## 27 October 2026 - Review batch 1: foundations (for 1.0.6)
 
 - Title bars (53, 50, 22): `ViewWithActionBar` wraps the large bar's
   nested scroll in `collapseOnlyWhenScrolling`. Pre-scroll and pre-fling
@@ -2167,7 +2167,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - `ReviewBatch1Test`; `ImageSizingTest` follows the 40dp photo. 1275
   passing, 1 skipped, lint no errors.
 
-## 27 October 2026 — Review sheet for preview testing
+## 27 October 2026 - Review sheet for preview testing
 
 - Testing 272fae7 and 2e413f0 on the Pixel gave 55 issues, too many to
   track in chat. They live in a review sheet now (link and fields in
@@ -2177,7 +2177,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   indicator (issue 47) and Settings' title collapsing when the page fits
   (issue 53). TalkBack not tested.
 
-## 26 October 2026 — MaterialExpressiveTheme (for 1.0.6)
+## 26 October 2026 - MaterialExpressiveTheme (for 1.0.6)
 
 - `AppTheme` and the overlay's `setFeedContent` are `MaterialExpressiveTheme`
   now, both with `WhisperMotion` (`MotionScheme.expressive()`, in
@@ -2195,7 +2195,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   across the app and the launcher panel, and the card geometry in the
   panel, which was tuned by eye. No screenshot tests cover these.
 
-## 25 October 2026 — Stage 2, Settings (for 1.0.6)
+## 25 October 2026 - Stage 2, Settings (for 1.0.6)
 
 - `ViewWithActionBar` large titles: `LargeFlexibleTopAppBar` (Expressive),
   with the subtitle in its own slot. Smaller expanded height than
@@ -2214,7 +2214,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   `BaseDialog` deleted.
 - `SettingsStage2Test`. 1268 passing, lint clean.
 
-## 25 October 2026 — SemiBold headlines; pictures in List
+## 25 October 2026 - SemiBold headlines; pictures in List
 
 - SemiBold approved by the owner after a side-by-side trial and pushed.
   It went to main before the full suite ran: two source tests still
@@ -2227,7 +2227,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   picture at the right (`LIST_PICTURE_SIZE`); plain List loads nothing.
 - 1263 passing, lint clean.
 
-## 25 October 2026 — Support: Ko-fi renamed, GitHub Sponsors submitted
+## 25 October 2026 - Support: Ko-fi renamed, GitHub Sponsors submitted
 
 - Ko-fi is ko-fi.com/nyancatlabs now (was defsix): README, FUNDING.yml and
   About updated. 1.0.5 as released still links the old name until 1.0.6.
@@ -2243,7 +2243,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   on…". Not interested has a thumbs-down. `docs/EXPRESSIVE.md`, the
   design brief, waits on four owner's calls.
 
-## 25 October 2026 — A crash, button tones, the rest of the icons
+## 25 October 2026 - A crash, button tones, the rest of the icons
 
 - Crash on the Pixel (Android 17): back over the feed while the filter
   sheet settled. `AnchoredDraggableState was not initialized correctly`:
@@ -2264,7 +2264,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   licence row: it is the right mark for the GPL.
 - 1262 passing, lint clean.
 
-## 25 October 2026 — Owner's review of the 21 October preview
+## 25 October 2026 - Owner's review of the 21 October preview
 
 - Reviewed side by side on two phones. Nine items; all built today.
 - About: `DocumentPages.kt` replaces the two WebView pages. The build copies
@@ -2292,7 +2292,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   what to restore; a read card in the light theme; an empty category after
   scrolling down; Not interested → Undo.
 
-## 25 October 2026 — Settings order; finding a feed by name
+## 25 October 2026 - Settings order; finding a feed by name
 
 - Owner's notes on stage 1: Settings in a more logical order; a Sources
   search for a feed you don't have ends in an empty screen, and + forgets
@@ -2311,7 +2311,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - 5 new tests (`FeedNameSearchTest`). 1245 passing, lint clean.
 - **To try:** Sources → search "the potato" → Find it to add.
 
-## 24 October 2026 — Settings split, stage 1
+## 24 October 2026 - Settings split, stage 1
 
 - Owner's layout: Appearance, Your feed, Reading, Sources,
   Fetching, Your data, Help, and About as its own row. Report a problem in
@@ -2327,7 +2327,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - **To try:** Settings → each row, check nothing is missing, and Help →
   Report a problem.
 
-## 24 October 2026 — Lawnchair accepted Whisper
+## 24 October 2026 - Lawnchair accepted Whisper
 
 - LawnchairLauncher/lawnchair#7399 approved by MrSluffy and merged into
   `16-dev`. Whisper will be on Lawnchair's feed-provider list in the next
@@ -2336,7 +2336,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   step until a Lawnchair release carries the change; most people's
   installed Lawnchair still has the old list.
 
-## 21 October 2026 — Material 3 Expressive library, ahead of stable
+## 21 October 2026 - Material 3 Expressive library, ahead of stable
 
 - Owner's plan: 1.0.6 = everything since 1.0.5 plus the settings split;
   the full redesign as 1.1.0; roughly monthly releases.
@@ -2351,7 +2351,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - **To try:** a look round every screen, and the two sliders in Settings
   (overlay transparency) still drag and save.
 
-## 21 October 2026 — Design audit, and its small fixes
+## 21 October 2026 - Design audit, and its small fixes
 
 - Auto-scroll parked by the owner. Design audit done (`docs/DESIGN_AUDIT.md`):
   Google's pages read on the day, the code read against them.
@@ -2371,7 +2371,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   clear of the gesture bar.
 - **Confirmed on the Pixel, 21 October:** "Looks good".
 
-## 20 October 2026 — Comments link
+## 20 October 2026 - Comments link
 
 - Fourth in the order, brought forward at the owner's request. Checked
   first against the owner's 121 feeds: 24 carry a comments address, plus
@@ -2392,7 +2392,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   seen at the top first was HN's own feed text, replaced by the full
   article as designed.
 
-## 19 October 2026 — Reading time and Not interested
+## 19 October 2026 - Reading time and Not interested
 
 - **Owner's first test, 22:59:** a card stuck a third of the way off
   during a sync. The gesture was keyed on the dismiss lambda, which every
@@ -2450,7 +2450,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   spring back. Swipe past halfway: a tick, and it goes, with Undo. Then
   filter sheet → Dismissed today → Bring back. And the same in the panel.
 
-## 19 October 2026 — Saved articles in the backup
+## 19 October 2026 - Saved articles in the backup
 
 - Second in the order. On main, for 1.0.6.
 - Found Neo Feed's manual Export/Import bookmarks already in the Sources
@@ -2475,7 +2475,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - **Confirmed on the Pixel, same day:** backup wrote `whisper-saved.json`,
   and restoring after unsaving one put it back.
 
-## 19 October 2026 — Update notice for GitHub installs
+## 19 October 2026 - Update notice for GitHub installs
 
 - First item in the owner's new working order. On main, for 1.0.6.
 - A copy counts as a GitHub install when it is signed with our key and was
@@ -2496,7 +2496,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   1.0.5 is the latest release and the preview is 1.0.5. The card appears
   once 1.0.6 is tagged.
 
-## 18 October 2026 — Reader fixes from the real-feed check
+## 18 October 2026 - Reader fixes from the real-feed check
 
 - Headline repeated under a kicker, lazily loaded pictures, xkcd's comic,
   stray credits, furniture labels, and noscript-only pictures. Each pushed
@@ -2518,7 +2518,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   already stored keep their old text until they age out. The others act in
   the reader and mend stored articles as well.
 
-## 18 October 2026 — Reader checked against real feeds
+## 18 October 2026 - Reader checked against real feeds
 
 - `scripts/real-feed-check.py` and `RealFeedReport`: the owner's 129 feeds,
   476 articles, through the app's own parser and reader. Findings and the
@@ -2529,7 +2529,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
   Independent's feed, Archaeology's pages), which looked like parse failures.
   OkHttp unpacks those for the app; the script now does too.
 
-## 18 October 2026 — Lawnchair whitelist request
+## 18 October 2026 - Lawnchair whitelist request
 
 - Opened [LawnchairLauncher/lawnchair#7399](https://github.com/LawnchairLauncher/lawnchair/pull/7399)
   against `16-dev` (their default now, not `15-dev`). One line in
@@ -2539,7 +2539,7 @@ APK (f6632d3). No secret in the tree, the history or the APK. Sheet items
 - Waiting on a maintainer. This session cannot read Lawnchair's PR checks;
   GitHub notifies the PR's author.
 
-## 18 October 2026 — 1.0.5 released
+## 18 October 2026 - 1.0.5 released
 
 - **Google Play:** `Whisper_1.0.5_release.aab` (version code 6) sent to
   production at full rollout. One warning, about native debug symbols; it

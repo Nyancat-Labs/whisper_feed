@@ -91,8 +91,8 @@
     <string name="sources_find_duplicates">Find duplicates</string>
     <string name="sources_find_same_site">Find feeds from the same site</string>
     <plurals name="sources_same_site_showing">
-        <item quantity="one">One group that may be the same publication. Whisper is guessing here \u2014 check before removing anything.</item>
-        <item quantity="other">%1$d groups that may each be the same publication. Whisper is guessing here \u2014 check before removing anything.</item>
+        <item quantity="one">One group that may be the same publication. Whisper is guessing here - check before removing anything.</item>
+        <item quantity="other">%1$d groups that may each be the same publication. Whisper is guessing here - check before removing anything.</item>
     </plurals>
     <string name="sources_same_site_none">Nothing looks like a repeat of anything else.</string>
     <plurals name="sources_duplicate_group">
@@ -122,7 +122,7 @@
         <item quantity="other">%1$d sources</item>
     </plurals>
     <string name="category_merge_hint">Renaming onto an existing category merges the two.</string>
-    <string name="source_address_taken">%1$s was not saved \u2014 another source already uses that address.</string>
+    <string name="source_address_taken">%1$s was not saved - another source already uses that address.</string>
     <string name="source_hidden">%1$s kept out of All</string>
     <string name="all_categories">All</string>
     <string name="home">Home</string>
@@ -235,7 +235,7 @@
     <string name="about_support">Support Whisper</string>
     <string name="about_support_button">Chip in on Ko-fi</string>
     <string name="about_version_line">Version %1$s (build %2$d)</string>
-    <string name="about_support_summary">Whisper is free, has no adverts and collects nothing. If it has earned it, you can chip in — nothing in the app changes either way.</string>
+    <string name="about_support_summary">Whisper is free, has no adverts and collects nothing. If it has earned it, you can chip in - nothing in the app changes either way.</string>
     <string name="pref_cat_overlay">Appearance</string>
     <string name="pref_transparency">Launcher page background</string>
     <string name="pref_dynamic_color">Material You colours</string>
@@ -386,7 +386,7 @@
     <string name="empty_filtered">Nothing matches</string>
     <string name="empty_filtered_hint">Every article is filtered out by the category or filter you have chosen.</string>
     <string name="pref_backup">Backup and Restore</string>
-    <string name="pref_backup_summary">Your subscriptions and your settings, kept somewhere you choose. All off until you turn something on \u2014 the only part of Whisper that can send your data anywhere.</string>
+    <string name="pref_backup_summary">Your subscriptions and your settings, kept somewhere you choose. All off until you turn something on - the only part of Whisper that can send your data anywhere.</string>
     <string name="backup_explanation">Two things here are worth keeping: the subscription list you spent a long time building, and the settings you arranged to suit you. Both exist only on this phone. Choose somewhere to keep a copy and Whisper will write it there once a day.</string>
     <string name="backup_only_time">Nothing on this screen happens unless you ask for it.\n\nWhisper has no server and no account of its own. Apart from a sync account you add yourself, this is the only part of the app that can send your data anywhere. Everything here is off until you turn it on: no folder is chosen, and Android\u2019s own backup hands over nothing. Turn on what suits you. Until then, nothing here leaves this phone.</string>
     <string name="backup_stopped_title">Backups have stopped</string>
@@ -395,7 +395,7 @@
     <string name="backup_on_device">Your subscriptions, settings and saved articles are copied to the folder below once a day, unless the battery is low. It is on this phone, so nothing leaves it.</string>
     <string name="backup_on_cloud">Your subscriptions, settings and saved articles are copied to the folder below once a day, unless the battery is low. The three files are small: text only, no pictures.</string>
     <string name="pref_platform_device">Include in phone-to-phone transfer</string>
-    <string name="pref_platform_device_summary">When you set up a new phone next to this one. A direct copy \u2014 no server involved.</string>
+    <string name="pref_platform_device_summary">When you set up a new phone next to this one. A direct copy - no server involved.</string>
     <string name="pref_platform_cloud">Include in Google cloud backup</string>
     <string name="pref_platform_cloud_summary">Your feeds and reading history are kept in your Google account. Convenient, but it does leave the phone.</string>
     <string name="backup_platform_heading">Android\u2019s own backup</string>
@@ -433,7 +433,7 @@
     <string name="backup_what">A backup is three files. Your sources and their categories go into an OPML file, which any other reader can open; your settings and your saved articles go into two JSON files beside it. Saved articles are kept as the feed gave them, and their full text and pictures are fetched again after a restore. Nothing records what you have read.</string>
     <string name="pref_account">Account</string>
     <string name="pref_account_summary">Optional. Keep your subscriptions and read state in step across devices.</string>
-    <string name="account_explanation">Whisper works completely without an account — everything stays on this phone. Connecting one keeps your subscriptions and what you have read in step with another device, through a service you choose or run yourself.</string>
+    <string name="account_explanation">Whisper works completely without an account - everything stays on this phone. Connecting one keeps your subscriptions and what you have read in step with another device, through a service you choose or run yourself.</string>
     <string name="account_server">Server address</string>
     <string name="account_username">Username</string>
     <string name="account_password">Password</string>
@@ -441,7 +441,7 @@
          and the next thing to try: the screen used to print the exception,
          which told the reader neither. -->
     <string name="account_problem_bad_address">That does not look like a web address. It should look like https://example.com/api/greader.php</string>
-    <string name="account_problem_certificate">Whisper could not verify that server\'s security certificate. Self-signed certificates are not supported — the certificate has to come from a recognised authority.</string>
+    <string name="account_problem_certificate">Whisper could not verify that server\'s security certificate. Self-signed certificates are not supported - the certificate has to come from a recognised authority.</string>
     <string name="account_problem_host_not_found">No server was found at that address. Check the spelling, and that this phone is on a network that can reach it.</string>
     <string name="account_problem_refused">That address was reached but nothing answered on it. Check the server is running, and that the port is right.</string>
     <string name="account_problem_timeout">The server took too long to answer. It may be busy, or not reachable from this network.</string>
@@ -450,7 +450,7 @@
     <string name="account_plain_http_signed_in">Plain http, home network only: not encrypted.</string>
     <string name="account_problem_credentials">That username or password was not accepted. Many services want an application password here rather than the one you log in with.</string>
     <string name="account_problem_not_found">The server answered, but there is nothing at that path. A FreshRSS address usually ends in /api/greader.php</string>
-    <string name="account_problem_server_error">The server reported a problem of its own (%1$s). Nothing is wrong at this end — try again later.</string>
+    <string name="account_problem_server_error">The server reported a problem of its own (%1$s). Nothing is wrong at this end - try again later.</string>
     <string name="account_problem_no_token">The server answered, but not the way a Google Reader service does. Check the address points at the API rather than the website.</string>
     <string name="account_problem_signed_out">The server no longer accepts that sign-in. Sign in again.</string>
     <string name="account_problem_moved">That address passed the sign-in on to another server, %1$s. Whisper does not send your password on to a server you did not type. If that is the right one, sign in with its address.</string>
@@ -481,7 +481,7 @@
     <string name="account_no_write_explained">The server did not allow changes, so these were not added. Check the account has permission to edit subscriptions.</string>
     <string name="account_server_hint">The address you open in your browser. For FreshRSS, Whisper adds /api/greader.php if it is needed.</string>
     <string name="account_server_upgraded">Changed to https, so your password is not sent in the clear. Plain http will not connect.</string>
-    <string name="account_password_hint">Most services offer an application password for this. Use one if yours does — it can be revoked without changing your real password.</string>
+    <string name="account_password_hint">Most services offer an application password for this. Use one if yours does - it can be revoked without changing your real password.</string>
     <string name="account_step_server">Step 1 of 2 · Your server</string>
     <string name="account_step_login">Step 2 of 2 · Sign in</string>
     <string name="account_next">Next</string>
@@ -497,7 +497,7 @@
     <string name="account_server_limits">Your subscriptions, what you have read and what you have saved come from the server. Articles its filters mark as read are kept out of your feed, though one may show until the next sync. With Articles from your sync server off, feeds the server can fetch but this phone can\'t, such as scraped pages or plain http, still come from it and appear under Feeds that stopped working.</string>
     <string name="pref_learned">What Whisper has learned</string>
     <string name="pref_learned_summary">Every score the feed reads from your own behaviour, and the way to undo any of it.</string>
-    <string name="learned_explanation">Nothing here is guessed. These are counts of what you pressed, what reached your screen, and what you opened — and the effect each has on how prominently a source appears. An article you opened counts for a great deal more than one you scrolled past. None of it leaves your phone.</string>
+    <string name="learned_explanation">Nothing here is guessed. These are counts of what you pressed, what reached your screen, and what you opened - and the effect each has on how prominently a source appears. An article you opened counts for a great deal more than one you scrolled past. None of it leaves your phone.</string>
     <string name="learned_detail">More/Less score %1$d · seen: %3$d, opened: %2$d</string>
     <string name="learned_nudge">Weight: %1$+.2f</string>
     <plurals name="learned_dismissed">
@@ -541,7 +541,7 @@
     <string name="read_visibility_hide">Hide them</string>
     <string name="show_read_articles">Show articles you have read</string>
     <string name="pref_volume_key_scroll">Volume keys scroll the feed</string>
-    <string name="pref_volume_key_scroll_summary">Volume down pages forward, volume up pages back. Only inside the app — the launcher keeps its own keys.</string>
+    <string name="pref_volume_key_scroll_summary">Volume down pages forward, volume up pages back. Only inside the app - the launcher keeps its own keys.</string>
     <string name="report_problem">Report a problem</string>
     <string name="report_problem_summary">Sends a report with your app version, device, settings and recent log. Describe what happened in the message itself.</string>
     <string name="pref_full_text_all_feeds">Fetch full articles for every feed</string>
@@ -661,10 +661,10 @@
     <!-- Launcher page setup -->
     <string name="pref_launcher">Launcher page</string>
     <string name="pref_launcher_summary">Put Whisper on your home screen\'s left-most page</string>
-    <string name="launcher_explanation">Some launchers let another app fill the page to the left of the home screen — the slot Google Discover uses on a Pixel. Whisper can be that page. This is a bonus rather than a requirement: the app works exactly the same without it.</string>
+    <string name="launcher_explanation">Some launchers let another app fill the page to the left of the home screen - the slot Google Discover uses on a Pixel. Whisper can be that page. This is a bonus rather than a requirement: the app works exactly the same without it.</string>
     <string name="launcher_connected">Connected. Your launcher is using Whisper for its left-most page.</string>
     <string name="launcher_none_installed">No launcher that supports this was found on this phone. Lawnchair is the one this has been tested with.</string>
-    <string name="launcher_step_debug">Open your app drawer, tap the search field, and type <b>/lawnchairdebug</b>. Nothing appears to happen — that is expected.</string>
+    <string name="launcher_step_debug">Open your app drawer, tap the search field, and type <b>/lawnchairdebug</b>. Nothing appears to happen - that is expected.</string>
     <string name="launcher_step_menu">Open Lawnchair\'s settings. A build icon has appeared in the overflow area; tap it to reach the <b>Debug menu</b>.</string>
     <string name="launcher_step_whitelist">Turn on <b>Ignore feed whitelist</b>. Lawnchair keeps a fixed list of apps allowed to be the feed, and Whisper is only on it from Lawnchair 16.</string>
     <string name="launcher_new_heading">On Lawnchair 16, or a nightly build from 24 October 2026 on</string>
@@ -683,12 +683,12 @@
     <string name="starter_category_science">Science</string>
     <string name="starter_category_australia">Australia</string>
     <string name="starter_title">A few feeds to start with</string>
-    <string name="starter_body">Take off anything you do not want. These become ordinary sources — add more or remove any of them whenever you like.</string>
+    <string name="starter_body">Take off anything you do not want. These become ordinary sources - add more or remove any of them whenever you like.</string>
     <plurals name="starter_add">
         <item quantity="one">Add %1$d feed</item>
         <item quantity="other">Add %1$d feeds</item>
     </plurals>
-    <string name="starter_none">Skip — I\'ll add my own</string>
+    <string name="starter_none">Skip - I\'ll add my own</string>
     <plurals name="starter_added">
         <item quantity="one">%1$d source added</item>
         <item quantity="other">%1$d sources added</item>
@@ -699,14 +699,14 @@
     <string name="broken_explanation">A feed usually goes quiet because its address moved, not because the site stopped publishing. Whisper can ask the site where its feed lives now.</string>
     <string name="pref_insecure_feeds">Feeds still on http</string>
     <string name="pref_insecure_feeds_summary">Move their stored addresses to https where the site supports it</string>
-    <string name="insecure_explanation">Nothing is fetched in the clear — Whisper already asks for https even when a feed is stored as http. What is still wrong is the address itself: it is what the sources list shows and what an OPML export hands to the next reader. Each one is checked before anything is changed.</string>
+    <string name="insecure_explanation">Nothing is fetched in the clear - Whisper already asks for https even when a feed is stored as http. What is still wrong is the address itself: it is what the sources list shows and what an OPML export hands to the next reader. Each one is checked before anything is changed.</string>
     <string name="insecure_none">Every subscription is stored as https. Nothing to do.</string>
     <string name="insecure_check">Check this one</string>
     <string name="insecure_checking">Asking…</string>
     <string name="insecure_checking_progress">Checked %1$d of %2$d</string>
     <string name="insecure_apply">Use the https address</string>
     <string name="insecure_applied">Updated</string>
-    <string name="insecure_no_https">This site has no working https. Left as it is — the address is honest about that, and a changed one would not be.</string>
+    <string name="insecure_no_https">This site has no working https. Left as it is - the address is honest about that, and a changed one would not be.</string>
     <string name="insecure_duplicate">The https version of this feed is already subscribed to separately. Delete whichever of the two you would rather not keep.</string>
     <plurals name="insecure_check_all">
         <item quantity="one">Check the one address</item>
@@ -716,14 +716,14 @@
         <item quantity="one">Update the one that works</item>
         <item quantity="other">Update all %1$d that work</item>
     </plurals>
-    <string name="broken_none">Nothing is failing. A feed appears here after three syncs in a row have not worked \u2014 one bad afternoon on somebody\u2019s server is not a broken feed.</string>
+    <string name="broken_none">Nothing is failing. A feed appears here after three syncs in a row have not worked - one bad afternoon on somebody\u2019s server is not a broken feed.</string>
     <string name="broken_look">Look for a new address</string>
     <string name="broken_looking">Asking the site\u2026</string>
     <string name="broken_found">The site now lists a different address</string>
     <string name="broken_use_new">Use this address</string>
     <string name="broken_already_subscribed">That address belongs to another source you already follow, so this one cannot be moved to it. Deleting this entry is the tidy way out.</string>
     <string name="broken_delete">Unsubscribe from this source</string>
-    <string name="broken_unchanged">The site still lists the address you have, so something else is wrong \u2014 the server may be down, or blocking.</string>
+    <string name="broken_unchanged">The site still lists the address you have, so something else is wrong - the server may be down, or blocking.</string>
     <string name="broken_empty">The feed answers, but has no articles in it.</string>
     <string name="broken_empty_unchanged">The site still lists this address, but the feed there is empty. The site may have stopped filling it: Open website shows whether it still publishes.</string>
     <string name="broken_nothing">No feed could be found at that site. It may have stopped publishing one.</string>
@@ -736,7 +736,7 @@
     <string name="broken_edit">Edit this source</string>
     <string name="pref_import_bookmarks">Import from bookmarks</string>
     <string name="pref_import_bookmarks_summary">Give Whisper your bookmark folders and it finds the feeds</string>
-    <string name="import_explanation">Export your bookmarks from any browser and choose the file here. Whisper reads it on this phone and looks up the feeds itself \u2014 nothing is uploaded anywhere.</string>
+    <string name="import_explanation">Export your bookmarks from any browser and choose the file here. Whisper reads it on this phone and looks up the feeds itself - nothing is uploaded anywhere.</string>
     <string name="import_nothing_found">No bookmarks could be read from that file. Browsers export a .html file; that is the one to choose.</string>
     <string name="import_choose_file">Choose a bookmarks file</string>
     <string name="import_choose_folders">Pick the folders you actually read from. A folder you named is a reading list; a whole bookmark file is a junk drawer, and most of it publishes nothing. The folder name becomes the category.</string>
@@ -750,7 +750,7 @@
     <string name="import_start_over">Start over</string>
     <string name="pref_suggestions">Feeds from your reading</string>
     <string name="pref_suggestions_summary">Publications your articles keep linking to, if they publish a feed</string>
-    <string name="suggestions_explanation">Feeds you could subscribe to \u2014 never articles to read. Worked out on this phone, from links in articles you actually read. Nothing about your reading is sent anywhere, and nothing here reaches your feed unless you add it.</string>
+    <string name="suggestions_explanation">Feeds you could subscribe to - never articles to read. Worked out on this phone, from links in articles you actually read. Nothing about your reading is sent anywhere, and nothing here reaches your feed unless you add it.</string>
     <string name="filter_chip_category">Category: %1$s</string>
     <string name="filter_chip_source">Muted: %1$s</string>
     <string name="filter_chip_sort_title">Sorted by title</string>
@@ -762,7 +762,7 @@
     </plurals>
     <string name="suggestions_check_now">Look now</string>
     <string name="suggestions_checking">Looking\u2026</string>
-    <string name="suggestions_none">Nothing yet. Once a week Whisper looks for two things: other sites that the articles you opened keep linking to, and publications that sit beside your own sources in its bundled collections \u2014 so following two papers from one country can turn up a third.\n\nNeither asks anything of anyone. The collections ship with the app, and the links are counted in articles already on your phone.</string>
+    <string name="suggestions_none">Nothing yet. Once a week Whisper looks for two things: other sites that the articles you opened keep linking to, and publications that sit beside your own sources in its bundled collections - so following two papers from one country can turn up a third.\n\nNeither asks anything of anyone. The collections ship with the app, and the links are counted in articles already on your phone.</string>
     <string name="suggestion_dismiss">Not interested</string>
     <!-- Statistics -->
     <string name="pref_statistics">Your reading</string>
@@ -777,7 +777,7 @@
     <string name="stats_hours_minutes">%1$dh %2$dm</string>
     <string name="stats_minutes">%1$dm</string>
     <string name="stats_hour_of_day">%1$d:00</string>
-    <string name="stats_unmeasured">\u2014</string>
+    <string name="stats_unmeasured">-</string>
     <plurals name="stats_streak_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -816,10 +816,10 @@
     <string name="stats_example_body">There is not enough reading yet to draw your own, so the charts below show made-up figures to give you an idea of the shape. They will be replaced by yours once you have read a little more.</string>
     <string name="stats_opening_new_title">Nothing opened yet</string>
     <string name="stats_opening_new_body">Whisper has only counted opened articles since a recent update, so days before that show none even if you read them. This will fill in from here.</string>
-    <string name="stats_footnote">Worked out on your phone. Whisper keeps a running count of how many articles reached your screen and when \u2014 numbers only, no titles and no addresses \u2014 because the articles themselves are tidied away after a week and these charts would otherwise forget their own past. Nothing leaves the device, and the source breakdown reflects what you have been reading lately rather than the full 30 days.</string>
+    <string name="stats_footnote">Worked out on your phone. Whisper keeps a running count of how many articles reached your screen and when - numbers only, no titles and no addresses - because the articles themselves are tidied away after a week and these charts would otherwise forget their own past. Nothing leaves the device, and the source breakdown reflects what you have been reading lately rather than the full 30 days.</string>
     <string name="pref_feed_library">Browse the feed library</string>
     <string name="pref_feed_library_summary">Hundreds of feeds by topic and country, bundled with the app</string>
-    <string name="library_explanation">A directory that ships with Whisper, so nothing is fetched and no one is told what you are looking for. Open a collection to see what is in it \u2014 tick the feeds you want, and nothing is added until you say so.</string>
+    <string name="library_explanation">A directory that ships with Whisper, so nothing is fetched and no one is told what you are looking for. Open a collection to see what is in it - tick the feeds you want, and nothing is added until you say so.</string>
     <string name="library_topics">By topic</string>
     <string name="library_countries">By country</string>
     <plurals name="library_count">
@@ -872,7 +872,7 @@
         <item quantity="one">Add the one chosen</item>
         <item quantity="other">Add the %1$d chosen</item>
     </plurals>
-    <string name="library_added_none">Nothing added \u2014 you already follow all of those</string>
+    <string name="library_added_none">Nothing added - you already follow all of those</string>
     <plurals name="library_added">
         <item quantity="one">Added one source</item>
         <item quantity="other">Added %1$d sources</item>

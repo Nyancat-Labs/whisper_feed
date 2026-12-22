@@ -25,6 +25,6 @@ class ReadmeInStepTest {
 
     @Test
     fun `the CHANGELOG has a section for it`() {
-        assertTrue("CHANGELOG section for $version", changelog.contains("\n$version — "))
+        assertTrue("CHANGELOG section for $version", changelog.contains("\n$version - "))
     }
 }

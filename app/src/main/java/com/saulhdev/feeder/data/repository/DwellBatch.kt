@@ -29,7 +29,7 @@ import kotlinx.coroutines.sync.withLock
  *
  * The tracker reports one article at a time, as each leaves the screen, which
  * during a scroll is a steady stream. Every one of those used to be its own
- * UPDATE on the Article table — and Room invalidates per table, so each write
+ * UPDATE on the Article table - and Room invalidates per table, so each write
  * re-ran the feed query: five hundred whole article rows including their full
  * text, rebuilt, and then mostly discarded by the 300ms debounce downstream. A
  * debounce drops the list *after* it has been built, so the cost was paid
@@ -63,8 +63,8 @@ internal class DwellBatch(
      *
      * The window is started by whichever increment finds none running and is
      * deliberately *not* restarted by the ones after it. A window that reset
-     * on every call would never expire while the reader kept scrolling —
-     * which is precisely the case it exists for — and would turn a bounded
+     * on every call would never expire while the reader kept scrolling -
+     * which is precisely the case it exists for - and would turn a bounded
      * delay into an unbounded one.
      */
     suspend fun add(id: String, millis: Long) {
@@ -99,7 +99,7 @@ internal class DwellBatch(
             pending.clear()
             // Released here, with the drain, and not after the write. When the
             // timer is the one flushing, its own job is still active for the
-            // whole of that write — so an increment arriving mid-write saw a
+            // whole of that write - so an increment arriving mid-write saw a
             // live timer, scheduled nothing, and waited for a flush that was
             // already past it. During a scroll the next increment covers for
             // it; at the end of one, those milliseconds simply never land.

@@ -138,7 +138,7 @@ private val ON_DEVICE_PROVIDERS = setOf(
  * Whether a chosen backup folder is on the phone rather than in cloud storage.
  *
  * Read from the provider that granted the folder. Anything not known to be
- * local — Drive, Dropbox, a provider nobody has heard of — counts as remote,
+ * local - Drive, Dropbox, a provider nobody has heard of - counts as remote,
  * so an unknown case waits for a connection rather than failing without one.
  */
 fun backupFolderIsOnDevice(folder: String): Boolean =

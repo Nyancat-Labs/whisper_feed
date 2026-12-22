@@ -42,7 +42,7 @@ import kotlinx.coroutines.plus
  * One source, and everything Whisper has concluded about it.
  *
  * @param nudge the weight this source's articles get from the two learned
- *   signals together — the number the feed actually uses, rather than the raw
+ *   signals together - the number the feed actually uses, rather than the raw
  *   counts it was derived from. Showing the inputs without the output would
  *   explain the arithmetic and not the effect.
  */
@@ -51,7 +51,7 @@ data class LearnedSource(
     val title: String,
     val iconUrl: String?,
     val affinity: Int,
-    /** Articles opened in full — the one signal that is not inferred. */
+    /** Articles opened in full - the one signal that is not inferred. */
     val opened: Int,
     /** Articles that reached the screen, opened or not. */
     val seen: Int,
@@ -170,7 +170,7 @@ class LearnedViewModel(
      * Throws away everything learned, in one action.
      *
      * Read state is deliberately not cleared. It is a record of what happened
-     * rather than an opinion about it — clearing it would mark a year of read
+     * rather than an opinion about it - clearing it would mark a year of read
      * articles unread, which is not what "forget what you have learned" means
      * to anyone who presses it. What is cleared is the *use* made of it: the
      * habit window restarts from now, so the counts this screen shows go to
@@ -180,7 +180,7 @@ class LearnedViewModel(
         ioScope.launch {
             prefs.sourceAffinity.setValue(emptySet())
             // Every source back on, which is what "shows any hidden sources
-            // again" has always promised — it just used to mean a separate
+            // again" has always promised - it just used to mean a separate
             // set rather than the switch.
             sourcesRepo.setEnabled(
                 sourcesRepo.getAllSources().map { it.id },

@@ -44,7 +44,7 @@ const val STATS_WINDOW_DAYS = 30
  *
  * Twenty is about a single sitting. Under that, every chart is one bar and a
  * lot of white space, which tells a new reader nothing about what the screen
- * is for — see [StatisticsState.isExample].
+ * is for - see [StatisticsState.isExample].
  */
 const val STATS_MIN_REAL = 20
 
@@ -70,7 +70,7 @@ data class SourceShare(
  *   loading state and not an empty state: it is a worked example standing in
  *   for data that does not exist yet.
  * @param openingUncounted every article in the window reached the screen and
- *   none was opened. Almost certainly not a reading habit — opening has only
+ *   none was opened. Almost certainly not a reading habit - opening has only
  *   been counted since the release that added it, so a history collected
  *   before then has seen counts and no opened ones. Worth saying, because a
  *   chart with one series flat at zero otherwise reads as a broken feature.
@@ -104,8 +104,8 @@ data class StatisticsState(
      *
      * Null when nothing was measured at all, which is a different statement
      * from "no time" and has to be said differently on the screen. Reads can
-     * go unmeasured for honest reasons — a browser trip too long to be
-     * trusted, a process killed mid-article — and telling somebody they read
+     * go unmeasured for honest reasons - a browser trip too long to be
+     * trusted, a process killed mid-article - and telling somebody they read
      * for zero minutes because of one would be worse than saying nothing.
      */
     val readingHoursMinutes: Pair<Long, Long>?
@@ -141,8 +141,8 @@ data class StatisticsState(
  * The two time charts and the reading total come from [ReadingTally], a count
  * written as the reading happens. They used to be derived from the Article
  * table, which reads correctly and was wrong over time: the sync cleanup
- * deletes articles published longer ago than the sync range — a week by
- * default — so a day that showed fourteen articles read showed two a
+ * deletes articles published longer ago than the sync range - a week by
+ * default - so a day that showed fourteen articles read showed two a
  * fortnight later. The chart was drawing the cleanup schedule and calling it
  * a reading habit. See [ReadingTally] for the whole argument.
  *
@@ -154,7 +154,7 @@ data class StatisticsState(
  *
  * Nothing is collected for this screen that the app was not already writing
  * for itself, nothing leaves the device, and the tally holds no article ids,
- * no titles and no addresses — only how many, and when.
+ * no titles and no addresses - only how many, and when.
  *
  * The window is deliberately the same thirty days the weighting uses. Two
  * numbers describing "recently" that disagree about what recently means is a
@@ -213,7 +213,7 @@ class StatisticsViewModel(
  * The worked example.
  *
  * Shown only when there is too little real reading to draw, and always behind
- * a label that says so — a chart of invented numbers presented as somebody's
+ * a label that says so - a chart of invented numbers presented as somebody's
  * own reading would be a lie told in a graph, which is worse than an empty
  * screen rather than better.
  *
@@ -273,7 +273,7 @@ internal fun exampleHours(): List<HourCount> {
  *
  * Folded rather than truncated. A chart of the top five that simply drops the
  * rest answers "which are my biggest sources" and quietly refuses "and how
- * much of my reading is that" — which is the more interesting half of the
+ * much of my reading is that" - which is the more interesting half of the
  * question, and the half somebody with a hundred and thirty subscriptions
  * actually wants. The remainder is one bar, honestly labelled.
  *

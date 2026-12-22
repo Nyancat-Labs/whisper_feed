@@ -41,8 +41,8 @@
 # Both JSON paths in this app build their adapters with
 # KotlinJsonAdapterFactory, which reads the Kotlin class metadata at runtime
 # rather than generating an adapter at build time. moshi-kotlin ships no
-# consumer rules of its own — only moshi core does, and those cover the
-# annotations rather than the models — so without these R8 renames the fields
+# consumer rules of its own - only moshi core does, and those cover the
+# annotations rather than the models - so without these R8 renames the fields
 # of every model and the reflective adapter no longer finds the JSON names.
 #
 # It fails only in a minified build, which is why it has never been seen: the
@@ -62,8 +62,8 @@
 # --- Logging, removed from the shipping build ---
 #
 # 71 Log calls survive into the APK otherwise: proguard-android-optimize.txt
-# does not touch them. None carries a credential — every one was read during
-# the September audit — but several carry feed and article addresses, which is
+# does not touch them. None carries a credential - every one was read during
+# the September audit - but several carry feed and article addresses, which is
 # a record of what somebody reads sitting in a log they do not know exists.
 #
 # The exposure is modest, since Android 4.1 confines an app's log to itself and
@@ -76,7 +76,7 @@
 # trading away the only thing that explains a bug report.
 #
 # R8 removes the call and, because the result is unused, the argument
-# expressions that feed it — so the string concatenation goes too rather than
+# expressions that feed it - so the string concatenation goes too rather than
 # being computed and thrown away.
 -assumenosideeffects class android.util.Log {
     public static int d(java.lang.String, java.lang.String);

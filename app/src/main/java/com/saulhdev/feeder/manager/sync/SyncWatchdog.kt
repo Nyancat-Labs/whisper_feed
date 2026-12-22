@@ -107,7 +107,7 @@ class SyncWatchdog(context: Context, params: WorkerParameters) :
          * Takes a stuck-sync notice back once a sync has landed.
          *
          * Called by every sync that finishes well, so the notice does not
-         * sit in the shade for hours after the problem ended — but only
+         * sit in the shade for hours after the problem ended - but only
          * cleared if the feed really is current again, since a sync can
          * finish "ok" having reached none of its sources.
          */

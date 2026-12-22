@@ -773,7 +773,7 @@
     <string name="stats_hours_minutes">%1$d h %2$d min</string>
     <string name="stats_minutes">%1$d min</string>
     <string name="stats_hour_of_day">%1$d:00</string>
-    <string name="stats_unmeasured">—</string>
+    <string name="stats_unmeasured">-</string>
     <plurals name="stats_streak_days">
         <item quantity="one">%d día</item>
         <item quantity="many">%d días</item>

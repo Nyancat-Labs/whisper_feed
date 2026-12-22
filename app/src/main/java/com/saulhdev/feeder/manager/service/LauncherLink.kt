@@ -29,8 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Whether a launcher is using Whisper as its feed, and which one could.
  *
- * There is no way to ask a launcher what it has selected — the preference
- * lives in its process and its data directory — so the only honest signal
+ * There is no way to ask a launcher what it has selected - the preference
+ * lives in its process and its data directory - so the only honest signal
  * available is whether one has ever bound to [OverlayService] while this
  * process has been alive. That is a proof of success and not a proof of
  * failure: after a restart the flag reads false until the launcher next asks
@@ -62,7 +62,7 @@ object LauncherLink {
      *
      * Lawnchair is the one that has been tested on a device. The forks
      * inherit the same `FeedBridge`, so they very probably work, and listing
-     * them costs nothing — the screen only uses this to decide whether the
+     * them costs nothing - the screen only uses this to decide whether the
      * setup instructions are worth showing at all.
      *
      * Looking any of these up needs the `<queries>` block in the manifest.
@@ -118,7 +118,7 @@ object LauncherLink {
      *
      * The caller is read out of the bind Uri, which is where the LauncherClient
      * protocol puts it: the port is the calling uid and the host is the calling
-     * package. Not from `Binder.getCallingUid()` — `onBind` is dispatched on
+     * package. Not from `Binder.getCallingUid()` - `onBind` is dispatched on
      * the main thread, outside the binder transaction, and there that method
      * answers with our own uid. A check written that way passes for everyone,
      * which is worse than no check because it looks like one.
@@ -152,14 +152,14 @@ object LauncherLink {
      *
      * The difference from [callerIsALauncher] is the whole security property.
      * That one reads a uid an app wrote into a Uri and checks it is a real
-     * pairing — which proves the *pair* exists, never that the caller is it.
+     * pairing - which proves the *pair* exists, never that the caller is it.
      * Anyone can write Lawnchair's package and Lawnchair's uid into a Uri and
      * pass. This takes a uid from a binder transaction, where it was filled in
      * by the kernel and cannot be chosen by the sender.
      *
      * Any package sharing that uid being a launcher is enough. A shared uid is
-     * one trust domain — the packages in it can already read each other's
-     * files — so a finer distinction here would be a distinction the platform
+     * one trust domain - the packages in it can already read each other's
+     * files - so a finer distinction here would be a distinction the platform
      * does not make.
      */
     fun uidIsALauncher(context: Context, uid: Int): Boolean {

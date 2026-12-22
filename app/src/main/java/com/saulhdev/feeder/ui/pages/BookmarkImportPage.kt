@@ -68,13 +68,13 @@ import kotlinx.coroutines.launch
 /**
  * Bookmarks in, feeds out.
  *
- * The reader gives Whisper the websites and Whisper finds the feeds — nobody
+ * The reader gives Whisper the websites and Whisper finds the feeds - nobody
  * should have to search for "BBC RSS feed".
  *
  * **Folders, not the whole file**, and that is the design rather than an
  * option. A bookmark collection is a junk drawer: shopping, a router's admin
  * page, forty half-read documentation tabs, most of it publishing nothing. A
- * folder somebody named is the opposite — curated by hand, over years, because
+ * folder somebody named is the opposite - curated by hand, over years, because
  * they read those sites.
  *
  * Nothing is uploaded anywhere. The file is read on the phone and the phone

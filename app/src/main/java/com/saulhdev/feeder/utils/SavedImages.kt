@@ -34,7 +34,7 @@ import java.util.concurrent.TimeUnit
  *
  * Saving is reading later, and the text of a saved article was already kept.
  * Its pictures were not: the reader asked the web for each one on opening,
- * so offline a saved article came up as text between grey placeholders —
+ * so offline a saved article came up as text between grey placeholders -
  * unless Coil's disk cache happened to still hold them, which for a cache
  * the whole feed shares is luck rather than a promise.
  *

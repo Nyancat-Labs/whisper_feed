@@ -89,7 +89,7 @@ import com.saulhdev.feeder.utils.formatArticleTime
 /**
  * One article in the feed, drawn in whichever shape the rhythm asks for.
  *
- * Both surfaces — the launcher overlay and the app — call this, so the feed
+ * Both surfaces - the launcher overlay and the app - call this, so the feed
  * looks the same in each and a change to the rhythm lands in both at once.
  * See [feedCardShape] for how the shape is chosen.
  */
@@ -134,7 +134,7 @@ fun FeedArticleItem(
     //
     // A pin never fades. It is held at the top of the feed until it is
     // unpinned, which makes it permanently visible and therefore permanently
-    // "read" the moment it is opened once — and a story somebody is following
+    // "read" the moment it is opened once - and a story somebody is following
     // through the day greying out after the first read is the pin failing at
     // the one job it has. The hide setting already exempts pins for the same
     // reason; this is the half that was missed.
@@ -305,7 +305,7 @@ fun ArticleCard(
     ) {
         // Full width, so ask a server that sizes on request for the full width.
         val image = item.imageUrl?.let { sizedImageUrl(it, windowSize.width) }
-        // Edge to edge, square corners, outside the text's margin — the way the
+        // Edge to edge, square corners, outside the text's margin - the way the
         // launcher's own feed does it. A photograph inset by sixteen points and
         // rounded reads as a component on a page; the same photograph running
         // the full width reads as the article itself, which is what it is.
@@ -468,11 +468,11 @@ fun ArticleCompactRow(
             }
             // Compact is most of the feed, so its actions have to be here
             // rather than only on the shapes with room. Saving used to sit in
-            // the *else* branch above — the slot where a thumbnail would
-            // otherwise go — so any compact row that had an image silently
+            // the *else* branch above - the slot where a thumbnail would
+            // otherwise go - so any compact row that had an image silently
             // lost its save button, which is most of them.
             // Together, not SpaceBetween. SpaceBetween distributes over the
-            // column's height, which is the row's height — so on a row with a
+            // column's height, which is the row's height - so on a row with a
             // two-line headline the overflow dot went to the very top and the
             // save button to the very bottom, with a gap between them that
             // read as two unrelated controls belonging to different things.
@@ -589,7 +589,7 @@ fun ArticleTextRow(
  * lets the image keep its shape, and a Large one takes both columns and earns
  * the width with a wider crop and a line of summary.
  *
- * There is no share button at any size — at half width it does not survive, and
+ * There is no share button at any size - at half width it does not survive, and
  * the overflow menu carries share anyway.
  */
 @Composable
@@ -612,8 +612,8 @@ fun ArticleMosaicTile(
     // A Large tile spans both columns; the others take one.
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val image = item.imageUrl?.let { sizedImageUrl(it, if (large) windowWidth else windowWidth / 2) }
-    // A URL is a promise, not a picture. Until it resolves — and if it 404s,
-    // for ever — there is nothing there, and the tile was still drawing the
+    // A URL is a promise, not a picture. Until it resolves - and if it 404s,
+    // for ever - there is nothing there, and the tile was still drawing the
     // scrim and the two buttons over the nothing: a grey band and a gap above
     // the headline. Treat a failed image as no image.
     var imageFailed by remember(image) { mutableStateOf(false) }
@@ -630,7 +630,7 @@ fun ArticleMosaicTile(
         if (hasImage) {
             // The two buttons sit on the picture rather than under the text.
             // They are IconButtons, so each one is 48dp tall whatever size the
-            // icon inside it is — in a row of their own under a half-width
+            // icon inside it is - in a row of their own under a half-width
             // tile that is a band of empty space taller than the line of text
             // beside it, which is where the gaps in the grid were coming from.
             // Over the image they cost nothing: the space is already spent.
@@ -771,7 +771,7 @@ fun ArticleMosaicTile(
 private val TILE_LINE_HEIGHT = 20.dp
 
 /**
- * "SFGATE · 10h" — the line under every headline.
+ * "SFGATE · 10h" - the line under every headline.
  *
  * Two texts rather than one string, because a single one puts the ellipsis at
  * the end and the age is what gets eaten: some feeds title themselves with a
@@ -784,7 +784,7 @@ private val TILE_LINE_HEIGHT = 20.dp
  *
  * Takes the article the tap came from as well as the source, because the
  * filtered feed is a shorter list and the scroll index kept across the change
- * lands on a different story. Both surfaces provide it — the panel intercepts
+ * lands on a different story. Both surfaces provide it - the panel intercepts
  * back for the filter the same way it already does for search.
  */
 val LocalFocusSource = compositionLocalOf<((String, String) -> Unit)?> { null }
@@ -1030,7 +1030,7 @@ private fun FeedItem.relativeAge(context: android.content.Context, format: Strin
  * setting has three values and one of them is pure black, and what the
  * placeholder has to sit against is whatever actually got painted.
  *
- * It is `nodpi` and one file per colourway rather than five density buckets —
+ * It is `nodpi` and one file per colourway rather than five density buckets -
  * it is a full-width decorative field, so there is no crispness to preserve at
  * a particular density, only bytes to waste on four extra copies.
  */
@@ -1043,7 +1043,7 @@ fun articlePlaceholder(): Int =
  * The margin every piece of text in the feed lines up on.
  *
  * Named because three different rows were using three values a couple of
- * points apart — enough that the glance row, the chips and the article text
+ * points apart - enough that the glance row, the chips and the article text
  * each started in a slightly different place, which reads as sloppiness rather
  * than as a difference. Pictures ignore it on purpose and run full width.
  */
@@ -1101,7 +1101,7 @@ internal fun isHeadlineMuted(read: Boolean, pinned: Boolean): Boolean =
  * The mark on an article the reader is following.
  *
  * Without it a pinned article is simply first for no visible reason, which
- * reads as the sort being broken — and the reader has no way to find the thing
+ * reads as the sort being broken - and the reader has no way to find the thing
  * they need to press to release it.
  */
 @Composable
@@ -1131,7 +1131,7 @@ private fun clusterOf(item: FeedItem, cluster: StoryCluster?): Map<String, Story
     if (cluster == null) emptyMap() else mapOf(item.id to cluster)
 
 /**
- * "Covered by 5 sources" — why this card is the size it is, said out loud.
+ * "Covered by 5 sources" - why this card is the size it is, said out loud.
  *
  * The count is the whole claim and it is worth stating plainly: a reader who
  * sees one story given the largest card should be able to tell at a glance
@@ -1174,7 +1174,7 @@ private fun CoverageLine(
  * there.
  *
  * There were two. The second was a clustered story held to the top by a
- * sticky header, which needed the exemption for a mechanical reason as well —
+ * sticky header, which needed the exemption for a mechanical reason as well -
  * a sticky header is drawn over the list, so fading one did not dim a card,
  * it opened a window onto the articles sliding underneath. The hold is gone;
  * see FeedItems.

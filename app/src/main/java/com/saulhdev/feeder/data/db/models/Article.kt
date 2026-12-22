@@ -51,9 +51,9 @@ import kotlin.time.Instant
         // Read state arrives from a server as a list of its own ids; without
         // an index this is a full scan per article on every sync.
         Index(value = ["remoteId"]),
-        // Every question about read state — the unread badge, the unread-only
+        // Every question about read state - the unread badge, the unread-only
         // filter, the window of recently read articles the suggestion engine
-        // learns from — asked this column and got a full table scan. The two
+        // learns from - asked this column and got a full table scan. The two
         // columns that made the feed itself quick were indexed and this one,
         // which the same queries lean on, was missed.
         //
@@ -105,7 +105,7 @@ data class Article constructor(
      *
      * Nothing tracked reads before this, so "unread" and "read today" could not
      * be answered at all. Set when an article is opened, and never cleared by a
-     * sync — re-parsing an existing entry keeps whatever is already stored.
+     * sync - re-parsing an existing entry keeps whatever is already stored.
      */
     @ColumnInfo(defaultValue = "0")
     val readAt: Long = 0L,
@@ -120,9 +120,9 @@ data class Article constructor(
      * somebody tapped it and a reader or a browser opened.
      *
      * Set at the moment of opening and never revised afterwards. Whether the
-     * app is ever seen again is not evidence about the article — returning
+     * app is ever seen again is not evidence about the article - returning
      * from the browser is not guaranteed, particularly from the launcher
-     * overlay — and absence of evidence is not evidence.
+     * overlay - and absence of evidence is not evidence.
      */
     @ColumnInfo(defaultValue = "0")
     val openedAt: Long = 0L,
@@ -136,7 +136,7 @@ data class Article constructor(
      *
      * This is the difference between a headline that was scrolled past and one
      * that was stopped at, which is the distinction the ordering has been
-     * missing — it could tell that forty articles went by and not that one of
+     * missing - it could tell that forty articles went by and not that one of
      * them was looked at.
      */
     @ColumnInfo(defaultValue = "0")
@@ -147,7 +147,7 @@ data class Article constructor(
      *
      * Not [dwellMs], which is the card in the feed. This is the article open
      * and being read, which is the difference between opening something and
-     * reading it — and opening something is currently the strongest signal the
+     * reading it - and opening something is currently the strongest signal the
      * ordering has, so it cannot tell a piece somebody read to the end from
      * one they bounced straight out of.
      *
@@ -168,7 +168,7 @@ data class Article constructor(
      * on screen. For an article opened in an external browser there is no
      * lifecycle to tick against, so the measurement is how long Whisper was
      * away, which is coarser and is thrown away entirely above a limit rather
-     * than trusted — see `BrowserReadTimer`.
+     * than trusted - see `BrowserReadTimer`.
      *
      * Zero therefore does not mean "not read". It means nothing was measured,
      * and the weighting treats it as "opened, nothing further known" rather
@@ -183,7 +183,7 @@ data class Article constructor(
      * Breaking news is the one promotion the app makes entirely by itself: a
      * story carried by several sources at once is inferred to matter, held to
      * the top of the feed and weighted heavily. Nobody asked for it, so the
-     * only way out was to scroll — and scrolling is not a way out of something
+     * only way out was to scroll - and scrolling is not a way out of something
      * that is stuck to the top, because scrolling back up brings it straight
      * back, exactly as it was.
      *
@@ -244,7 +244,7 @@ data class Article constructor(
      * `UUID.randomUUID()` and means nothing anywhere else, while the server
      * assigns its own id. Read state arrives as a list of server ids, so
      * without this column the only options were to guess or to throw the
-     * answer away — and the app threw it away, deliberately, rather than mark
+     * answer away - and the app threw it away, deliberately, rather than mark
      * the wrong articles read.
      *
      * Not the guid: an RSS guid is set by the publisher and the item id is
@@ -408,7 +408,7 @@ data class SavedArticleRef(
 /**
  * How many of one source's articles have been read in a window.
  *
- * Not an entity and not a view — a projection Room fills in from a GROUP BY,
+ * Not an entity and not a view - a projection Room fills in from a GROUP BY,
  * which is the whole shape of the answer and nothing more.
  */
 data class SourceReadCount(
@@ -421,7 +421,7 @@ data class SourceReadCount(
  *
  * [score] is what the ordering uses: the four engagement bands summed. The
  * other two are what the Learned screen shows, because a single weighted
- * number explains nothing to somebody deciding whether to disagree with it —
+ * number explains nothing to somebody deciding whether to disagree with it -
  * "nine opened, forty seen" is checkable against their own memory in a way
  * that "score 84" is not.
  */
@@ -477,7 +477,7 @@ data class SourcePace(
 /**
  * Time spent reading over a window.
  *
- * @param articles how many articles it is spread over — only those with time
+ * @param articles how many articles it is spread over - only those with time
  *   recorded, so an average taken from these two is an average per article
  *   read rather than per article scrolled past.
  */

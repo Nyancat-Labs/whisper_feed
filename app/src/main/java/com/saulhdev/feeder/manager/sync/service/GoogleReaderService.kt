@@ -87,7 +87,7 @@ import org.koin.java.KoinJavaComponent
  *
  * That is a deliberate choice rather than a shortcut:
  *
- * - Whisper's articles carry things the protocol has no field for — the full
+ * - Whisper's articles carry things the protocol has no field for - the full
  *   text it extracted, the image it picked out, the summary it built. Taking
  *   articles from the server would mean either losing those or fetching twice.
  * - Fetching locally keeps the app's behaviour identical with and without an
@@ -256,7 +256,7 @@ class GoogleReaderService(
             }
             // A 401 means the token has been revoked server-side, which needs
             // the reader rather than a retry. Anything else is worth retrying
-            // quietly — a server being down is not a reason to log someone out.
+            // quietly - a server being down is not a reason to log someone out.
             if (t.message?.contains("401") == true) SyncOutcome.SignedOut
             else SyncOutcome.Failed(t, feeds = fetchedHere)
         }
@@ -436,7 +436,7 @@ class GoogleReaderService(
      * them: a local `uuid` is generated here and means nothing anywhere else,
      * while the server assigns an id of its own. Articles are fetched from the
      * feeds rather than from the server, so the server's id never arrives with
-     * them — this is the call that goes and asks.
+     * them - this is the call that goes and asks.
      *
      * Matched on the article's address, which is the only thing both sides
      * know. Not the guid: that is set by the publisher and has nothing to do
@@ -806,7 +806,7 @@ class GoogleReaderService(
      *
      * Matching reads the reading list from a little before the last sync, so
      * an older article is never matched there, and a save of one used to be
-     * let go unsent — the saves on one phone were simply never seen by the
+     * let go unsent - the saves on one phone were simply never seen by the
      * others. A feed's own stream reaches back as far as the server keeps it.
      *
      * Returns the saves to hold for the next sync: still not found, but from
@@ -1010,7 +1010,7 @@ class GoogleReaderService(
         if (read) articles.markRead(articleId) else articles.unmarkRead(listOf(articleId))
 
         // And tell the server, if it knows this article. An article with no
-        // remoteId is one the server has never seen — there is nothing to tell
+        // remoteId is one the server has never seen - there is nothing to tell
         // it, and inventing an id would edit somebody else's article.
         val remoteId = articles.remoteIdFor(articleId) ?: return
         val auth = account.authToken

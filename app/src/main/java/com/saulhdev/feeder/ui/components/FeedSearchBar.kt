@@ -56,7 +56,7 @@ import com.saulhdev.feeder.ui.icons.phosphor.X
  * It replaces the title row rather than sitting beside it. A fourth control
  * squeezed into a header that already carries three would leave nothing room
  * enough to be tapped, and a search field is not a peer of those buttons
- * anyway — while it is up, it is what the screen is doing.
+ * anyway - while it is up, it is what the screen is doing.
  *
  * Searching covers what has already been downloaded, which is every article in
  * the feed: no network, no account, no index, and it works on a train.
@@ -83,7 +83,7 @@ fun FeedSearchBar(
             .fillMaxWidth()
             // Inset by default rather than left to the caller. This replaces a
             // TopAppBar, which insets itself, so a call site that simply swaps
-            // one for the other gets a bar drawn *under* the status bar — and
+            // one for the other gets a bar drawn *under* the status bar - and
             // the two controls at its ends then sit where the system takes the
             // taps. A tester reported both as broken buttons, which is exactly
             // what they were. The launcher overlay measures its own inset and

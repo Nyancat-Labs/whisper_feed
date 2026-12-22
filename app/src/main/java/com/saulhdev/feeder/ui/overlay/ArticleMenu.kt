@@ -72,7 +72,7 @@ import com.saulhdev.feeder.ui.icons.phosphor.Sparkle
  * less of this" would cost more than getting it wrong does.
  *
  * More and Less record a preference the ranking does not read yet. That is
- * deliberate rather than a stub — a signal is only useful with history behind
+ * deliberate rather than a stub - a signal is only useful with history behind
  * it, so collecting from the day the menu appears means the first release that
  * ranks has something to rank with. Hide source and Share work fully today.
  *
@@ -121,7 +121,7 @@ fun ArticleOverflowMenu(
         // focus back to whatever held it when this closes, and on a feed with the
         // search field in use that means the keyboard returns over the article the
         // menu was opened about. This menu is hand-rolled rather than built on
-        // OverflowMenu — it carries its own explain state — so it does not get the
+        // OverflowMenu - it carries its own explain state - so it does not get the
         // fix for free.
         IconButton(
             onClick = {
@@ -217,7 +217,7 @@ fun ArticleOverflowMenu(
  * The reasons an article is the size it is, at the article.
  *
  * A ranking nobody can see is one nobody can correct, and the settings screen
- * answers the general question — what the app has learned — while this answers
+ * answers the general question - what the app has learned - while this answers
  * the specific one that actually gets asked: why *this* article, here, now. By
  * the time someone has walked to Settings they have stopped wondering about
  * the card that prompted it.

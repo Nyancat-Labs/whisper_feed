@@ -117,7 +117,7 @@ import com.saulhdev.feeder.ui.components.SearchEmptyState
  *
  * These are one composable rather than three converted pieces because they are
  * joined by scrolling. The View version coupled them through CoordinatorLayout
- * — the app bar collapsed in response to the RecyclerView's nested scroll, a
+ * - the app bar collapsed in response to the RecyclerView's nested scroll, a
  * SwipeRefreshLayout wrapped the list, and a scroll listener drove the
  * scroll-to-top button. Converting the header or the list alone would have
  * meant building View/Compose nested-scroll interop to preserve that, only to
@@ -294,7 +294,7 @@ fun FeedScaffold(
     }
 
     // Offered on this surface too, now that the panel is known to handle back
-    // for its own state — it already does for the filter sheet and for search.
+    // for its own state - it already does for the filter sheet and for search.
     // The earlier reasoning for withholding it, that the gesture belongs to
     // the launcher, was simply wrong.
     CompositionLocalProvider(LocalFocusSource provides onFocusSource) {
@@ -340,7 +340,7 @@ fun FeedScaffold(
                 title = { BrandTitle() },
                 actions = {
                     // Both of these are modes rather than one-shot actions, so
-                    // they have to show when they are on — the View header only
+                    // they have to show when they are on - the View header only
                     // ever tinted the bookmark toggle, and the filter gave no
                     // indication at all that it was narrowing the feed.
                     HeaderAction(
@@ -369,7 +369,7 @@ fun FeedScaffold(
                     // which left Settings as the only real entry.
                     //
                     // A gear, not three dots. Three dots promise a menu, and
-                    // this opens Settings directly — and the app's header has
+                    // this opens Settings directly - and the app's header has
                     // said so with a gear since the menu went. Two icons for
                     // one destination is the reader having to learn the app
                     // twice.
@@ -389,7 +389,7 @@ fun FeedScaffold(
                 ),
                 scrollBehavior = scrollBehavior,
                 // The bar insets for the status bar itself by default, and
-                // this window is already given the inset explicitly — see
+                // this window is already given the inset explicitly - see
                 // topInset, which is measured by the overlay's own listener
                 // because this window's own insets are not to be trusted.
                 // Both applied means two status bars of empty space above the
@@ -415,8 +415,8 @@ fun FeedScaffold(
                     )
 
                     // Hidden while searching: a search deliberately ignores
-                    // the selected category, so leaving the chips up — one of
-                    // them highlighted — would claim a narrowing that is not
+                    // the selected category, so leaving the chips up - one of
+                    // them highlighted - would claim a narrowing that is not
                     // happening.
                     if (!isSearching) {
                         CategoryChipRow(
@@ -511,7 +511,7 @@ fun FeedScaffold(
                 } else if (feedLayoutIsGrid(layout)) {
                     // The app's own container, rather than a second one built
                     // here. Two wrappers around the same Material indicator is
-                    // how the two surfaces drifted apart in the first place —
+                    // how the two surfaces drifted apart in the first place -
                     // and one of them had a two-second timer on the spinner
                     // that the other did not.
                     PullToRefreshStaggeredGrid(
@@ -625,7 +625,7 @@ fun FeedScaffold(
         )
 
         // The same sort-and-filter screen the app shows, rather than the
-        // View-based bottom sheet this used to open — which was the last
+        // View-based bottom sheet this used to open - which was the last
         // screen in the overlay still built out of XML, and looked it.
         //
         // Drawn inside this composition rather than as a ModalBottomSheet: a

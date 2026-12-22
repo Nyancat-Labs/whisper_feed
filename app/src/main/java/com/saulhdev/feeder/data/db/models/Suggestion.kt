@@ -27,7 +27,7 @@ import androidx.room.PrimaryKey
  *
  * Never shown in the feed itself. A suggestion lives on a screen the reader
  * goes to, because the moment articles from sites they did not choose start
- * appearing among the ones they did, the feed stops being theirs — which is
+ * appearing among the ones they did, the feed stops being theirs - which is
  * the entire difference between this and the thing it replaces.
  */
 @Entity(
@@ -63,7 +63,7 @@ data class Suggestion(
      * [FROM_LINKS] means articles the reader read pointed here. [FROM_LIBRARY]
      * means this sits in a bundled collection alongside sources they already
      * follow. Showing both under one wording would make the weaker claim
-     * borrow the stronger one's evidence — "six articles you read linked to
+     * borrow the stronger one's evidence - "six articles you read linked to
      * this" is a fact about the reader, and "also in United Kingdom" is a fact
      * about a file that ships with the app.
      */
@@ -71,7 +71,7 @@ data class Suggestion(
     val kind: String = FROM_LINKS,
 
     /**
-     * What the reason refers to — the pack's name, for a library suggestion.
+     * What the reason refers to - the pack's name, for a library suggestion.
      *
      * Empty for a link suggestion, whose reason is [mentions] alone.
      */

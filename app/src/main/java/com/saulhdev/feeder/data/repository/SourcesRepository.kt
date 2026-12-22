@@ -74,7 +74,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * Adds a source, resurrecting a removed one at the same address.
      *
      * Without this, re-adding a site somebody had removed would insert a
-     * second row while the first sat invisible holding their bookmarks — two
+     * second row while the first sat invisible holding their bookmarks - two
      * entries for one feed, and the saved articles attached to the one they
      * cannot see. Reusing the row gives them back instead, which is the
      * friendlier answer and the only consistent one.
@@ -82,14 +82,14 @@ class SourcesRepository(private val db: NeoFeedDb) {
     suspend fun insertSource(feed: Feed) = withContext(jcc) {
         // Recorded over https, whatever scheme it arrived with. Every client
         // that fetches a feed upgrades the scheme before opening a socket, so
-        // an address stored as http was never the address used — it was a
+        // an address stored as http was never the address used - it was a
         // working subscription described wrongly, and then listed on the
         // "Feeds still on http" screen as though its publisher were at fault.
         //
         // Here rather than at the seven places that add a source, and here
         // rather than in the type converter: the converter runs after the
         // duplicate checks below, so an address that changed there could
-        // collide with a row those checks had already cleared — and with a
+        // collide with a row those checks had already cleared - and with a
         // unique index and REPLACE, that collision deletes the other feed and
         // its articles. Converting first means every check sees the address
         // that will actually be written.
@@ -119,7 +119,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * Adds many sources at once, scanning what is already there once.
      *
      * [insertSource] asks the database what it already holds on every call,
-     * and so does the [findSourceByUrl] its callers run first — matching on
+     * and so does the [findSourceByUrl] its callers run first - matching on
      * the normalised address, which ignores `www.`, a trailing slash and the
      * scheme, and therefore cannot be an indexed query. For one feed that is
      * two scans nobody notices. For a bundled pack, a starter list or an
@@ -183,7 +183,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * typed with or without `www.`, with or without a trailing slash, or over
      * the other scheme is recognised. `Feeds.url` is uniquely indexed and the
      * insert strategy is REPLACE, so an unnoticed duplicate does not sit beside
-     * the original — it replaces the row and takes that feed's articles down
+     * the original - it replaces the row and takes that feed's articles down
      * with it.
      */
     suspend fun findSourceByUrl(url: URL): Feed? = withContext(jcc) {
@@ -195,7 +195,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * A *different* subscription that already holds this address.
      *
      * [findSourceByUrl] matches on the normalised address, which ignores the
-     * scheme — so asking it whether `https://x/feed` is taken while holding
+     * scheme - so asking it whether `https://x/feed` is taken while holding
      * `http://x/feed` gets back the very feed doing the asking. Anything
      * deciding whether it may move a feed to a new address has to exclude
      * that feed, or it concludes every move is a collision.
@@ -398,14 +398,14 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * Removes a source, keeping anything the reader saved from it.
      *
      * `Article.feedId` carries `onDelete = CASCADE`, so deleting the row is
-     * what deleted the articles — bookmarked ones included. A bookmark is
+     * what deleted the articles - bookmarked ones included. A bookmark is
      * meant to last until it is taken back, and unsubscribing from a site is
      * not taking it back: the articles were saved because somebody wanted to
      * keep them, not because they wanted to keep the subscription.
      *
      * So a source holding saved articles is marked removed instead of
      * deleted. It vanishes from every listing, stops syncing, and its
-     * unsaved articles go — but the row stays, because the bookmarks need
+     * unsaved articles go - but the row stays, because the bookmarks need
      * something to point at. One holding nothing saved is deleted outright,
      * as before, so this leaves no debris in the ordinary case.
      */
@@ -449,8 +449,8 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * Two cases, because removal has two. A source that was marked rather
      * than deleted still has its row, and its saved articles with it, so it
      * is unmarked in place and everything bookmarked from it is there again.
-     * One that was deleted outright is reinserted under a fresh id — the old
-     * one may have been handed out again — and refetched, so what comes back
+     * One that was deleted outright is reinserted under a fresh id - the old
+     * one may have been handed out again - and refetched, so what comes back
      * is the feed's current contents. Nothing was saved from it, which is
      * why it could be deleted at all.
      */
@@ -478,7 +478,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * Applies one change to many sources at once.
      *
      * A single `updateAll` rather than a loop of `update`, because each write
-     * invalidates every query that touches Feeds — and the article list is one
+     * invalidates every query that touches Feeds - and the article list is one
      * of them. Retagging forty sources one row at a time would rebuild the feed
      * forty times.
      */
@@ -561,7 +561,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
     /**
      * Renames one category everywhere it is used.
      *
-     * Merging is the same operation with a target that already exists — the
+     * Merging is the same operation with a target that already exists - the
      * distinct() is what turns a rename-onto-an-existing-name into a merge
      * rather than into a feed tagged "News,News".
      */
@@ -656,7 +656,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * Throws away the articles of several sources, keeping the sources.
      *
      * Returns how many rows went, so the screen can say so rather than leave
-     * the user guessing whether anything happened — clearing a feed that was
+     * the user guessing whether anything happened - clearing a feed that was
      * already empty looks identical to a button that does nothing.
      *
      * There is no undo, and deliberately no confirmation either: what this
@@ -671,7 +671,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
     /**
      * Sources that are the same feed as some other source.
      *
-     * Two imports — an OPML and a browser's bookmarks, say — will happily add
+     * Two imports - an OPML and a browser's bookmarks, say - will happily add
      * the same feed twice under two different titles, and nothing in the list
      * shows it: they sort apart, they look alike, and they deliver the same
      * article twice. Matching is on the normalised address rather than the

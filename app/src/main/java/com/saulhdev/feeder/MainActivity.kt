@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
         }
         // Frame times for the diagnostics trace, while Debugging is on.
         lifecycleScope.launch { FrameWatch.watch(window, prefs.debugging.get()) }
-        // A deep link — from the launcher overlay, or a notification — carries
+        // A deep link - from the launcher overlay, or a notification - carries
         // data; a tap on the app icon does not. Read here rather than in
         // composition, where a later onNewIntent could change the answer
         // mid-session.
@@ -142,7 +142,7 @@ class MainActivity : ComponentActivity() {
                 fontPref = fontPref,
             ) {
                 // The window background comes from the XML theme, whose parent
-                // is a DayNight one — so it follows the *system* light/dark
+                // is a DayNight one - so it follows the *system* light/dark
                 // setting, not the app's own theme preference. With the system
                 // in light mode and the app set to Dark or Pure black, every
                 // pixel Compose did not paint showed through as white. Painting
@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                         // Only when the app is opened as an app. Arriving from
                         // the launcher feed means tapping Settings and being
                         // shown a brand screen on the way to a preferences
-                        // list — the splash belongs to starting Whisper, not
+                        // list - the splash belongs to starting Whisper, not
                         // to every screen it can be deep-linked into.
                         enabled = launchedDirectly,
                     ) {
@@ -177,7 +177,7 @@ class MainActivity : ComponentActivity() {
         }
 
         // Off the main thread. It reads three preferences, and on a cold start
-        // those are the first DataStore reads of the process — a file opened
+        // those are the first DataStore reads of the process - a file opened
         // from disk, blocking, inside onCreate, which is the worst moment in
         // the app's life to do it. Nothing on screen depends on the result.
         //
@@ -189,7 +189,7 @@ class MainActivity : ComponentActivity() {
         // to happen. The first emission is the cold-start configuration this
         // line always did; the rest are the reader changing their mind.
         //
-        // Re-enqueuing is cheap and keeps the period — the work is enqueued
+        // Re-enqueuing is cheap and keeps the period - the work is enqueued
         // under one name with ExistingPeriodicWorkPolicy.UPDATE.
         lifecycleScope.launch(Dispatchers.IO) {
             combine(
@@ -222,9 +222,9 @@ class MainActivity : ComponentActivity() {
      *
      * Resume rather than anything finer-grained, because coming back from the
      * browser is precisely a resume and there is no more specific event to
-     * hook. The timer discards anything it is not sure about — no trip
+     * hook. The timer discards anything it is not sure about - no trip
      * outstanding, a trip longer than the limit, one the launcher panel
-     * already settled — so this writes nothing in every case but the one it
+     * already settled - so this writes nothing in every case but the one it
      * is for.
      */
     /**
@@ -304,7 +304,7 @@ class MainActivity : ComponentActivity() {
      * @param dark whether the resolved scheme is a dark one, passed in rather
      *   than read here. It used to call `isDarkTheme` and `overlayTheme
      *   .getValue()`, both of which are blocking DataStore reads, as
-     *   DisposableEffect *keys* — and keys are re-evaluated on every
+     *   DisposableEffect *keys* - and keys are re-evaluated on every
      *   recomposition, so this blocked the main thread once per frame.
      */
     @Composable
@@ -341,7 +341,7 @@ class MainActivity : ComponentActivity() {
         }
         // Nobody with a phone at four percent wants it fetching forty
         // feeds. This is the scheduled sync, which nobody asked for at
-        // this particular moment — it waits, and runs when the phone can
+        // this particular moment - it waits, and runs when the phone can
         // afford it. Pull-to-refresh is a different request and carries no
         // such constraint, because that one was asked for.
         constraints.setRequiresBatteryNotLow(true)
@@ -399,7 +399,7 @@ class MainActivity : ComponentActivity() {
      * Volume keys page the feed, when the reader has asked for it.
      *
      * Both down and up are consumed so the system's volume panel does not
-     * appear over the article — handling only the down event still lets the
+     * appear over the article - handling only the down event still lets the
      * up event through, and the slider slides in a moment later.
      */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -440,7 +440,7 @@ class MainActivity : ComponentActivity() {
         // A start()/createResultReceiver pair stood here, putting a caller's
         // Intent into an extra called "intent" and a ResultReceiver into one
         // called "callback", for MainActivity to pull out and act on. Nothing
-        // ever called it and nothing ever read those extras — but the shape is
+        // ever called it and nothing ever read those extras - but the shape is
         // the classic intent-redirection hole, and this activity is exported,
         // so the next person to wire it up would have handed every app on the
         // device a way to launch arbitrary intents with Whisper's identity.

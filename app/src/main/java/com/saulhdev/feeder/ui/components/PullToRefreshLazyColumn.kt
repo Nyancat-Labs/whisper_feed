@@ -131,7 +131,7 @@ fun PullToRefreshLazyColumn(
  * inside it.
  *
  * A separate function rather than a flag on the one above, because the two take
- * different content scopes — LazyListScope and LazyStaggeredGridScope — and a
+ * different content scopes - LazyListScope and LazyStaggeredGridScope - and a
  * single function would have to take both and ignore one.
  */
 @Composable

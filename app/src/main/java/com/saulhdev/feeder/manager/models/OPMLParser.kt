@@ -124,8 +124,8 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
 /**
  * Escapes an `&` that is not already starting an entity.
  *
- * Exports in the wild carry raw ampersands in titles and query strings — "AT&T",
- * `?a=1&b=2` — which are not well-formed XML, and a strict parser stops at the
+ * Exports in the wild carry raw ampersands in titles and query strings - "AT&T",
+ * `?a=1&b=2` - which are not well-formed XML, and a strict parser stops at the
  * first one. The file is otherwise fine and the reader has no way to know what
  * went wrong, so the character is repaired rather than the import refused.
  *
@@ -134,7 +134,7 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
  * it does nothing about external entities, nothing about a DOCTYPE, and
  * nothing about expansion. A name that claims safety is worse than no guard at
  * all, because the next person to add a parser reaches for it and stops
- * looking. Where hardening is actually needed, it is on the parser — see
+ * looking. Where hardening is actually needed, it is on the parser - see
  * `FeedLibrary`.
  *
  * Whole file in memory rather than streamed: an OPML of a thousand feeds is a

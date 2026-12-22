@@ -93,7 +93,7 @@ class GlanceStateHolder(
 
     /**
      * Fetches weather if it is enabled, a place is set, and what we have is
-     * stale. Safe to call on every feed open — it is a no-op most of the time.
+     * stale. Safe to call on every feed open - it is a no-op most of the time.
      */
     fun refreshIfStale() {
         dayStart.value = startOfToday()

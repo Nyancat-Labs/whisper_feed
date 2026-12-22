@@ -146,7 +146,7 @@ read by a native speaker: correct them, or add a language, on
 
 ## Licence
 
-**GPL-3.0-or-later** — see [`LICENSE`](LICENSE). Whisper is a fork of
+**GPL-3.0-or-later** - see [`LICENSE`](LICENSE). Whisper is a fork of
 [Neo Feed](https://github.com/NeoApplications/Neo-Feed), itself a fork of
 [HomeFeeder](https://github.com/iTaysonLab/HomeFeeder), whose launcher
 integration it keeps. See [`ATTRIBUTION.md`](ATTRIBUTION.md).

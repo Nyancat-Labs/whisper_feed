@@ -35,7 +35,7 @@ suspend fun writeOutputStream(
                     head {
                         // The name of the app that wrote the file, which
                         // every other reader shows when importing it. It
-                        // said "Neo Feeder" — not this app, and not the
+                        // said "Neo Feeder" - not this app, and not the
                         // app it was forked from either.
                         title { +"Whisper" }
                     }

@@ -38,7 +38,7 @@ data class DiscoveredFeed(
      * Whether the site said so.
      *
      * Two states, not three. Either the page declared this feed in its head or
-     * Whisper guessed at a common path — and a middle band adds a word to the
+     * Whisper guessed at a common path - and a middle band adds a word to the
      * screen without changing any decision the reader makes.
      */
     val declared: Boolean,
@@ -48,8 +48,8 @@ data class DiscoveredFeed(
  * Finding the feed behind a website.
  *
  * One entry point, used by the bookmark import and available to everything
- * else that needs it. The alternative — the add-feed screen keeping its own,
- * the importer growing another, broken-feed recovery a third — is four
+ * else that needs it. The alternative - the add-feed screen keeping its own,
+ * the importer growing another, broken-feed recovery a third - is four
  * half-implementations, which is how this goes wrong.
  *
  * **Grouped by domain and probed at the origin**, both of which matter at
@@ -147,8 +147,8 @@ class FeedDiscovery(private val parser: FeedParser) {
         /**
          * Where a feed lives when a site does not say.
          *
-         * Short on purpose. The CMS-specific rules this could carry —
-         * WordPress, Ghost, Substack, Blogger, Medium — all advertise their
+         * Short on purpose. The CMS-specific rules this could carry -
+         * WordPress, Ghost, Substack, Blogger, Medium - all advertise their
          * feeds in the head, so autodiscovery above has already caught them
          * and a page of special cases would earn nothing.
          */

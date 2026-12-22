@@ -37,7 +37,7 @@ data class StoryCluster(
 /**
  * Finding the story behind a burst of headlines.
  *
- * The signal is right — when several sources publish about the same thing
+ * The signal is right - when several sources publish about the same thing
  * inside a few hours, that is a story, and a single-source post is not. The
  * hard part is "the same thing", and this takes the cheapest option that
  * works: comparing the words in the titles. No model, no network, no account,
@@ -68,8 +68,8 @@ object Clustering {
     /**
      * The most titles a word can appear in and still count as distinctive.
      *
-     * Above this it is describing a topic rather than an event — "review",
-     * "update", "market" — and matching on it would merge every article about
+     * Above this it is describing a topic rather than an event - "review",
+     * "update", "market" - and matching on it would merge every article about
      * that topic into one enormous cluster.
      */
     const val MAX_DOC_FREQUENCY = 8
@@ -84,7 +84,7 @@ object Clustering {
      * Words carried by headlines regardless of what they are about.
      *
      * Short ones are already excluded by length; these are the longer ones
-     * that are just as empty. Kept deliberately small — an aggressive list
+     * that are just as empty. Kept deliberately small - an aggressive list
      * starts removing the words that identify the story.
      */
     private val STOPWORDS = setOf(
@@ -99,7 +99,7 @@ object Clustering {
     /**
      * The meaningful words in a headline.
      *
-     * The source suffix goes first — plenty of feeds append " - The Guardian"
+     * The source suffix goes first - plenty of feeds append " - The Guardian"
      * or " | Reuters" to every title, and left in it would match every article
      * from that source to every other.
      */
@@ -182,8 +182,8 @@ fun clusterStories(
         // for a developing story the latest one is the one worth reading.
         val lead = members.maxByOrNull { candidates[it].value.timeMillis } ?: return@forEach
         // A dismissed lead takes its whole story with it. Everything the
-        // promotion does — the hold at the top, the weight bonus, the "Covered
-        // by N sources" line — is read from the map this builds, so leaving
+        // promotion does - the hold at the top, the weight bonus, the "Covered
+        // by N sources" line - is read from the map this builds, so leaving
         // the group out is the entire retraction, in one place, rather than
         // three separate exemptions that could drift apart.
         //

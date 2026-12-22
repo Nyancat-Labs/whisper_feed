@@ -53,7 +53,7 @@ data class LibraryFeed(
  *
  * Whisper can already add a feed by address, import OPML, read a browser's
  * bookmarks and notice what the reader's own articles link to. What it could
- * not do was answer "what is there?" for somebody who does not already know —
+ * not do was answer "what is there?" for somebody who does not already know -
  * which is the question a reader has on their first day and never again.
  *
  * **Bundled, not fetched, and for the same reason the starter list is.** A
@@ -62,7 +62,7 @@ data class LibraryFeed(
  * lot about a person. The privacy notice lists exactly one developer-initiated
  * third-party call, and a feed catalogue is not worth making it two.
  *
- * The contents come from plenaryapp/awesome-rss-feeds, which is CC0 — public
+ * The contents come from plenaryapp/awesome-rss-feeds, which is CC0 - public
  * domain, no attribution required, no licence friction with GPL-3.0. Every
  * address was fetched and parsed before it shipped, and the ones that no
  * longer serve a feed were dropped rather than passed on; see
@@ -97,7 +97,7 @@ object FeedLibrary {
      * The feeds in one pack.
      *
      * Read through the same ampersand fixer the importer uses. The files here
-     * were repaired before bundling, so this is belt and braces — but the
+     * were repaired before bundling, so this is belt and braces - but the
      * alternative is two parsers with different tolerances, and the one that
      * gets exercised least is the one that breaks quietly.
      */
@@ -107,7 +107,7 @@ object FeedLibrary {
      * The default one resolves external entities and honours a DOCTYPE, which
      * is how an XML parse turns into a file read or an outbound request. These
      * packs ship inside the APK, so nothing hostile can be in them and this
-     * changes nothing today — it is here because the alternative is a parser
+     * changes nothing today - it is here because the alternative is a parser
      * built with defaults, one import away from being pointed at a file
      * somebody sent.
      *
@@ -197,7 +197,7 @@ object FeedLibrary {
  * Pulls feeds out of a pack, remembering which group they sat under.
  *
  * The OPML nests one level: a category outline with no address, holding the
- * feeds. That outer title is worth keeping — it is what the feed's category
+ * feeds. That outer title is worth keeping - it is what the feed's category
  * becomes, so importing a country pack files its feeds under News and Sport
  * rather than all under the country.
  */

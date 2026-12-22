@@ -15,12 +15,12 @@ Nothing here has been copied into the tree yet.
 | [Feeder](https://github.com/spacecowboy/Feeder) | GPLv3 | not yet read | Compose, Room |
 
 Twine is Kotlin Multiplatform on Ktor/SQLDelight, so its code cannot be
-pasted into our Android/OkHttp/Room codebase — the *logic* transfers, the
+pasted into our Android/OkHttp/Room codebase - the *logic* transfers, the
 files do not. ReadYou is plain Android and much closer to a drop-in.
 
 ---
 
-## 1. Feed autodiscovery — Twine
+## 1. Feed autodiscovery - Twine
 
 Covers handoff §9.1 ("website URL autodiscovery"). Twine splits this in two,
 which is a better decomposition than the handoff assumes.
@@ -44,9 +44,9 @@ A separate resolver for sources where autodiscovery *cannot* work, applied
 before the generic path. This is hard-won knowledge and directly relevant,
 since these are exactly the sources a personal feed tends to contain:
 
-- **Reddit** — serves a script-only shell to non-browser clients; the resolver rewrites `/r/<sub>` and `/user/<u>` to `…/.rss`.
-- **Mastodon handles** — `@user@instance` is not a URL at all; rewritten to `https://<instance>/@<user>.rss`.
-- **YouTube** — channel pages, `@handles` and video URLs all need different treatment, because only the channel *id* keys the feed. Handles require scraping the channel id out of the page; video URLs go via the oEmbed endpoint.
+- **Reddit** - serves a script-only shell to non-browser clients; the resolver rewrites `/r/<sub>` and `/user/<u>` to `…/.rss`.
+- **Mastodon handles** - `@user@instance` is not a URL at all; rewritten to `https://<instance>/@<user>.rss`.
+- **YouTube** - channel pages, `@handles` and video URLs all need different treatment, because only the channel *id* keys the feed. Handles require scraping the channel id out of the page; video URLs go via the oEmbed endpoint.
 - A nice detail: it targets the channel's long-form uploads playlist (`UULF…` rather than `UC…`) so **Shorts are excluded from the feed**.
 
 **Recommendation:** adopt both, as a two-stage `resolve()` then `discover()`.
@@ -55,7 +55,7 @@ The special-case list is cheap to port and disproportionately improves the
 
 ---
 
-## 2. Sync abstraction — ReadYou
+## 2. Sync abstraction - ReadYou
 
 Covers handoff §15/§16.
 
@@ -71,7 +71,7 @@ What ReadYou *does* have is a complete **Google Reader API** client
 (`GoogleReaderAPI.kt`, ~560 lines, plus DTOs). That protocol is the de-facto
 standard spoken by FreshRSS, Inoreader, Miniflux and BazQux. Given the
 handoff's own finding that Feedly's API is enterprise-gated, **Google Reader
-protocol support is the better target** for live sync beyond OPML — it buys
+protocol support is the better target** for live sync beyond OPML - it buys
 several services for one implementation, and it is the one that actually
 exists in readable form.
 
@@ -87,11 +87,11 @@ shape is better and worth adopting instead:
 - A small dispatcher (`RssService`) maps the current account type to a provider instance and exposes it as a flow, so the rest of the app never branches on account type.
 
 This directly serves handoff §16's "Room is the running source of truth, cloud
-sync is replication" — the local implementation *is* the base class.
+sync is replication" - the local implementation *is* the base class.
 
 ---
 
-## 3. Theming — Twine
+## 3. Theming - Twine
 
 Covers handoff §5 (Material You, dynamic colour).
 
@@ -107,7 +107,7 @@ Two takeaways:
 
 1. **`materialkolor` is worth adopting regardless.** It generates a full M3
    scheme from *any* seed colour on any API level. Android's built-in
-   `dynamicLightColorScheme()` needs API 31+ and only reads the wallpaper —
+   `dynamicLightColorScheme()` needs API 31+ and only reads the wallpaper -
    our `minSdk` is 26, so on API 26–30 we would otherwise have no dynamic
    theming at all. This gives us a graceful fallback.
 2. **Content-based theming is a different thing from Material You** and the
@@ -139,6 +139,6 @@ Recorded in `UPSTREAM_NOTES.md` §3. In short, Lawnchair's hardcoded provider
 whitelist in `FeedBridge.kt` doubles as a directory of everyone who has
 shipped a minus-one feed provider: Neo Feed, HomeFeeder (`ua.itaysonlab`),
 Librechair (`launcher.libre.dev`), Smartspacer, and
-[AIDL Bridge](https://amirzaidi.github.io/bridge.html) (`amirz.aidlbridge`) —
+[AIDL Bridge](https://amirzaidi.github.io/bridge.html) (`amirz.aidlbridge`) -
 the latter being the reference implementation of the `ILauncherOverlay`
 protocol that the whole technique derives from.

@@ -112,7 +112,7 @@ class BookmarkImportViewModel(
             // A hosted feed's address names the service, not the publisher, so
             // a FeedBurner subscription to Android Authority registered as
             // "feeds.feedburner.com" and left androidauthority.com looking
-            // unfollowed — which this then helpfully offered to add again.
+            // unfollowed - which this then helpfully offered to add again.
             // The articles know where they live; see isFeedHost.
             val subscribed = sources.getAllSources()
                 .flatMap { feed ->
@@ -125,7 +125,7 @@ class BookmarkImportViewModel(
                 .toSet()
 
             // Site to folder, so a feed found can be filed where its bookmark
-            // was. The folder names are the categories — that is most of the
+            // was. The folder names are the categories - that is most of the
             // value of importing by folder rather than by file.
             val siteFolder = LinkedHashMap<String, String>()
             chosen.forEach { folder ->
@@ -155,9 +155,9 @@ class BookmarkImportViewModel(
     suspend fun addSelected(): Int = withContext(Dispatchers.IO) {
         val review = _stage.value as? ImportStage.Review ?: return@withContext 0
         // One batch. The duplicate check is still done and still re-checked
-        // rather than trusted from the scan — Feeds.url is uniquely indexed
+        // rather than trusted from the scan - Feeds.url is uniquely indexed
         // with REPLACE, so an unnoticed duplicate takes the original's
-        // articles down with it — but it now happens once against a set built
+        // articles down with it - but it now happens once against a set built
         // from a single read, instead of a full scan per bookmark. A browser
         // export is the largest thing this app imports, which made it the
         // worst case for the shape this replaces.

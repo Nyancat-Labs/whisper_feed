@@ -77,7 +77,7 @@ private const val GATE_TAG = "ReadGate"
  * Writes one line of the gate's trace.
  *
  * Deliberately not `Log.d`. Preview and release are both minified, and
- * proguard-rules.pro strips `Log.d`/`v`/`i` outright — so a trace written with
+ * proguard-rules.pro strips `Log.d`/`v`/`i` outright - so a trace written with
  * it exists only in a debug build, which is the one build where the question
  * this answers cannot come up. `println` is not on that list and logs at the
  * same DEBUG priority.
@@ -99,19 +99,19 @@ internal fun gateLog(message: String) {
  * card was actually visible asks the question directly.
  *
  * The threshold is the reader's to set, because the honest answer is that
- * there is no right number — it depends on how fast someone reads and how they
+ * there is no right number - it depends on how fast someone reads and how they
  * scroll. Off by default: this is a surface people scroll idly and come back
  * to, not an inbox.
  *
  * **Time on screen is the qualifier, not the trigger.** An earlier version
  * marked an article the moment its clock ran out, which meant it faded out
- * while it was being read — the reader watching a card grey out under their
+ * while it was being read - the reader watching a card grey out under their
  * eyes, mid-sentence, because they had been looking at it too long. That is
  * the exact opposite of what the setting is for.
  *
  * So the mark happens when the article has been *passed*: it earned its dwell,
  * and then scrolled off the top of the screen. Leaving upwards is the part
- * that matters and is why this counts indices rather than pixels — an article
+ * that matters and is why this counts indices rather than pixels - an article
  * that leaves through the bottom edge was scrolled back away from, not read
  * past, and keeps the dwell it earned for when the reader comes back down.
  *
@@ -125,7 +125,7 @@ internal fun gateLog(message: String) {
  * phone in a pocket: whatever happened to be on screen when the app was left
  * accrued dwell, crossed the threshold, and was marked read by the next scroll.
  * Time the reader was not present is not time spent reading, so the loop is
- * held below RESUMED and, in the overlay, while the panel is shut — see
+ * held below RESUMED and, in the overlay, while the panel is shut - see
  * [LocalFeedVisible] for why one gate cannot do both.
  */
 @Composable
@@ -167,7 +167,7 @@ fun TrackReading(
     // The two are not the same and were being treated as such: a sticky held
     // article occupies a slot of its own, and so does the empty one that
     // releases it, so from the release onwards every layout index pointed at
-    // the article before the one actually on screen — and any header added
+    // the article before the one actually on screen - and any header added
     // above the feed would have shifted the lot.
     //
     // Rebuilt when the list really changes, and read live by the loop below
@@ -177,7 +177,7 @@ fun TrackReading(
 
     // Deliberately not keyed on `articles`.
     //
-    // It was, and the feed hands down a new list instance on every emission —
+    // It was, and the feed hands down a new list instance on every emission -
     // a sync, a read mark, a filter change. Each one cancelled the loop and
     // started another: two maps over every article rebuilt, the dwell clocks
     // of everything on screen thrown away, and the `finally` below flushing
@@ -187,11 +187,11 @@ fun TrackReading(
     //
     // None of that work is needed. The list is only ever *read* in here, so
     // the loop now reads whatever the current list is and keeps its clocks
-    // across the change — which is what `marked` above already does, and for
+    // across the change - which is what `marked` above already does, and for
     // the same reason.
     LaunchedEffect(thresholdMs, isGrid, lifecycleOwner, feedVisible) {
         if (!feedVisible) {
-            if (trace) gateLog("panel not visible — tracker idle")
+            if (trace) gateLog("panel not visible - tracker idle")
             return@LaunchedEffect
         }
 
@@ -267,7 +267,7 @@ private suspend fun tick(
     // Separate from `dwell` deliberately: that one is cleared the moment its
     // threshold is crossed, because it answers "has this been looked at long
     // enough yet". Reusing it would record zero for every article that
-    // qualified — which is to say, the ones looked at longest.
+    // qualified - which is to say, the ones looked at longest.
     val seen = mutableMapOf<String, Long>()
 
     // Most runs of this loop end in cancellation: the reader backgrounds the
@@ -289,7 +289,7 @@ private suspend fun tick(
 
                 // Everything past here is the mark-read-on-scroll feature,
                 // which is off unless the reader turned it on. The line above
-                // is the measurement, which is not optional — gating the two
+                // is the measurement, which is not optional - gating the two
                 // together made anybody who left that setting alone invisible
                 // to the weighting.
                 if (thresholdMs <= 0L) return@forEach
@@ -313,7 +313,7 @@ private suspend fun tick(
             }
 
             // Anything above everything still on screen has been passed.
-            // Non-article keys — a sticky header, the glance row, the chips —
+            // Non-article keys - a sticky header, the glance row, the chips -
             // simply have no position and drop out of the comparison.
             val topmost = onScreen.mapNotNull { position[it] }.minOrNull()
             // An article that has left the feed entirely can no longer be
@@ -411,7 +411,7 @@ private fun visibleFraction(
  *
  * An article is passed when it sits above everything still on screen. Pulled
  * out of the loop because it is the rule the whole feature turns on, and
- * because the bug it replaced — articles dimming while they were being read —
+ * because the bug it replaced - articles dimming while they were being read -
  * came from having no name for this question at all.
  *
  * Nothing is passed when nothing is visible: an empty layout means the list is

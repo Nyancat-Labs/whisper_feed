@@ -34,8 +34,8 @@ data class BookmarkFolder(
  * The bookmarks file every browser exports, read into folders.
  *
  * Folders are the point rather than a refinement. A whole bookmark collection
- * is a junk drawer — shopping, a router's admin page, forty half-read
- * documentation tabs — and most of it publishes no feed, so scanning all of it
+ * is a junk drawer - shopping, a router's admin page, forty half-read
+ * documentation tabs - and most of it publishes no feed, so scanning all of it
  * means reviewing four hundred results to keep thirty. A folder somebody
  * *named* is different: they curated it by hand, over years, because they read
  * those sites. Scanning only chosen folders takes the yield from "a fraction
@@ -44,7 +44,7 @@ data class BookmarkFolder(
  * The format is Netscape's, unchanged since 1994 and emitted by Chrome,
  * Firefox, Safari and Edge alike: an `<H3>` naming a folder, followed by a
  * `<DL>` holding its `<A HREF>` entries and any folders nested inside it. It
- * is famously not valid HTML — tags go unclosed — which is why this uses a
+ * is famously not valid HTML - tags go unclosed - which is why this uses a
  * parser that tolerates that rather than anything stricter.
  */
 object BookmarkFile {

@@ -106,7 +106,7 @@ class ArticleRepository(db: NeoFeedDb) {
      * Dwell increments, collected and written together. See [DwellBatch].
      *
      * One transaction per batch, because Room notifies once at commit however
-     * many rows it carries — and that single fact is the whole of why this
+     * many rows it carries - and that single fact is the whole of why this
      * exists.
      */
     private val dwellBatch = DwellBatch(
@@ -224,7 +224,7 @@ class ArticleRepository(db: NeoFeedDb) {
      * This used to be a single query matching `Feeds.tag IN (:tags)`, which
      * only ever matched a feed whose *entire* tag string equalled a chip. A
      * feed tagged "Tech,News" therefore matched neither the Tech chip nor the
-     * News chip and simply disappeared when either was selected — invisibly,
+     * News chip and simply disappeared when either was selected - invisibly,
      * because single-category feeds still worked.
      *
      * Matching a comma list needs one LIKE per tag, which Room cannot express
@@ -283,7 +283,7 @@ class ArticleRepository(db: NeoFeedDb) {
 
     /**
      * Persists articles, then writes their bodies to disk *outside* the database
-     * transaction — the writes are per-article file I/O and have no business
+     * transaction - the writes are per-article file I/O and have no business
      * holding the write lock while they run.
      */
     suspend fun updateOrInsertArticle(
@@ -312,7 +312,7 @@ class ArticleRepository(db: NeoFeedDb) {
      * The strongest signal the app has, and the only unambiguous one:
      * everything else is inferred from a card going past. Written at the
      * moment of the tap rather than on the way back, because there may be no
-     * way back — an article opened in the browser from the launcher overlay
+     * way back - an article opened in the browser from the launcher overlay
      * often never returns to Whisper at all, and treating that as a failure to
      * read would punish exactly the articles somebody went furthest to read.
      */
@@ -383,7 +383,7 @@ class ArticleRepository(db: NeoFeedDb) {
      * Reloads the feed when its tables change, once the change has finished.
      *
      * A Room `Flow` query re-runs on every write to any table it names, and
-     * this one names Article and Feeds — both of which a sync writes to
+     * this one names Article and Feeds - both of which a sync writes to
      * continuously. Instrumentation measured thirty of those a second while
      * sources were being added, each rebuilding five hundred whole article
      * rows, full text included, against a 256MB heap. The collector was
@@ -423,7 +423,7 @@ class ArticleRepository(db: NeoFeedDb) {
      *
      * The tracker calls this once per article as it leaves the screen, which
      * during a scroll is a steady stream. Each call used to be its own UPDATE
-     * on Article — and Room invalidates per *table*, so every one of them
+     * on Article - and Room invalidates per *table*, so every one of them
      * re-ran the feed query. That query returns five hundred whole article
      * rows including their full text; the pipeline downstream debounces at
      * 300ms, but a debounce discards the list after it has been built, so the
@@ -436,14 +436,14 @@ class ArticleRepository(db: NeoFeedDb) {
      * So the increments accumulate here and go out together. One transaction
      * is one invalidation however many rows it carries, which turns a scroll's
      * worth of re-queries into one every [DWELL_FLUSH_MS]. What is written is
-     * identical — the same articles, the same milliseconds, the same cap
+     * identical - the same articles, the same milliseconds, the same cap
      * applied by the same SQL.
      *
      * The risk is bounded and named: up to [DWELL_FLUSH_MS] of dwell is lost
      * if the process dies mid-scroll. Dwell is a weighting signal built from
      * thousands of small observations, not something the reader typed, and
      * losing five seconds of it changes nothing they could notice. Anything
-     * that *is* the reader's — read state, bookmarks, pins — is written
+     * that *is* the reader's - read state, bookmarks, pins - is written
      * immediately, as before, and none of it comes through here.
      */
     suspend fun addDwell(articleId: String, millis: Long) {
@@ -476,7 +476,7 @@ class ArticleRepository(db: NeoFeedDb) {
         if (millis <= 0L) return@withContext
         // Read first so the tally gets what was actually applied rather than
         // what was asked for. The article's own total is capped, and once it
-        // is at the cap every further tick adds nothing — tallying the request
+        // is at the cap every further tick adds nothing - tallying the request
         // would keep adding time to the chart that nothing is counting.
         val before = articlesDao.readingMsOf(articleId) ?: return@withContext
         val applied = appliedReading(before, millis, READ_CAP_MS)
@@ -493,7 +493,7 @@ class ArticleRepository(db: NeoFeedDb) {
      * this marked from the ones that were already read.
      *
      * Chunked because SQLite binds a limited number of host parameters per
-     * statement — a few hundred unread articles is an ordinary feed, and one
+     * statement - a few hundred unread articles is an ordinary feed, and one
      * IN clause holding all of them fails rather than truncating.
      */
     suspend fun markAllRead(before: Long = Long.MAX_VALUE): List<String> = withContext(jcc) {
@@ -531,7 +531,7 @@ class ArticleRepository(db: NeoFeedDb) {
      * What each source earned from the reader, since [since].
      *
      * The band constants are passed in rather than written into the query so
-     * that the four numbers live in one place — beside the rest of the
+     * that the four numbers live in one place - beside the rest of the
      * weighting, where anybody arguing with them will be looking.
      */
     fun engagementPerSource(
@@ -583,7 +583,7 @@ class ArticleRepository(db: NeoFeedDb) {
      *
      * The quiet days are filled in here, and they are as much of the answer as
      * the counts are: the query returns only days that have a row, and a chart
-     * drawn from those alone lies twice over — a fortnight away from the app
+     * drawn from those alone lies twice over - a fortnight away from the app
      * closes up into nothing, and the bars either side of the gap end up
      * adjacent, so a break in reading reads as continuous reading.
      *
@@ -657,8 +657,8 @@ class ArticleRepository(db: NeoFeedDb) {
      *
      * This used to set `pinned` to the same value, so saving something put it
      * at the top of the feed and unsaving took it down again. The two are
-     * different things — saving is "I want to find this later", pinning is "I
-     * am following this, keep it in front of me" — and conflating them meant
+     * different things - saving is "I want to find this later", pinning is "I
+     * am following this, keep it in front of me" - and conflating them meant
      * neither could be used without the other happening.
      */
     suspend fun bookmarkArticle(
@@ -827,7 +827,7 @@ private const val SQLITE_ARG_LIMIT = 500
  *
  * A window, not a page. The distinction matters: the weighting, the
  * breaking-news clustering and the two diversity rules all reason about the
- * *whole* list — clustering has to see every article to find a story across
+ * *whole* list - clustering has to see every article to find a story across
  * sources, and spreading a run of one publisher needs the ordering entire. A
  * pager that handed those a page at a time would change what they mean rather
  * than making them cheaper.

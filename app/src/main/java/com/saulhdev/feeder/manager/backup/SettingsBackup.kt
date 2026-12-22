@@ -51,7 +51,7 @@ import kotlinx.serialization.json.put
  * **Not inside the OPML.** That is a defined interchange format, and the whole
  * value of writing one is that Feedly, FreshRSS or Thunderbird can read it.
  * Smuggling this app's preferences into its head would either be ignored, or
- * worse, not be — and would make a file that exists to be portable into one
+ * worse, not be - and would make a file that exists to be portable into one
  * that carries a particular app's furniture around. Two files in one folder.
  *
  * Every preference is written with its type, because DataStore is typed and a
@@ -97,8 +97,8 @@ object SettingsBackup {
     /**
      * kotlinx.serialization rather than `org.json`.
      *
-     * The platform's JSON classes are stubs in a unit test — every method
-     * throws "not mocked" — so a format written with them can only be checked
+     * The platform's JSON classes are stubs in a unit test - every method
+     * throws "not mocked" - so a format written with them can only be checked
      * on a device. This is already a dependency, works on the JVM, and means
      * the shape of the file is covered by the same suite as everything else.
      */

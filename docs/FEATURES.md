@@ -3,14 +3,14 @@
 The full list. The [README](../README.md) has the short version.
 
 **Sources you control**
-- Add a feed by address, or paste a *website* and Whisper finds the feed — it
+- Add a feed by address, or paste a *website* and Whisper finds the feed - it
   knows how to dig the feed address out of a YouTube channel page
 - Import OPML, or point it at your **browser's bookmarks** and it works out
   which of those sites publish feeds, grouped by site, probed at the origin
 - A starter list you can take or leave, and remove entirely
 - A **feed library** that ships with the app, so browsing it tells nobody what
-  you are looking for: 39 topics — including Rugby, Formula 1 & Motorsport,
-  Golf, Forex and Crypto — and 50 countries. A collection opens with nothing
+  you are looking for: 39 topics - including Rugby, Formula 1 & Motorsport,
+  Golf, Forex and Crypto - and 50 countries. A collection opens with nothing
   ticked; tick what you want, or select all. Every address in the newest
   collections was fetched and checked before it went in
 - **Your order for categories**: hold a category on the sources screen and
@@ -21,7 +21,7 @@ The full list. The [README](../README.md) has the short version.
   go and look for the feed's new address
 
 **Reading**
-- Four layouts — Cards, Magazine, List, Mosaic
+- Four layouts - Cards, Magazine, List, Mosaic
 - Each article's category, source and age on one line under the headline
 - Category buttons that work like tabs: one category at a time, or All
 - Article size earned rather than positional: recency, your own reading habits
@@ -33,8 +33,8 @@ The full list. The [README](../README.md) has the short version.
 - Blocked words hide articles whose headline, summary or author contains one,
   as a whole word ("sport" doesn't catch "transport")
 - Mark read on scroll, with read articles dimmed or hidden as you prefer
-- Mark as read from the filter sheet — everything, or only what is older than
-  1, 24 or 48 hours — with Undo straight away
+- Mark as read from the filter sheet - everything, or only what is older than
+  1, 24 or 48 hours - with Undo straight away
 - Breaking stories: several sources on one story become one lead card, and it
   can stay at the top until you scroll past it; optionally, a notification
   when one breaks (a few a day at most)
@@ -47,7 +47,7 @@ The full list. The [README](../README.md) has the short version.
   sources or one at a time
 
 **Phones and tablets**
-- On a tablet the feed spreads into columns sized to the screen — two, three or
+- On a tablet the feed spreads into columns sized to the screen - two, three or
   four, depending on the layout and the width
 - Open an article and it sits beside the feed rather than replacing it
 - A lead story spans two columns at most, so it reads as a headline rather
@@ -55,7 +55,7 @@ The full list. The [README](../README.md) has the short version.
 - Tuned on an older tablet as well as a new phone: on slower devices photos
   are decoded two at a time, so scrolling stays smooth
 
-**Personalisation you can see** — the part nothing else does
+**Personalisation you can see** - the part nothing else does
 - Tap through to **why** an article was given the size it was: recency, how
   often you read that source, whether several sources are covering one story
 - More like this / less like this, and a screen showing exactly what the app
@@ -74,8 +74,8 @@ The full list. The [README](../README.md) has the short version.
   server filter marks read stay out of your feed; feeds only the server can
   fetch appear under Feeds that stopped working
   ([what syncs](SYNC_SERVER_FRESHRSS.md#what-syncs-and-what-doesnt))
-- After every sync, a summary of what it did — feeds on the server, reads sent
-  and received — plus totals for the day, and any feed the server would not
+- After every sync, a summary of what it did - feeds on the server, reads sent
+  and received - plus totals for the day, and any feed the server would not
   take, with the reason
 - Hourly by default, with Wi-Fi-only and charging-only options; pull down or
   tap **Sync now** to go at once
@@ -102,12 +102,12 @@ The full list. The [README](../README.md) has the short version.
   mandatory opaque algorithm
 - OPML-compatible, never Feedly-dependent
 - **No adverts, no sponsored stories, no analytics, no telemetry.** Not as a
-  default — there is no such code in the app at all
+  default - there is no such code in the app at all
 
 ## What Whisper will not do
 
 Whisper does not ingest, scrape or synchronise your actual Google Discover
-stream. There is no supported public API for it, and the alternatives —
+stream. There is no supported public API for it, and the alternatives -
 scraping the Google app, accessibility hacks, reverse-engineering private
-endpoints — are brittle and inappropriate. The goal is to reproduce the
+endpoints - are brittle and inappropriate. The goal is to reproduce the
 *quality of the experience* with sources you control.

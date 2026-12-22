@@ -22,7 +22,7 @@ class DocumentsTest {
     fun `every Whisper release is in the changelog, and nothing of Neo Feed's`() {
         val blocks = Documents.changelog(changelog, unreleased = null)
         val headings = blocks.filterIsInstance<Documents.Heading>().map { it.text }
-        val releases = Regex("(?m)^(1\\.\\d+\\.\\d+(\\.\\d+)? — .+)\\n-{3,}").findAll(changelog).map { it.groupValues[1] }.toList()
+        val releases = Regex("(?m)^(1\\.\\d+\\.\\d+(\\.\\d+)? - .+)\\n-{3,}").findAll(changelog).map { it.groupValues[1] }.toList()
         assertTrue(releases.isNotEmpty())
         assertEquals(releases, headings)
         assertTrue(headings.last().startsWith("1.0.0"))
@@ -38,11 +38,11 @@ class DocumentsTest {
 
     @Test
     fun `bullets keep their wrapped lines together`() {
-        val md = "CHANGELOG\n=========\n\nIntro.\n\n1.0.1 — 5 October 2026\n----------------------\n\n- **One** goes\n  on here.\n- Two.\n\n---\n\nOld\n===\n"
+        val md = "CHANGELOG\n=========\n\nIntro.\n\n1.0.1 - 5 October 2026\n----------------------\n\n- **One** goes\n  on here.\n- Two.\n\n---\n\nOld\n===\n"
         val blocks = Documents.changelog(md, null)
         assertEquals(
             listOf(
-                Documents.Heading("1.0.1 — 5 October 2026"),
+                Documents.Heading("1.0.1 - 5 October 2026"),
                 Documents.Bullet("**One** goes on here."),
                 Documents.Bullet("Two."),
             ),

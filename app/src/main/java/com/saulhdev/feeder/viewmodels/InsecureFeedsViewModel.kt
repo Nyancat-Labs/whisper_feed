@@ -54,7 +54,7 @@ sealed interface Upgrade {
      * An https version of this same feed is already subscribed to.
      *
      * Rewriting would collide with the unique index on the address, so this
-     * is reported rather than applied — and the right fix is to drop one of
+     * is reported rather than applied - and the right fix is to drop one of
      * the two, which is a decision about which history to keep.
      */
     data object Duplicate : Upgrade
@@ -71,15 +71,15 @@ sealed interface Upgrade {
  * The app already upgrades the *request*: an interceptor rewrites the scheme
  * before the connection opens, so nothing has been fetched in the clear for
  * some time. What it does not do is fix the address that is stored, and that
- * matters in three places — the sources list shows `http://` and looks wrong,
+ * matters in three places - the sources list shows `http://` and looks wrong,
  * an OPML export hands the old address to whatever reader imports it next,
  * and the upgrade only holds for requests that go through the clients carrying
  * that interceptor. Fixing the stored address fixes all three at once and
  * makes the interceptor a safety net rather than the mechanism.
  *
  * **Every address is checked before it is changed.** A blind rewrite would
- * cost nothing today — an http-only feed already fails, because Android is
- * told to refuse cleartext — but it would write an address that does not work
+ * cost nothing today - an http-only feed already fails, because Android is
+ * told to refuse cleartext - but it would write an address that does not work
  * into the database and then into every export. An address that is wrong and
  * confident is worse than one that is right about being broken.
  */
@@ -161,7 +161,7 @@ class InsecureFeedsViewModel(
         // either way: this one cannot simply be rewritten.
         //
         // Excluding this feed. findSourceByUrl matches on the normalised
-        // address, which ignores the scheme — so asked whether the https form
+        // address, which ignores the scheme - so asked whether the https form
         // is taken, it returned the http feed doing the asking. Every single
         // address came back Duplicate and the screen could not upgrade
         // anything at all.
@@ -187,7 +187,7 @@ class InsecureFeedsViewModel(
      */
     private suspend fun apply(feed: Feed, url: String) {
         val strict = runCatching { sloppyLinkToStrictURL(url) }.getOrNull() ?: return
-        // A clash can appear between the check and the apply — two http feeds
+        // A clash can appear between the check and the apply - two http feeds
         // whose https forms are the same address, where upgrading the first
         // creates the collision for the second.
         if (!sources.updateSource(feed.copy(url = strict))) {
@@ -209,7 +209,7 @@ class InsecureFeedsViewModel(
  * The same address over https, or null if it was not http to begin with.
  *
  * Only the scheme changes. Host, port, path and query are left exactly as
- * they were — this is the one rewrite that is safe to make without asking,
+ * they were - this is the one rewrite that is safe to make without asking,
  * and guessing at anything else would be inventing an address rather than
  * securing one.
  *

@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
  * The reason this exists rather than a bare "reset" button: a preference
  * system nobody can see is one nobody can correct, and a reader who suspects
  * the feed has got the wrong idea has no way to check without it. Every number
- * here is a plain tally — presses of More and Less, articles opened — so it
+ * here is a plain tally - presses of More and Less, articles opened - so it
  * can be compared against memory rather than taken on trust.
  *
  * It is also the reset control. Per source, so one wrong signal can be undone

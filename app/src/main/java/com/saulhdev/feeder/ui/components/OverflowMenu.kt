@@ -40,7 +40,7 @@ fun OverflowMenu(
      * What a screen reader calls the button.
      *
      * It announced "Settings" everywhere, on every screen that has one of
-     * these — including the ones with no settings in the menu at all.
+     * these - including the ones with no settings in the menu at all.
      */
     description: Int = R.string.more_options,
     block: @Composable OverflowMenuScope.() -> Unit)
@@ -56,7 +56,7 @@ fun OverflowMenu(
                 // what this is for. Compose restores focus to whatever held
                 // it when a popup closes; on the sources screen that is the
                 // search field, so opening the menu, choosing something and
-                // coming back brought the keyboard up over the result —
+                // coming back brought the keyboard up over the result -
                 // unasked for, with nothing to type into.
                 //
                 // Clearing it here rather than on dismissal means there is

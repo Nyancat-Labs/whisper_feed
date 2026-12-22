@@ -35,8 +35,8 @@ import androidx.compose.ui.graphics.toArgb
 /**
  * The overlay's single source of truth for colour.
  *
- * The overlay previously had its own palette in [CardTheme] — a SparseIntArray
- * of five roles — while Compose content used a separate Material 3 scheme. Two
+ * The overlay previously had its own palette in [CardTheme] - a SparseIntArray
+ * of five roles - while Compose content used a separate Material 3 scheme. Two
  * palettes meant two answers to the same question, and they could disagree: the
  * View side read the dynamic system colours unconditionally, ignoring the user's
  * "Dynamic Color" preference entirely, and used a fixed brand accent rather than
@@ -50,13 +50,13 @@ import androidx.compose.ui.graphics.toArgb
  */
 /**
  * Whisper Cobalt. The brand seed, and the one colour that stays fixed whatever
- * theme is chosen — the splash paints with it before a scheme exists.
+ * theme is chosen - the splash paints with it before a scheme exists.
  */
 val WhisperCobalt = Color(0xFF2563EB)
 
 object OverlayTheme {
 
-    /** Whisper Cobalt — the brand seed every non-dynamic scheme is built from. */
+    /** Whisper Cobalt - the brand seed every non-dynamic scheme is built from. */
     val WhisperSeed = WhisperCobalt
 
 
@@ -86,7 +86,7 @@ object OverlayTheme {
             THEME_DARK, LEGACY_THEME_BLACK -> true
             else -> systemInDark
         }
-        // Black is a dark scheme taken further, never a light one — asking for
+        // Black is a dark scheme taken further, never a light one - asking for
         // it in light mode has to be a no-op rather than a black-on-white page.
         val black = dark && (pureBlack ||
                 mode == LEGACY_THEME_BLACK || mode == LEGACY_THEME_SYSTEM_BLACK)
@@ -105,7 +105,7 @@ object OverlayTheme {
         }
 
         // "Black" is the dark scheme pushed to true black for OLED, which is a
-        // background choice rather than a different palette — the accent and
+        // background choice rather than a different palette - the accent and
         // text roles stay as the dark scheme defines them.
         return if (black) base.copy(background = Color.Black, surface = Color.Black) else base
     }

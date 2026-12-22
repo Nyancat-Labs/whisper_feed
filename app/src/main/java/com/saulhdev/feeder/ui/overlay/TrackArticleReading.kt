@@ -50,7 +50,7 @@ private const val FLUSH_EVERY_MS = 5_000L
  * because it assumes there is a way out. There is not: the reader can press
  * home, lock the phone, get a call, or have the process killed by the system
  * with the article still open. Every one of those leaves a start time and no
- * end, and whatever runs next — the next launch, a resume three days later —
+ * end, and whatever runs next - the next launch, a resume three days later -
  * finds it and computes a reading time of three days.
  *
  * Clamping that afterwards treats the symptom. Counting forward removes the
@@ -58,7 +58,7 @@ private const val FLUSH_EVERY_MS = 5_000L
  * which only happens while somebody is actually looking at the article, and
  * writes them as increments. There is no start timestamp anywhere for a later
  * resume to find, so a reading time longer than the reading is not a case that
- * has been handled — it is one that cannot be expressed.
+ * has been handled - it is one that cannot be expressed.
  *
  * ## What stops the clock
  *
@@ -78,7 +78,7 @@ private const val FLUSH_EVERY_MS = 5_000L
  * A phone left unlocked on a desk with an article open is resumed and is not
  * being read, and no lifecycle callback will ever say so. `READ_CAP_MS` in the
  * repository bounds the total for one article, which handles that case without
- * the clock having to guess at what an idle reader looks like — a guess that
+ * the clock having to guess at what an idle reader looks like - a guess that
  * would punish slow readers and long articles, which are exactly the reading
  * worth counting.
  *
@@ -86,14 +86,14 @@ private const val FLUSH_EVERY_MS = 5_000L
  *
  * An article opened in an external browser, where Whisper is not on screen and
  * has no lifecycle to tick against. That case is measured differently and much
- * more coarsely, by how long the app was away — see [BrowserReadTimer], which
+ * more coarsely, by how long the app was away - see [BrowserReadTimer], which
  * has to subtract and therefore carries its own defences. Both write to the
  * same column through the same capped increment, so nothing downstream needs
  * to know which of the two produced a figure.
  *
  * @param articleId the article being read, or null for nothing to time.
  * @param onRead handed each accumulated chunk, in milliseconds, as an amount
- *   to add — never a total.
+ *   to add - never a total.
  */
 @Composable
 fun TrackArticleReading(
@@ -125,7 +125,7 @@ fun TrackArticleReading(
     }
 
     // The tail of the read, which is most of a short one. Runs when the
-    // article changes or the screen leaves composition — including the back
+    // article changes or the screen leaves composition - including the back
     // press to the feed, which is the commonest way a read ends.
     DisposableEffect(articleId) {
         onDispose {

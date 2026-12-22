@@ -34,13 +34,13 @@ private const val FOCUS_TAG = "FocusTrace"
  * A diagnostics report showed the keyboard being hidden and shown again
  * twenty milliseconds later, four times in fifteen seconds, while somebody was
  * editing categories. The show cancels the hide before it finishes, so nothing
- * is visible on screen — but something is dropping focus and something is
+ * is visible on screen - but something is dropping focus and something is
  * taking it straight back, and reading the source found neither. The field in
  * question is always the first slot of its list, so it is not being re-slotted;
  * the only `clearFocus` calls are ordinary Done actions.
  *
- * Rather than guess at focus handling — which is easy to make worse, and was
- * guessed at twice already this week at the reader's expense — this says which
+ * Rather than guess at focus handling - which is easy to make worse, and was
+ * guessed at twice already this week at the reader's expense - this says which
  * field it was and in which order. The IME lines in the same report carry
  * timestamps, so the two interleave into an account of what happened.
  *

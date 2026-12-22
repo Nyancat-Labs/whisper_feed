@@ -74,8 +74,8 @@ private val MARK_HEIGHT = 150.dp
 /**
  * The loading screen, over the app until it has something to show.
  *
- * There are two splashes and they do different jobs. The window splash — the
- * theme's `SplashTheme` — covers the gap between tapping the icon and the first
+ * There are two splashes and they do different jobs. The window splash - the
+ * theme's `SplashTheme` - covers the gap between tapping the icon and the first
  * frame, which is the part that would otherwise flash the theme's light
  * background. It can only draw an icon on a colour; the system gives it no room
  * for a wordmark, a spinner or a line of copy.
@@ -150,14 +150,14 @@ fun WhisperSplash(
                 // blades disappeared into the background.
                 // ic_brand_mark, not ic_splash_mark: the latter is padded to
                 // the platform's splash-icon spec, and that transparent margin
-                // counts in layout — it put 90dp of air under the symbol.
+                // counts in layout - it put 90dp of air under the symbol.
                 Image(
                     painter = painterResource(R.drawable.ic_brand_mark),
                     contentDescription = null,
                     modifier = Modifier.height(MARK_HEIGHT),
                 )
                 Spacer(Modifier.height(28.dp))
-                // The wordmark artwork is the name only — it does not carry
+                // The wordmark artwork is the name only - it does not carry
                 // the tagline, which is why removing the text line beneath it
                 // lost the tagline entirely rather than deduplicating it.
                 Image(

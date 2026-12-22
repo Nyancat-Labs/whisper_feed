@@ -196,7 +196,7 @@ fun SourceItem(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onPin != null) {
                         // The same asterisk a pinned article carries, because
-                        // it means the same thing — kept at the top until the
+                        // it means the same thing - kept at the top until the
                         // reader says otherwise. One mark for one idea is
                         // worth more than two prettier ones.
                         //
@@ -256,7 +256,7 @@ enum class SourceHealth { Fine, NeverUpdated, NotUpdating }
  * The two cases read the same on screen and are not the same problem. "Not
  * updating" means it used to work and has stopped, which is usually the
  * publisher's end. "Never updated" means it has not worked once since it was
- * added, which is usually the address — a typo, or an OPML entry that was
+ * added, which is usually the address - a typo, or an OPML entry that was
  * already dead when it was exported.
  *
  * Telling them apart was impossible until `lastSync` stopped defaulting to the
@@ -277,7 +277,7 @@ fun sourceHealth(
     // A run of failures is the direct evidence and is believed before the
     // clock. This list used to ask only how long ago the last *success* was,
     // and a feed that has been failing since breakfast succeeded this morning
-    // — so ten feeds could be failing, the app could know the count for each,
+    // - so ten feeds could be failing, the app could know the count for each,
     // the Broken feeds screen could be listing the worst of them, and the
     // screen anybody would actually look at said nothing was wrong.
     //

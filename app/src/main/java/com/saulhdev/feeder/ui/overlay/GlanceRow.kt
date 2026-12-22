@@ -114,7 +114,7 @@ private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
  * Deliberately separate from [CategoryChipRow] even though both are rows of
  * rounded things: those chips are controls that change what the feed shows,
  * these are read-only status. Mixing them would make the row's behaviour
- * unguessable — half of it filters, half of it does nothing when tapped.
+ * unguessable - half of it filters, half of it does nothing when tapped.
  *
  * A scrolling row of equally sized chips.
  *
@@ -124,7 +124,7 @@ private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
  * Fixing that with three equal thirds went too far the other way: everything
  * fitted exactly, which left each chip a 71dp text column and no room at all.
  *
- * One fixed width, just under half the screen, gets both — the chips are
+ * One fixed width, just under half the screen, gets both - the chips are
  * identical, and the third being visibly cut off is what tells you the row
  * scrolls.
  */
@@ -145,7 +145,7 @@ fun GlanceRow(
 
     val weather = state.weather
 
-    // Measured, not guessed. The width was 45.5% of the screen — a fraction
+    // Measured, not guessed. The width was 45.5% of the screen - a fraction
     // chosen to be "just under half", which meant two chips plus their margins
     // and the gap between them never added up to the width available, so the
     // pair sat off-centre with the second one clipped at the edge.
@@ -219,7 +219,7 @@ fun GlanceRow(
                 )
             }
             // After dark, today's sunset is behind us and repeating it is
-            // stale — the next thing that happens is sunrise, so the chip
+            // stale - the next thing that happens is sunrise, so the chip
             // becomes that, artwork and label together.
             val sunUp = weather.isDay
             val next = if (sunUp) weather.nextSunset else weather.nextSunrise
@@ -230,7 +230,7 @@ fun GlanceRow(
                     label = stringResource(
                         if (sunUp) R.string.glance_sunset else R.string.glance_sunrise
                     ),
-                    value = next?.format(HOUR_MINUTE) ?: "—",
+                    value = next?.format(HOUR_MINUTE) ?: "-",
                     iconRes = if (sunUp) R.drawable.ic_glance_sunset
                     else R.drawable.ic_glance_sunrise,
                 )

@@ -34,8 +34,8 @@ import com.saulhdev.feeder.data.content.asState
 /**
  * How much of the screen an article has earned.
  *
- * The Mosaic sizes were positional — item 0 and every eleventh got the big
- * tile, whatever they happened to be — which meant a two-line aggregator stub
+ * The Mosaic sizes were positional - item 0 and every eleventh got the big
+ * tile, whatever they happened to be - which meant a two-line aggregator stub
  * could take both columns while the story of the day sat in a thumbnail. The
  * weight below is a property of the *article*, so it does not change when a
  * sync reorders the feed: the same article gets the same size wherever it
@@ -60,8 +60,8 @@ object ArticleWeight {
      * At or above this an article can take both columns.
      *
      * Two point two put the hero out of reach of anything more than six hours
-     * old. Freshness is the only term here with real range — plus 1.2 down to
-     * minus 0.4, where everything else moves the total by a few tenths — so the
+     * old. Freshness is the only term here with real range - plus 1.2 down to
+     * minus 0.4, where everything else moves the total by a few tenths - so the
      * band an article landed in was, in practice, its age. A feed read in the
      * evening is a feed of afternoon articles, and a probe over a plausible
      * sixty-article sync produced exactly one large tile, which was the opening
@@ -80,7 +80,7 @@ object ArticleWeight {
      *
      * Low enough that a picture is close to sufficient. An article with an
      * image, a headline of ordinary length and a line of summary scores 1.3 at
-     * its oldest, and at 1.6 that article was a thumbnail row — so a feed more
+     * its oldest, and at 1.6 that article was a thumbnail row - so a feed more
      * than three days stale rendered as a list of rows with pictures beside
      * them, whatever was in it.
      *
@@ -94,12 +94,12 @@ object ArticleWeight {
     /**
      * How many tiles must pass between two large ones.
      *
-     * Without it a burst of fresh articles from a favourite source — exactly
-     * what a morning sync produces — turns the whole first screen into full
+     * Without it a burst of fresh articles from a favourite source - exactly
+     * what a morning sync produces - turns the whole first screen into full
      * width tiles, which is a list, not a mosaic.
      *
      * Four rather than six now that [LARGE_AT] is reachable. Six was never the
-     * binding constraint — the scores were — so it was spacing heroes that did
+     * binding constraint - the scores were - so it was spacing heroes that did
      * not exist. At one in five, with a hero around 400dp and a card around
      * 300, roughly every other screenful opens on one.
      */
@@ -109,8 +109,8 @@ object ArticleWeight {
      * The most a reading habit can add.
      *
      * Deliberately smaller than a single freshness step. "Favour what they
-     * read" converges on one site if you let it — shown more, so read more, so
-     * weighted higher — and the counter to that is a cap plus the structural
+     * read" converges on one site if you let it - shown more, so read more, so
+     * weighted higher - and the counter to that is a cap plus the structural
      * rules below, not a smaller number alone. This is enough to break a tie
      * between two similar articles and never enough to outrank a fresh story
      * from somewhere else.
@@ -132,8 +132,8 @@ object ArticleWeight {
      * could not reach the hero band at any hour of any day, and a feed of them
      * drew as a list of rows however well it scored on everything else.
      *
-     * So freshness is asked twice — how old is this, and how old is this *for
-     * this source* — and the better answer wins. Taking the better rather than
+     * So freshness is asked twice - how old is this, and how old is this *for
+     * this source* - and the better answer wins. Taking the better rather than
      * replacing the first is what makes this a lift for slow feeds instead of
      * a demotion for fast ones: a wire story an hour old still scores what it
      * always did.
@@ -144,7 +144,7 @@ object ArticleWeight {
      *
      * Without a floor, a firehose posting every few minutes would have a pace
      * so short that an article an hour old was dozens of intervals stale, and
-     * the relative answer would start pulling news *down* — which is the
+     * the relative answer would start pulling news *down* - which is the
      * opposite of the point. Two hours.
      */
     const val PACE_MIN_HOURS = 2f
@@ -154,7 +154,7 @@ object ArticleWeight {
      *
      * A monthly publication would otherwise have a fortnight-old article
      * scoring as brand new, and a feed surface that gives its biggest slot to
-     * something from a fortnight ago is not one anybody would trust — however
+     * something from a fortnight ago is not one anybody would trust - however
      * defensible the arithmetic behind it.
      */
     const val PACE_MAX_HOURS = 168f
@@ -178,7 +178,7 @@ object ArticleWeight {
      * disappear from their feed, because the only thing the sizing asks about
      * time is how long ago an article was published. Go quiet for a week and
      * your newest piece is a week old, scores accordingly, and sits in a row
-     * at the bottom — the reader never sees that you are back.
+     * at the bottom - the reader never sees that you are back.
      *
      * This is the one place the weighting acts on an *absence*. Everything
      * else here scores what is in front of it.
@@ -214,8 +214,8 @@ object ArticleWeight {
      * How many of a source's articles must have gone past before it can be
      * judged at all.
      *
-     * Thirty. A handful proves nothing — a busy week, a run of pieces on a
-     * subject somebody was not in the mood for — and the difference between a
+     * Thirty. A handful proves nothing - a busy week, a run of pieces on a
+     * subject somebody was not in the mood for - and the difference between a
      * source that is genuinely not wanted and one that had a bad fortnight is
      * mostly a matter of how long you watched.
      */
@@ -244,9 +244,9 @@ object ArticleWeight {
      *
      * Enough to keep a read article out of the large slot whatever else it
      * has going for it: a fresh, well-titled article with a summary scores
-     * 2.9, and 2.0 puts it at 0.9. It no longer decides the smaller sizes —
+     * 2.9, and 2.0 puts it at 0.9. It no longer decides the smaller sizes -
      * feedEmphasisFor keeps a read article at Medium if it would have been
-     * Medium or larger unread — so it only ever costs the hero.
+     * Medium or larger unread - so it only ever costs the hero.
      */
     const val READ_PENALTY = 2.0f
 
@@ -254,7 +254,7 @@ object ArticleWeight {
      * What an encounter with an article is worth, in four bands.
      *
      * The habit term used to be a count of articles with readAt set, and an
-     * article gets readAt set by being scrolled past — forty of them in a
+     * article gets readAt set by being scrolled past - forty of them in a
      * flick of the thumb. So the signal the ordering trusted most was mostly a
      * record of scrolling speed, and a source whose headlines somebody hurried
      * past looked exactly like one they stopped to read.
@@ -299,8 +299,8 @@ object ArticleWeight {
      *
      * Reached by either clock: the in-app one that ticks while the article is
      * on screen, or the coarser browser one that measures how long the app was
-     * away. An article whose reading could not be measured at all — a browser
-     * trip too long to trust, or a process killed mid-read — scores
+     * away. An article whose reading could not be measured at all - a browser
+     * trip too long to trust, or a process killed mid-read - scores
      * [BAND_OPENED] rather than less. Unmeasured is not the same as read for
      * no time, and must not be punished as though it were.
      */
@@ -339,7 +339,7 @@ object ArticleWeight {
      *
      * The largest single term, and deliberately so. This is not a second
      * mechanism sitting beside the weighting and competing with it for the
-     * hero slot — it is the weighting's answer to the same question everything
+     * hero slot - it is the weighting's answer to the same question everything
      * else here answers, and the answer that ought to win. Scaled by how many
      * sources are covering it, because three is a story and eight is the story.
      */
@@ -380,7 +380,7 @@ object ArticleWeight {
      *
      * A feed of nothing but yesterday's articles scores nothing above
      * [LARGE_AT], and opening on a flat grid of small tiles reads as a bug. The
-     * best of the first few gets promoted instead — best of what is actually
+     * best of the first few gets promoted instead - best of what is actually
      * there, rather than whatever sits at index 0.
      */
     const val ANCHOR_WITHIN = 6
@@ -407,7 +407,7 @@ fun absoluteFreshness(ageHours: Float): Float = when {
  * that is twenty minutes on a wire or four days on a blog. Six intervals is
  * old by the same reasoning.
  *
- * Returns null when there is nothing to say — no pace known — so the caller
+ * Returns null when there is nothing to say - no pace known - so the caller
  * can tell "not fresh" from "no opinion", which matters because the two are
  * combined by taking the better and null must not win.
  */
@@ -481,7 +481,7 @@ fun articleWeight(
 
     // Freshness, asked both ways: how old is this, and how old is this for the
     // source it came from. A news surface that gives its biggest slot to
-    // something from Tuesday is not a news surface — unless Tuesday is the
+    // something from Tuesday is not a news surface - unless Tuesday is the
     // last time that source published anything, which is the case the second
     // reading exists for.
     val ageHours = ((nowMs - item.timeMillis).coerceAtLeast(0L)) / 3_600_000f
@@ -518,7 +518,7 @@ fun articleWeight(
     // which is why this is capped so much lower than affinity.
     weight += (habit[item.feed.id] ?: 0f) * ArticleWeight.HABIT_MAX
 
-    // Already read: it has had its turn — unless it is pinned, which is the
+    // Already read: it has had its turn - unless it is pinned, which is the
     // reader saying it has not. A pin is held at the top of the feed until it
     // is unpinned, so it is read within moments of being opened once; taking
     // two points off it then would shrink the card of the story somebody is
@@ -527,7 +527,7 @@ fun articleWeight(
     // Two rather than the one and a half this started at, because the penalty
     // has to clear [ArticleWeight.MEDIUM_AT] and that floor came down. At 1.5
     // against a floor of 1.2, an article read an hour ago still scored 1.4 and
-    // kept its card — so the strongest negative signal there is, the reader
+    // kept its card - so the strongest negative signal there is, the reader
     // having actually seen the thing, stopped being able to shrink anything
     // fresh. This is the one term that should beat freshness outright.
     if (readForSize(item)) weight -= ArticleWeight.READ_PENALTY
@@ -546,8 +546,8 @@ private fun readForSize(item: FeedItem): Boolean = item.article.readAt != 0L && 
  * Sizes for a whole list, in order.
  *
  * A list rather than a per-item function because two of the rules are about
- * neighbours — large tiles have to be spaced out, and the top of the feed needs
- * an anchor — and neither can be answered by looking at one article.
+ * neighbours - large tiles have to be spaced out, and the top of the feed needs
+ * an anchor - and neither can be answered by looking at one article.
  */
 fun feedEmphasisFor(
     items: List<FeedItem>,
@@ -600,7 +600,7 @@ fun feedEmphasisFor(
     //
     // Applied after the ordinary pass rather than as a term in the weight,
     // because it is a statement about a source's silence rather than about an
-    // article, and because it has to be able to override the spacing rule —
+    // article, and because it has to be able to override the spacing rule -
     // which a number added to a weight cannot do.
     rescueQuietSources(items, sizes, habit, nowMs)
 
@@ -620,7 +620,7 @@ fun feedEmphasisFor(
  * Gives a guaranteed large slot to sources that went quiet and came back.
  *
  * Only the newest article from each rescued source, only sources the reader
- * demonstrably reads, and only [ArticleWeight.RESCUE_MAX] of them — so the
+ * demonstrably reads, and only [ArticleWeight.RESCUE_MAX] of them - so the
  * exception stays an exception. A source is rescued at most once per feed
  * however many articles it has just published.
  *
@@ -649,7 +649,7 @@ private fun rescueQuietSources(
         .filter { (feedId, index) ->
             val ageHours = ((nowMs - items[index].timeMillis).coerceAtLeast(0L)) / 3_600_000f
             val wellRead = (habit[feedId] ?: 0f) >= ArticleWeight.RESCUE_HABIT_MIN
-            // No picture, no large tile — the shape needs one, and a rescue
+            // No picture, no large tile - the shape needs one, and a rescue
             // that produced an empty grey rectangle would help nobody.
             wellRead &&
                     ageHours >= ArticleWeight.QUIET_AFTER_HOURS &&
@@ -687,11 +687,11 @@ fun parseAffinity(raw: Set<String>): Map<String, Int> = raw.mapNotNull { entry -
  *
  * This was a `remember` inside the sizing composable, which fixed the overlay
  * and left the app broken in a way that looked unrelated. The overlay's feed
- * composes once and stays composed — opening an article launches a separate
+ * composes once and stays composed - opening an article launches a separate
  * activity over the top of it. The app's feed is the list pane of a
  * ListDetailPaneScaffold, and on a phone opening an article *replaces* it:
  * come back and the whole feed has been composed afresh, with an empty map,
- * so every size is recalculated — now with the article you just read weighed
+ * so every size is recalculated - now with the article you just read weighed
  * down for having been read. The article you had just finished reading was the
  * one that shrank, which is why it read as a deliberate behaviour rather than
  * a bug.
@@ -702,7 +702,7 @@ fun parseAffinity(raw: Set<String>): Map<String, Int> = raw.mapNotNull { entry -
  * Synchronised rather than concurrent: it is touched once per feed reload,
  * from a background thread (see rememberFeedFrame), by two surfaces that are
  * never both on screen. The lock is for the case where they are both
- * composed — the app behind, the panel in front — rather than for contention.
+ * composed - the app behind, the panel in front - rather than for contention.
  */
 internal object FeedEmphasisMemory {
 
@@ -713,7 +713,7 @@ internal object FeedEmphasisMemory {
      *
      * Generous on purpose. The feed window is a few hundred articles, and the
      * cost of forgetting one is that it changes size the next time it is seen
-     * — so this should only ever be reached by somebody who has scrolled
+     * - so this should only ever be reached by somebody who has scrolled
      * through several filtered views in one sitting.
      */
     private const val MAX_REMEMBERED = 2_000
@@ -749,7 +749,7 @@ internal object FeedEmphasisMemory {
 /**
  * Where the habit window starts, given the last "Forget everything".
  *
- * The plain thirty days, unless the reader reset more recently than that — in
+ * The plain thirty days, unless the reader reset more recently than that - in
  * which case counting starts at the reset. Shared so the feed's ordering and
  * the Learned screen cannot disagree about which articles are being counted.
  */
@@ -795,7 +795,7 @@ fun isSkippedSource(row: SourceEngagement): Boolean =
  * Sources whose articles go past without ever being stopped at.
  *
  * Derived from the same engagement rows the sizing uses, so a source that is
- * faded here is one the Learned screen will show near the bottom — the reader
+ * faded here is one the Learned screen will show near the bottom - the reader
  * can check the verdict against the numbers it came from, and reset both with
  * the same button.
  *
@@ -822,7 +822,7 @@ fun rememberReadingHabits(): Map<Long, Float> {
     val repo: ArticleRepository = koinInject()
     val prefs: FeedPreferences = koinInject()
     // The feed has to agree with the Learned screen about what the counts are,
-    // including after a reset — otherwise "Forget everything" empties that
+    // including after a reset - otherwise "Forget everything" empties that
     // screen while the ordering carries on using what it cleared.
     val resetAt by prefs.learnedResetAt.get().collectAsState(initial = 0L)
     val since = remember(resetAt) { habitWindowStart(resetAt) }
@@ -830,7 +830,7 @@ fun rememberReadingHabits(): Map<Long, Float> {
         .collectAsState(initial = emptyMap())
     return remember(scores) {
         // Normalised by the largest, so this says "how much of your reading
-        // goes here" rather than "how much do you read" — which is what makes
+        // goes here" rather than "how much do you read" - which is what makes
         // the term mean the same to somebody with four sources and somebody
         // with a hundred and thirty.
         val most = scores.values.maxOfOrNull { it.score }?.takeIf { it > 0 }
@@ -884,7 +884,7 @@ data class WeightReason(
  *
  * The whole point of the weighting is that a reader can disagree with it.
  * That needs the reasons visible at the article, not only the totals on a
- * settings screen — by the time someone is in Settings they have stopped
+ * settings screen - by the time someone is in Settings they have stopped
  * asking about the article that prompted the question.
  */
 fun weightReasons(
@@ -955,7 +955,7 @@ fun weightReasons(
  * The reasons for one article, with the signals read from preferences.
  *
  * A composable so a card can ask without being handed two maps it has no
- * other use for. It is cheap — the two flows behind it are already collected
+ * other use for. It is cheap - the two flows behind it are already collected
  * once per feed by [rememberFeedFrame], and the reasons themselves are a
  * dozen comparisons.
  */

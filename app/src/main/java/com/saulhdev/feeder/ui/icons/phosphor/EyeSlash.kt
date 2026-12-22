@@ -29,7 +29,7 @@ import com.saulhdev.feeder.ui.icons.Phosphor
  * Phosphor "eye-slash", regular weight, from @phosphor-icons/core 2.1.1.
  *
  * The path is the upstream SVG's own, parsed at runtime rather than
- * transcribed into builder calls by hand — the same artwork, and no chance of
+ * transcribed into builder calls by hand - the same artwork, and no chance of
  * a typo in three hundred coordinates. See docs/licenses/Phosphor-MIT.txt.
  */
 val Phosphor.EyeSlash: ImageVector

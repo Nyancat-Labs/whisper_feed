@@ -47,8 +47,8 @@ class SearchFeedViewModel(
      * Three stages, and the order is the point. Whatever was typed is tried
      * first, because most of the time it is already a feed. Then the site's own
      * `<link rel="alternate">` declarations, which are the site telling us the
-     * answer. Only then the conventional paths — `/feed`, `/rss.xml` and the
-     * rest — because that stage is guessing, and on a site that advertises its
+     * answer. Only then the conventional paths - `/feed`, `/rss.xml` and the
+     * rest - because that stage is guessing, and on a site that advertises its
      * feed properly a guess can land on something worse: a `/feed` that
      * redirects to the homepage, or a partial feed where the declared one is
      * complete.
@@ -132,7 +132,7 @@ class SearchFeedViewModel(
         }
 
         // Nothing anywhere. One failure for the address the user gave, rather
-        // than one per candidate — a wall of errors for paths they never typed
+        // than one per candidate - a wall of errors for paths they never typed
         // says nothing useful.
         refused?.let {
             Log.d(TAG, "The site refused the feed")

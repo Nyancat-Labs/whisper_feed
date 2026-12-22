@@ -170,7 +170,7 @@ fun SourceEditPage(
         bottomBar = {
             // The buttons used to sit flush against the bottom of the display,
             // under the gesture bar, separated from the form by a two-pixel
-            // rule — so the most consequential control on the screen was the
+            // rule - so the most consequential control on the screen was the
             // one hardest to hit and closest to the edge.
             //
             // A surface of its own with room around it, clear of the system
@@ -350,7 +350,7 @@ fun SourceEditView(
                     )
                     is FeedPreview.Found -> Column(modifier = Modifier.padding(top = 8.dp)) {
                         Text(
-                            text = pluralStringResource(R.plurals.source_preview_found, p.count, p.title.ifBlank { "—" }, p.count),
+                            text = pluralStringResource(R.plurals.source_preview_found, p.count, p.title.ifBlank { "-" }, p.count),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -506,7 +506,7 @@ fun SourceEditView(
         item {
             // Categories are picked, not typed. The field here was free text,
             // so a category was created by spelling it right and lost by
-            // spelling it wrong — and it read as one value even though the
+            // spelling it wrong - and it read as one value even though the
             // column has always held a comma-separated list, which is what
             // several bugs came from. Typing is still how a *new* one is made.
             val selected = editState.value.tag

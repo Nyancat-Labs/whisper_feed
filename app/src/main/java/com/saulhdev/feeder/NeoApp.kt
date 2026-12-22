@@ -94,8 +94,8 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
     /**
      * Tells an upgrade from a fresh install, once.
      *
-     * There is no version number to compare against — the preference simply
-     * does not exist on either — so the question is answered by the only
+     * There is no version number to compare against - the preference simply
+     * does not exist on either - so the question is answered by the only
      * honest signal available: an install that already has sources has been
      * used, and somebody who has been reading with this for a year must not be
      * welcomed to it as though they had just arrived.
@@ -107,8 +107,8 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
     /**
      * Throws away full-text articles cached before the mix-up was fixed.
      *
-     * The reader could write one article's page into another's file — see
-     * FeedPreferences.fullTextPurged — and because the fetch skips a file that
+     * The reader could write one article's page into another's file - see
+     * FeedPreferences.fullTextPurged - and because the fetch skips a file that
      * already exists, a wrong one stayed wrong through every reopening. The
      * fix stops new ones being written; it cannot tell which existing ones are
      * already wrong, because a correctly fetched page and a misfiled one are
@@ -190,7 +190,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
         // running app to press a button in, so the only evidence was a host
         // machine with adb, which this project does not assume anybody has.
         Diagnostics.installCrashLog(this)
-        // Then this, so it sees everything that follows — including this
+        // Then this, so it sees everything that follows - including this
         // class's own startup work, which is where main-thread disk reads
         // hide best.
         MainThreadWatch.install()
@@ -270,7 +270,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
      * Writes one FeedTrace line per window, while Debugging is on.
      *
      * Follows the preference rather than reading it once, so turning tracing
-     * on is enough — the reader is already being asked to reproduce something,
+     * on is enough - the reader is already being asked to reproduce something,
      * and telling them to restart the app as well is how a report comes back
      * with the lines missing. That happened once already: a scroll report
      * arrived with no ReadGate lines in it at all.
@@ -292,7 +292,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
                 while (true) {
                     delay(FEED_TRACE_WINDOW_MS)
                     // Read here rather than inside FeedTrace, which has no
-                    // business knowing about an image loader — and read every
+                    // business knowing about an image loader - and read every
                     // window, because occupancy is the question the hit rate
                     // alone could not answer.
                     val cache = imageLoader.memoryCache?.let {
@@ -355,7 +355,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
                 // Raised from 0.20 on measurement, not preference.
                 //
                 // A trace of a real scroll showed the decode count tracking
-                // the non-memory hits exactly — 59 images served, 25 from
+                // the non-memory hits exactly - 59 images served, 25 from
                 // memory, 34 decodes; 80 served, 57 from memory, 23 decodes.
                 // Every picture the cache has dropped is decoded again in
                 // full, and a full-width article photograph costs 28-36ms of
@@ -370,7 +370,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
                 // Not higher than this. The cache is the first thing to hurt
                 // under memory pressure on a device smaller than the one
                 // measured, and images are the part of a feed that can always
-                // be fetched again — unlike the article text, which cannot.
+                // be fetched again - unlike the article text, which cannot.
                 .maxSizePercent(MEMORY_CACHE_FRACTION)
                 .build()
         }
@@ -381,14 +381,14 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
                 .build()
         }
         // Nothing in this builder controls decode size, and a comment that
-        // stood in this spot said it did — that a 4000px newspaper photo would
+        // stood in this spot said it did - that a 4000px newspaper photo would
         // otherwise be decoded at full size to be drawn 300px wide. The
         // concern is real; the answer is not here. Coil sizes a decode from
         // whichever bound it can find, and every image in this app has one:
         //
-        //  - the feed cards in ArticleCard take theirs from the layout — an
+        //  - the feed cards in ArticleCard take theirs from the layout - an
         //    aspectRatio on the three that run the card's width, a fixed size
-        //    on the compact thumbnail — so each is sampled down to the space
+        //    on the compact thumbnail - so each is sampled down to the space
         //    it occupies without anything being said about it;
         //  - the article-body images in HtmlToComposable cannot, because they
         //    are fillMaxWidth with the height left to the picture, which is
@@ -401,8 +401,8 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
         // guard. Unbind one and the full-size decode it warned about starts
         // happening, with nothing in this file to catch it.
 
-        // Feed images are served with cache headers written for browsers —
-        // no-store on a CDN's hot path, a few minutes on the rest — and
+        // Feed images are served with cache headers written for browsers -
+        // no-store on a CDN's hot path, a few minutes on the rest - and
         // honouring them means re-fetching a picture the reader scrolled past
         // a moment ago. They are article illustrations: once published they do
         // not change, and the URL changes when the picture does.
@@ -415,7 +415,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
         // listener that is missing from the one report that needed it.
         // The *factory*, not a listener. One instance per request is what
         // makes the timing a plain field rather than a map keyed by request
-        // that has to be swept on every path a decode can fail down — and a
+        // that has to be swept on every path a decode can fail down - and a
         // single shared listener would have each request's decodeStart
         // overwriting the last one's.
         .eventListenerFactory(ImageTrace.Factory)
@@ -493,6 +493,6 @@ class ActivityHandler : ActivityLifecycleCallbacks {
  *
  * Coil's default is 2% of the free space on the data partition, which on a
  * mostly empty phone is gigabytes for pictures nobody will look at twice, and
- * on a full one is a few megabytes — the wrong way round on both.
+ * on a full one is a few megabytes - the wrong way round on both.
  */
 private const val IMAGE_DISK_CACHE_BYTES = 128L * 1024 * 1024

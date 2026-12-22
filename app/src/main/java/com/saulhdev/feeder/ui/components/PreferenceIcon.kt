@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
  * The leading icon on a settings row.
  *
  * Every preference used to draw a bare `onSurface`-tinted glyph on a grey row,
- * which left the settings screens with no accent colour anywhere — the whole
+ * which left the settings screens with no accent colour anywhere - the whole
  * surface read as flat and the theme's palette was invisible in the one place a
  * user goes to change it. The icon now sits in a tinted container, which is how
  * Material You carries colour into a list: the accent is in the container, the

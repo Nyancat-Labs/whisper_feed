@@ -80,7 +80,7 @@ interface FeedSourceDao {
     @Query("SELECT * FROM Feeds WHERE removedAt = 0")
     fun getAllFeeds(): Flow<List<Feed>>
 
-    /** Every source, disabled ones included — loadFeeds() returns only enabled. */
+    /** Every source, disabled ones included - loadFeeds() returns only enabled. */
     @Query("SELECT * FROM Feeds WHERE removedAt = 0")
     suspend fun loadAllFeeds(): List<Feed>
 
@@ -97,7 +97,7 @@ interface FeedSourceDao {
      * Removes the row outright, and with it every article it holds.
      *
      * `Article.feedId` carries `onDelete = CASCADE`, so this is not only a
-     * feed being deleted — it is every article of that feed, including the
+     * feed being deleted - it is every article of that feed, including the
      * ones the reader bookmarked. Callers must not reach for it directly;
      * `SourcesRepository.deleteFeed` decides whether the row can go at all.
      */
@@ -195,8 +195,8 @@ interface FeedSourceDao {
     /**
      * One more failure for this feed, and the moment the run began.
      *
-     * `failingSince` is only set on the first failure of a run — COALESCE on a
-     * zero — so the screen can say how long this has been going on rather than
+     * `failingSince` is only set on the first failure of a run - COALESCE on a
+     * zero - so the screen can say how long this has been going on rather than
      * how long ago the last attempt was.
      */
     @Query(

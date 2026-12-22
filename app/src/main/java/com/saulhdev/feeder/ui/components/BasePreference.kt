@@ -59,7 +59,7 @@ fun BasePreference(
      *
      * A settings row that toggles something is a switch, not a button, and
      * saying so is the difference between "Pure black, button" and "Pure
-     * black, switch, off" — the second tells somebody what pressing it will do.
+     * black, switch, off" - the second tells somebody what pressing it will do.
      */
     role: Role? = null,
     /** Its current state, in words: a screen reader cannot see the switch. */

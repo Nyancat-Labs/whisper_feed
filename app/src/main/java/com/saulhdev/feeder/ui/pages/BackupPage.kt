@@ -101,8 +101,8 @@ fun BackupPage(
     val folder by prefs.backupFolder.get().collectAsState(initial = "")
     val lastRun by prefs.backupLastRun.get().collectAsState(initial = "")
     // A snackbar, not a row in the list. The result used to render at a fixed
-    // position below the restore buttons, so backing up — a button near the
-    // top of the screen — put its confirmation somewhere the reader was not
+    // position below the restore buttons, so backing up - a button near the
+    // top of the screen - put its confirmation somewhere the reader was not
     // looking and often could not see without scrolling. An action's outcome
     // belongs where the action was.
     val snackbarHostState = remember { SnackbarHostState() }
@@ -260,7 +260,7 @@ fun BackupPage(
             }
 
             // What a backup actually contains, said before any button rather
-            // than in a footnote below the Android section — which is where
+            // than in a footnote below the Android section - which is where
             // this used to sit, so the screen announced itself as being about
             // subscriptions and only mentioned the settings file at the very
             // bottom, after everything it could be used for.
@@ -598,7 +598,7 @@ private fun report(
 /**
  * Records a backup that actually happened.
  *
- * Both routes to a backup — choosing a folder, and the button — used to stamp
+ * Both routes to a backup - choosing a folder, and the button - used to stamp
  * the clock unconditionally, so a failure still left "Last backed up a minute
  * ago" on screen: the one line a reader checks to find out whether their
  * backup is current, answering yes when it was no. They were two copies of
@@ -606,7 +606,7 @@ private fun report(
  * worker and then with each other, so there is one copy now.
  *
  * The time comes from when the file was written rather than from the clock
- * afterwards, and a successful write clears any recorded stoppage — the
+ * afterwards, and a successful write clears any recorded stoppage - the
  * warning on the settings screen has to end when the problem does, or it
  * teaches people to ignore warnings.
  */

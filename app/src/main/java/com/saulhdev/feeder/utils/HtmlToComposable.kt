@@ -111,14 +111,14 @@ import kotlin.math.roundToInt
  *
  * Ragged right, unhyphenated. This was justified with hyphenation switched
  * on, on the reasoning that a narrow justified column opens rivers unless the
- * breaks can fall mid-word — which is true, and is an argument against
+ * breaks can fall mid-word - which is true, and is an argument against
  * justifying a column this narrow rather than for hyphenating it.
  *
  * Justification needs a measure wide enough that the spaces have somewhere to
  * go. A phone gives roughly forty characters, so every line was stretched to
  * fit and no two lines were stretched the same amount; the word gaps changed
  * size down the page. Android's automatic hyphenation then broke words
- * wherever the line needed it — "automot-ive", "Activ-ision", "Actu-ally" —
+ * wherever the line needed it - "automot-ive", "Activ-ision", "Actu-ally" -
  * and a reader tracking a sentence had to reassemble words as well as follow
  * shifting gaps. Reported as disorienting, which is exactly what it is.
  *
@@ -129,7 +129,7 @@ import kotlin.math.roundToInt
  *
  * [LineBreak.Paragraph] stays. It is the slower, whole-paragraph break
  * strategy, and it is what keeps the ragged edge shallow rather than saw
- * toothed — it has nothing to do with justification and was never the problem.
+ * toothed - it has nothing to do with justification and was never the problem.
  */
 @Composable
 private fun bodyStyle() = MaterialTheme.typography.bodyLarge.merge(
@@ -185,14 +185,14 @@ fun LazyListScope.htmlFormattedText(
  *
  * The reader draws the headline itself, from the feed, above the source and
  * the byline. Plenty of publishers also open the article body with the same
- * words in an `h1`, and Readability keeps it — so the story arrived with its
+ * words in an `h1`, and Readability keeps it - so the story arrived with its
  * title twice, once in the reader's own type and again in the body's, set
  * differently and reading like a mistake because it is one.
  *
  * The first text-bearing block, when it is a heading, or a paragraph of
  * exactly the headline's words. A later heading with
- * the same words is a real section of the article — a list piece whose first
- * entry repeats the title, say — and removing that would take away content
+ * the same words is a real section of the article - a list piece whose first
+ * entry repeats the title, say - and removing that would take away content
  * rather than a duplicate.
  *
  * Or an `h1` a few lines down with only a little text above it. Checked
@@ -363,14 +363,14 @@ private fun isDateStamp(part: String): Boolean {
  * card in the feed carried one. Fetching the page and reading it settles why:
  * the lead image is a Next.js fill image, an `<img>` with no `src` and no
  * `srcset`, whose real address is supplied by JavaScript after the page
- * loads. There is no `<picture>`, no `data-src`, no `<noscript>` copy — in
+ * loads. There is no `<picture>`, no `data-src`, no `<noscript>` copy - in
  * the HTML a fetcher receives, the address appears only in `og:image`. So it
  * is not there to be found by looking harder at the body, and every reader
  * that works from the page's markup loses it the same way.
  *
  * What makes this fixable is that the app already has the picture: it came
  * with the feed entry, and the card has been showing it all along. Nothing
- * needs fetching or guessing — the image the reader was looking at a moment
+ * needs fetching or guessing - the image the reader was looking at a moment
  * ago is simply drawn again above the article, where the publisher put it.
  *
  * ## Only when it is genuinely missing
@@ -868,7 +868,7 @@ private fun withoutExtension(identity: String): String =
 /**
  * An image address reduced to the thing that identifies the picture.
  *
- * Host and path, lowercased, with the query string and the fragment dropped —
+ * Host and path, lowercased, with the query string and the fragment dropped -
  * those carry the size and the crop, which is exactly what differs between
  * the copy in the feed and the copy in the page.
  */
@@ -1561,7 +1561,7 @@ private fun TextComposer.handleImage(
                             val imageWidth = maxImageWidth()
                             // Zero until the box has been measured, and Coil refuses a zero
                             // dimension with an IllegalArgumentException thrown from inside the
-                            // request builder — no fetch, no retry, just the error placeholder.
+                            // request builder - no fetch, no retry, just the error placeholder.
                             // Skipping the frame costs nothing: BoxWithConstraints recomposes
                             // with the real width and the picture arrives then.
                             // `hasImage` above is a cheap pre-check on the
@@ -1724,7 +1724,7 @@ private fun TextComposer.handleIFrame(
                             val imageWidth = maxImageWidth()
                             // Zero until the box has been measured, and Coil refuses a zero
                             // dimension with an IllegalArgumentException thrown from inside the
-                            // request builder — no fetch, no retry, just the error placeholder.
+                            // request builder - no fetch, no retry, just the error placeholder.
                             // Skipping the frame costs nothing: BoxWithConstraints recomposes
                             // with the real width and the picture arrives then.
                             if (imageWidth > 0) {
@@ -1792,7 +1792,7 @@ private fun TextComposer.handleVideo(
                         val imageWidth = maxImageWidth()
                         // Zero until the box has been measured, and Coil refuses a zero
                         // dimension with an IllegalArgumentException thrown from inside the
-                        // request builder — no fetch, no retry, just the error placeholder.
+                        // request builder - no fetch, no retry, just the error placeholder.
                         // Skipping the frame costs nothing: BoxWithConstraints recomposes
                         // with the real width and the picture arrives then.
                         if (imageWidth > 0) {
@@ -1972,13 +1972,13 @@ private fun pixelDensity() = with(LocalDensity.current) {
  * How wide to decode an article's image, or zero if that is not known yet.
  *
  * Zero is a real answer and has to be handled by the caller. A
- * `BoxWithConstraints` can be measured with no width — during a lazy list's
- * first pass, or while a pane is collapsed — and `maxWidth.toPx()` is then 0.
+ * `BoxWithConstraints` can be measured with no width - during a lazy list's
+ * first pass, or while a pane is collapsed - and `maxWidth.toPx()` is then 0.
  *
  * Coil refuses it: `Dimension.Pixels` carries `require(px > 0)` and throws
  * `IllegalArgumentException("px must be > 0.")` from inside the request
  * builder, before any fetch is attempted. The request never runs, the error
- * placeholder is drawn, and nothing anywhere says why — which is how article
+ * placeholder is drawn, and nothing anywhere says why - which is how article
  * images came to show Whisper's own placeholder while the same article in a
  * browser showed the photograph. It took the image trace counting failures to
  * see it at all.

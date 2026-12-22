@@ -41,7 +41,7 @@ import androidx.compose.ui.platform.LocalInputModeManager
  * rebuilt on the way back from a screen its menu opened, and the keyboard
  * came up over the list. The report was unambiguous: "sources search gained
  * focus" twenty milliseconds after the page appeared, with no tap anywhere
- * near it. Clearing focus on the way out — the previous fix — could not help,
+ * near it. Clearing focus on the way out - the previous fix - could not help,
  * because nothing was holding it; Compose handed it to the first field of the
  * rebuilt page.
  *

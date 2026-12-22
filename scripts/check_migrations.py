@@ -2,14 +2,14 @@
 """Replay the hand-written Room migrations and check where they land.
 
 A migration that produces the wrong schema is a crash on launch, for everybody
-who had the previous version installed — the one failure in this app that
+who had the previous version installed - the one failure in this app that
 cannot be recovered from by the reader. Room validates the schema when it opens
 the database and throws if it differs by so much as a column's nullability.
 
 There are no instrumented tests here, so nothing was checking this before the
 APK reached a phone. This does the next best thing on the JVM: it builds the
-starting schema from the exported JSON, runs the migrations' own SQL — read out
-of NeoFeedDb.kt rather than retyped, so it checks what actually ships — and
+starting schema from the exported JSON, runs the migrations' own SQL - read out
+of NeoFeedDb.kt rather than retyped, so it checks what actually ships - and
 compares the result against the exported schema for the target version, which
 is exactly what Room will compare against.
 
@@ -79,7 +79,7 @@ def migration_sql(source, name):
         arg = body[i + len("db.execSQL("): j - 1]
         # A raw (triple-quoted) literal keeps its backslashes; an ordinary one
         # has them processed by the compiler. Getting this backwards sends a
-        # literal backslash-n to SQLite, which rejects it — and, worse, would
+        # literal backslash-n to SQLite, which rejects it - and, worse, would
         # let a migration pass here that fails on a device, or the reverse.
         pieces = []
         for raw, plain in re.findall(r'"""(.*?)"""|"((?:[^"\\\n]|\\.)*)"', arg, re.S):
@@ -105,7 +105,7 @@ def build(version):
             con.execute(i["createSql"].replace("${TABLE_NAME}", e["tableName"]))
     # Views matter and were missed the first time this script was written. A
     # view is stored as text and resolved lazily, so a migration can drop the
-    # table underneath one and not find out until something reads it — or,
+    # table underneath one and not find out until something reads it - or,
     # worse, until the next ALTER TABLE ... RENAME, which re-parses every view
     # in the schema and fails on the broken one.
     for v in d.get("views", []):
@@ -248,7 +248,7 @@ def main():
     for version in range(args.start, args.end):
         name = f"MIGRATION_{version}_{version + 1}"
         if f"object {name} : Migration(" not in source:
-            sys.exit(f"{name} is not in {SRC.name} — an auto-migration cannot be replayed")
+            sys.exit(f"{name} is not in {SRC.name} - an auto-migration cannot be replayed")
         statements = migration_sql(source, name)
         print(f"{name}: {len(statements)} statements")
         for statement in statements:

@@ -26,7 +26,7 @@ import java.net.URL
  * document, and the string a user types is a poor guide to that:
  * `example.com/feed`, `https://www.example.com/feed/` and
  * `HTTP://Example.COM:80/feed` are one feed typed four ways. Adding the second
- * of them should say "already subscribed", not create a duplicate — and with
+ * of them should say "already subscribed", not create a duplicate - and with
  * `Feeds.url` carrying a unique index and an insert strategy of REPLACE, the
  * duplicate would not even sit alongside the original: it would delete it, and
  * take that feed's articles with it.
@@ -99,8 +99,8 @@ fun isSameFeedUrl(a: URL, b: URL): Boolean = normalizeFeedUrl(a) == normalizeFee
  * homepage that parses as nothing at all.
  *
  * Both the given path and the site root are tried, because a section of a site
- * usually has its own feed — `example.com/blog` wants `example.com/blog/feed`
- * before `example.com/feed` — and because a URL pasted from the address bar
+ * usually has its own feed - `example.com/blog` wants `example.com/blog/feed`
+ * before `example.com/feed` - and because a URL pasted from the address bar
  * often has a path that has nothing to do with feeds.
  */
 fun candidateFeedUrls(url: URL): List<URL> {

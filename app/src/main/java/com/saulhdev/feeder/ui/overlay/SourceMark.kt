@@ -45,7 +45,7 @@ import coil.compose.AsyncImage
 /**
  * The source's own mark, beside its name.
  *
- * It is what makes a publisher recognisable at a glance in a mixed feed — the
+ * It is what makes a publisher recognisable at a glance in a mixed feed - the
  * name alone is a word among other words, and on a compact row it is a
  * truncated word at that.
  *
@@ -72,7 +72,7 @@ fun SourceMark(
     greyed: Boolean = false,
 ) {
     // Coil reports a failure asynchronously, so the monogram cannot simply be
-    // an else-branch on a null URL — a 404 favicon would otherwise leave a
+    // an else-branch on a null URL - a 404 favicon would otherwise leave a
     // hole where every other row has a mark.
     var failed by remember(iconUrl) { mutableStateOf(false) }
     val hasIcon = !iconUrl.isNullOrBlank() && !failed
@@ -83,7 +83,7 @@ fun SourceMark(
             .clip(CircleShape)
             // The hashed colour belongs to the monogram, not to the mark. It
             // used to be painted unconditionally, so a favicon with any
-            // transparency in it — which is most of them — sat on an arbitrary
+            // transparency in it - which is most of them - sat on an arbitrary
             // colour picked from the source's name, and read as that site's
             // branding. A neutral container behind a real icon instead.
             .background(
