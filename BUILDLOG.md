@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 22 December 2026 - No more long dashes (owner)
+- What: the owner noticed the Account page's long dash and asked for a plain hyphen everywhere we wrote text. Replaced about 1,585 in 185 files: English app strings, the "no value" placeholder in every language, the diagnostics header, all Markdown documents, and code and script comments. Changelog headings are now "1.0.8 - date"; the two tests that read them follow.
+- Kept: Russian, Ukrainian, Polish and German strings (the dash is grammar there; German uses the en dash), publishers' titles in the feed library, the code that splits headlines on a long dash, and en-dash ranges (A–Z).
+- GitHub: the repo description and releases 1.0.1-1.0.8 had none; the v1.0.0 notes have 3, and this session may not edit releases, so that is for the owner (Szept 955). Old commit messages have none.
+- Tested: full suite 1,760, picture tests and lint pass. In the next build.
+
 ## 22 December 2026 - Account and backup wording brought up to date (Szept 953)
 - What: the owner spotted the Account page footer still saying articles are fetched from the feeds themselves, which 837 changed. All strings about the server, syncing and fetching were checked against 1.0.9. Three changed, in English and all nine languages: the footer now only names the services; the paragraph under it says the "feeds the server can fetch but this phone can't" behaviour is with "Articles from your sync server" off; and the backup screen no longer says it is the only part of the app that can send data anywhere (a sync account does too). The rest still holds (the phone-only list is feeds not on the server, still fetched here).
 - Not touched: older title-case labels (Sync Frequency, Sync Range, Sync on Wifi Only), only style.
