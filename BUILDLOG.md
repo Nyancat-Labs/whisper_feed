@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 22 December 2026 — Background syncs no longer re-read old server articles; preview f85d4c7 (Szept 946, 947)
+- What: on 8a724bd's charger night the three background syncs spent 248-310 s reading articles from the sync server, each "0 new … rest next time" (6513aec's nights: 11-70 s). The rig measured, read-only: FreshRSS answers a 200-item page in 0.24-0.38 s, but asked oldest first (r=o) it also returns items taken in before `ot` (72 of 200, back eleven days); newest first it returns none. Whisper then stored each of those again (row update, one or two text files, the feed's clean-up), which in the background without a foreground service took minutes a page, and the 2-minute limit was only checked between pages.
+- Fix (f85d4c7): readFromServer leaves out items taken in before the read's start (`takenInSince`); storeServerArticles leaves an article alone when it is stored exactly as the server has it and its text file exists (`unchangedHere`); the time limit is checked after each feed, and a page stopped partway is read again next time rather than skipped (the cursor moves only after a whole page).
+- Not explained: why 6513aec's nights were short; fewer old items in the window then fits, not proven.
+- Tested: ServerReadQuietTest (6: items before the start left out and order kept; a crawl time that isn't a number kept; an unchanged article merges back identical and is left alone; a changed headline or text stored again; a missing text file written again; a new article always stored), ServerDoublesTest still passes. preview.sh: 1,760 tests, pictures and lint pass; release key.
+- Not tested on a device: the rig's S1-S4 with timed pulls and a night run (docs/ADB_PLAN_f85d4c7.md, card 947). M2 is the real test.
+- Undo: revert f85d4c7; install fbd2d02 over it.
+
 ## 22 December 2026 — Preview fbd2d02 built (Szept 942, from 939)
 - What: the fourth 1.0.9 preview, from main at fbd2d02, replacing 8a724bd mid-round (owner: build once search was re-timed; finish 8a724bd's idle-run reading first). One app change since 8a724bd: The Register's picture width and picture identity (a4b03ac, Szept 934, 935). scripts/preview.sh: 1,754 tests, pictures and lint pass; release key. Card 942 (owner T1-T5, rig R1), plan docs/ADB_PLAN_fbd2d02.md (Block A only, about 40 min); 8a724bd's S1-S4, T and N/M carry over, as no code they test changed. S5/S6 with the owner move to this build (940).
 - Rig T4 on 8a724bd (Szept 937, 926): search on a quiet phone is back near 6513aec, so A7's slowdown was measured during full text; an unprofiled switch-off pull took 67 s, so Block P's 6-8 minutes were the profiler. A one-off 12-32 s phone stall on the first search after full text is to watch (941).
