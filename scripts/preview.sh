@@ -18,8 +18,10 @@ RELEASE_SHA256="d45452456c89feaf2dd5a49010ef149370a409b63a1531027bd4caa82f88b164
 sdk_dir=$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null || true)
 export ANDROID_HOME="${ANDROID_HOME:-${sdk_dir:-/opt/android-sdk}}"
 
-if [ -n "$(git status --porcelain -- app)" ]; then
-  echo "Uncommitted changes under app/: commit first, so the build matches its name." >&2
+# The whole tree, not only app/: the build stamps "-dirty" for any change,
+# an untracked doc included (22 December 2026, fbd2d02's first try).
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Uncommitted or untracked files: commit or move them first, so the build matches its name." >&2
   exit 1
 fi
 [ -f keystore.properties ] || { echo "keystore.properties is missing: the preview would be unsigned." >&2; exit 1; }
