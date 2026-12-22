@@ -388,7 +388,7 @@
     <string name="pref_backup">Backup and Restore</string>
     <string name="pref_backup_summary">Your subscriptions and your settings, kept somewhere you choose. All off until you turn something on \u2014 the only part of Whisper that can send your data anywhere.</string>
     <string name="backup_explanation">Two things here are worth keeping: the subscription list you spent a long time building, and the settings you arranged to suit you. Both exist only on this phone. Choose somewhere to keep a copy and Whisper will write it there once a day.</string>
-    <string name="backup_only_time">Nothing on this screen happens unless you ask for it.\n\nWhisper has no server and no account of its own, so this is the only part of the app that can send your data anywhere. Everything here is off until you turn it on: no folder is chosen, and Android\u2019s own backup hands over nothing. Turn on what suits you \u2014 and nothing else will leave this phone.</string>
+    <string name="backup_only_time">Nothing on this screen happens unless you ask for it.\n\nWhisper has no server and no account of its own. Apart from a sync account you add yourself, this is the only part of the app that can send your data anywhere. Everything here is off until you turn it on: no folder is chosen, and Android\u2019s own backup hands over nothing. Turn on what suits you. Until then, nothing here leaves this phone.</string>
     <string name="backup_stopped_title">Backups have stopped</string>
     <string name="backup_stopped_body">Whisper could not reach the folder you chose, so the daily backup stopped on %1$s. Choose a folder again to start it.</string>
     <string name="backup_off">Everything here is off. Nothing is leaving this phone.</string>
@@ -493,8 +493,8 @@
     <string name="account_sync_now">Sync now</string>
     <string name="account_never_synced">Not synced yet</string>
     <string name="account_last_sync">Last synced %1$s</string>
-    <string name="account_what_syncs">Works with FreshRSS, Miniflux, Inoreader and BazQux. Articles are still fetched from the feeds themselves, so Whisper keeps working when your server does not.</string>
-    <string name="account_server_limits">Your subscriptions, what you have read and what you have saved come from the server. Articles its filters mark as read are kept out of your feed, though one may show until the next sync. Feeds it can fetch but this phone can\'t, such as scraped pages or plain http, appear under Feeds that stopped working.</string>
+    <string name="account_what_syncs">Works with FreshRSS, Miniflux, Inoreader and BazQux.</string>
+    <string name="account_server_limits">Your subscriptions, what you have read and what you have saved come from the server. Articles its filters mark as read are kept out of your feed, though one may show until the next sync. With Articles from your sync server off, feeds the server can fetch but this phone can\'t, such as scraped pages or plain http, still come from it and appear under Feeds that stopped working.</string>
     <string name="pref_learned">What Whisper has learned</string>
     <string name="pref_learned_summary">Every score the feed reads from your own behaviour, and the way to undo any of it.</string>
     <string name="learned_explanation">Nothing here is guessed. These are counts of what you pressed, what reached your screen, and what you opened — and the effect each has on how prominently a source appears. An article you opened counts for a great deal more than one you scrolled past. None of it leaves your phone.</string>

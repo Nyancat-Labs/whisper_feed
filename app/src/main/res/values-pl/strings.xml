@@ -402,7 +402,7 @@
     <string name="pref_backup">Kopia zapasowa i przywracanie</string>
     <string name="pref_backup_summary">Twoje subskrypcje i ustawienia, przechowywane tam, gdzie wybierzesz. Wszystko wyłączone, dopóki czegoś nie włączysz — to jedyna część Whispera, która może gdzieś wysłać twoje dane.</string>
     <string name="backup_explanation">Dwie rzeczy warto tu zachować: listę subskrypcji, której zbudowanie zajęło sporo czasu, i ustawienia dopasowane do ciebie. Obie istnieją tylko na tym telefonie. Wybierz miejsce na kopię, a Whisper będzie ją tam zapisywać raz dziennie.</string>
-    <string name="backup_only_time">Nic na tym ekranie nie dzieje się, dopóki o to nie poprosisz.\n\nWhisper nie ma własnego serwera ani konta, więc to jedyna część aplikacji, która może gdzieś wysłać twoje dane. Wszystko tutaj jest wyłączone, dopóki tego nie włączysz: żaden folder nie jest wybrany, a kopia zapasowa Androida niczego nie dostaje. Włącz to, co ci odpowiada — i nic innego nie opuści tego telefonu.</string>
+    <string name="backup_only_time">Nic na tym ekranie nie dzieje się, dopóki o to nie poprosisz.\n\nWhisper nie ma własnego serwera ani konta. Poza kontem synchronizacji, które sam dodasz, to jedyna część aplikacji, która może gdzieś wysłać twoje dane. Wszystko tutaj jest wyłączone, dopóki tego nie włączysz: żaden folder nie jest wybrany, a kopia zapasowa Androida niczego nie dostaje. Włącz to, co ci odpowiada. Do tego czasu nic stąd nie opuści tego telefonu.</string>
     <string name="backup_stopped_title">Kopie zapasowe zatrzymały się</string>
     <string name="backup_stopped_body">Whisper nie mógł dostać się do wybranego folderu, więc codzienna kopia zatrzymała się %1$s. Wybierz folder ponownie, aby ją wznowić.</string>
     <string name="backup_off">Wszystko tutaj jest wyłączone. Nic nie opuszcza tego telefonu.</string>
@@ -509,8 +509,8 @@
     <string name="account_sync_now">Synchronizuj teraz</string>
     <string name="account_never_synced">Jeszcze nie synchronizowano</string>
     <string name="account_last_sync">Ostatnia synchronizacja: %1$s</string>
-    <string name="account_what_syncs">Działa z FreshRSS, Miniflux, Inoreader i BazQux. Artykuły są nadal pobierane z samych kanałów, więc Whisper działa dalej, gdy twój serwer nie działa.</string>
-    <string name="account_server_limits">Z serwera pochodzą twoje subskrypcje oraz to, które artykuły są przeczytane i zapisane. Artykuły, które jego filtry oznaczają jako przeczytane, nie trafiają do twoich aktualności, choć któryś może być widoczny do następnej synchronizacji. Kanały, które on może pobrać, a ten telefon nie, na przykład pobierane ze stron lub przez zwykłe http, pojawiają się w sekcji „Kanały, które przestały działać”.</string>
+    <string name="account_what_syncs">Działa z FreshRSS, Miniflux, Inoreader i BazQux.</string>
+    <string name="account_server_limits">Z serwera pochodzą twoje subskrypcje oraz to, które artykuły są przeczytane i zapisane. Artykuły, które jego filtry oznaczają jako przeczytane, nie trafiają do twoich aktualności, choć któryś może być widoczny do następnej synchronizacji. Gdy „Artykuły z serwera synchronizacji” są wyłączone, kanały, które on może pobrać, a ten telefon nie, na przykład pobierane ze stron lub przez zwykłe http, nadal pochodzą z niego i pojawiają się w sekcji „Kanały, które przestały działać”.</string>
     <string name="pref_learned">Czego nauczył się Whisper</string>
     <string name="pref_learned_summary">Każdy wynik, który aktualności odczytują z twojego zachowania, i sposób, by cofnąć każdy z nich.</string>
     <string name="learned_explanation">Nic tutaj nie jest zgadywane. To liczniki tego, co naciskasz, co trafiło na ekran i co otwierasz — oraz wpływ każdego z nich na to, jak widoczne jest źródło. Otwarty artykuł liczy się dużo bardziej niż przewinięty. Nic z tego nie opuszcza twojego telefonu.</string>

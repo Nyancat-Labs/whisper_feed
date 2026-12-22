@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 22 December 2026 — Account and backup wording brought up to date (Szept 953)
+- What: the owner spotted the Account page footer still saying articles are fetched from the feeds themselves, which 837 changed. All strings about the server, syncing and fetching were checked against 1.0.9. Three changed, in English and all nine languages: the footer now only names the services; the paragraph under it says the "feeds the server can fetch but this phone can't" behaviour is with "Articles from your sync server" off; and the backup screen no longer says it is the only part of the app that can send data anywhere (a sync account does too). The rest still holds (the phone-only list is feeds not on the server, still fetched here).
+- Not touched: older title-case labels (Sync Frequency, Sync Range, Sync on Wifi Only), only style.
+- Tested: full suite 1,760, picture tests and lint pass (translation coverage and format tests included). Not on a device yet: the next build, after the f85d4c7 round.
+- Undo: revert the commit.
+
 ## 22 December 2026 — Background syncs no longer re-read old server articles; preview f85d4c7 (Szept 946, 947)
 - What: on 8a724bd's charger night the three background syncs spent 248-310 s reading articles from the sync server, each "0 new … rest next time" (6513aec's nights: 11-70 s). The rig measured, read-only: FreshRSS answers a 200-item page in 0.24-0.38 s, but asked oldest first (r=o) it also returns items taken in before `ot` (72 of 200, back eleven days); newest first it returns none. Whisper then stored each of those again (row update, one or two text files, the feed's clean-up), which in the background without a foreground service took minutes a page, and the 2-minute limit was only checked between pages.
 - Fix (f85d4c7): readFromServer leaves out items taken in before the read's start (`takenInSince`); storeServerArticles leaves an article alone when it is stored exactly as the server has it and its text file exists (`unchangedHere`); the time limit is checked after each feed, and a page stopped partway is read again next time rather than skipped (the cursor moves only after a whole page).

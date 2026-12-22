@@ -391,7 +391,7 @@
     <string name="pref_backup">Cópia de segurança e restauro</string>
     <string name="pref_backup_summary">As tuas subscrições e definições, guardadas onde escolheres. Tudo desativado até ativares alguma coisa: é a única parte do Whisper que pode enviar os teus dados para algum lado.</string>
     <string name="backup_explanation">Há aqui duas coisas que vale a pena guardar: a lista de subscrições que demoraste a construir e as definições que ajustaste ao teu gosto. Ambas existem só neste telemóvel. Escolhe onde guardar uma cópia e o Whisper escreve-a lá uma vez por dia.</string>
-    <string name="backup_only_time">Nada neste ecrã acontece sem que o peças.\n\nO Whisper não tem servidor nem conta própria, por isso esta é a única parte da app que pode enviar os teus dados para algum lado. Tudo está desativado até o ativares: não há nenhuma pasta escolhida, e a cópia de segurança do próprio Android não recebe nada. Ativa o que te convier, e mais nada sai deste telemóvel.</string>
+    <string name="backup_only_time">Nada neste ecrã acontece sem que o peças.\n\nO Whisper não tem servidor nem conta própria. Além de uma conta de sincronização que tu próprio adiciones, esta é a única parte da app que pode enviar os teus dados para algum lado. Tudo está desativado até o ativares: não há nenhuma pasta escolhida, e a cópia de segurança do próprio Android não recebe nada. Ativa o que te convier. Até lá, nada daqui sai deste telemóvel.</string>
     <string name="backup_stopped_title">As cópias de segurança pararam</string>
     <string name="backup_stopped_body">O Whisper não conseguiu aceder à pasta que escolheste, por isso a cópia diária parou a %1$s. Escolhe uma pasta outra vez para a retomar.</string>
     <string name="backup_off">Está tudo desativado. Nada sai deste telemóvel.</string>
@@ -495,8 +495,8 @@
     <string name="account_sync_now">Sincronizar agora</string>
     <string name="account_never_synced">Ainda não sincronizado</string>
     <string name="account_last_sync">Última sincronização: %1$s</string>
-    <string name="account_what_syncs">Funciona com FreshRSS, Miniflux, Inoreader e BazQux. Os artigos continuam a ser transferidos dos próprios feeds, por isso o Whisper continua a funcionar quando o teu servidor não funciona.</string>
-    <string name="account_server_limits">Do servidor vêm as tuas subscrições, o que leste e o que guardaste. Os artigos que os filtros dele marcam como lidos ficam fora das tuas notícias, embora algum possa aparecer até à próxima sincronização. Os feeds que ele consegue transferir mas este telemóvel não, como páginas extraídas ou http simples, aparecem em Feeds que deixaram de funcionar.</string>
+    <string name="account_what_syncs">Funciona com FreshRSS, Miniflux, Inoreader e BazQux.</string>
+    <string name="account_server_limits">Do servidor vêm as tuas subscrições, o que leste e o que guardaste. Os artigos que os filtros dele marcam como lidos ficam fora das tuas notícias, embora algum possa aparecer até à próxima sincronização. Com Artigos do teu servidor de sincronização desativado, os feeds que ele consegue transferir mas este telemóvel não, como páginas extraídas ou http simples, continuam a vir dele e aparecem em Feeds que deixaram de funcionar.</string>
     <string name="pref_learned">O que o Whisper aprendeu</string>
     <string name="pref_learned_summary">Cada pontuação que as notícias tiram do teu próprio comportamento, e como anular qualquer uma delas.</string>
     <string name="learned_explanation">Aqui nada é adivinhado. São contagens do que carregaste, do que chegou ao teu ecrã e do que abriste, e do efeito de cada coisa no destaque com que uma fonte aparece. Um artigo que abriste conta muito mais do que um que passaste à frente. Nada disto sai do teu telemóvel.</string>
