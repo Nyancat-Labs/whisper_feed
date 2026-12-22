@@ -217,6 +217,15 @@ const val SERVER_READ_OVERLAP_MS = 60 * 60_000L
 fun List<ServerArticle>.newestFirst(): List<ServerArticle> =
     sortedByDescending { it.published ?: it.crawlTimeMsec?.toLongOrNull()?.div(1000) ?: 0L }
 
+/**
+ * The items the server took in at or after [since] (milliseconds), and any
+ * without a time. Asked oldest first (`r=o`), FreshRSS also returns items
+ * taken in before `ot`: 72 of a 200-item page on the rig, back eleven days,
+ * all already on the phone (Szept 946). Newest first it returns none.
+ */
+fun List<ServerArticle>.takenInSince(since: Long): List<ServerArticle> =
+    filter { item -> item.crawlTimeMsec?.toLongOrNull()?.let { it >= since } ?: true }
+
 /** When the server took the latest of these in, in milliseconds, or null. */
 fun List<ServerArticle>.lastTakenIn(): Long? =
     mapNotNull { it.crawlTimeMsec?.toLongOrNull() }.maxOrNull()

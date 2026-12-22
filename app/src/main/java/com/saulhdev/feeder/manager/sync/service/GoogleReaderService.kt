@@ -69,6 +69,7 @@ import com.saulhdev.feeder.manager.sync.greader.serverReadFrom
 import com.saulhdev.feeder.manager.sync.greader.shareOut
 import com.saulhdev.feeder.manager.sync.greader.newestFirst
 import com.saulhdev.feeder.manager.sync.greader.lastTakenIn
+import com.saulhdev.feeder.manager.sync.greader.takenInSince
 import java.net.URL
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -603,7 +604,14 @@ class GoogleReaderService(
                 val page = api.articlesPage(auth, GoogleReaderIds.STREAM_READING_LIST, SERVER_READ_PAGE,
                     since, continuation, oldestFirst = true)
                 pages++
-                for ((feed, items) in shareOut(page.items) { byStream[it] }) {
+                // Asked oldest first, FreshRSS also sends items taken in
+                // before `since` (72 of 200 on the rig, back eleven days):
+                // all already here, and each was being stored again (946).
+                var cutShort = false
+                for ((feed, items) in shareOut(page.items.takenInSince(since)) { byStream[it] }) {
+                    // The limit per feed, not only per page: one page stored
+                    // slowly in the background ran a 2-minute read to 5 (946).
+                    if (gave.isNotEmpty() && System.currentTimeMillis() > stopAt) { cutShort = true; break }
                     val newest = items.newestFirst()
                     val idAt = serverIdsByLink(newest)
                     fresh += storeServerArticles(articles, feed,
@@ -612,6 +620,10 @@ class GoogleReaderService(
                     articles.attachRemoteIds(idAt.toList())
                     gave += feed.id
                 }
+                // A page stopped partway is read again next time, so the
+                // feeds it didn't reach aren't skipped; the ones it did are
+                // unchanged by then and cost next to nothing.
+                if (cutShort) { stoppedEarly = true; break }
                 page.items.lastTakenIn()?.let { GoogleReaderState.setServerReadSince(context, it) }
                 continuation = page.continuation?.takeIf { it.isNotBlank() }
             } while (continuation != null && pages < SERVER_READ_MAX_PAGES)

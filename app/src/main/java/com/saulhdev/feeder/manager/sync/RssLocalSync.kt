@@ -61,6 +61,7 @@ import com.saulhdev.feeder.utils.bytesAtMost
 import com.saulhdev.feeder.utils.refuseMedia
 import com.saulhdev.feeder.utils.whisperHasNetwork
 import com.saulhdev.feeder.utils.blobOutputStream
+import com.saulhdev.feeder.utils.blobFile
 import com.saulhdev.feeder.utils.getSyncDays
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURLNoThrows
@@ -778,11 +779,16 @@ internal suspend fun storeServerArticles(
     val built = items.take(maxFeedItemCount)
         .filter { it.url !in here }
         .reversed()
-        .map { item ->
+        .mapNotNull { item ->
             val itemGuid = (item.id ?: item.url).toString()
-            val article = (articleRepo.getArticleByGuid(guid = itemGuid, feedId = feedSql.id)
-                ?: Article(firstSyncedTime = downloadTime))
+            val stored = articleRepo.getArticleByGuid(guid = itemGuid, feedId = feedSql.id)
+            val article = (stored ?: Article(firstSyncedTime = downloadTime))
                 .updateFromParsedEntry(item, itemGuid, feed, feedSql.id)
+            // Already here as the server has it: not written again, row or
+            // files. Every read brought back articles stored before, and
+            // rewriting each one is what took minutes a page in the
+            // background (Szept 946).
+            if (unchangedHere(stored, article) { blobFile(it, filesDir).exists() }) return@mapNotNull null
             article to (item.content_html ?: item.content_text ?: "")
         }
     val articles = built
@@ -801,6 +807,15 @@ internal suspend fun storeServerArticles(
     agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))
     return articles.count { (article, _) -> article.firstSyncedTime == downloadTime }
 }
+
+/**
+ * Whether a server article is already stored exactly as the server now has
+ * it, text file included, so storing it again would change nothing
+ * (Szept 946). [stored] is the row under its guid, [merged] that row with
+ * the server's copy applied; [textOnFile] is asked only when they match.
+ */
+internal fun unchangedHere(stored: Article?, merged: Article, textOnFile: (String) -> Boolean): Boolean =
+    stored != null && stored.uuid.isNotEmpty() && merged == stored && textOnFile(stored.uuid)
 
 /** How one feed's fetch went. */
 internal sealed interface FeedFetchResult {
