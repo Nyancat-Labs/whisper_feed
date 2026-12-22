@@ -156,6 +156,13 @@ is ready in time.
   Expressive overhaul (§19e), where type weights are decided together. Note
   for then: Inter is bundled at Regular, Medium and Bold only, so "bolder"
   is a full step unless SemiBold is added.
+  **Justified text** (owner, 22 December 2026): longer blocks such as a
+  setting's explanation are left-aligned, ragged right; justify them? Left as
+  it is for now. Against, for then: on a phone line of 35-45 characters
+  justification opens uneven gaps and rivers, hyphenation isn't there for
+  every translated language, and WCAG 1.4.8 advises against it. If wanted at
+  all: the reader's article text only, with automatic hyphenation
+  (`TextAlign.Justify`, `Hyphens.Auto`), perhaps as a setting.
   **Headline size too** (owner, 21 December 2026, Szept 923): picture cards
   are 16sp and rows without a picture 14sp; beside Discover, Boost and
   Harmony the 16sp cards hold their own (Inter is wide) but the 14sp rows
