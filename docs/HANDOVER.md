@@ -63,7 +63,24 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview.
+- **Current preview (22 December): f85d4c7**, card 947, plan
+  docs/ADB_PLAN_f85d4c7.md. Background syncs no longer re-read old server
+  articles (946). Replaced fbd2d02 (942, The Register pictures, passed) and
+  8a724bd (927, closed). Owner: T1 and T2 pass (pull 108 s catching up,
+  Sync now 7.1 s from the server); T3 (a day as daily driver) running. Rig:
+  948 passed every step; night run 949 (arms 23 Dec 00:05), read by 950 at
+  08:30, M2 is the key check ("from server" under 2 min in every background
+  sync). ProLiant 2 messages this session with 950's result; scheduled
+  checks can't wake it. If M2 passes: close 946, and the round ends once T3
+  passes.
+  **On main since f85d4c7 (not built):** Account and backup wording (953,
+  0aa83fd); long dash replaced by " - " everywhere we wrote text (661232c;
+  ru/uk/pl/de, library titles and headline-splitting code kept). Next build
+  carries both, short round (About, Account wording, rig quick look), then
+  1.0.9 release candidate. Owner jobs: 955 (v1.0.0 release notes, the
+  session can't edit releases). Open: 956 (background full text "no site
+  answering"), 952 (justified text, for 1.1.0).
+- **Earlier preview (15 December, 16:00): a8c5f85, the first 1.0.9 preview.
   Round over (18 December):** owner's T1-T5 pass; rig R1/R2 pass (862, 863:
   charger night, syncs 66-78 s, none at the eight-minute line); deep-Doze
   day run passes (819: 2 syncs in deep idle, 92-93 s). The fast Doze check
