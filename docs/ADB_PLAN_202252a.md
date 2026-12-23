@@ -33,7 +33,7 @@ Baseline: f85d4c7's charger night (Szept 950): background syncs 75 / 12 /
 12 s, from server 70 / 7.1 / 7.1 s, no "rest next time".
 
 Jobs, in this order, one Szept `rig-run` item each:
-1. Install, Block A, Block S (about 30 min).
+1. Install, Block A, Block C (the changelog), Block S (about 60 min).
 2. Block N, arm the idle night on battery (8 h, any time of day).
 3. Block M, read it, after the watch has ended.
 
@@ -63,6 +63,50 @@ yourself" in the first paragraph, and no long dash in it.
 
 A4. Quick look: Cards on All, `rig ScrollFor 5`, `rig Shot a4`. As on
 f85d4c7; no crash. A setting with no value shows "-", not a long dash.
+
+## Block C - the 1.0.9 changelog on the phone (about 30 min)
+The owner asked (23 December 2026) for each entry under "Unreleased" in
+CHANGELOG.md to be checked on this build before the release candidate. One
+step per entry; where the rig can't check one, say why rather than skip it
+silently. Put every setting you change back as it was.
+C1. Read and skipped look different. Settings: "Articles you have read" to
+  "Grey out". Open an article, go back: its headline is grey, its picture is
+  not faded. Skip a source (long press › skip, or the source's own page),
+  `rig Shot c1`: that source's cards fade whole. Undo the skip; put the
+  setting back.
+C2. List views: the source line. Layout "List": tap the empty part of the
+  source line, right of the name: the article opens. Back; tap the source's
+  name: the source opens. `rig Shot c2`. Same in "List with pictures". Put the
+  layout back.
+C3. Weather place rounded to about ten kilometres: not checkable on the
+  phone without intercepting the request; covered by unit tests. Write "not
+  on device".
+C4. Overnight syncs do less each run, so they finish: Block M answers this
+  (M2).
+C5. Plain http for a home server. Account page › add an account (don't
+  sign the test account out; cancel at the end). Address
+  `http://192.0.2.10`: the red warning "This server uses plain http ..."
+  shows. Address `http://example.org`: it is corrected to https, no red
+  warning. `rig Shot c5`. Cancel without signing in.
+C6. Removed on the server. Account page: if "Removed on the server: N"
+  shows, open "Remove them here…": a list with a tick box each, and "Remove
+  (N)" only after ticking. `rig Shot c6`, then cancel. If the section
+  isn't there, say so: it needs a feed removed on the test server, which
+  this job doesn't do.
+C7. Feeds the phone can't fetch come from the server: passed as S4 on
+  f85d4c7 with the same code. Read the newest Sync history lines from S1 for
+  "feeds the phone couldn't fetch"; if none shows, write "carried over from
+  f85d4c7".
+C8. Articles come from the sync server: S1 below (its line says "articles
+  from the server: ...").
+C9. Save during a sync. `rig PullRefresh`, and while Sync history's newest
+  row is "running": open a source, switch "Keep this source on" off, Save.
+  When the sync has ended, open the source again: the switch is still off.
+  Switch it back on and Save.
+C10. The release's news as the first story: it shows once per version code,
+  and every 1.0.9 preview is build 9, so it was likely put away on an earlier
+  preview. Look at the top of All: an "Updates · Whisper" story or none.
+  Either way note it; none is not a fail here.
 
 ## Block S - one quick sync check (about 10 min)
 S1. One `rig PullRefresh`; wait until Sync history's newest row isn't
