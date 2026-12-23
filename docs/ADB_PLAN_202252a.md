@@ -71,9 +71,9 @@ step per entry; where the rig can't check one, say why rather than skip it
 silently. Put every setting you change back as it was.
 C1. Read and skipped look different. Settings: "Articles you have read" to
   "Grey out". Open an article, go back: its headline is grey, its picture is
-  not faded. Skip a source (long press › skip, or the source's own page),
-  `rig Shot c1`: that source's cards fade whole. Undo the skip; put the
-  setting back.
+  not faded. Skipping is learned, not a menu: turn on "Fade sources you
+  skip", `rig Shot c1`: a skipped source's cards fade whole. Put both
+  settings back.
 C2. List views: the source line. Layout "List": tap the empty part of the
   source line, right of the name: the article opens. Back; tap the source's
   name: the source opens. `rig Shot c2`. Same in "List with pictures". Put the
@@ -83,11 +83,14 @@ C3. Weather place rounded to about ten kilometres: not checkable on the
   on device".
 C4. Overnight syncs do less each run, so they finish: Block M answers this
   (M2).
-C5. Plain http for a home server. Account page › add an account (don't
-  sign the test account out; cancel at the end). Address
-  `http://192.0.2.10`: the red warning "This server uses plain http ..."
-  shows. Address `http://example.org`: it is corrected to https, no red
-  warning. `rig Shot c5`. Cancel without signing in.
+C5. Plain http for a home server. The sign-in form shows only when signed
+  out: Sign out, then address `http://192.168.1.5` (a home range; the
+  192.0.2.x documentation range is not one, and goes to https): the red
+  warning "This server uses plain http ..." shows. Address
+  `http://example.org`: corrected to https, no red warning. `rig Shot c5`.
+  Sign back in with `rig TestServer`, `rig TestUser`, `rig TestApiPass`
+  (they type the test account from the rig's local env file, never
+  printed) and check it syncs.
 C6. Removed on the server. Account page: if "Removed on the server: N"
   shows, open "Remove them here…": a list with a tick box each, and "Remove
   (N)" only after ticking. `rig Shot c6`, then cancel. If the section
