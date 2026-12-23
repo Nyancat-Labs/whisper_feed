@@ -8,6 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 23 December 2026 - Preview 4a284ce built (Szept 968)
+- What: the seventh 1.0.9 preview: 966, 967 and 962 (entry below). Card 968, plan docs/ADB_PLAN_4a284ce.md. Replaces 202252a; the round restarts.
+- Tested: full suite 1,771, picture tests and lint pass; signed with the release key; plancheck 0 problems. Not tested: either fix on a phone, and the new rig helpers (MeteredOn/Off, NetSlow/NetNormal, PanelWindows).
+
 ## 23 December 2026 - 1.0.9 held: slow server reads on mobile data, panel windows piling up (Szept 966, 967)
 - Why: the owner's report from 202252a (Pixel 10 Pro, Lawnchair 16 Beta 1) showed reads from the server of 120-200 s on mobile data, three of four ending "rest next time" (one with 0 new), against 4-60 s on Wi-Fi; and nine launcher-panel windows in Whisper's process where one belongs. The owner says reception can be poor. Both fixed before the release candidate; the round restarts.
 - 966: the read noted how far it got only after a whole page of 200, so one cut off partway began that page again, run after run. Now it stores in parts of 50 and notes each; a read cut off by the clock, a lost connection or Android goes on from there, without the hour of overlap. Pages of 50 on metered networks (200 on Wi-Fi), a dropped page is asked once more, and every run finishes at least one part. The place never moves back (FreshRSS also sends older items first). Sync history now splits the time: items, pages, size, "downloading", "slowest page", "saving". Which of the two was slow is **not established**; the next report says.

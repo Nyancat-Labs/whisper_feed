@@ -63,7 +63,15 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (23 December): 202252a**, card 958 (APK file 152),
+- **Current preview (23 December, evening): 4a284ce**, card 968, plan
+  docs/ADB_PLAN_4a284ce.md. 1.0.9 held by the owner for two faults their
+  report from 202252a showed: server reads on mobile data that ran out of
+  time and started again (966), and launcher-panel windows piling up (967).
+  Both fixed; also 962 (Backup summary). Rig jobs: install + A + S (metered,
+  slow and dropped Wi-Fi) + P (panel windows), arm the night, read it. Open
+  until the owner's next report: whether downloading or saving was slow, and
+  which route left the windows (log tag LauncherPanel).
+- **Replaced: 202252a**, card 958 (APK file 152),
   plan docs/ADB_PLAN_202252a.md. Wording only since f85d4c7 (953, plain
   hyphens). Rig night on battery for the first time (`rig OnBattery`,
   owner's ask: deep Doze without forcing it). Rig jobs: install + A + S,
