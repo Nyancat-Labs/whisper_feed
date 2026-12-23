@@ -28,6 +28,7 @@ import com.saulhdev.feeder.data.db.models.SavedArticleRef
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
 import com.saulhdev.feeder.utils.blobInputStream
+import com.saulhdev.feeder.utils.searchGlob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -261,6 +262,52 @@ class ArticleRepository(db: NeoFeedDb) {
                     }
                 }
             }
+
+    /**
+     * Articles that may answer a search for [query], from the enabled sources
+     * [admits] lets through, however old. [names] says whether a source itself
+     * is what is looked for.
+     *
+     * Every stored article used to be loaded, whole rows of them, and matched
+     * here: 21,677 rows and four seconds for one search on a slow phone, of
+     * which the matching was a tenth (Szept 786). The database now leaves out
+     * what cannot match. It lets a little too much through, so the caller
+     * still ranks what it gets. An empty [query] brings every article.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun searchFeedItems(
+        query: String,
+        names: (Feed) -> Boolean,
+        admits: (Feed) -> Boolean,
+    ): Flow<List<FeedItem>> {
+        val text = searchGlob(query)
+        val site = searchGlob(query.replace(" ", ""))
+        return feedsDao.getEnabledFeeds()
+            .map { feeds ->
+                val from = feeds.filter(admits)
+                Triple(from.size == feeds.size, from.map(Feed::id), if (query.isEmpty()) emptyList() else from.filter(names).map(Feed::id))
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (every, ids, named) ->
+                when {
+                    ids.isEmpty() -> flowOf(emptyList())
+                    // More sources than one query can name: all of them, as before.
+                    ids.size + named.size > SQLITE_ARG_LIMIT ->
+                        whenChanged { articlesDao.loadAllEnabledFeedItems(Int.MAX_VALUE, true) }
+                            .map { all -> ids.toHashSet().let { from -> all.filter { it.feed.id in from } } }
+                    else -> whenChanged {
+                        val found = articlesDao.searchArticleIds(
+                            every, if (every) emptyList() else ids, query.isEmpty(), named, text, site,
+                        )
+                        val rows = HashMap<String, FeedItem>(found.size * 2)
+                        found.chunked(SEARCH_ROWS_AT_A_TIME).forEach { some ->
+                            articlesDao.loadFeedItems(some).associateByTo(rows) { it.article.uuid }
+                        }
+                        found.mapNotNull(rows::get)
+                    }
+                }
+            }
+    }
 
     /**
      * The window plus each source's newest [perSource], once each, for the
@@ -821,6 +868,9 @@ class ArticleRepository(db: NeoFeedDb) {
  * cost of an extra statement is nothing next to a query that throws.
  */
 private const val SQLITE_ARG_LIMIT = 500
+
+/** Whole articles read by one statement in a search: about what one window holds. */
+private const val SEARCH_ROWS_AT_A_TIME = 250
 
 /**
  * How many articles the feed holds at once.

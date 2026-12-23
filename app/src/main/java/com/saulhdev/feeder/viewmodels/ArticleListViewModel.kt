@@ -79,6 +79,16 @@ class ArticleListViewModel(
     }
 
     /**
+     * The search once typing pauses, so a fast typist does not ask the
+     * database on every keystroke. Clearing it takes effect at once.
+     */
+    @OptIn(FlowPreview::class)
+    private val settledQuery: Flow<String> =
+        _searchQuery.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MS }
+            .map { it.trim() }
+            .distinctUntilChanged()
+
+    /**
      * The one source the feed is narrowed to, or null for all of them.
      *
      * Set by tapping a source's name on a card. Deliberately *not* stored in a
@@ -184,7 +194,7 @@ class ArticleListViewModel(
         combine(
             // One category at a time: several, saved before that, is All.
             prefs.categoryFilter.get().map { oneCategory(it) },
-            _searchQuery.map { it.isNotBlank() },
+            settledQuery.map(::searchKey).distinctUntilChanged(),
             _focusedSource,
             // The filter sheet's muted sources and categories. Applied in the
             // query, not only in processArticles: after the window they
@@ -193,8 +203,9 @@ class ArticleListViewModel(
             // 9 December 2026: 13 sources left, three hours of articles).
             sortFilterState.map { Triple(it.sourcesFilter, it.tagsFilter, isNamedSort(it.sort)) }
                 .distinctUntilChanged(),
-        ) { categories, searching, focused, (muted, mutedTags, named) ->
-            // The searching flag travels with the categories rather than being
+        ) { categories, key, focused, (muted, mutedTags, named) ->
+            val searching = key != null
+            // The search travels with the categories rather than being
             // read again inside flatMapLatest. distinctUntilChanged below
             // compares whatever comes through here, and with only the
             // categories in it, starting a search while no chip was selected
@@ -208,6 +219,7 @@ class ArticleListViewModel(
             FeedScope(
                 chips, searching, all, focused, muted, mutedTags, requested = categories,
                 perSource = if (named && !searching && focused == null) NAMED_SORT_PER_SOURCE else 0,
+                searchKey = key,
             )
         }
             .distinctUntilChanged()
@@ -215,9 +227,14 @@ class ArticleListViewModel(
                 // A search covers everything that has been downloaded, which is
                 // what the feature promises; capping it to the window would
                 // make that quietly untrue for older articles.
-                val limit = if (scope.searching) Int.MAX_VALUE else FEED_WINDOW
+                val limit = FEED_WINDOW
                 val source =
-                    if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit, scope.perSource) { feed -> scope.admits(feed) }
+                    if (scope.searchKey != null) articleRepo.searchFeedItems(
+                        scope.searchKey,
+                        names = { feed -> feed.answersSearch(scope.searchKey) },
+                        admits = { feed -> scope.admits(feed) },
+                    )
+                    else if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit, scope.perSource) { feed -> scope.admits(feed) }
                     else articleRepo.getEnabledFeedItems(limit, everything = !scope.all, perSource = scope.perSource)
                 // The debounce that used to live here has moved into the
                 // repository, onto the invalidation signal itself - see
@@ -228,7 +245,7 @@ class ArticleListViewModel(
                 // What arrives now has already survived that, so every
                 // emission counted here is a query that genuinely ran.
                 source.onEach { FeedTrace.emission(it.size) }
-                    .map { ScopedArticles(it, scope.requested) }
+                    .map { ScopedArticles(it, scope.requested, scope.searchKey) }
             }
             .conflate()
 
@@ -238,14 +255,11 @@ class ArticleListViewModel(
      * content, and combining the two meant every toggle re-sorted the whole
      * list for a result that was identical to the one before it.
      */
-    @OptIn(FlowPreview::class)
     private val processedArticles: Flow<ProcessedFeed> = combine(
         categoryArticles,
         filterState,
         prefs.removeDuplicates.get(),
-        // Debounced so a fast typist does not re-filter and re-sort the whole
-        // feed on every keystroke; the list is rebuilt once they pause.
-        _searchQuery.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MS },
+        settledQuery,
         prefs.readVisibility.get(),
         // Named parameters rather than an indexed array, and that is the whole
         // point of writing it this way. The array overload of `combine` takes
@@ -257,7 +271,10 @@ class ArticleListViewModel(
         //
         // The five-flow overload is typed. One flow fewer and this stops
         // compiling rather than crashing on somebody's phone.
-    ) { scoped, filter, removeDuplicate, query, readVisibility ->
+    ) { scoped, filter, removeDuplicate, settled, readVisibility ->
+        // Rows loaded for one search hold nothing for another. Until the
+        // new ones arrive, the list stays what it was.
+        val query = if (scoped.searchKey == searchKey(settled)) settled else scoped.searchKey.orEmpty()
         val started = System.nanoTime()
         val processed = processArticles(
             articles = scoped.articles,
@@ -273,7 +290,7 @@ class ArticleListViewModel(
         // fresh focus with the previous list still attached - and the scroll
         // that lands on the anchor article would then measure the list being
         // left rather than the one arriving.
-        ProcessedFeed(processed, filter.focusedSource, scoped.categories)
+        ProcessedFeed(processed, filter.focusedSource, scoped.categories, query)
     }.flowOn(Dispatchers.Default)
 
     val articleListState: StateFlow<ArticleListState> = combine(
@@ -281,14 +298,19 @@ class ArticleListViewModel(
         sortFilterState,
         feedsRepo.isSyncing,
         prefs.categoryFilter.get().map { oneCategory(it) },
-    ) { feed, sfm, isSyncing, chosen ->
+        _searchQuery.map { it.trim() }.distinctUntilChanged(),
+    ) { feed, sfm, isSyncing, chosen, typed ->
         // A list built for another category is not shown under this one.
         // Tapping a chip left the previous list on screen, "113 new" and all,
         // until the new query came back: about a second on a slow phone (ADB
         // run 12 December 2026, Szept 745). Until it does, the screen gets
         // what it gets on first launch: nothing yet, and no "Nothing came
         // back".
-        val current = feed.categories == chosen
+        //
+        // Nor does an empty answer to an earlier search speak for the one
+        // being typed: "Nothing matches" waits for its own answer.
+        val current = feed.categories == chosen &&
+            (feed.articles.isNotEmpty() || feed.query == typed)
         ArticleListState(
             articles = if (current) feed.articles else emptyList(),
             isFilterModified = sfm != SortFilterModel(),
@@ -761,14 +783,31 @@ internal fun FeedItem.searchRank(query: String): Int {
     if (q.isEmpty()) return SEARCH_NO_MATCH
     val joined = q.replace(" ", "")
     return when {
-        feedTitle.contains(q, ignoreCase = true) ||
-            siteName(link).contains(joined, ignoreCase = true) ||
-            siteName(feed.url.toString()).contains(joined, ignoreCase = true) -> SEARCH_SOURCE
+        feed.answersSearch(q) || siteName(link).contains(joined, ignoreCase = true) -> SEARCH_SOURCE
         contentTitle.contains(q, ignoreCase = true) -> SEARCH_HEADLINE
         article.description.contains(q, ignoreCase = true) -> SEARCH_SUMMARY
         else -> SEARCH_NO_MATCH
     }
 }
+
+/** The letters of a search the database looks for; the rest is matched here. */
+private const val SEARCH_KEY_LETTERS = 3
+
+/**
+ * What to ask the database for a search: its first letters, so that typing on
+ * narrows the rows already loaded instead of asking again. Empty for one or
+ * two letters, which nearly every article has: all are loaded. Null when nothing is searched for.
+ */
+internal fun searchKey(query: String): String? = when {
+    query.isEmpty() -> null
+    query.length < SEARCH_KEY_LETTERS -> ""
+    else -> query.take(SEARCH_KEY_LETTERS)
+}
+
+/** Whether a source itself is what is searched for, by its name or its site's. */
+internal fun Feed.answersSearch(query: String): Boolean =
+    title.contains(query, ignoreCase = true) ||
+        siteName(url.toString()).contains(query.replace(" ", ""), ignoreCase = true)
 
 internal const val SEARCH_SOURCE = 0
 internal const val SEARCH_HEADLINE = 1
@@ -805,12 +844,14 @@ private data class ProcessedFeed(
     val articles: List<FeedItem>,
     val focusedSource: String?,
     val categories: Set<String>,
+    val query: String,
 )
 
-/** The feed query's rows and the category chosen when it was asked. */
+/** The feed query's rows, and the category and search it was asked with. */
 private data class ScopedArticles(
     val articles: List<FeedItem>,
     val categories: Set<String>,
+    val searchKey: String?,
 )
 
 data class ArticleListState(
@@ -852,6 +893,8 @@ internal fun spreadSources(articles: List<FeedItem>, maxGapMs: Long = 0): List<F
 
     val result = ArrayList<FeedItem>(articles.size)
     val deferred = ArrayDeque<FeedItem>()
+    // How long the list was when a source first had a card held back.
+    val heldFrom = HashMap<String, Int>()
     var lastSource: String? = null
     var run = 0
 
@@ -887,12 +930,44 @@ internal fun spreadSources(articles: List<FeedItem>, maxGapMs: Long = 0): List<F
             deferred.remove(released)
             take(released)
         }
-        if (item.sourceId == lastSource && run >= MAX_CONSECUTIVE_FROM_SOURCE) deferred += item
-        else take(item)
+        if (item.sourceId == lastSource && run >= MAX_CONSECUTIVE_FROM_SOURCE) {
+            deferred += item
+            heldFrom.getOrPut(item.sourceId) { result.size }
+        } else take(item)
     }
-    // Whatever is still held back goes on the end, in the order it arrived.
-    deferred.forEach(result::add)
+    // What is still held back goes on the end, in the order it arrived. More
+    // than a run of it would be the very block this exists to prevent, so
+    // that is dealt out among the cards it was held back past (Szept 851).
+    val place by lazy { articles.withIndex().associate { (i, item) -> item.id to i } }
+    deferred.groupBy { it.sourceId }.forEach { (source, left) ->
+        if (left.size <= MAX_CONSECUTIVE_FROM_SOURCE) result += left
+        else dealOut(result, left, from = heldFrom.getValue(source)) { place.getValue(it.id) }
+    }
     return result
+}
+
+/**
+ * Spreads [left], all from one source, evenly over the cards of [result]
+ * after [from], where the first of that source was held back, together with
+ * the few already let go there. In their own order, by [place]. With too few
+ * other cards the runs are longer than usual, but as short as they can be.
+ */
+private fun dealOut(result: MutableList<FeedItem>, left: List<FeedItem>, from: Int, place: (FeedItem) -> Int) {
+    val source = left.first().sourceId
+    val tail = result.subList(from, result.size)
+    val (same, others) = tail.partition { it.sourceId == source && !it.pinned }
+    val cards = (same + left).sortedBy(place)
+    tail.clear()
+    if (others.isEmpty()) {
+        result += cards
+        return
+    }
+    var dealt = 0
+    others.forEachIndexed { i, other ->
+        result += other
+        val upTo = (i + 1) * cards.size / others.size
+        while (dealt < upTo) result += cards[dealt++]
+    }
 }
 
 /**
@@ -932,6 +1007,8 @@ internal data class FeedScope(
     val requested: Set<String> = chips,
     /** Above 0: each source's newest this many as well; see NAMED_SORT_PER_SOURCE. */
     val perSource: Int = 0,
+    /** What the database looks for; see [searchKey]. */
+    val searchKey: String? = null,
 ) {
     /** Anything that picks sources; otherwise one plain query over them all. */
     val narrowsSources: Boolean

@@ -752,6 +752,41 @@ interface FeedArticleDao {
     )
     suspend fun loadFeedItemsByFeedIds(feedIds: List<Long>, limit: Int): List<FeedItem>
 
+    /**
+     * What a search may be looking for, newest first: every article of the
+     * [named] sources, and those whose headline, summary or address match.
+     * The patterns are GLOBs; see searchGlob. [feedIds] is ignored when
+     * [everySource] is set, and the rest when [everyArticle] is.
+     *
+     * Ids only. Android reads a long result a window at a time and runs the
+     * query again from its start for each, so with whole rows a search of
+     * 3,000 matches looked through every article a dozen times over.
+     */
+    @Query(
+        """
+    SELECT Article.uuid FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    WHERE Feeds.isEnabled = 1 AND Article.hiddenAt = 0
+        AND (:everySource OR Article.feedId IN (:feedIds))
+        AND (:everyArticle OR Article.feedId IN (:named) OR Article.title GLOB :text
+            OR Article.description GLOB :text OR Article.link GLOB :site)
+    ORDER BY Article.primarySortTime DESC
+    """
+    )
+    suspend fun searchArticleIds(
+        everySource: Boolean,
+        feedIds: List<Long>,
+        everyArticle: Boolean,
+        named: List<Long>,
+        text: String,
+        site: String,
+    ): List<String>
+
+    /** These articles with their sources, in no order; a few hundred at a time. */
+    @Transaction
+    @Query("SELECT * FROM Article WHERE uuid IN (:ids)")
+    suspend fun loadFeedItems(ids: List<String>): List<FeedItem>
+
 
 
     /**

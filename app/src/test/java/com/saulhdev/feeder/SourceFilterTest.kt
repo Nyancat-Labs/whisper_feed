@@ -40,11 +40,14 @@ class SourceFilterTest {
 
     @Test
     fun `focusing a source does not widen the query`() {
-        // Only `searching` may raise the limit. If the focused source ever
+        // Only a search may look past the window. If the focused source ever
         // joins that condition, tapping a name loads every article stored.
-        val limit = viewModel.substringAfter("val limit =").substringBefore('\n')
-        assertTrue("the window is no longer chosen by whether a search is running", "searching" in limit)
-        assertTrue("focusing a source now widens the query to everything", "focused" !in limit)
+        val limit = viewModel.substringAfter("val limit =").substringBefore('\n').trim()
+        assertEquals("the feed's window is no longer fixed", "FEED_WINDOW", limit)
+        assertTrue("something other than a search now looks past the window",
+            viewModel.contains("if (scope.searchKey != null) articleRepo.searchFeedItems("))
+        assertTrue("the search no longer comes from the search field alone",
+            viewModel.contains("settledQuery.map(::searchKey).distinctUntilChanged(),"))
     }
 
     @Test

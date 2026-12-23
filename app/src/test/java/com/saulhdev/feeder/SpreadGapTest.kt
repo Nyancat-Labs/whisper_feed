@@ -73,4 +73,24 @@ class SpreadGapTest {
         val out = spreadSources(feed, maxGapMs = SPREAD_MAX_GAP_MS)
         assertEquals(feed.map { it.article.uuid }.sorted(), out.map { it.article.uuid }.sorted())
     }
+
+    /** Szept 851: fourteen Wired cards in one block at the bottom of the feed. */
+    @Test
+    fun `a long run held back to the end is dealt out among the last cards`() {
+        val feed = (0 until 17).map { item("Wired", 10) } + (0 until 8).map { item("ScreenRant", 11L + it % 3) }
+        val out = spreadSources(feed, maxGapMs = SPREAD_MAX_GAP_MS)
+        assertEquals(feed.map { it.id }.sorted(), out.map { it.id }.sorted())
+        var run = 0
+        val longest = out.mapIndexed { i, it -> run = if (i > 0 && out[i - 1].sourceId == it.sourceId) run + 1 else 1; run }.max()
+        assertEquals(3, longest)
+        // The order within each source is untouched.
+        for (source in listOf("Wired", "ScreenRant"))
+            assertEquals(feed.filter { it.feedTitle == source }.map { it.id }, out.filter { it.feedTitle == source }.map { it.id })
+    }
+
+    @Test
+    fun `with nothing to put between them, they stay together`() {
+        val feed = (0 until 12).map { item("Wired", 10) }
+        assertEquals(feed.map { it.id }, spreadSources(feed, maxGapMs = SPREAD_MAX_GAP_MS).map { it.id })
+    }
 }

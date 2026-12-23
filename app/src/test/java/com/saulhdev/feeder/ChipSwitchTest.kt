@@ -16,8 +16,8 @@ class ChipSwitchTest {
     @Test
     fun `the rows carry the category they were asked for`() {
         assertTrue(vm.contains("chips, searching, all, focused, muted, mutedTags, requested = categories,"))
-        assertTrue(vm.contains(".map { ScopedArticles(it, scope.requested) }"))
-        assertTrue(vm.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories)"))
+        assertTrue(vm.contains(".map { ScopedArticles(it, scope.requested, scope.searchKey) }"))
+        assertTrue(vm.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories, query)"))
     }
 
     @Test
