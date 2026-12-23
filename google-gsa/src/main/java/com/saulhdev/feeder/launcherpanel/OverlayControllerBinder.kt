@@ -136,9 +136,12 @@ class OverlayControllerBinder(
         }
     }
 
-    override fun run() {
-        destroy()
-    }
+    /**
+     * After the launcher's window went away. Its panel went with it, and the
+     * next attach replaces what is left here, so nothing is closed: a new
+     * launcher window can attach before the old one says it is gone.
+     */
+    override fun run() = Unit
 
     @Synchronized
     fun destroy() {
@@ -149,7 +152,9 @@ class OverlayControllerBinder(
     }
     @Synchronized
     private fun of(isChangingConfigurations: Boolean) {
-        Message.obtain(mainThreadHandler, 11, if (isChangingConfigurations) 1 else 0, 0).sendToTarget()
+        // 2 is what OverlayControllerCallback closes the panel on. This sent
+        // 11, which nothing listened for, so the window stayed (Szept 967).
+        Message.obtain(mainThreadHandler, 2, if (isChangingConfigurations) 1 else 0, 0).sendToTarget()
     }
 
     fun a(callback: ILauncherOverlayCallback?, i: Int) {

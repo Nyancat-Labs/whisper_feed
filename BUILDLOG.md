@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 23 December 2026 - 1.0.9 held: slow server reads on mobile data, panel windows piling up (Szept 966, 967)
+- Why: the owner's report from 202252a (Pixel 10 Pro, Lawnchair 16 Beta 1) showed reads from the server of 120-200 s on mobile data, three of four ending "rest next time" (one with 0 new), against 4-60 s on Wi-Fi; and nine launcher-panel windows in Whisper's process where one belongs. The owner says reception can be poor. Both fixed before the release candidate; the round restarts.
+- 966: the read noted how far it got only after a whole page of 200, so one cut off partway began that page again, run after run. Now it stores in parts of 50 and notes each; a read cut off by the clock, a lost connection or Android goes on from there, without the hour of overlap. Pages of 50 on metered networks (200 on Wi-Fi), a dropped page is asked once more, and every run finishes at least one part. The place never moves back (FreshRSS also sends older items first). Sync history now splits the time: items, pages, size, "downloading", "slowest page", "saving". Which of the two was slow is **not established**; the next report says.
+- 967: OverlayControllerBinder.destroy() sent message 11, which nothing handles, so a connection that ended left its window and Compose feed; it now sends 2, which closes them. Second guard: a launcher's new panel first closes any it left open, so there is never more than one. Closing twice does nothing. Which route left the nine on the Pixel is **not established**: Lawnchair keeps a second connection while it is stopped, so stopping alone isn't it. Warnings tagged LauncherPanel will say in the next report. The launcher window's own detach (code 5) still closes nothing, as before: a new launcher window can attach before the old one says it is gone.
+- 962: the Backup line in Settings now says "apart from a sync account", ten languages.
+- Rig helpers: MeteredOn/Off, NetSlow/NetNormal, PanelWindows.
+- Tests: OnePanelTest (5; 4 fail on the old code), ServerReadResumeTest (6).
+
 ## 23 December 2026 - Preview 202252a built; rig night on battery (Szept 958)
 - What: the sixth 1.0.9 preview, from main at 202252a: the Account and backup wording (953) and plain hyphens, both on main since f85d4c7. No logic changed. Card 958, APK attached (file 152), plan docs/ADB_PLAN_202252a.md.
 - New rig helpers `OnBattery` / `OnCharger` (docs/adb/toolbox.sh, runbook in docs/ADB_TESTING.md): `dumpsys battery unplug` without `force-idle`, so the night run sees deep Doze as a phone on a table does while staying on USB. Asked for by the owner: every idle night so far was on the charger and never left ACTIVE.

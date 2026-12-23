@@ -390,7 +390,7 @@
     <string name="empty_filtered">Nessun risultato</string>
     <string name="empty_filtered_hint">La categoria o il filtro che hai scelto esclude tutti gli articoli.</string>
     <string name="pref_backup">Backup e ripristino</string>
-    <string name="pref_backup_summary">Le tue iscrizioni e impostazioni, conservate dove scegli tu. Tutto disattivato finché non attivi qualcosa: è l’unica parte di Whisper che può inviare i tuoi dati da qualche parte.</string>
+    <string name="pref_backup_summary">Le tue iscrizioni e impostazioni, conservate dove scegli tu. Tutto disattivato finché non attivi qualcosa: a parte un account di sincronizzazione, è l’unica parte di Whisper che può inviare i tuoi dati da qualche parte.</string>
     <string name="backup_explanation">Qui ci sono due cose che vale la pena conservare: l’elenco delle iscrizioni che hai impiegato tanto a costruire e le impostazioni che hai sistemato a modo tuo. Entrambe esistono solo su questo telefono. Scegli dove tenerne una copia e Whisper la scriverà lì una volta al giorno.</string>
     <string name="backup_only_time">Niente in questa schermata succede se non lo chiedi tu.\n\nWhisper non ha server né un account suo. A parte un account di sincronizzazione che aggiungi tu, questa è l’unica parte dell’app che può inviare i tuoi dati da qualche parte. Qui è tutto disattivato finché non lo attivi: nessuna cartella è scelta, e il backup di Android non riceve niente. Attiva quello che ti serve. Fino ad allora, niente di qui lascia questo telefono.</string>
     <string name="backup_stopped_title">I backup si sono fermati</string>

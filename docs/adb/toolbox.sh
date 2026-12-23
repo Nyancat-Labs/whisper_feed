@@ -240,6 +240,33 @@ DozeStep() { adb shell dumpsys deviceidle step deep | tr -d '\r'; DozeState; }
 #   rig OnCharger       battery reset: the real charger state again
 OnBattery() { adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell dumpsys battery unplug; DozeState; }
 OnCharger() { adb shell dumpsys battery reset; DozeState; }
+# Poor mobile reception, imitated on Wi-Fi (Szept 966; the rig's phone has no SIM).
+#   rig MeteredOn       Android treats the current Wi-Fi as mobile data (metered)
+#   rig MeteredOff      back to automatic
+#   rig NetSlow <kB/s>  caps downloads at that speed for the whole phone (Android 13+)
+#   rig NetNormal       no cap (always end with this and MeteredOff)
+# The network's name is never printed: reports go on cards every chat can read.
+_ssid() { adb shell cmd wifi status | tr -d '\r' | sed -n 's/.*connected to "\(.*\)".*/\1/p' | head -1; }
+_metered() {
+  local s; s=$(_ssid); [ -n "$s" ] || { echo "not on Wi-Fi"; return 1; }
+  adb shell "cmd netpolicy set metered-network '$s' $1" >/dev/null
+  echo "metered: $(adb shell cmd netpolicy list wifi-networks | tr -d '\r' | grep -F "$s" | sed 's/.*;//' | head -1)"
+}
+MeteredOn()  { _metered true; }
+MeteredOff() { _metered undefined; }
+NetSlow()    {
+  [ -n "$1" ] || { echo "usage: NetSlow <kB per second>"; return 1; }
+  adb shell settings put global ingress_rate_limit_bytes_per_second $(( $1 * 1000 ))
+  echo "download cap: $(adb shell settings get global ingress_rate_limit_bytes_per_second | tr -d '\r') bytes/s"
+}
+NetNormal()  { adb shell settings put global ingress_rate_limit_bytes_per_second -1; echo "download cap: $(adb shell settings get global ingress_rate_limit_bytes_per_second | tr -d '\r')"; }
+# How many launcher-panel windows Whisper holds (Szept 967): 0 or 1 is right, more is the leak.
+PanelWindows() {
+  adb shell dumpsys window windows | tr -d '\r' | awk -v p="$P" '
+    /^ *Window #[0-9]+ Window\{/ { title=$0 }
+    index($0, "package=" p " ") && index(title, p "/") == 0 { n++; print title }
+    END { print "panel windows: " n+0 }'
+}
 DozeOff()  { adb shell dumpsys deviceidle unforce | tr -d '\r'; adb shell dumpsys battery reset; DozeState; }
 DozeWindow() {
   local t0=$SECONDS st

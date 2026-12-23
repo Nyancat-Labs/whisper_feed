@@ -390,7 +390,7 @@
     <string name="empty_filtered">Nada corresponde</string>
     <string name="empty_filtered_hint">A categoria ou o filtro que você escolheu exclui todos os artigos.</string>
     <string name="pref_backup">Backup e restauração</string>
-    <string name="pref_backup_summary">Suas assinaturas e configurações, guardadas onde você escolher. Tudo desativado até você ativar algo: é a única parte do Whisper que pode enviar seus dados para algum lugar.</string>
+    <string name="pref_backup_summary">Suas assinaturas e configurações, guardadas onde você escolher. Tudo desativado até você ativar algo: além de uma conta de sincronização, é a única parte do Whisper que pode enviar seus dados para algum lugar.</string>
     <string name="backup_explanation">Duas coisas aqui valem ser guardadas: a lista de assinaturas que você levou tempo para montar e as configurações que você ajustou do seu jeito. As duas existem só neste celular. Escolha onde guardar uma cópia e o Whisper grava lá uma vez por dia.</string>
     <string name="backup_only_time">Nada nesta tela acontece sem você pedir.\n\nO Whisper não tem servidor nem conta própria. Fora uma conta de sincronização que você mesmo adicione, esta é a única parte do app que pode enviar seus dados para algum lugar. Tudo aqui fica desativado até você ativar: nenhuma pasta está escolhida, e o backup do próprio Android não recebe nada. Ative o que fizer sentido para você. Até lá, nada daqui sai deste celular.</string>
     <string name="backup_stopped_title">Os backups pararam</string>

@@ -389,7 +389,7 @@
     <string name="empty_filtered">Aucun résultat</string>
     <string name="empty_filtered_hint">Tous les articles sont exclus par la catégorie ou le filtre que vous avez choisi.</string>
     <string name="pref_backup">Sauvegarde et restauration</string>
-    <string name="pref_backup_summary">Vos abonnements et vos paramètres, gardés à l’endroit de votre choix. Tout est désactivé jusqu’à ce que vous activiez quelque chose : c’est la seule partie de Whisper qui puisse envoyer vos données ailleurs.</string>
+    <string name="pref_backup_summary">Vos abonnements et vos paramètres, gardés à l’endroit de votre choix. Tout est désactivé jusqu’à ce que vous activiez quelque chose : à part un compte de synchronisation, c’est la seule partie de Whisper qui puisse envoyer vos données ailleurs.</string>
     <string name="backup_explanation">Deux choses ici méritent d’être gardées : la liste d’abonnements que vous avez mis longtemps à construire, et les paramètres que vous avez réglés à votre goût. Les deux n’existent que sur ce téléphone. Choisissez où en garder une copie et Whisper l’y écrira une fois par jour.</string>
     <string name="backup_only_time">Rien sur cet écran ne se fait sans que vous le demandiez.\n\nWhisper n’a ni serveur ni compte à lui. En dehors d’un compte de synchronisation que vous ajoutez vous-même, c’est la seule partie de l’app qui puisse envoyer vos données ailleurs. Tout est désactivé jusqu’à ce que vous l’activiez : aucun dossier n’est choisi, et la sauvegarde d’Android ne transmet rien. Activez ce qui vous convient. D’ici là, rien de cet écran ne quitte ce téléphone.</string>
     <string name="backup_stopped_title">Les sauvegardes se sont arrêtées</string>

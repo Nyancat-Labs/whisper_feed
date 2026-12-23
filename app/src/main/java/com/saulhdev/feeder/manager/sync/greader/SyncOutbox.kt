@@ -298,6 +298,7 @@ object GoogleReaderState {
     private const val RECENT_ASKS = "recent_asks"
     private const val SERVER_FILLED = "server_filled"
     private const val SERVER_READ_SINCE = "server_read_since"
+    private const val SERVER_READ_RESUME = "server_read_resume"
 
     private val lock = Any()
 
@@ -388,8 +389,19 @@ object GoogleReaderState {
      */
     fun serverReadSince(context: Context): Long = prefs(context).getLong(SERVER_READ_SINCE, 0L)
 
-    fun setServerReadSince(context: Context, at: Long) {
-        prefs(context).edit { putLong(SERVER_READ_SINCE, at) }
+    /** A read reached the end: [at] is where the next one starts from. */
+    fun setServerReadDone(context: Context, at: Long) {
+        prefs(context).edit { putLong(SERVER_READ_SINCE, at); remove(SERVER_READ_RESUME) }
+    }
+
+    /**
+     * How far a read not finished yet has got (Szept 966), noted as it goes,
+     * so one that is cut off goes on from there. 0 when the last one finished.
+     */
+    fun serverReadResume(context: Context): Long = prefs(context).getLong(SERVER_READ_RESUME, 0L)
+
+    fun setServerReadResume(context: Context, at: Long) {
+        prefs(context).edit { putLong(SERVER_READ_RESUME, at) }
     }
 
     /** Each feed's categories as both sides held them at the last sync. See planFolders. */

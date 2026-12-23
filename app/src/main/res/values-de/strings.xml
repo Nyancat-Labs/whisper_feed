@@ -378,7 +378,7 @@
     <string name="empty_filtered">Nichts passt</string>
     <string name="empty_filtered_hint">Die gewählte Kategorie oder der gewählte Filter blendet jeden Artikel aus.</string>
     <string name="pref_backup">Sichern und Wiederherstellen</string>
-    <string name="pref_backup_summary">Deine Abos und Einstellungen, an einem Ort deiner Wahl aufbewahrt. Alles aus, bis du etwas einschaltest – der einzige Teil von Whisper, der deine Daten irgendwohin senden kann.</string>
+    <string name="pref_backup_summary">Deine Abos und Einstellungen, an einem Ort deiner Wahl aufbewahrt. Alles aus, bis du etwas einschaltest – abgesehen von einem Sync-Konto der einzige Teil von Whisper, der deine Daten irgendwohin senden kann.</string>
     <string name="backup_explanation">Zwei Dinge hier lohnen sich aufzuheben: die Abo-Liste, an der du lange gebaut hast, und die Einstellungen, die du dir zurechtgelegt hast. Beides gibt es nur auf diesem Smartphone. Wähle einen Ort für eine Kopie, und Whisper schreibt sie dort einmal am Tag hin.</string>
     <string name="backup_only_time">Nichts auf diesem Bildschirm passiert, ohne dass du darum bittest.\n\nWhisper hat keinen Server und kein eigenes Konto. Abgesehen von einem Sync-Konto, das du selbst hinzufügst, ist dies der einzige Teil der App, der deine Daten irgendwohin senden kann. Alles hier ist aus, bis du es einschaltest: Es ist kein Ordner gewählt, und Androids eigene Sicherung bekommt nichts. Schalte ein, was zu dir passt. Bis dahin verlässt nichts von hier dieses Smartphone.</string>
     <string name="backup_stopped_title">Sicherungen wurden angehalten</string>

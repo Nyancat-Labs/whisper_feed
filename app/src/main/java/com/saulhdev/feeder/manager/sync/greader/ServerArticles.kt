@@ -204,12 +204,31 @@ const val SERVER_FULL_TEXT_MIN_CHARS = 1_500
 /**
  * Where a read of the reading list starts: an hour before the last one got
  * to, so an article the server took in late is not missed, but never before
- * the sync range. From the sync range on the first read.
+ * the sync range. From the sync range on the first read. A read that was cut
+ * off goes on from [resume], where it stopped, without the hour again.
  */
-fun serverReadFrom(last: Long, now: Long, rangeDays: Int): Long {
+fun serverReadFrom(last: Long, now: Long, rangeDays: Int, resume: Long = 0L): Long {
     val range = now - rangeDays * 24L * 60 * 60_000
-    return if (last <= 0L) range else maxOf(last - SERVER_READ_OVERLAP_MS, range)
+    return when {
+        resume > 0L -> maxOf(resume, range)
+        last <= 0L -> range
+        else -> maxOf(last - SERVER_READ_OVERLAP_MS, range)
+    }
 }
+
+/** Items per page of the reading list: fewer on mobile data, so a lost page loses little (Szept 966). */
+fun serverReadPage(unmetered: Boolean): Int = if (unmetered) 200 else SERVER_READ_PART
+
+/** Items stored before how far the read got is noted. */
+const val SERVER_READ_PART = 50
+
+/**
+ * How far a read has got once [part] is stored. Never back: FreshRSS also
+ * sends items older than asked for ([takenInSince]), and a part of only
+ * those would move it back days.
+ */
+fun readReached(reached: Long, part: List<ServerArticle>): Long =
+    maxOf(reached, part.lastTakenIn() ?: reached)
 
 const val SERVER_READ_OVERLAP_MS = 60 * 60_000L
 

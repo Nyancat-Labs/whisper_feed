@@ -2,6 +2,7 @@ package com.saulhdev.feeder.launcherpanel;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -26,6 +27,7 @@ public class OverlayController extends DialogOverlayController {
     public PanelState panelState = PanelState.CLOSED;
 
     private int activityStateFlags = 0;
+    private boolean closed = false;
 
     public OverlayController(Context context, int theme, int dialogTheme) {
         super(context, theme, dialogTheme);
@@ -43,11 +45,15 @@ public class OverlayController extends DialogOverlayController {
     }
 
     final LauncherOverlayCallback closeOverlay() {
+        // Once: a second close would run onDestroy again, on the next panel's time.
+        if (closed) return overlayCallback;
+        closed = true;
         updateActivityState(0);
         unregisterBackCallbackIfNeeded();
         try {
             windowManager.removeView(windowView);
-        } catch (Throwable ignored) {
+        } catch (Throwable e) {
+            Log.w("LauncherPanel", "window not removed: " + e.getClass().getSimpleName());
         }
         windowView = null;
         dismissAllDialogs();

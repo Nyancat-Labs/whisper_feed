@@ -68,7 +68,9 @@ import com.saulhdev.feeder.utils.getSyncDays
 import com.saulhdev.feeder.manager.sync.greader.serverReadFrom
 import com.saulhdev.feeder.manager.sync.greader.shareOut
 import com.saulhdev.feeder.manager.sync.greader.newestFirst
-import com.saulhdev.feeder.manager.sync.greader.lastTakenIn
+import com.saulhdev.feeder.manager.sync.greader.SERVER_READ_PART
+import com.saulhdev.feeder.manager.sync.greader.readReached
+import com.saulhdev.feeder.manager.sync.greader.serverReadPage
 import com.saulhdev.feeder.manager.sync.greader.takenInSince
 import java.net.URL
 import kotlinx.coroutines.sync.Mutex
@@ -590,43 +592,76 @@ class GoogleReaderService(
         if (carried.isEmpty()) return null
         val cap = prefs.itemsPerFeed.getValue().toInt()
         val now = System.currentTimeMillis()
-        val since = serverReadFrom(GoogleReaderState.serverReadSince(context), now, getSyncDays(prefs))
+        val since = serverReadFrom(GoogleReaderState.serverReadSince(context), now, getSyncDays(prefs),
+            resume = GoogleReaderState.serverReadResume(context))
+        // Small pages on mobile data: with poor reception a big one takes a
+        // minute or drops partway, and all of it is lost (Szept 966).
+        val pageSize = serverReadPage(isUnmetered(context))
         val downloadTime = kotlin.time.Clock.System.now()
         val agedOut = java.util.concurrent.atomic.AtomicInteger()
         val gave = mutableSetOf<Long>()
         var fresh = 0
         var pages = 0
+        var parts = 0
+        var seen = 0
+        var downloadMs = 0L
+        var slowestMs = 0L
+        var storeMs = 0L
+        val receivedBefore = api.receivedBytes
+        var reached = since
         var stoppedEarly = false
         var continuation: String? = null
         try {
             do {
                 if (pages > 0 && System.currentTimeMillis() > stopAt) { stoppedEarly = true; break }
-                val page = api.articlesPage(auth, GoogleReaderIds.STREAM_READING_LIST, SERVER_READ_PAGE,
-                    since, continuation, oldestFirst = true)
+                val asked = System.currentTimeMillis()
+                val page = try {
+                    onceMore(stopAt) {
+                        api.articlesPage(auth, GoogleReaderIds.STREAM_READING_LIST, pageSize,
+                            since, continuation, oldestFirst = true)
+                    }
+                } finally {
+                    val waited = System.currentTimeMillis() - asked
+                    downloadMs += waited
+                    slowestMs = maxOf(slowestMs, waited)
+                }
                 pages++
+                seen += page.items.size
                 // Asked oldest first, FreshRSS also sends items taken in
                 // before `since` (72 of 200 on the rig, back eleven days):
                 // all already here, and each was being stored again (946).
                 var cutShort = false
-                for ((feed, items) in shareOut(page.items.takenInSince(since)) { byStream[it] }) {
-                    // The limit per feed, not only per page: one page stored
-                    // slowly in the background ran a 2-minute read to 5 (946).
-                    if (gave.isNotEmpty() && System.currentTimeMillis() > stopAt) { cutShort = true; break }
-                    val newest = items.newestFirst()
-                    val idAt = serverIdsByLink(newest)
-                    fresh += storeServerArticles(articles, feed,
-                        serverFeed(feed.title, feed.url.toString(), newest),
-                        context.filesDir, cap, downloadTime, agedOut, idAt)
-                    articles.attachRemoteIds(idAt.toList())
-                    gave += feed.id
+                val storing = System.currentTimeMillis()
+                try {
+                    // In parts, in the server's order, and how far it got noted
+                    // after each: a read stopped by the clock, a lost connection
+                    // or Android goes on from there. A whole page at a time, one
+                    // stopped partway was read again from its start, run after
+                    // run (Szept 966: 3 minutes on mobile data, 0 new).
+                    parts@ for (part in page.items.chunked(SERVER_READ_PART)) {
+                        for ((feed, items) in shareOut(part.takenInSince(since)) { byStream[it] }) {
+                            // The limit per feed, not only per part: one page stored
+                            // slowly in the background ran a 2-minute read to 5 (946).
+                            // The first part is always finished, so every run gets on.
+                            if (parts > 0 && System.currentTimeMillis() > stopAt) { cutShort = true; break@parts }
+                            val newest = items.newestFirst()
+                            val idAt = serverIdsByLink(newest)
+                            fresh += storeServerArticles(articles, feed,
+                                serverFeed(feed.title, feed.url.toString(), newest),
+                                context.filesDir, cap, downloadTime, agedOut, idAt)
+                            articles.attachRemoteIds(idAt.toList())
+                            gave += feed.id
+                        }
+                        parts++
+                        reached = readReached(reached, part)
+                        GoogleReaderState.setServerReadResume(context, reached)
+                    }
+                } finally {
+                    storeMs += System.currentTimeMillis() - storing
                 }
-                // A page stopped partway is read again next time, so the
-                // feeds it didn't reach aren't skipped; the ones it did are
-                // unchanged by then and cost next to nothing.
                 if (cutShort) { stoppedEarly = true; break }
-                page.items.lastTakenIn()?.let { GoogleReaderState.setServerReadSince(context, it) }
                 continuation = page.continuation?.takeIf { it.isNotBlank() }
-            } while (continuation != null && pages < SERVER_READ_MAX_PAGES)
+            } while (continuation != null && seen < SERVER_READ_MAX_ITEMS)
             if (continuation != null && !stoppedEarly) stoppedEarly = true
         } catch (e: CancellationException) {
             throw e
@@ -638,13 +673,29 @@ class GoogleReaderService(
         }
         // A read that finished means every carried feed is as fresh as the
         // server; a partial one, only those it reached. Either way served.
-        if (!stoppedEarly) GoogleReaderState.setServerReadSince(context, now)
+        if (!stoppedEarly) GoogleReaderState.setServerReadDone(context, now)
         sources.fetchedByServer(if (stoppedEarly) gave else carried, downloadTime)
         Log.i(TAG, "From server: $pages pages, ${gave.size} feeds with articles, $fresh new")
         return ServerRead(
-            ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut.get(), whole = true),
+            ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut.get(), whole = true,
+                pages = pages, items = seen, bytes = api.receivedBytes - receivedBefore,
+                downloadMs = downloadMs, slowestPageMs = slowestMs, storeMs = storeMs),
             served = carried,
         )
+    }
+
+    /**
+     * [ask], and once more after a moment when the connection dropped, as it
+     * does with poor reception (Szept 966). Not when the server answered with
+     * an error, and not past [stopAt].
+     */
+    private suspend fun <T> onceMore(stopAt: Long, ask: suspend () -> T): T = try {
+        ask()
+    } catch (e: java.io.IOException) {
+        if (e.message?.startsWith("HTTP ") == true || System.currentTimeMillis() > stopAt) throw e
+        Log.w(TAG, "From server: page dropped (${e.javaClass.simpleName}), asking once more")
+        kotlinx.coroutines.delay(SERVER_READ_RETRY_MS)
+        ask()
     }
 
     /**
@@ -1084,11 +1135,11 @@ class GoogleReaderService(
         const val SERVER_FILL_MS = 2 * 60_000L
         const val SERVER_FILL_BACKGROUND_MS = 60_000L
 
-        /** Reading the whole reading list (Szept 837): time, page size and pages per sync. */
+        /** Reading the whole reading list (Szept 837): time and items per sync, the wait before a dropped page is asked again. */
         const val SERVER_READ_MS = 3 * 60_000L
         const val SERVER_READ_BACKGROUND_MS = 2 * 60_000L
-        const val SERVER_READ_PAGE = 200
-        const val SERVER_READ_MAX_PAGES = 50
+        const val SERVER_READ_MAX_ITEMS = 10_000
+        const val SERVER_READ_RETRY_MS = 2_000L
 
         /** How far into one feed's stream a waiting save is looked for: 1,000 items. */
         const val SAVE_LOOKUP_PAGES = 4

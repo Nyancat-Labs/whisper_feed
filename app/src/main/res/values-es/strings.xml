@@ -389,7 +389,7 @@
     <string name="empty_filtered">Nada coincide</string>
     <string name="empty_filtered_hint">La categoría o el filtro que has elegido excluye todos los artículos.</string>
     <string name="pref_backup">Copia de seguridad y restauración</string>
-    <string name="pref_backup_summary">Tus suscripciones y tus ajustes, guardados donde tú elijas. Todo desactivado hasta que actives algo: es la única parte de Whisper que puede enviar tus datos a algún sitio.</string>
+    <string name="pref_backup_summary">Tus suscripciones y tus ajustes, guardados donde tú elijas. Todo desactivado hasta que actives algo: aparte de una cuenta de sincronización, es la única parte de Whisper que puede enviar tus datos a algún sitio.</string>
     <string name="backup_explanation">Aquí hay dos cosas que vale la pena conservar: la lista de suscripciones que tanto te costó crear y los ajustes que pusiste a tu gusto. Ambas existen solo en este teléfono. Elige dónde guardar una copia y Whisper la escribirá allí una vez al día.</string>
     <string name="backup_only_time">Nada de esta pantalla ocurre a menos que lo pidas.\n\nWhisper no tiene servidor ni cuenta propia. Aparte de una cuenta de sincronización que añadas tú, esta es la única parte de la app que puede enviar tus datos a algún sitio. Todo está desactivado hasta que lo actives: no hay ninguna carpeta elegida, y la copia de seguridad de Android no recibe nada. Activa lo que te convenga. Hasta entonces, nada de aquí sale de este teléfono.</string>
     <string name="backup_stopped_title">Las copias de seguridad se han detenido</string>

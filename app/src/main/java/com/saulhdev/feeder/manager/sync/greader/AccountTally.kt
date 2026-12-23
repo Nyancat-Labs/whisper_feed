@@ -83,6 +83,17 @@ data class ServerFill(
     val agedOut: Int = 0,
     /** Every feed's articles from the server (the default), not only those failing here. */
     val whole: Boolean = false,
+    /**
+     * What a whole read cost: its pages, items and bytes, and the time split
+     * into downloading and saving. One figure for both couldn't say whether
+     * poor reception or the phone was slow (Szept 966).
+     */
+    val pages: Int = 0,
+    val items: Int = 0,
+    val bytes: Long = 0,
+    val downloadMs: Long = 0,
+    val slowestPageMs: Long = 0,
+    val storeMs: Long = 0,
 )
 
 /** The history's words for a [ServerFill]. */
@@ -92,6 +103,12 @@ internal fun serverFillSummary(f: ServerFill): String = buildString {
     if (f.agedOut > 0) append(", ${f.agedOut} aged out")
     if (f.failed > 0) append(", ${f.failed} not answered")
     if (f.stoppedEarly) append(", rest next time")
+    if (f.pages > 0) {
+        append(" (${f.items} items in ${f.pages} ${if (f.pages == 1) "page" else "pages"}, ${formatBytes(f.bytes)}")
+        append(", downloading ${seconds(f.downloadMs)}")
+        if (f.pages > 1) append(", slowest page ${seconds(f.slowestPageMs)}")
+        append(", saving ${seconds(f.storeMs)})")
+    }
 }
 
 /**

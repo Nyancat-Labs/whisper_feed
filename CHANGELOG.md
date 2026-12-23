@@ -43,6 +43,12 @@ Unreleased
   fetched again. The phone fetches any feed the server doesn't carry, and all
   of them when the server can't be reached. "Articles from your sync server"
   on the Account page turns it off (GitHub #23, #33).
+- On mobile data with poor reception, a sync that runs out of time or loses
+  the connection goes on from where it stopped at the next sync, instead of
+  starting the same articles again. It also asks for fewer articles at a
+  time, and once more when the connection drops.
+- The launcher page no longer keeps its old windows when the launcher
+  reconnects. They piled up behind the open one and used memory.
 - Changing a source and pressing Save during a sync no longer loses the
   change: a switch flicked while the source was still loading was undone, so
   "Keep this source on" could need two tries.

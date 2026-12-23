@@ -16,10 +16,21 @@ import androidx.annotation.NonNull;
 import com.google.android.libraries.launcherclient.LauncherOverlayCallback;
 
 import java.io.PrintWriter;
+import java.util.HashMap;
+import java.util.Map;
 
 abstract class OverlayControllerCallback extends BaseCallback {
 
+    /**
+     * The open panel of each launcher, by its uid. One launcher shows one
+     * panel, yet nine windows stood behind each other on a phone (Szept 967):
+     * a connection that ended left its window, and the next one added another.
+     * Main thread only.
+     */
+    private static final Map<Integer, OverlayController> OPEN = new HashMap<>();
+
     final OverlayControllerBinder binder;
+    private static final String TAG = "LauncherPanel";
     private final int overlayId;
     OverlayController overlayController;
 
@@ -51,8 +62,14 @@ abstract class OverlayControllerCallback extends BaseCallback {
 
         if (overlayController != null) {
             stateBundle = saveOverlayState(overlayController);
-            overlayController.closeOverlay();
+            close(overlayController);
             overlayController = null;
+        }
+        // Left by an earlier connection: gone before this one opens its own.
+        OverlayController left = OPEN.get(binder.getCallerUid());
+        if (left != null) {
+            Log.w(TAG, "a panel was left open by an earlier connection; closing it");
+            close(left);
         }
 
         Pair<?, ?> pair = (Pair<?, ?>) msg.obj;
@@ -60,6 +77,7 @@ abstract class OverlayControllerCallback extends BaseCallback {
         LayoutParams layoutParams = args.getParcelable("layout_params");
 
         overlayController = createController(args.getParcelable("configuration"));
+        OPEN.put(binder.getCallerUid(), overlayController);
 
         try {
             setupOverlayController(overlayController, args, layoutParams);
@@ -88,12 +106,19 @@ abstract class OverlayControllerCallback extends BaseCallback {
 
     private boolean handleDestroy(Message msg) {
         if (overlayController == null) return true;
-        LauncherOverlayCallback callback = overlayController.closeOverlay();
+        // A warning, as release builds drop the levels below it.
+        Log.w(TAG, "panel closed with its connection");
+        LauncherOverlayCallback callback = close(overlayController);
         overlayController = null;
         if (msg.arg1 == 0) {
             binder.a(callback, 0);
         }
         return true;
+    }
+
+    private LauncherOverlayCallback close(OverlayController controller) {
+        OPEN.values().remove(controller);
+        return controller.closeOverlay();
     }
 
     private boolean handleCommand(Message msg) {
