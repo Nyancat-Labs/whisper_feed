@@ -51,6 +51,7 @@ import com.saulhdev.feeder.manager.sync.SyncWatchdog
 import com.saulhdev.feeder.manager.update.UpdateCheckWorker
 import com.saulhdev.feeder.ui.navigation.NAV_BASE
 import com.saulhdev.feeder.ui.navigation.NavigationManager
+import com.saulhdev.feeder.ui.navigation.backToFeed
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -263,6 +264,10 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // The feed asked for to lie beneath a page from the launcher panel.
+        // This is the one activity, so whatever was left open in it, Settings
+        // say, was what closing the page landed on (Szept 957).
+        if (intent.hasExtra(EXTRA_UNDER_TAB) && ::navController.isInitialized) navController.backToFeed()
         handleDeepLink(intent)
     }
 

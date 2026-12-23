@@ -72,6 +72,11 @@ val LocalNavController = staticCompositionLocalOf<NavController> {
     error("CompositionLocal LocalNavController not present")
 }
 
+/** Closes every screen above the feed. Nothing before the first screen is up. */
+fun NavController.backToFeed() {
+    if (currentDestination != null) popBackStack<NavRoute.Main>(inclusive = false)
+}
+
 const val NAV_BASE = "nf-navigation://androidx.navigation/"
 
 @Composable
