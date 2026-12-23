@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 23 December 2026 - Launcher page's header under the clock (Szept 974)
+- Why: the owner's Xperia on 1.0.8 from Google Play, Lawnchair 16 Beta 1: the header drawn with no room for the status bar.
+- Cause: once the panel's window had reported a top inset, a later 0 was believed. Why the window reports 0 there is not known; the screenshot's measurements fit a top of exactly 0.
+- What: a top of 0 falls back to the phone's own status bar height, and a hidden bar's place still counts. The bottom edge is unchanged: a gesture bar can really be 0.
+- Tested: new PanelTopInsetTest, full suite, picture tests, lint. Not tested: on the Xperia or any phone.
+- Undo: revert the commit.
+
 ## 23 December 2026 - Known bugs before 1.0.9 (Szept 786, 851, 956, 957, 972)
 - Why: the owner wants every known bug fixed before the release. 4a284ce stays frozen for its tests; these go into the build after it.
 - 957: the feed asked for beneath a panel article reused the open app with whatever screen was up. It now closes every screen above the feed first. Only for articles opened in a tab or browser; for the in-app reader, Navigation should restart the app with the feed beneath, which the rig is to confirm.

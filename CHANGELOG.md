@@ -51,6 +51,7 @@ Unreleased
   reconnects. They piled up behind the open one and used memory.
 - Search is faster with many stored articles: it loads only what may match
   instead of every article.
+- The launcher page's header no longer slides under the clock on some phones.
 - Closing an article opened from the launcher page always lands on the feed,
   not on Settings or another screen left open in the app.
 - The launcher page closes when the launcher asks it to; that request was

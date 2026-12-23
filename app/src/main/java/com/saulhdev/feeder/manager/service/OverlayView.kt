@@ -444,7 +444,7 @@ class OverlayView(val context: Context) :
     }
 
     // The platform's private bar sizes, read by name: only the stand-in for a
-    // window that has not reported its insets. See windowReportedTop.
+    // window that has not reported its insets. See windowReportedBottom.
     @SuppressLint("InternalInsetResource", "DiscouragedApi")
     private fun getStatusBarHeight(): Int {
         val resourceId = context.resources.getIdentifier("status_bar_height", "dimen", "android")
@@ -459,22 +459,21 @@ class OverlayView(val context: Context) :
     }
 
     /**
-     * Whether this window has reported each edge yet.
+     * Whether this window has reported its bottom edge yet.
      *
      * The platform's own bar sizes are not an API, only a stand-in for a
      * window that says nothing, which some launchers' overlay windows do.
      * They were the floor for every edge, always, so with gesture navigation
      * the bottom kept the old 48 dp button bar's room above a bar a third of
      * that. Now an edge the window has reported is taken from the window, and
-     * the stand-in holds only until it has.
+     * the stand-in holds only until it has. The top is different: see
+     * [panelTopInset].
      */
-    private var windowReportedTop = false
     private var windowReportedBottom = false
 
     private fun applyInsets(statusBarTop: Int, navBarBottom: Int, left: Int = 0, right: Int = 0) {
-        if (statusBarTop > 0) windowReportedTop = true
         if (navBarBottom > 0) windowReportedBottom = true
-        topInsetPx.intValue = if (windowReportedTop) statusBarTop else getStatusBarHeight()
+        topInsetPx.intValue = panelTopInset(statusBarTop, getStatusBarHeight())
         bottomInsetPx.intValue = if (windowReportedBottom) navBarBottom else getNavigationBarHeight()
         // The sides, which were measured and then dropped: in landscape the
         // navigation bar and a cutout sit there.
@@ -489,7 +488,10 @@ class OverlayView(val context: Context) :
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            applyInsets(insets.top, insets.bottom, insets.left, insets.right)
+            // The status bar's place even while it is hidden, behind a
+            // full-screen video say: it comes back over the feed.
+            val barTop = windowInsets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+            applyInsets(maxOf(insets.top, barTop), insets.bottom, insets.left, insets.right)
             windowInsets
         }
 
@@ -790,3 +792,13 @@ class OverlayView(val context: Context) :
     }
 
 }
+
+/**
+ * The room to leave above the feed in the launcher's panel, in pixels.
+ *
+ * Never none. The panel lies over the home screen, which has a status bar,
+ * yet its window can report a top of 0 after having reported the bar. That
+ * was believed, and the header sat under the clock (Szept 974).
+ */
+internal fun panelTopInset(reported: Int, platformBar: Int): Int =
+    if (reported > 0) reported else platformBar

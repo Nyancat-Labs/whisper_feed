@@ -88,7 +88,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   and the owner's report are read, so anything they show goes in too. Its
   rig plan needs: search timing as in A7, Block P again with "close the
   page" (code 6), Back from a panel article with Settings left open (tab and in-app reader), and a
-  search straight after a full-text run (941, the stall seen once). It is
+  search straight after a full-text run (941, the stall seen once), and the
+  header clear of the status bar on the launcher page (974). It is
   the 1.0.9 release candidate if both sections pass.
 - **Replaced: 202252a**, card 958 (APK file 152),
   plan docs/ADB_PLAN_202252a.md. Wording only since f85d4c7 (953, plain
