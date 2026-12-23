@@ -18,7 +18,7 @@ class OverlayControllerBinder(
     val packageName: String,
     val serverVersion: Int,
     val clientVersion: Int
-) : LauncherOverlayInterfaceBinder(), Runnable {
+) : LauncherOverlayInterfaceBinder() {
     private var baseCallback: BaseCallback = BaseCallback()
     private var mainThreadHandler = Handler(Looper.getMainLooper(), baseCallback)
     private var callback: ILauncherOverlayCallback? = null
@@ -67,11 +67,17 @@ class OverlayControllerBinder(
         Message.obtain(mainThreadHandler, 6, 0, options).sendToTarget()
     }
 
-    override fun requestVoiceDetection(start: Boolean) {
-        checkCallerId()
-        Message.obtain(this.mainThreadHandler, 0, 0, 0).sendToTarget()
-        this.overlaysController.handler.postDelayed(this, (if (start) 5000 else 0).toLong())
-    }
+    /**
+     * The launcher came to the front or left it: the page closes, as onPause
+     * and onResume have it for the older launchers that call those. Animated
+     * when the launcher is started, at once when it is not; the closing reads
+     * only that bit. This is what these calls have always done here, when
+     * they were taken for closeOverlay (Szept 972).
+     */
+    override fun setActivityState(state: Int) = closeOverlay(state)
+
+    /** Nothing to listen for: there is no voice search here. */
+    override fun requestVoiceDetection(start: Boolean) = checkCallerId()
 
     @Synchronized
     override fun windowAttached(attrs: LayoutParams, callbacks: ILauncherOverlayCallback, options: Int) {
@@ -81,7 +87,6 @@ class OverlayControllerBinder(
             putInt("client_options", options)
         }
         checkCallerId()
-        overlaysController.handler.removeCallbacks(this)
         val configuration: Configuration? = Configuration()
         lastAttachWasLandscape = configuration?.orientation == 2
         callback = callbacks
@@ -92,7 +97,6 @@ class OverlayControllerBinder(
     @Synchronized
     override fun windowAttached(bundle: Bundle?, callback: ILauncherOverlayCallback?) {
         checkCallerId()
-        this.overlaysController.handler.removeCallbacks(this)
         val configuration = BundleCompat.getParcelable(bundle!!, "configuration", Configuration::class.java)
         lastAttachWasLandscape = configuration != null && configuration.orientation == 2
         BL(bundle.getInt("client_options", 7))
@@ -123,30 +127,16 @@ class OverlayControllerBinder(
     }
 
 
-    override fun windowDetached(isChangingConfigurations: Boolean) {
-        var i = 0
-        synchronized(this) {
-            checkCallerId()
-            this.mainThreadHandler.removeMessages(7)
-            val handler: Handler? = this.mainThreadHandler
-            if (isChangingConfigurations) {
-                i = 1
-            }
-            Message.obtain(handler, 7, i, 0).sendToTarget()
-        }
-    }
-
     /**
-     * After the launcher's window went away. Its panel went with it, and the
-     * next attach replaces what is left here, so nothing is closed: a new
-     * launcher window can attach before the old one says it is gone.
+     * The launcher's window went away. Its panel went with it, and the next
+     * attach replaces what is left here, so nothing is closed: a new launcher
+     * window can attach before the old one says it is gone.
      */
-    override fun run() = Unit
+    override fun windowDetached(isChangingConfigurations: Boolean) = checkCallerId()
 
     @Synchronized
     fun destroy() {
         synchronized(overlaysController) {
-            overlaysController.handler.removeCallbacks(this)
             of(false)
         }
     }

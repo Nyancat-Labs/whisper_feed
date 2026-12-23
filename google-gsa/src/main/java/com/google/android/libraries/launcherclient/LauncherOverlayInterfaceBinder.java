@@ -15,18 +15,22 @@ import com.google.android.binder.ParcelUtils;
 
 public abstract class LauncherOverlayInterfaceBinder extends LauncherOverlayBinder implements ILauncherOverlay {
     private static final String INTERFACE_DESCRIPTOR = "com.google.android.libraries.launcherclient.ILauncherOverlay";
+    // The numbers of ILauncherOverlay.aidl, which every launcher calls by.
+    // 5, 10 and 16 stood for each other's calls here and 6 was missing, so a
+    // launcher asking for the page to close was not heard (Szept 972).
     private static final int TRANSACTION_START_SCROLL = 1;
     private static final int TRANSACTION_ON_SCROLL = 2;
     private static final int TRANSACTION_END_SCROLL = 3;
     private static final int TRANSACTION_WINDOW_ATTACHED_LAYOUT = 4;
-    private static final int TRANSACTION_REQUEST_VOICE_DETECTION = 5;
+    private static final int TRANSACTION_WINDOW_DETACHED = 5;
+    private static final int TRANSACTION_CLOSE_OVERLAY = 6;
     private static final int TRANSACTION_ON_PAUSE = 7;
     private static final int TRANSACTION_ON_RESUME = 8;
     private static final int TRANSACTION_OPEN_OVERLAY = 9;
-    private static final int TRANSACTION_WINDOW_DETACHED = 10;
+    private static final int TRANSACTION_REQUEST_VOICE_DETECTION = 10;
     private static final int TRANSACTION_IS_ENABLED = 13;
     private static final int TRANSACTION_WINDOW_ATTACHED_BUNDLE = 14;
-    private static final int TRANSACTION_CLOSE_OVERLAY = 16;
+    private static final int TRANSACTION_SET_ACTIVITY_STATE = 16;
 
     protected LauncherOverlayInterfaceBinder() {
         attachInterface(this, INTERFACE_DESCRIPTOR);
@@ -53,8 +57,11 @@ public abstract class LauncherOverlayInterfaceBinder extends LauncherOverlayBind
                 callback = getCallbackFromBinder(data.readStrongBinder());
                 windowAttached(params, callback, data.readInt());
                 break;
-            case TRANSACTION_REQUEST_VOICE_DETECTION:
-                requestVoiceDetection(ParcelUtils.readBoolean(data));
+            case TRANSACTION_WINDOW_DETACHED:
+                windowDetached(ParcelUtils.readBoolean(data));
+                break;
+            case TRANSACTION_CLOSE_OVERLAY:
+                closeOverlay(data.readInt());
                 break;
             case TRANSACTION_ON_PAUSE:
                 onPause();
@@ -65,8 +72,8 @@ public abstract class LauncherOverlayInterfaceBinder extends LauncherOverlayBind
             case TRANSACTION_OPEN_OVERLAY:
                 openOverlay(data.readInt());
                 break;
-            case TRANSACTION_WINDOW_DETACHED:
-                windowDetached(ParcelUtils.readBoolean(data));
+            case TRANSACTION_REQUEST_VOICE_DETECTION:
+                requestVoiceDetection(ParcelUtils.readBoolean(data));
                 break;
             case 11:
                 //Voice search is always enabled, so we don't need to check the version
@@ -83,8 +90,8 @@ public abstract class LauncherOverlayInterfaceBinder extends LauncherOverlayBind
                 callback = getCallbackFromBinder(data.readStrongBinder());
                 windowAttached(bundle, callback);
                 break;
-            case TRANSACTION_CLOSE_OVERLAY:
-                closeOverlay(data.readInt());
+            case TRANSACTION_SET_ACTIVITY_STATE:
+                setActivityState(data.readInt());
                 break;
             default:
                 return false;

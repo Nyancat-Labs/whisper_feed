@@ -139,7 +139,7 @@ class OnePanelTest {
     fun `the old launcher window's late detach leaves the new panel open`() {
         val panels = Panels(service)
         attach(panels)
-        (panels.onBind(intent) as OverlayControllerBinder).requestVoiceDetection(false) // code 5, windowDetached
+        (panels.onBind(intent) as OverlayControllerBinder).windowDetached(false)
         idle()
         assertEquals(before + 1, windows())
         attach(panels)

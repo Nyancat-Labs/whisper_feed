@@ -32,6 +32,9 @@ interface ILauncherOverlay : IInterface {
     @Throws(RemoteException::class)
     fun windowDetached(isChangingConfigurations: Boolean)
 
+    /** 1: the launcher is started, 2: it is resumed; the two added up. */
+    fun setActivityState(state: Int)
+
     fun onPause()
 
     fun onResume()
