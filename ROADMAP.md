@@ -163,6 +163,15 @@ is ready in time.
   every translated language, and WCAG 1.4.8 advises against it. If wanted at
   all: the reader's article text only, with automatic hyphenation
   (`TextAlign.Justify`, `Hyphens.Auto`), perhaps as a setting.
+  **Less explanation on screen** (owner, 23 December 2026, Szept 964): pages
+  such as Backup open with two paragraphs and a box before the first button,
+  which makes the app look busy; other apps don't. For the redesign: at most
+  one short sentence under a heading or setting, the rest in a "How it works"
+  fold or Help; status boxes that say what is true now stay. Reference:
+  Harmonic (an open-source Hacker News app, also cited below): headline, a
+  short summary and one source line, no explaining. Compare side by side
+  when the pages are redone; English first for the owner's OK, then the
+  translations and picture tests.
   **Headline size too** (owner, 21 December 2026, Szept 923): picture cards
   are 16sp and rows without a picture 14sp; beside Discover, Boost and
   Harmony the 16sp cards hold their own (Inter is wide) but the 14sp rows
