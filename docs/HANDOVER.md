@@ -74,8 +74,10 @@ release day (215). The What's new card waits for 1.0.9 (404).
   APK is file 161. Owner T1-T3 pass on the Pixel 10 (Lawnchair 16 Beta 1);
   T4 (a day with some mobile data) and T5 (a new report, wanted the evening of
   24 December, without a restart or force stop before it) are open. Rig jobs
-  969 (21:10), 970 (23:00), 971 (24 Dec 07:40), after 202252a's night (961,
-  20:10). None read yet. Block P needs Lawnchair with Whisper as feed on the
+  969 (24 Dec 00:05), 970 (01:45, watch ends about 09:50), 971 (10:10), after
+  202252a's night (961, 23 Dec 20:10; the 6th and last run allowed that day).
+  Run folder 2026-12-24-4a284ce. Read the results after about 11:00.
+  Block P needs Lawnchair with Whisper as feed on the
   rig's phone, else it is skipped and only the owner's report shows 967. Nothing
   on main since this build but docs. Both sections pass: the 1.0.9 release
   candidate. Left for 1.1.0: the panel's message numbers (972).
