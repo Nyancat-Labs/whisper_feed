@@ -135,6 +135,17 @@ login expires every few weeks and stops unattended runs; `claude
 setup-token` gives the watcher a long-lived token (kept locally, never in
 Szept or the repo).
 
+Test-account helpers (23 December 2026, Szept 963): on the home-server rig,
+`rig TestServer`, `rig TestUser` and `rig TestApiPass` type the FreshRSS test
+account into the focused field (local helpers, values never printed), so
+sign-out/sign-in steps are rig steps. They live in the rig's local
+`rig-extra.sh`, which the `rig` wrapper loads before the repo's toolbox.sh,
+and read an env file that exists only on the rig. Don't add functions with
+these names to toolbox.sh: a repo function of the same name would override
+them. Typing a whole address in one `adb shell input text` once delivered
+only its first letter; typing it in two parts worked (not yet known whether
+that is adb or the app).
+
 ## Testing it
 
 Before the first real job: a dummy item tagged `rig-run` whose opening line
