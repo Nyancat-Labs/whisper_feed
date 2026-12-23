@@ -11,6 +11,9 @@ and Google Play builds on two other devices.
 ## 23 December 2026 - Preview 4a284ce built (Szept 968)
 - What: the seventh 1.0.9 preview: 966, 967 and 962 (entry below). Card 968, plan docs/ADB_PLAN_4a284ce.md. Replaces 202252a; the round restarts.
 - Tested: full suite 1,771, picture tests and lint pass; signed with the release key; plancheck 0 problems. Not tested: either fix on a phone, and the new rig helpers (MeteredOn/Off, NetSlow/NetNormal, PanelWindows).
+- Same evening: owner T1-T3 pass on the Pixel 10 (About; the panel opens and scrolls before and after an article, on Lawnchair 16 Beta 1; the Backup line). T4 and T5 open; whether 966 and 967 are cured waits for T5 and the rig.
+- Privacy check, asked for by the owner: nothing under archive/ is or was ever in the repo (2,179 commits, all branches and tags). Not checked: every old picture, and images attached to GitHub issues.
+- Undo: install 202252a over it; revert 4a284ce.
 
 ## 23 December 2026 - 1.0.9 held: slow server reads on mobile data, panel windows piling up (Szept 966, 967)
 - Why: the owner's report from 202252a (Pixel 10 Pro, Lawnchair 16 Beta 1) showed reads from the server of 120-200 s on mobile data, three of four ending "rest next time" (one with 0 new), against 4-60 s on Wi-Fi; and nine launcher-panel windows in Whisper's process where one belongs. The owner says reception can be poor. Both fixed before the release candidate; the round restarts.

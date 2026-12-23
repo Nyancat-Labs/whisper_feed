@@ -71,6 +71,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   slow and dropped Wi-Fi) + P (panel windows), arm the night, read it. Open
   until the owner's next report: whether downloading or saving was slow, and
   which route left the windows (log tag LauncherPanel).
+  APK is file 161. Owner T1-T3 pass on the Pixel 10 (Lawnchair 16 Beta 1);
+  T4 (a day with some mobile data) and T5 (a new report, wanted the evening of
+  24 December, without a restart or force stop before it) are open. Rig jobs
+  969 (21:10), 970 (23:00), 971 (24 Dec 07:40), after 202252a's night (961,
+  20:10). None read yet. Block P needs Lawnchair with Whisper as feed on the
+  rig's phone, else it is skipped and only the owner's report shows 967. Nothing
+  on main since this build but docs. Both sections pass: the 1.0.9 release
+  candidate. Left for 1.1.0: the panel's message numbers (972).
 - **Replaced: 202252a**, card 958 (APK file 152),
   plan docs/ADB_PLAN_202252a.md. Wording only since f85d4c7 (953, plain
   hyphens). Rig night on battery for the first time (`rig OnBattery`,
