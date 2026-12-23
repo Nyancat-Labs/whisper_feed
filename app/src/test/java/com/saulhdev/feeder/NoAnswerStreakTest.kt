@@ -1,6 +1,7 @@
 package com.saulhdev.feeder
 
 import com.saulhdev.feeder.manager.models.NoAnswerStreak
+import com.saulhdev.feeder.manager.models.retriesNoAnswer
 import com.saulhdev.feeder.utils.fullTextOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -54,5 +55,14 @@ class NoAnswerStreakTest {
             fullTextOutcome(0, 0, null, noAnswer = 50),
         )
         assertEquals("ok (2 fetched, 3 failed)", fullTextOutcome(2, 3, null))
+    }
+
+    /** Szept 956: runs that start as the phone joins Wi-Fi, before anything answers. */
+    @Test
+    fun `a run no site answered is tried again, twice`() {
+        assertTrue(retriesNoAnswer(noAnswer = 50, attempt = 0))
+        assertTrue(retriesNoAnswer(noAnswer = 50, attempt = 1))
+        assertFalse(retriesNoAnswer(noAnswer = 50, attempt = 2))
+        assertFalse(retriesNoAnswer(noAnswer = 0, attempt = 0))
     }
 }

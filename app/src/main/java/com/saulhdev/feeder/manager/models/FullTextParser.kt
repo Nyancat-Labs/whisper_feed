@@ -180,6 +180,21 @@ internal fun leftForSync(syncs: Int, index: Int, size: Int): Int =
 /** How long a full-text run goes on before it stops between pages. See SYNC_TIME_BUDGET_MS. */
 internal const val FULL_TEXT_TIME_BUDGET_MS = 8 * 60_000L
 
+/** Runs in a row that may end with no site answering before it waits for the next sync. */
+internal const val NO_ANSWER_RUNS = 3
+
+/**
+ * Whether a run no site answered is tried again in a minute or so, [attempt]
+ * being WorkManager's count of tries before this one.
+ *
+ * The runs start as soon as Android says there is Wi-Fi, which is a moment
+ * before anything answers over it: three on 22 December ended within five
+ * seconds that way, just after the phone changed networks, and their fifty
+ * pages each waited for the next sync (Szept 956).
+ */
+internal fun retriesNoAnswer(noAnswer: Int, attempt: Int): Boolean =
+    noAnswer > 0 && attempt < NO_ANSWER_RUNS - 1
+
 /**
  * How new an unread article has to be for its page to be downloaded ahead.
  * Older ones are fetched when opened, as any article is.
@@ -308,7 +323,7 @@ class FullTextWorker(
                 (if (outOfTime > 0) ", eight minutes up" else "") +
                 if (forSync > 0) ", waiting for a sync" else "",
         )
-        if (forSync > 0) return Result.retry()
+        if (forSync > 0 || retriesNoAnswer(noAnswer, runAttemptCount)) return Result.retry()
         if (savedOnly) keepSavedImages(filesDir)
         // Success whatever happened to individual pages: each failure is
         // remembered against its article, and a retry of the whole run would
