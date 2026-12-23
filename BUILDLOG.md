@@ -8,6 +8,17 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 23 December 2026 - Known bugs before 1.0.9 (Szept 786, 851, 956, 957, 972)
+- Why: the owner wants every known bug fixed before the release. 4a284ce stays frozen for its tests; these go into the build after it.
+- 957: the feed asked for beneath a panel article reused the open app with whatever screen was up. It now closes every screen above the feed first. Only for articles opened in a tab or browser; for the in-app reader, Navigation should restart the app with the feed beneath, which the rig is to confirm.
+- 972: calls 5, 6, 10 and 16 follow ILauncherOverlay.aidl. New in effect is only 6, "close the page". 16 (the launcher's state) keeps doing what it did while mistaken for a close, and is now named for it: the page closes when the launcher comes or goes.
+- 956: the three failed runs of 22 December each began just after the phone changed networks. A run no site answered is tried again after a minute or so, at most twice. That the network was not ready yet is an inference from those times, not proven; the retry helps whatever the cause.
+- 786: a search loaded every stored article and matched in Kotlin. The database now picks the candidates, with GLOB patterns that hold every form of each letter, since SQLite's LIKE ignores case for A to Z only. The ranking is unchanged and has the last word. It looks for the first three letters only, so typing on narrows what is loaded without asking again; one or two letters still load everything. Measured on 21,700 made-up articles on a computer, whole search: 0.11 s for a rare word, 0.2 s for one with 3,000 candidates, 0.6 s when every article is one; before, 0.75 s for any. The ids are asked for first and the rows after, 250 at a time: Android runs a query again from its start for every window of a long result, which made the first version no faster for common words. Not measured on a phone.
+- 851: more than three cards of one source left over at the end are spread evenly over the cards they were held back past.
+- 941 (one 12-32 s stall, first search after full text): not reproduced and not fixed as such. That search no longer loads 20,000 rows, which may have been part of it; the rig looks again.
+- Tested: full suite 1,787 (1 skipped), picture tests and lint pass. New tests: the call numbers, Back to the feed, the retry, a long held-back run, and that the database never leaves out what the ranking would show, letter by letter for Latin, Greek and Cyrillic. Not tested: any of it on a phone.
+- Undo: revert the commit of the one in question; 786 and 851 share one.
+
 ## 23 December 2026 - Preview 4a284ce built (Szept 968)
 - What: the seventh 1.0.9 preview: 966, 967 and 962 (entry below). Card 968, plan docs/ADB_PLAN_4a284ce.md. Replaces 202252a; the round restarts.
 - Tested: full suite 1,771, picture tests and lint pass; signed with the release key; plancheck 0 problems. Not tested: either fix on a phone, and the new rig helpers (MeteredOn/Off, NetSlow/NetNormal, PanelWindows).

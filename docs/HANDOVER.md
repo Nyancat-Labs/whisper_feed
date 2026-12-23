@@ -79,8 +79,17 @@ release day (215). The What's new card waits for 1.0.9 (404).
   Run folder 2026-12-24-4a284ce. Read the results after about 11:00.
   Block P needs Lawnchair with Whisper as feed on the
   rig's phone, else it is skipped and only the owner's report shows 967. Nothing
-  on main since this build but docs. Both sections pass: the 1.0.9 release
-  candidate. Left for 1.1.0: the panel's message numbers (972).
+  in this build changes after it was sent.
+- **Next preview (not built yet): every known bug, owner, 23 December.**
+  They want all known bugs gone before 1.0.9. On main since: 957 (Back from
+  a panel article lands on the feed), 972 (the panel's call numbers), 956
+  (full text tries again when no site answers), 786 (search asks the
+  database), 851 (the end of the feed). Build it once 4a284ce's rig results
+  and the owner's report are read, so anything they show goes in too. Its
+  rig plan needs: search timing as in A7, Block P again with "close the
+  page" (code 6), Back from a panel article with Settings left open (tab and in-app reader), and a
+  search straight after a full-text run (941, the stall seen once). It is
+  the 1.0.9 release candidate if both sections pass.
 - **Replaced: 202252a**, card 958 (APK file 152),
   plan docs/ADB_PLAN_202252a.md. Wording only since f85d4c7 (953, plain
   hyphens). Rig night on battery for the first time (`rig OnBattery`,

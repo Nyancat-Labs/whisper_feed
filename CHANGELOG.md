@@ -49,6 +49,17 @@ Unreleased
   time, and once more when the connection drops.
 - The launcher page no longer keeps its old windows when the launcher
   reconnects. They piled up behind the open one and used memory.
+- Search is faster with many stored articles: it loads only what may match
+  instead of every article.
+- Closing an article opened from the launcher page always lands on the feed,
+  not on Settings or another screen left open in the app.
+- The launcher page closes when the launcher asks it to; that request was
+  not understood before.
+- When no site answers a full-article download, usually because the phone
+  has only just joined Wi-Fi, it is tried again after a minute or so instead
+  of waiting for the next sync.
+- The end of the feed no longer shows a long block of one source's articles
+  when there are others to put between them.
 - Changing a source and pressing Save during a sync no longer loses the
   change: a switch flicked while the source was still loading was undone, so
   "Keep this source on" could need two tries.
