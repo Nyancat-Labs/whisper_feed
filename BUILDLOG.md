@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 23 December 2026 - f85d4c7 round passes (Szept 947, 946)
+- Owner T1-T3 on the Pixel 10 pass; rig R1 (install, A, S1-S5), R2 (arm the night) and R3 (Block M, M1-M6) pass.
+- M2, the point of the build: the charger night's background syncs (01:51, 04:00, 06:03) took 75 / 12 / 12 s, from server 70 / 7.1 / 7.1 s, with 316 / 123 / 149 new and no "rest next time". On 8a724bd's night they took 270 / 310 / 248 s from the server for 0 new. Szept 946 closed.
+- Not tested: deep Doze (the phone stayed ACTIVE on the charger). The rig's one-line message to this session failed ("no agent named ... is reachable"); the result was read from the cards instead.
+- Next: the next build carries the Account wording (Szept 953) and the long-dash change, both on main since f85d4c7.
+
 ## 22 December 2026 - No more long dashes (owner)
 - What: the owner noticed the Account page's long dash and asked for a plain hyphen everywhere we wrote text. Replaced about 1,585 in 185 files: English app strings, the "no value" placeholder in every language, the diagnostics header, all Markdown documents, and code and script comments. Changelog headings are now "1.0.8 - date"; the two tests that read them follow.
 - Kept: Russian, Ukrainian, Polish and German strings (the dash is grammar there; German uses the en dash), publishers' titles in the feed library, the code that splits headlines on a long dash, and en-dash ranges (A–Z).
