@@ -224,6 +224,14 @@ rig can run: docs/ADB_PLAN_fast-doze.md, Block D.
 - #870 measured a forced window at about a minute, against a sync of about
   90 s: the plan records both, and how a sync that outlasts its window ends.
 - Always finish with `rig DozeOff`.
+- **A night on battery without forcing anything** (owner, 23 December 2026):
+  on the charger the phone never enters deep Doze (f85d4c7's night was ACTIVE
+  throughout). `rig OnBattery` turns the screen off and runs `dumpsys battery
+  unplug`: the phone stays on USB, so it doesn't run flat, but Android
+  treats it as unplugged and enters Doze by itself, with no `force-idle`.
+  Arm the night watch after it; `rig OnCharger` (battery reset) ends it, and
+  `rig DozeOff` also resets the battery. Leave the phone still: movement
+  wakes it out of deep Doze. First used in docs/ADB_PLAN_202252a.md.
 
 ## Overnight sync check (test phone, screen locked)
 Does Android let Whisper's background sync run overnight, or postpone it

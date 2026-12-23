@@ -232,6 +232,14 @@ DozeState() {
 # DozeOn again puts it back.
 DozeOn()   { adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell dumpsys battery unplug; adb shell dumpsys deviceidle force-idle | tr -d '\r'; DozeState; }
 DozeStep() { adb shell dumpsys deviceidle step deep | tr -d '\r'; DozeState; }
+# A night on battery without forcing anything (owner, 23 December 2026): the
+# phone stays on USB, so it doesn't run flat, but Android treats it as unplugged
+# and enters Doze by itself, as a phone left on a table. No force-idle, unlike
+# DozeOn. OnCharger (or DozeOff) puts the battery back to real.
+#   rig OnBattery       screen off, battery unplugged as far as Android knows
+#   rig OnCharger       battery reset: the real charger state again
+OnBattery() { adb shell input keyevent KEYCODE_SLEEP; sleep 5; adb shell dumpsys battery unplug; DozeState; }
+OnCharger() { adb shell dumpsys battery reset; DozeState; }
 DozeOff()  { adb shell dumpsys deviceidle unforce | tr -d '\r'; adb shell dumpsys battery reset; DozeState; }
 DozeWindow() {
   local t0=$SECONDS st

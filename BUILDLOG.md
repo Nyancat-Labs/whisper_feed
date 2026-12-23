@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 23 December 2026 - Preview 202252a built; rig night on battery (Szept 958)
+- What: the sixth 1.0.9 preview, from main at 202252a: the Account and backup wording (953) and plain hyphens, both on main since f85d4c7. No logic changed. Card 958, APK attached (file 152), plan docs/ADB_PLAN_202252a.md.
+- New rig helpers `OnBattery` / `OnCharger` (docs/adb/toolbox.sh, runbook in docs/ADB_TESTING.md): `dumpsys battery unplug` without `force-idle`, so the night run sees deep Doze as a phone on a table does while staying on USB. Asked for by the owner: every idle night so far was on the charger and never left ACTIVE.
+- Tested: full suite 1,760, picture tests and lint pass; signed with the release key; plancheck 0 problems; toolbox `bash -n`. Not tested: the new helpers on the phone (rig job 2 is their first use).
+
 ## 23 December 2026 - f85d4c7 round passes (Szept 947, 946)
 - Owner T1-T3 on the Pixel 10 pass; rig R1 (install, A, S1-S5), R2 (arm the night) and R3 (Block M, M1-M6) pass.
 - M2, the point of the build: the charger night's background syncs (01:51, 04:00, 06:03) took 75 / 12 / 12 s, from server 70 / 7.1 / 7.1 s, with 316 / 123 / 149 new and no "rest next time". On 8a724bd's night they took 270 / 310 / 248 s from the server for 0 new. Szept 946 closed.

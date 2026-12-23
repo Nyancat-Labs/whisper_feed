@@ -63,7 +63,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (22 December): f85d4c7**, card 947, plan
+- **Current preview (23 December): 202252a**, card 958 (APK file 152),
+  plan docs/ADB_PLAN_202252a.md. Wording only since f85d4c7 (953, plain
+  hyphens). Rig night on battery for the first time (`rig OnBattery`,
+  owner's ask: deep Doze without forcing it). Rig jobs: install + A + S,
+  arm the night, read it. If both sections pass: the 1.0.9 release
+  candidate.
+- **Previous preview (22 December): f85d4c7, passed 23 December** (M2:
+  from server 70 / 7.1 / 7.1 s on the charger night; 946 closed), card 947, plan
   docs/ADB_PLAN_f85d4c7.md. Background syncs no longer re-read old server
   articles (946). Replaced fbd2d02 (942, The Register pictures, passed) and
   8a724bd (927, closed). Owner: T1 and T2 pass (pull 108 s catching up,
