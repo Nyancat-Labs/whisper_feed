@@ -323,8 +323,11 @@ fun ArticleListPage(
     // Until read, as if closed: no card flashing up before the real value.
     val whatsNewSeen by prefs.whatsNewSeen.get().collectAsState(initial = Long.MAX_VALUE)
     val tourSeen by prefs.tourSeen.get().collectAsState(initial = true)
-    // The tour is of the feed: Saved has no chips to point at.
+    // The tour is of the feed, its cards and its chips, not of Saved.
     LaunchedEffect(tourSeen) { if (!tourSeen) showBookmarks = false }
+    // Saved has a chip of its own, which ends with it. See savedCategory.
+    val savedCategory by viewModel.savedCategory.collectAsState()
+    LaunchedEffect(showBookmarks) { if (!showBookmarks) viewModel.setSavedCategory(emptySet()) }
     // Movement the reader has not switched off. Everything below asks this
     // rather than assuming; somebody who has set the animation scale to zero
     // has said what they want.
@@ -367,7 +370,7 @@ fun ArticleListPage(
     val gridState = place.grid
     // Saved is a column on every screen.
     val onGrid = isGridLayout && !saved
-    StartListsAtTop(scrolls, saved, frame.focus, searched, typed = searchQuery)
+    StartListsAtTop(scrolls, saved, frame.focus, searched, typed = searchQuery, category = bookmarked.category)
     // The header with each list, and after a search: scrolling the one before
     // had moved it out of sight.
     LaunchedEffect(place, searching) { scrollBehavior.state.heightOffset = 0f }
@@ -654,7 +657,7 @@ fun ArticleListPage(
                         Column(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (findingPlace) 0f else 1f }) {
                             // Same strip as the launcher surface, reading the same
                             // preference, so a category chosen in one is reflected
-                            // in the other.
+                            // in the other. Saved's is its own.
                             val categories by sourcesRepo.sharedTags.collectAsState()
                             val selectedCategories by prefs.categoryFilter.asState()
 
@@ -680,14 +683,15 @@ fun ArticleListPage(
                                         },
                                         modifier = Modifier.tourTarget(TourTarget.Glance),
                                     )
-                                    // Not in Saved nor above one source: neither
-                                    // follows a chip (Szept 1012).
-                                    if (!saved && frame.focus == null) CategoryChipRow(
+                                    // Not above one source, which follows
+                                    // no chip (Szept 1012).
+                                    if (saved || frame.focus == null) CategoryChipRow(
                                         modifier = Modifier.tourTarget(TourTarget.Chips),
                                         categories = categories,
-                                        selected = selectedCategories,
+                                        selected = if (saved) savedCategory else selectedCategories,
                                         onSelectedChange = { picked ->
-                                            prefs.categoryFilter.set(picked)
+                                            if (saved) viewModel.setSavedCategory(picked)
+                                            else prefs.categoryFilter.set(picked)
                                         },
                                     )
                                     // Named, and undoable, where the shortened
@@ -733,13 +737,21 @@ fun ArticleListPage(
                                     if (bookmarked.loaded && bookmarked.bookmarkedArticles.isEmpty()) {
                                         item(key = "bookmarks-empty") {
                                             when {
+                                                // One step at a time: all that is
+                                                // saved first, then everything.
                                                 searched.isNotEmpty() -> SearchEmptyState(
                                                     searched,
-                                                    onSearchAll = { showBookmarks = false },
-                                                    inSaved = true,
+                                                    onSearchAll = {
+                                                        if (savedCategory.isNotEmpty()) viewModel.setSavedCategory(emptySet())
+                                                        else showBookmarks = false
+                                                    },
+                                                    inSaved = savedCategory.isEmpty(),
                                                 )
 
-                                                bookmarked.allMuted -> FeedEmptyState(FeedEmptyReason.FilteredOut)
+                                                bookmarked.filteredOut -> FeedEmptyState(
+                                                    FeedEmptyReason.FilteredOut,
+                                                    onShowAll = viewModel::showAllSaved,
+                                                )
                                                 else -> BookmarksEmptyState()
                                             }
                                         }

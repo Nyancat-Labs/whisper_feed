@@ -137,6 +137,7 @@ import com.saulhdev.feeder.ui.components.SearchEmptyState
 fun FeedScaffold(
     articles: List<FeedItem>,
     categories: List<String>,
+    /** The chip that is on: the feed's or, with [isSaved], the one Read later has of its own. */
     selectedCategories: Set<String>,
     isRefreshing: Boolean,
     isFilterActive: Boolean,
@@ -146,8 +147,12 @@ fun FeedScaffold(
     isSaved: Boolean = false,
     /** The search [articles] answer, empty for all of them. */
     query: String = "",
+    /** The category the saved [articles] were narrowed to, empty for all of them. */
+    savedCategory: Set<String> = emptySet(),
     /** What to say while [articles] is empty; null for "nothing saved yet". */
     emptyReason: FeedEmptyReason? = FeedEmptyReason.NothingFetched,
+    /** "Show all" in Read later; null for the feed's own. See FeedEmptyState. */
+    onShowAll: (() -> Unit)? = null,
     /** The header's Read later button is on; a source tapped there is on top of it. */
     isShowingBookmarks: Boolean,
     glanceState: GlanceState,
@@ -230,7 +235,7 @@ fun FeedScaffold(
     // Mosaic's two lanes levelled before lead stories (review 42), in date
     // order only: sorted by title or source, a move would show.
     val frame = rememberFeedFrame(
-        articles, appliedFocus, query, isSaved,
+        articles, appliedFocus, query, isSaved, savedCategory,
         lanes = if (isGrid && sort == SORT_CHRONOLOGICAL) 2 else 0,
     ) {
         scrolls.isMoving
@@ -240,7 +245,7 @@ fun FeedScaffold(
     val place = scrolls.of(frame.saved, frame.focus, frame.query)
     val listState = place.list
     val gridState = place.grid
-    StartListsAtTop(scrolls, frame.saved, frame.focus, frame.query, typed = searchQuery)
+    StartListsAtTop(scrolls, frame.saved, frame.focus, frame.query, typed = searchQuery, category = frame.category)
     // The header with each list, and after a search: scrolling the one before
     // had moved it out of sight.
     LaunchedEffect(place, isSearching) { scrollBehavior.state.heightOffset = 0f }
@@ -446,13 +451,16 @@ fun FeedScaffold(
                     )
 
                     // While searching too, as in the app: a search follows
-                    // the chip and the filter (Szept 764). Not in Saved nor
-                    // above one source, which don't (Szept 1012).
-                    if (!frame.saved && frame.focus == null) CategoryChipRow(
-                        categories = categories,
-                        selected = selectedCategories,
-                        onSelectedChange = onCategoriesChange,
-                    )
+                    // the chip and the filter (Szept 764). Not above one
+                    // source, which doesn't (Szept 1012). A row for each list:
+                    // the feed's may have been moved along to its own chip.
+                    if (frame.focus == null) key(frame.saved) {
+                        CategoryChipRow(
+                            categories = categories,
+                            selected = selectedCategories,
+                            onSelectedChange = onCategoriesChange,
+                        )
+                    }
                     // What the filter is doing, where the shortened feed
                     // is. The funnel in the header says only that one is
                     // on; this says which, and lets it be undone here.
@@ -508,14 +516,16 @@ fun FeedScaffold(
                     EmptyFeedPage(isRefreshing, syncAll, padding, { header() }) {
                         SearchEmptyState(
                             searchQuery,
+                            // In Saved one step at a time: all that is
+                            // saved first, then everything.
                             onSearchAll = when {
-                                isSaved -> onBookmarksClick
                                 selectedCategories.isNotEmpty() -> {
                                     { onCategoriesChange(emptySet()) }
                                 }
+                                isSaved -> onBookmarksClick
                                 else -> null
                             },
-                            inSaved = isSaved,
+                            inSaved = isSaved && selectedCategories.isEmpty(),
                         )
                     }
                 } else if (frame.articles.isEmpty() && (!isLoaded || articles.isNotEmpty())) {
@@ -535,6 +545,7 @@ fun FeedScaffold(
                         else FeedEmptyState(
                             emptyReason,
                             onRetry = { scope.launch { syncAll() } },
+                            onShowAll = onShowAll,
                         )
                     }
                 } else if (feedLayoutIsGrid(layout)) {

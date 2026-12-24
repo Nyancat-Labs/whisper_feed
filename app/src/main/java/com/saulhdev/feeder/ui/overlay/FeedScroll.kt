@@ -100,10 +100,21 @@ private fun rememberFeedScroll(): FeedScroll {
  * what the search field holds. While that is not empty and [query] is, a
  * source has been opened from the results, and they are left as they were for
  * the way back.
+ *
+ * Read later narrowed to one [category] is a list of its own too, and so is
+ * all of it again.
  */
 @Composable
-fun StartListsAtTop(scrolls: FeedScrolls, saved: Boolean, source: String?, query: String, typed: String) {
+fun StartListsAtTop(
+    scrolls: FeedScrolls,
+    saved: Boolean,
+    source: String?,
+    query: String,
+    typed: String,
+    category: Set<String> = emptySet(),
+) {
     StartAtTop(scrolls.source, source.orEmpty())
+    StartAtTop(scrolls.saved, if (saved) "of $category" else null)
     StartAtTop(scrolls.search, if (query.isNotEmpty()) "$saved $query" else "".takeIf { typed.isBlank() })
 }
 

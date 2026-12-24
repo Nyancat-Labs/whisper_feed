@@ -115,6 +115,8 @@ fun FeedEmptyState(
     /** Opens the add-source screen. Only the app has one to open. */
     onAddSource: (() -> Unit)? = null,
     onRetry: (() -> Unit)? = null,
+    /** "Show all" in Read later, which has a chip of its own. The feed's ends its chip and the filter. */
+    onShowAll: (() -> Unit)? = null,
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     // Read here rather than passed in, as ActiveFilterBar does: both surfaces
@@ -177,14 +179,14 @@ fun FeedEmptyState(
         val action: Pair<Int, () -> Unit>? = when (reason) {
             FeedEmptyReason.NoSources -> onAddSource?.let { R.string.empty_add_source to it }
             FeedEmptyReason.NothingFetched -> onRetry?.let { R.string.empty_try_again to it }
-            FeedEmptyReason.FilteredOut -> R.string.sources_show_all to {
+            FeedEmptyReason.FilteredOut -> R.string.sources_show_all to (onShowAll ?: {
                 scope.launch {
                     prefs.categoryFilter.setValue(emptySet())
                     prefs.tagsFilter.setValue(emptySet())
                     prefs.sourcesFilter.setValue(emptySet())
                 }
                 Unit
-            }
+            })
             FeedEmptyReason.AllRead -> (R.string.show_read_articles to {
                 prefs.readVisibility.set(readVisibilityOnShow(prefs.readVisibilityBeforeHide.getValue()))
             }).takeIf { readVisibility == READ_HIDE }

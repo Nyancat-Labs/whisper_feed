@@ -2,9 +2,11 @@ package com.saulhdev.feeder
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -57,6 +59,20 @@ abstract class WithFeed : WithPages() {
         )
         sql("UPDATE Feeds SET lastSync = $now")
     }
+
+    /** Half of the thirty sources are News, the others Tech: sixteen of the saved articles and fourteen. */
+    protected fun inTwoCategories() = sql("UPDATE Feeds SET tag = CASE WHEN id <= 15 THEN 'News' ELSE 'Tech' END")
+
+    protected fun isNews(n: Int) = 1 + (n * 7) % 30 <= 15
+
+    /** The category chip that is on. */
+    protected fun chip(): String? = compose.onAllNodes(isSelected()).fetchSemanticsNodes()
+        .firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text }
+
+    protected val all by lazy { s(R.string.all_categories) }
+
+    /** Saved as it opens: from its newest on, of every category. */
+    protected fun allSaved() = rows().take(2) == listOf(2, 4) && chip() == all
 
     /** The two headlines of [n]'s source. */
     protected fun ofSameSource(n: Int) = listOf(n, if (n > 30) n - 30 else n + 30).sorted()

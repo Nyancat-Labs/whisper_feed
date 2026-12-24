@@ -47,7 +47,8 @@ fun SearchEmptyState(
     /**
      * Set while a category chip is selected: a search covers that chip only
      * (Szept 764), so nothing found may just mean it is filed elsewhere. In
-     * Saved it covers what is saved, and [inSaved] offers all articles instead.
+     * Saved, with no chip on, it covers what is saved, and [inSaved] offers
+     * all articles instead.
      */
     onSearchAll: (() -> Unit)? = null,
     inSaved: Boolean = false,

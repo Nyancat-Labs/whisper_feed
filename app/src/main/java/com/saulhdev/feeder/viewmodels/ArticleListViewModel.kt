@@ -127,6 +127,31 @@ class ArticleListViewModel(
         _focusedSource.value = null
     }
 
+    /**
+     * The category chosen in Read later, for as long as that is open.
+     *
+     * Its own, not the feed's: Read later opens on All, so a chip left on in
+     * the feed never hides something that was saved, and the feed is as it was
+     * on the way back (owner, 24 December 2026, Szept 1027). Not stored, for
+     * the same reason as the source above.
+     */
+    private val _savedCategory = MutableStateFlow<Set<String>>(emptySet())
+    val savedCategory: StateFlow<Set<String>> = _savedCategory.asStateFlow()
+
+    fun setSavedCategory(picked: Set<String>) {
+        _savedCategory.value = picked
+    }
+
+    /** "Show all" in Read later: its category goes, and what is muted only if that hides everything by itself. */
+    fun showAllSaved() {
+        val muted = bookmarksState.value.allMuted
+        setSavedCategory(emptySet())
+        if (muted) ioScope.launch {
+            prefs.tagsFilter.setValue(emptySet())
+            prefs.sourcesFilter.setValue(emptySet())
+        }
+    }
+
     private val sortFilterState = combine(
         prefs.sortingFilter.get(),
         prefs.sortingAsc.get(),
@@ -358,12 +383,15 @@ class ArticleListViewModel(
         sortFilterState,
         prefs.removeDuplicates.get(),
         settledQuery,
-    ) { articles, sfm, removeDuplicate, query ->
-        val shown = processArticles(articles, sfm, removeDuplicate, query)
+        _savedCategory,
+    ) { articles, sfm, removeDuplicate, query, category ->
+        val shown = processArticles(articles, sfm, removeDuplicate, query, category = category)
         BookmarksState(
             bookmarkedArticles = shown,
             query = query,
-            allMuted = shown.isEmpty() && articles.isNotEmpty() && query.isEmpty(),
+            category = category,
+            filteredOut = shown.isEmpty() && articles.isNotEmpty() && query.isEmpty(),
+            allMuted = articles.isNotEmpty() && articles.all { sfm.mutes(it) },
         )
     }.flowOn(Dispatchers.Default)
 
@@ -371,12 +399,13 @@ class ArticleListViewModel(
         processedBookmarks,
         feedsRepo.isSyncing,
         _searchQuery.map { it.trim() }.distinctUntilChanged(),
-    ) { saved, isSyncing, typed ->
-        // Nothing found for an earlier search is no answer to this one; see
-        // articleListState.
+        _savedCategory,
+    ) { saved, isSyncing, typed, chosen ->
+        // Nothing found for an earlier search, or in another category, is no
+        // answer to this one; see articleListState.
         saved.copy(
             isSyncing = isSyncing,
-            loaded = saved.bookmarkedArticles.isNotEmpty() || saved.query == typed,
+            loaded = saved.category == chosen && (saved.bookmarkedArticles.isNotEmpty() || saved.query == typed),
         )
     }.stateIn(
         ioScope,
@@ -669,6 +698,8 @@ class ArticleListViewModel(
         focusedSource: String? = null,
         /** The feed, not Bookmarks: a saved article stays there whatever the server read. */
         isFeed: Boolean = false,
+        /** The chip above Read later. The feed's is in its query already. */
+        category: Set<String> = emptySet(),
     ): List<FeedItem> {
         val terms = query.trim().takeIf(String::isNotEmpty)
         // One pass rather than four. Each `let` here used to allocate a whole
@@ -685,16 +716,10 @@ class ArticleListViewModel(
                     // instead of the five-hundred-row window.
                     focusedSource != null && item.sourceId != focusedSource -> false
 
+                    category.isNotEmpty() && item.feedTags.none { it in category } -> false
+
                     terms != null && !item.matchesSearch(terms) -> false
-                    // "Hide source" is permanent and survives a filter reset;
-                    // sourcesFilter below is the filter sheet's scratchpad.
-                    item.sourceId in sfm.sourcesFilter -> false
-                    // Any of the source's categories being muted hides it. This
-                    // compared the whole comma-separated tag string against the
-                    // muted set, so muting a category never hid a feed that had
-                    // more than one.
-                    sfm.tagsFilter.isNotEmpty() &&
-                            item.feedTags.any { it in sfm.tagsFilter } -> false
+                    sfm.mutes(item) -> false
 
                     else -> true
                 }
@@ -951,6 +976,10 @@ data class BookmarksState(
     val query: String = "",
     /** False until the first list has come back; see ArticleListState.loaded. */
     val loaded: Boolean = false,
+    /** The category these articles are of, empty for all that is saved. */
+    val category: Set<String> = emptySet(),
+    /** Something is saved, and the category or the filter leaves none of it. */
+    val filteredOut: Boolean = false,
     /** Something is saved, all of it from muted sources or categories. */
     val allMuted: Boolean = false,
 )
@@ -1113,6 +1142,16 @@ internal data class FeedScope(
         }
     }
 }
+
+/** Whether the filter sheet's muted sources and categories leave [item] out. */
+private fun SortFilterModel.mutes(item: FeedItem): Boolean =
+    // "Hide source" is permanent and survives a filter reset; sourcesFilter is
+    // the filter sheet's scratchpad.
+    item.sourceId in sourcesFilter ||
+        // Any of the source's categories being muted hides it. This compared
+        // the whole comma-separated tag string against the muted set, so
+        // muting a category never hid a feed that had more than one.
+        (tagsFilter.isNotEmpty() && item.feedTags.any { it in tagsFilter })
 
 /**
  * An article of [source], for the name and icon above its articles. From Saved

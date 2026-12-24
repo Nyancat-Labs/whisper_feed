@@ -232,8 +232,11 @@ Unreleased
   columns are as wide as their words need, in large text too. A table wider
   than the page moves sideways instead of breaking its words, with a shade at
   the side where there is more, and its empty columns are gone.
-- The category chips are hidden in Read later and above one source's
-  articles. They changed nothing there.
+- The category chips work in Read later: tap one to see only what you saved
+  from that category. Read later opens on All each time, whatever the feed
+  shows. Above one source's articles, where the chips changed nothing, they
+  are gone.
+- On the page beside your home screen, a second quick Back is no longer lost.
 - A pinned article says "Pinned" in the small rows of Cards and Magazine and
   in both lists too. There it only moved to the top.
 - "What Whisper has learned" counts an article as seen only when it was on

@@ -143,26 +143,94 @@ class LauncherPageTest : WithFeed() {
         assertTrue("News" in texts())
     }
 
-    /** Neither follows a chip, and one that was tapped there lit up and changed nothing (Szept 1012). */
+    /** Above one source, nothing follows a chip (Szept 1012). */
     @Test
-    fun `the chips are where they choose something, not in Saved nor above one source`() {
+    fun `the chips stand above the feed and Saved, not above one source`() {
         sixty()
         sql("UPDATE Feeds SET tag = 'Some category'")
         open()
         wait("the feed and its chips") { 1 in rows() && "Some category" in texts() }
         tapIcon(R.string.title_bookmarks)
-        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
-        assertFalse("${texts()}", "Some category" in texts() || s(R.string.all_categories) in texts())
+        wait("Saved and the chips") { rows().isNotEmpty() && rows().all { it % 2 == 0 } && "Some category" in texts() }
         tapSourceOf(2)
         wait("the source's") { rows() == ofSameSource(2) }
-        assertFalse("${texts()}", "Some category" in texts())
+        assertFalse("${texts()}", "Some category" in texts() || all in texts())
         back()
-        wait("Saved again") { rows().size > 2 && rows().all { it % 2 == 0 } }
+        wait("Saved again, and the chips") { rows().size > 2 && rows().all { it % 2 == 0 } && "Some category" in texts() }
         back()
         wait("the feed again, and its chips") { 1 in rows() && "Some category" in texts() }
         tapSourceOf(1)
         wait("that source's") { rows() == ofSameSource(1) }
         assertFalse("${texts()}", "Some category" in texts())
+    }
+
+    /** As in the app: FeedListsTest. */
+    @Test
+    fun `a chip in Saved chooses among what is saved, for as long as Saved is open`() {
+        sixty(); inTwoCategories()
+        prefs.categoryFilter.setValue(setOf("News"))
+        open()
+        wait("the feed's news") { rows().size > 1 && rows().all(::isNews) && chip() == "News" }
+        tapIcon(R.string.title_bookmarks)
+        wait("all that is saved, whatever the feed shows") { allSaved() }
+        tap("Tech")
+        wait("the saved ones of it") { rows().size > 1 && rows().none(::isNews) && rows().all { it % 2 == 0 } && chip() == "Tech" }
+        scrollTo(8)
+        val tech = rows()
+        tapSourceOf(tech.last())
+        wait("the source's") { rows() == ofSameSource(tech.last()) }
+        back()
+        wait("the saved ones, where they were") { rows() == tech }
+        back()
+        wait("the feed as it was") { rows().size > 1 && rows().all(::isNews) && chip() == "News" }
+        assertEquals(setOf("News"), prefs.categoryFilter.getValue())
+        tapIcon(R.string.title_bookmarks)
+        wait("all that is saved, from its top") { allSaved() }
+        // Closed with the button this time.
+        tap("Tech")
+        wait("the saved ones of it") { rows().size > 1 && rows().none(::isNews) }
+        tapIcon(R.string.title_bookmarks)
+        wait("the feed") { rows().size > 1 && rows().all(::isNews) }
+        tapIcon(R.string.title_bookmarks)
+        wait("all that is saved") { allSaved() }
+    }
+
+    @Test
+    fun `a chip in Saved with nothing to show says so, and lets go again`() {
+        sixty(); inTwoCategories()
+        sql("UPDATE Article SET bookmarked = 0 WHERE feedId > 15")
+        open()
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows().isNotEmpty() && rows().all { isNews(it) && it % 2 == 0 } }
+        tap("Tech")
+        message(R.string.empty_filtered)
+        tap(s(R.string.sources_show_all))
+        wait("the saved ones") { rows().isNotEmpty() && chip() == all }
+        tap("Tech")
+        message(R.string.empty_filtered)
+        tapIcon(R.string.action_search)
+        val word = words[40].substringBefore(' ')
+        type(word)
+        wait("no match") { s(R.string.search_no_results).format(word) in texts() }
+        tap(s(R.string.search_all_categories))
+        wait("the saved one") { rows() == listOf(40) && chip() == all }
+    }
+
+    /** The second one came before the page had heard of the first, and closed the source once more. */
+    @Test
+    fun `two Backs in a row close two things`() {
+        sixty()
+        open()
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
+        tapSourceOf(2)
+        wait("the source's") { rows() == ofSameSource(2) }
+        compose.runOnUiThread { page.onBackPressed(); page.onBackPressed() }
+        slide()
+        wait("the feed again") { 1 in rows() }
+        assertTrue("Back left the page too early", isOpen())
     }
 
     @Test
@@ -181,8 +249,7 @@ class LauncherPageTest : WithFeed() {
         wait("Saved") { s(R.string.empty_all_read) !in texts() }
         message(R.string.empty_bookmarks)
         tapIcon(R.string.title_bookmarks)
-        // With the chips back above it: they push the button down, from under a tap this quick.
-        wait("the feed") { s(R.string.empty_bookmarks) !in texts() && s(R.string.all_categories) in texts() }
+        wait("the feed") { s(R.string.empty_bookmarks) !in texts() }
         tap(s(R.string.show_read_articles))
         wait("the article") { rows() == listOf(1) }
     }

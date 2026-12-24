@@ -172,7 +172,7 @@ class SourceFilterTest {
         // The last one opened first: a source is tapped among a search's
         // results, never a search started from a source, whose bar has no
         // button for it (Szept 1002).
-        val order = listOf("filterSheetOpen.value = false", "clearFocusedSource", "setSearchQuery", "showBookmarks.value = false", "super.onBackPressed()")
+        val order = listOf("filterSheetOpen.value = false", "clearFocusedSource", "setSearchQuery", "showSaved(false)", "super.onBackPressed()")
         assertEquals("back no longer closes the last one opened first", order.sortedBy { body.indexOf(it) }, order)
         assertTrue("$body", order.all { it in body })
     }

@@ -149,23 +149,21 @@ class FeedListsTest : WithFeed() {
         wait("the one") { rows() == listOf(41) }
     }
 
-    /** Neither follows a chip, and one that was tapped there lit up and changed nothing (Szept 1012). */
+    /** Above one source, nothing follows a chip (Szept 1012). */
     @Test
-    fun `the chips are where they choose something, not in Saved nor above one source`() {
+    fun `the chips stand above the feed and Saved, not above one source`() {
         sixty()
         sql("UPDATE Feeds SET tag = 'Some category'")
         show { ArticleListPage() }
         wait("the feed") { 1 in rows() }
         assertTrue("${texts()}", "Some category" in texts())
         tapIcon(R.string.title_bookmarks)
-        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
-        assertFalse("${texts()}", "Some category" in texts() || s(R.string.all_categories) in texts())
+        wait("Saved, and the chips") { rows().isNotEmpty() && rows().all { it % 2 == 0 } && "Some category" in texts() }
         tap("Source 15")
         wait("the source's") { rows() == listOf(2, 32) }
-        assertFalse("${texts()}", "Some category" in texts())
+        assertFalse("${texts()}", "Some category" in texts() || all in texts())
         back()
-        wait("Saved again") { rows().size > 2 && rows().all { it % 2 == 0 } }
-        assertFalse("${texts()}", "Some category" in texts())
+        wait("Saved again, and the chips") { rows().size > 2 && rows().all { it % 2 == 0 } && "Some category" in texts() }
         back()
         wait("the feed again, and its chips") { 1 in rows() && "Some category" in texts() }
         tapSourceOf(1)
@@ -173,6 +171,125 @@ class FeedListsTest : WithFeed() {
         assertFalse("${texts()}", "Some category" in texts())
         back()
         wait("the chips once more") { "Some category" in texts() }
+    }
+
+    /** A chip that was tapped there lit up and changed nothing; hidden, a long list had none (Szept 1012, 1027). */
+    @Test
+    fun `a chip in Saved chooses among what is saved, for as long as Saved is open`() {
+        sixty(); inTwoCategories()
+        prefs.categoryFilter.setValue(setOf("News"))
+        show { ArticleListPage() }
+        wait("the feed's news") { rows().size > 1 && rows().all(::isNews) && chip() == "News" }
+        tapIcon(R.string.title_bookmarks)
+        wait("all that is saved, whatever the feed shows") { allSaved() }
+        tap("Tech")
+        wait("the saved ones of it") { rows().size > 1 && rows().none(::isNews) && rows().all { it % 2 == 0 } && chip() == "Tech" }
+        tap("News")
+        wait("those of the other") { rows().size > 1 && rows().all { isNews(it) && it % 2 == 0 } && chip() == "News" }
+        // Tapped again: All, as in the feed.
+        tap("News")
+        wait("all of them again") { allSaved() }
+        tap("Tech")
+        // A source's articles and the way back leave it on.
+        wait("the saved ones of it") { rows().size > 1 && rows().none(::isNews) }
+        val tech = rows()
+        tapSourceOf(tech.last())
+        wait("the source's") { rows() == ofSameSource(tech.last()) }
+        back()
+        wait("the chip as it was") { rows() == tech && chip() == "Tech" }
+        back()
+        wait("the feed as it was") { rows().size > 1 && rows().all(::isNews) && chip() == "News" }
+        assertEquals(setOf("News"), prefs.categoryFilter.getValue())
+        tapIcon(R.string.title_bookmarks)
+        wait("all that is saved, once more") { allSaved() }
+    }
+
+    @Test
+    fun `Saved opens at its top after a chip was on in it`() {
+        sixty(); inTwoCategories()
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { allSaved() }
+        tap("News")
+        wait("the saved news") { rows().size > 1 && rows().all(::isNews) }
+        scrollTo(8)
+        assertFalse("${rows()}", 2 in rows())
+        tapIcon(R.string.title_bookmarks)
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved, from its top") { allSaved() }
+    }
+
+    @Test
+    fun `a category with nothing saved says so, and Show all ends no more than that`() {
+        feed(1, tag = "News"); feed(2, tag = "Tech"); feed(3, tag = "Tech")
+        article("a", title = "Headline 1", at = now, saved = 1)
+        article("b", title = "Headline 2", at = now - 1000, feedId = 2)
+        article("c", title = "Headline 3", at = now - 2000, feedId = 3)
+        prefs.sourcesFilter.setValue(setOf("3"))
+        prefs.categoryFilter.setValue(setOf("Tech"))
+        show { ArticleListPage() }
+        wait("the feed") { rows() == listOf(2) }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows() == listOf(1) }
+        tap("Tech")
+        message(R.string.empty_filtered)
+        tap(s(R.string.sources_show_all))
+        wait("the saved one") { rows() == listOf(1) && chip() == all }
+        assertEquals("the feed's chip", setOf("Tech"), prefs.categoryFilter.getValue())
+        assertEquals("the muted source", setOf("3"), prefs.sourcesFilter.getValue())
+        // With nothing saved at all, no category is to blame.
+        tap("Tech")
+        message(R.string.empty_filtered)
+        sql("UPDATE Article SET bookmarked = 0")
+        db.invalidationTracker.refreshVersionsAsync()
+        wait("the reason to change") { s(R.string.empty_filtered) !in texts() }
+        message(R.string.empty_bookmarks)
+    }
+
+    @Test
+    fun `Show all in Saved shows the muted ones too when there is nothing else`() {
+        feed(1, tag = "News"); feed(2, tag = "Tech")
+        article("a", title = "Headline 1", at = now, saved = 1)
+        article("b", title = "Headline 2", at = now - 1000, feedId = 2)
+        prefs.sourcesFilter.setValue(setOf("1"))
+        show { ArticleListPage() }
+        wait("the feed") { rows() == listOf(2) }
+        tapIcon(R.string.title_bookmarks)
+        message(R.string.empty_filtered)
+        tap("Tech")
+        wait("the chip") { chip() == "Tech" }
+        message(R.string.empty_filtered)
+        tap(s(R.string.sources_show_all))
+        wait("the saved one") { rows() == listOf(1) && chip() == all }
+    }
+
+    @Test
+    fun `a search in Saved follows its chip, then all that is saved, then everything`() {
+        sixty(); inTwoCategories()
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { allSaved() }
+        tap("Tech")
+        wait("the saved ones of it") { rows().size > 1 && rows().none(::isNews) }
+        tapIcon(R.string.action_search)
+        // Saved, and News.
+        val word = words[40].substringBefore(' ')
+        type(word)
+        wait("no match") { s(R.string.search_no_results).format(word) in texts() }
+        assertFalse("${texts()}", s(R.string.search_all_articles) in texts())
+        tap(s(R.string.search_all_categories))
+        wait("the saved one") { rows() == listOf(40) && chip() == all }
+        back()
+        wait("Saved again") { allSaved() }
+        // Not saved.
+        tapIcon(R.string.action_search)
+        type(words[41].substringBefore(' '))
+        wait("the wider search") { s(R.string.search_all_articles) in texts() }
+        tap(s(R.string.search_all_articles))
+        wait("the one") { rows() == listOf(41) }
     }
 
     /** Settings can ask for it while Saved is open behind them. */

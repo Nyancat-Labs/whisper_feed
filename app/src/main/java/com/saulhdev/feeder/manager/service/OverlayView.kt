@@ -408,14 +408,22 @@ class OverlayView(val context: Context) :
         // round: a source's own bar has no search button.
         when {
             filterSheetOpen.value -> filterSheetOpen.value = false
-            focusedSource.value != null -> viewModel.clearFocusedSource()
+            // Asked of the view model: the copy here follows a moment later,
+            // and a second Back in that moment closed the source once more.
+            viewModel.focusedSource.value != null -> viewModel.clearFocusedSource()
             searching.value -> {
                 searching.value = false
                 viewModel.setSearchQuery("")
             }
-            showBookmarks.value -> showBookmarks.value = false
+            showBookmarks.value -> showSaved(false)
             else -> super.onBackPressed()
         }
+    }
+
+    /** Read later or the feed. The chip chosen in Read later ends with it; see savedCategory. */
+    private fun showSaved(on: Boolean) {
+        showBookmarks.value = on
+        if (!on) viewModel.setSavedCategory(emptySet())
     }
 
     override fun onResume() {
@@ -565,6 +573,7 @@ class OverlayView(val context: Context) :
                 val density = LocalDensity.current
                 val categories by sourcesRepo.sharedTags.collectAsState()
                 val selected by prefs.categoryFilter.asState()
+                val savedCategory by viewModel.savedCategory.collectAsState()
                 val layout by prefs.feedLayout.asState()
                 val timeFormat by prefs.timeFormat.get()
                     .collectAsState(initial = TIME_RELATIVE)
@@ -583,15 +592,17 @@ class OverlayView(val context: Context) :
                         articles = if (saved) bookmarked.bookmarkedArticles else feed.articles,
                         isSaved = saved,
                         query = if (saved) bookmarked.query else feed.query,
+                        savedCategory = if (saved) bookmarked.category else emptySet(),
                         appliedFocus = feed.focusedSource.takeUnless { saved },
                         isLoaded = if (saved) bookmarked.loaded else feed.loaded,
                         emptyReason = when {
                             !saved -> feed.emptyReason
-                            bookmarked.allMuted -> FeedEmptyReason.FilteredOut
+                            bookmarked.filteredOut -> FeedEmptyReason.FilteredOut
                             else -> null
                         },
+                        onShowAll = if (saved) viewModel::showAllSaved else null,
                         categories = categories,
-                        selectedCategories = selected,
+                        selectedCategories = if (saved) savedCategory else selected,
                         isRefreshing = feed.isSyncing,
                         isFilterActive = feed.isFilterModified,
                         isShowingBookmarks = showBookmarks.value,
@@ -604,7 +615,10 @@ class OverlayView(val context: Context) :
                         rightInset = with(density) { rightInsetPx.intValue.toDp() },
                         // setValue blocks on the datastore write, so keep it off the
                         // main thread; the feed updates through the existing flow.
-                        onCategoriesChange = { syncScope.launch { prefs.categoryFilter.setValue(it) } },
+                        onCategoriesChange = {
+                            if (saved) viewModel.setSavedCategory(it)
+                            else syncScope.launch { prefs.categoryFilter.setValue(it) }
+                        },
                         // Asked for, so it goes now whatever the switches say.
                         onRefresh = { syncNow() },
                         onArticleClick = { openArticle(it) },
@@ -652,7 +666,7 @@ class OverlayView(val context: Context) :
                         // view model every press without ever cancelling the previous
                         // one; both lists are now collected once and simply chosen
                         // between here.
-                        onBookmarksClick = { showBookmarks.value = !showBookmarks.value },
+                        onBookmarksClick = { showSaved(!showBookmarks.value) },
                         onSettings = {
                             launchKeepingPanel {
                                 context.safeStartActivity(

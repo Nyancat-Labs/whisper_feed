@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - The category chips work in Read later (Szept 1027)
+- Why: 1012 hid them, since a tap on one changed nothing there. The owner missed them on the first test of bd16b5f and chose working ones: a long list of saved articles needs them as much as the feed.
+- What: Read later has a chip of its own, in the app and on the launcher's page. It opens on All each time, so a chip left on in the feed never hides something that was saved, and the feed's chip is as it was on the way back. A category starts at its top, and stays on while a source is opened from it. A search looks in the category first, then offers all that is saved, then everything. "Show all" on an empty category ends that chip only. Above one source's articles there are still no chips.
+- Found with it: two quick Backs on the launcher's page closed one thing instead of two. The second one looked at the page's own copy of the opened source, which follows a moment later; it asks the view model now.
+- Tested: page tests of all this for the app and the launcher's page; each taps a chip in Read later, or presses Back twice, and could not pass before.
+- Not tested: on a phone.
+- Undo: revert the commit; the chips are then hidden in Read later again.
+
+## 24 December 2026 - Play Store reviews, read for the first time (Szept 1029)
+- Why: seven people had rated Whisper since October and four of them wrote something, but the weekly check only looked at GitHub.
+- What: the wishes are in ROADMAP under "Asked for by users". Two are done already: Portuguese (1.0.8) and breaking-news notifications (1.0.6). None of them names a fault. The weekly check covers Play Console from now on (Szept 418); the owner looks, as it needs their sign-in.
+- Undo: nothing changed in the app.
+
 ## 24 December 2026 - Google Play's memory and code limits: Whisper is inside them (Szept 188)
 - Why: the last thing planned for 1.0.9 that was still open. Google's limits count from 15 February 2027.
 - What: Google's table read and put beside what was measured. Phones with 4 to 8 GB: 2.0 to 2.25 GB on screen and 1.0 to 1.5 GB in the background; Whisper takes 330 to 341 MB at its highest, during a sync, and 91 to 237 MB at rest. Pictures: 200 MB in the background; Whisper 18 to 48 MB. Code: 25% optimised from 10 MB of code on; Whisper has 8.3 MB, and 90% of its classes are renamed.

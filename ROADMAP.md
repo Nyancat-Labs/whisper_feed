@@ -390,6 +390,13 @@ which is private; here they are "a user". Item numbers are the sheet's.
   (queues, downloads) is out of scope.
 - **Translations**: in 1.0.8 (moved from 1.0.6 on 20 November, then from 1.0.7 on 25 November, owner), see *Translations*. A French user reviews the
   French.
+- **In Play Store reviews** (read 24 December 2026, four with words): a
+  home-screen widget in two of them, one with headlines and photos, one like
+  Google News's, whose writer can't do without it. Its place in the order,
+  before or after AI summaries, is the owner's decision (Szept 1030). Also an
+  app for Google TV (new, not looked at), and video and audio inside Whisper
+  (as above). Portuguese and breaking-news notifications, asked for there
+  too, are done.
 - **"Related articles" left in the reader** (76): French sites keep
   "Sur le même sujet" and linked "à lire aussi" headlines. Review batch 5:
   removed by their shape and by their headings in every app language;

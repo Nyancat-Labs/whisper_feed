@@ -38,12 +38,13 @@ class FeedScrollTest {
     private var source by mutableStateOf<String?>(null)
     private var query by mutableStateOf("")
     private var typed by mutableStateOf("")
+    private var category by mutableStateOf(emptySet<String>())
 
     @Before
     fun show() {
         restore.setContent {
             scrolls = rememberFeedScrolls(isGrid)
-            StartListsAtTop(scrolls, saved, source, query, typed)
+            StartListsAtTop(scrolls, saved, source, query, typed, category)
             val place = scrolls.of(saved, source, query)
             if (isGrid) LazyVerticalStaggeredGrid(StaggeredGridCells.Fixed(2), state = place.grid) {
                 items(100) { Text("$it", Modifier.height(100.dp)) }
@@ -94,6 +95,29 @@ class FeedScrollTest {
         assertEquals("a search typed again", 0, at)
         typed = ""; query = ""; saved = true
         assertEquals("Saved as it was", 30, at)
+    }
+
+    /** Closing Saved ends its chip: what was on screen then is somewhere else in the longer list. */
+    @Test
+    fun `Saved starts at its top for a category, and for all of it again`() {
+        at = 40
+        saved = true
+        at = 30
+        category = setOf("News")
+        assertEquals("one category", 0, at)
+        at = 20
+        saved = false; source = "1"
+        assertEquals("a source of it", 0, at)
+        saved = true; source = null
+        assertEquals("the same category on the way back", 20, at)
+        saved = false
+        category = emptySet()
+        assertEquals("the feed as it was", 40, at)
+        saved = true
+        assertEquals("all of it again", 0, at)
+        at = 10
+        saved = false; saved = true
+        assertEquals("and the same again as it was", 10, at)
     }
 
     @Test

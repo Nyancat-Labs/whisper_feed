@@ -55,6 +55,8 @@ class FeedFrame(
     val query: String = "",
     /** Saved rather than the feed; only the launcher panel draws both this way. */
     val saved: Boolean = false,
+    /** The category Saved was narrowed to. The feed is a list from its top with each chip anyway. */
+    val category: Set<String> = emptySet(),
 )
 
 /** What a frame is built from. Equal inputs build an equal frame. */
@@ -63,6 +65,7 @@ private data class FeedFrameInputs(
     val focus: String?,
     val query: String,
     val saved: Boolean,
+    val category: Set<String>,
     val affinity: Map<String, Int>,
     val habit: Map<Long, Float>,
     val pace: Map<Long, Float>,
@@ -88,6 +91,7 @@ internal fun buildFeedFrame(
     lanes: Int = 0,
     query: String = "",
     saved: Boolean = false,
+    category: Set<String> = emptySet(),
 ): FeedFrame {
     // Off unless the reader has asked for it. The detection is inference, and
     // inference is occasionally wrong in public: a feed that gives a hero slot
@@ -109,10 +113,10 @@ internal fun buildFeedFrame(
     if (lanes >= 2) {
         val order = levelBeforeLeads(articles, emphasis, lanes)
         if (order != articles.indices.toList()) {
-            return FeedFrame(order.map { articles[it] }, order.map { emphasis[it] }, clusters, focus, query, saved)
+            return FeedFrame(order.map { articles[it] }, order.map { emphasis[it] }, clusters, focus, query, saved, category)
         }
     }
-    return FeedFrame(articles, emphasis, clusters, focus, query, saved)
+    return FeedFrame(articles, emphasis, clusters, focus, query, saved, category)
 }
 
 /**
@@ -143,6 +147,7 @@ fun rememberFeedFrame(
     focus: String?,
     query: String,
     saved: Boolean = false,
+    category: Set<String> = emptySet(),
     /** Mosaic's lanes; 0 for any other layout. See levelBeforeLeads. */
     lanes: Int = 0,
     isScrolling: () -> Boolean,
@@ -155,11 +160,11 @@ fun rememberFeedFrame(
     val breaking by prefs.breakingNews.asState()
     val scrolling by rememberUpdatedState(isScrolling)
 
-    val inputs = FeedFrameInputs(articles, focus, query, saved, affinity, habit, pace, breaking, lanes)
+    val inputs = FeedFrameInputs(articles, focus, query, saved, category, affinity, habit, pace, breaking, lanes)
     val built = remember { mutableStateOf(inputs) }
     var frame by remember {
         mutableStateOf(
-            buildFeedFrame(articles, focus, affinity, habit, pace, breaking, System.currentTimeMillis(), lanes, query, saved)
+            buildFeedFrame(articles, focus, affinity, habit, pace, breaking, System.currentTimeMillis(), lanes, query, saved, category)
         )
     }
     // Restarted by every new set of inputs, which also abandons a build or a
@@ -169,7 +174,7 @@ fun rememberFeedFrame(
         snapshotFlow { scrolling() }.first { !it }
         frame = withContext(Dispatchers.Default) {
             with(inputs) {
-                buildFeedFrame(articles, focus, affinity, habit, pace, breaking, System.currentTimeMillis(), lanes, query, saved)
+                buildFeedFrame(articles, focus, affinity, habit, pace, breaking, System.currentTimeMillis(), lanes, query, saved, category)
             }
         }
         built.value = inputs
