@@ -166,8 +166,8 @@ class DesignPassTest {
 
         val app = source("ui/pages/ArticleListPage.kt")
         assertTrue(app.contains("navController.navigate(NavRoute.SourceAdd())"))
-        assertTrue(app.contains("onRetry = { scope.launch { syncClient.syncAllFeeds() } }"))
-        assertTrue(source("ui/overlay/FeedScaffold.kt").contains("onRetry = onRefresh,"))
+        assertTrue(app.contains("onRetry = { scope.launch { syncAll() } }"))
+        assertTrue(source("ui/overlay/FeedScaffold.kt").contains("onRetry = { scope.launch { syncAll() } }"))
 
         // The hints no longer give directions to what the button now does.
         val strings = File("src/main/res/values/strings.xml").readText()

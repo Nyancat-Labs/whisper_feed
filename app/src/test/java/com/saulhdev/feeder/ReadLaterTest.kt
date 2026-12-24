@@ -32,7 +32,7 @@ class ReadLaterTest {
     @Test
     fun `saved articles are also in the after-sync download, whatever their source`() {
         val dao = read("data/db/dao/FeedArticleDao.kt")
-        assertTrue(dao.contains("AND (Article.bookmarked = 1\n           OR (f.fullTextOff = 0 AND (:allFeeds OR f.fullTextByDefault = 1)"))
+        assertTrue(dao.contains("AND (Article.bookmarked = 1\n           OR (f.isEnabled = 1 AND f.fullTextOff = 0 AND (:allFeeds OR f.fullTextByDefault = 1)"))
         assertTrue(dao.contains("@Query(\"SELECT uuid, link FROM Article WHERE bookmarked = 1 AND link IS NOT NULL AND link != ''\")"))
     }
 
