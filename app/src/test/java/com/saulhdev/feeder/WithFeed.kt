@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import com.saulhdev.feeder.ui.overlay.FeedPlace
 import com.saulhdev.feeder.utils.READ_DIM
 import com.saulhdev.feeder.utils.READ_KEEP
 import org.junit.Assert.assertEquals
@@ -30,6 +31,9 @@ abstract class WithFeed : WithPages() {
         prefs.tagsFilter.setValue(emptySet())
         prefs.markReadOnScroll.setValue(0f)
         prefs.feedLayout.setValue("cards")
+        // Where another test left the feed. Kept for the whole process, for the
+        // app and the launcher page to share.
+        FeedPlace.clear()
     }
 
     /** So that no two headlines are taken for one story. */
