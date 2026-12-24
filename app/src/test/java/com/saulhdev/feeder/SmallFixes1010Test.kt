@@ -101,8 +101,9 @@ class SmallFixes1010Test : WithFeed() {
         assertFalse(s(R.string.why_pinned) in texts())
         tap(context.getString(android.R.string.ok))
         choose(R.string.pin_article)
-        waitFor("the pin") { strings("SELECT pinned FROM Article") == listOf("1") }
-        Thread.sleep(500)
+        // The pin takes the card's swipe away. The card is made anew for that, and
+        // a menu opened before then would close.
+        wait("the pin to reach the card") { s(R.string.not_interested) !in texts() }
         choose(R.string.why_this_size)
         waitForText(s(R.string.why_explanation))
         assertTrue("${texts()}", s(R.string.why_pinned) in texts())

@@ -69,9 +69,11 @@ release day (215). The What's new card waits for 1.0.9 (404).
   992-1010, all in this build, each with its test. Also in it: three pages that
   closed the app in 4d1f31f (1013: a constructor parameter with a default,
   which Koin's singleOf looks up all the same; EveryPageOpensTest catches it
-  now) and link code in a card's summary (1015). Database 35. Nothing in it has
-  run on a phone yet, or against a real sync server. The release comes after
-  3 January, when the owner says "release 1.0.9".
+  now) and link code in a card's summary (1015). Database 35. Owner's T1-T4
+  passed the same evening; a day of use (T5) and the test phone's jobs
+  (1017-1022, from 25 December) are open. Five small faults are left out
+  (1023, the owner's choice). The release comes after 3 January, when the owner
+  says "release 1.0.9".
 - **At the 1.0.9 release, not before**, since these describe the released app:
   README's highlight "Whisper still fetches the feeds itself", and in
   docs/FEATURES.md "rounded to about a kilometre" (ten now) and "Articles still

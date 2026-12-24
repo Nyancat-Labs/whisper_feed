@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - GitHub's check failed on one test; the test was wrong
+- Why: 2,029 tests passed here, but on GitHub's slower machine "why an article is here counts what was done to it since" failed. Preview 1a1e807 is not affected: tests are not in the app.
+- Cause: the test pinned an article and opened its menu again half a second later. The pin makes the card anew, as it loses its swipe, and a menu that is open at that moment closes. On a slow machine the pin came that late. Here it failed 4 times in 20 on a slowed processor.
+- What: the test waits until the pin has reached the card.
+- Tested: 20 of 20 on a processor slowed more than before, and at full speed.
+- Found with it: a pinned article doesn't say "Pinned" on the small rows of Cards. That and four other small faults left from the sweep are Szept 1023, to be decided by the owner.
+- Undo: revert the commit.
+
 ## 24 December 2026 - Preview 1a1e807, the new 1.0.9 candidate (Szept 1016)
 - What: main with every fix from the sweep (992-1010), the three crashing pages (1013) and the card summaries (1015). 2,029 tests, picture tests and lint pass; signed with the release key. It takes the place of 4d1f31f, which will not be released.
 - Plan: docs/ADB_PLAN_1a1e807.md, six jobs for the test phone from 25 December, once 4d1f31f's idle night has been read. Android's backup and the start from a wiped app come last, since they change Whisper's data.
