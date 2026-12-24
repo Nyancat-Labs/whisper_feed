@@ -42,6 +42,8 @@ import com.saulhdev.feeder.manager.sync.greader.RECENT_MATCH_REASK_MS
 import com.saulhdev.feeder.manager.sync.greader.fullMatchNeeded
 import com.saulhdev.feeder.manager.sync.greader.planRecentMatch
 import com.saulhdev.feeder.utils.formatBytes
+import com.saulhdev.feeder.manager.models.FeedParser
+import com.saulhdev.feeder.utils.IconLookup
 import com.saulhdev.feeder.utils.StepTrace
 import com.saulhdev.feeder.manager.sync.greader.AccountTallyStore
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
@@ -59,6 +61,8 @@ import com.saulhdev.feeder.manager.sync.greader.titleKey
 import com.saulhdev.feeder.utils.errorKind
 import com.saulhdev.feeder.utils.sameFeedByTitle
 import com.saulhdev.feeder.utils.sitesOfFeed
+import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import com.saulhdev.feeder.utils.usableImageUrl
 import com.saulhdev.feeder.manager.sync.greader.rememberAfter
 import com.saulhdev.feeder.manager.sync.greader.savesToKeep
 import com.saulhdev.feeder.manager.sync.greader.starsToLookUp
@@ -88,7 +92,12 @@ import com.saulhdev.feeder.manager.sync.greader.signInRefused
 import java.io.IOException
 import java.net.URL
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 import com.saulhdev.feeder.data.content.FeedPreferences
@@ -254,6 +263,7 @@ class GoogleReaderService(
                 )
             }
             fetchedHere = feeds
+            if (read != null) step("logos") { findLogos(read.served) }
 
             // Fetching here: a feed the phone couldn't fetch is read from the
             // server instead (Szept 716), before the matching so its articles
@@ -367,6 +377,7 @@ class GoogleReaderService(
         val remoteAs = match.serverAs.entries
             .associate { (serverKey, localKey) -> localKey to remoteByKey.getValue(serverKey) }
         serverStreams = remoteAs.mapValues { it.value.id }.filterValues { it.isNotBlank() }
+        serverSites = remoteAs.mapValues { it.value.htmlUrl.orEmpty() }.filterValues { it.isNotBlank() }
         val localKeys = localByKey.keys
         GoogleReaderState.setAliases(
             context,
@@ -682,6 +693,7 @@ class GoogleReaderService(
         if (carried.isEmpty()) return null
         val cap = prefs.itemsPerFeed.getValue().toInt()
         val now = System.currentTimeMillis()
+        GoogleReaderState.readsKeep(context, getSyncDays(prefs), prefs.blockedWords.getValue())
         val since = serverReadFrom(GoogleReaderState.serverReadSince(context), now, getSyncDays(prefs),
             resume = GoogleReaderState.serverReadResume(context))
         // Small pages on mobile data: with poor reception a big one takes a
@@ -777,16 +789,31 @@ class GoogleReaderService(
             if (pages == 0) return null
             stoppedEarly = true
         }
+        // What was new is not all that these lack: emptied here, or switched
+        // on again. Each read whole, as far as the time goes.
+        val caughtUp = GoogleReaderState.caughtUp(context)
+        val behind = byStream.filterValues { it.id in carried && caughtUp != null && it.id !in caughtUp }.toMutableMap()
+        if (!stoppedEarly) for ((stream, feed) in behind.toList()) {
+            if (System.currentTimeMillis() > stopAt) break
+            fresh += readFeed(auth, feed, stream, cap, downloadTime) ?: continue
+            gave += feed.id
+            behind -= stream
+        }
+        val late = behind.values.mapTo(HashSet()) { it.id }
+        if (!stoppedEarly) GoogleReaderState.setCaughtUp(context, carried - late)
         // Once for all of them. After each feed of each part, one read looked
-        // through the same feeds' articles over and over (Szept 978).
+        // through the same feeds' articles over and over (Szept 978). And
+        // those with nothing new as well: a site gone quiet kept its articles
+        // past the sync range for good (Szept 998).
         val cleaning = System.currentTimeMillis()
-        val agedOut = if (gave.isEmpty()) 0 else cleanUpFeeds(articles, gave, context.filesDir)
+        val served = if (stoppedEarly) gave else carried
+        val agedOut = if (served.isEmpty()) 0 else cleanUpFeeds(articles, served, context.filesDir)
         val cleanMs = System.currentTimeMillis() - cleaning
         storeMs += cleanMs
         // A read that finished means every carried feed is as fresh as the
         // server; a partial one, only those it reached. Either way served.
         if (!stoppedEarly) GoogleReaderState.setServerReadDone(context, now)
-        sources.fetchedByServer(if (stoppedEarly) gave else carried, downloadTime)
+        sources.fetchedByServer(served, downloadTime)
         Log.i(TAG, "From server: $pages pages, ${gave.size} feeds with articles, $fresh new")
         return ServerRead(
             ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut, whole = true,
@@ -826,7 +853,6 @@ class GoogleReaderService(
             return null
         }
         val cap = prefs.itemsPerFeed.getValue().toInt()
-        val since = System.currentTimeMillis() - getSyncDays(prefs) * 24 * 60 * 60_000L
         val downloadTime = kotlin.time.Clock.System.now()
         val filled = mutableSetOf<Long>()
         val agedOut = java.util.concurrent.atomic.AtomicInteger()
@@ -835,14 +861,9 @@ class GoogleReaderService(
         var stoppedEarly = false
         for (ask in asks) {
             if (System.currentTimeMillis() > stopAt) { stoppedEarly = true; break }
-            val items = runCatching { api.feedArticles(auth, ask.stream, cap, since) }
-                .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "From server: one feed failed: ${it.javaClass.simpleName}") }
-                .getOrNull()
-            if (items == null) { failed++; continue }
-            val feed = serverFeed(ask.feed.title, ask.feed.url.toString(), items)
-            val idAt = serverIdsByLink(items)
-            fresh += storeServerArticles(articles, ask.feed, feed, context.filesDir, cap, downloadTime, agedOut, idAt)
-            queueNewlyMatched(articles.attachRemoteIds(idAt.toList()))
+            val new = readFeed(auth, ask.feed, ask.stream, cap, downloadTime, agedOut)
+            if (new == null) { failed++; continue }
+            fresh += new
             filled += ask.feed.id
         }
         GoogleReaderState.setServerFilled(context, filled)
@@ -850,6 +871,66 @@ class GoogleReaderService(
         Log.i(TAG, "From server: ${asks.size} feeds failing here, ${filled.size} read, $fresh new, $failed failed")
         return ServerFill(feeds = filled.size, newArticles = fresh, failed = failed, stoppedEarly = stoppedEarly, agedOut = agedOut.get())
     }
+
+    /**
+     * One feed's newest articles within the sync range from the server, stored
+     * as any feed's are. Returns how many were new, or null when the server
+     * didn't give them.
+     */
+    private suspend fun readFeed(
+        auth: String, feed: Feed, stream: String, cap: Int, downloadTime: kotlin.time.Instant,
+        agedOut: java.util.concurrent.atomic.AtomicInteger? = null,
+    ): Int? {
+        val since = System.currentTimeMillis() - getSyncDays(prefs) * DAY_MS
+        val items = try {
+            api.feedArticles(auth, stream, cap, since)
+        } catch (e: Exception) {
+            if (e is CancellationException || e is AccountLeft) throw e
+            Log.w(TAG, "From server: one feed failed: ${e.javaClass.simpleName}")
+            return null
+        }
+        val idAt = serverIdsByLink(items)
+        val fresh = storeServerArticles(articles, feed, serverFeed(feed.title, feed.url.toString(), items),
+            context.filesDir, cap, downloadTime, agedOut, idAt)
+        queueNewlyMatched(articles.attachRemoteIds(idAt.toList()))
+        return fresh
+    }
+
+    /**
+     * Looks for the logos of sources the server serves, a few at a time.
+     *
+     * Only the phone's own fetch of a feed did, which these never get: a
+     * reader with a server saw initials beside every source it had brought
+     * (Szept 998). The site is asked for its own, once, and again after a week
+     * when it had none; see IconLookup.
+     */
+    private suspend fun findLogos(served: Set<Long>) {
+        val without = sources.getAllSubscriptions().filter {
+            it.id in served && usableImageUrl(it.feedImage.toString()) == null && IconLookup.due(context, it.id)
+        }.take(if (isUnmetered(context)) LOGOS_A_SYNC else LOGOS_ON_MOBILE_DATA)
+        if (without.isEmpty()) return
+        val stopAt = System.currentTimeMillis() + LOGOS_MS
+        val atOnce = Semaphore(LOGOS_AT_ONCE)
+        val parser = FeedParser(callTimeoutS = LOGO_TIMEOUT_S)
+        val found = java.util.concurrent.atomic.AtomicInteger()
+        coroutineScope {
+            for (feed in without) launch(Dispatchers.IO) {
+                atOnce.withPermit {
+                    if (System.currentTimeMillis() > stopAt) return@withPermit
+                    val key = runCatching { normalizeFeedUrl(feed.url) }.getOrNull()
+                    val site = webAddress(serverSites[key] ?: articles.newestLinks(feed.id, limit = 1).firstOrNull())
+                        ?: return@withPermit
+                    IconLookup.tried(context, feed.id)
+                    val logo = webAddress(parser.findSiteIcon(site)) ?: return@withPermit
+                    if (sources.recordLogo(feed.id, logo) > 0) found.incrementAndGet()
+                }
+            }
+        }
+        Log.i(TAG, "Logos: looked for ${without.size}, found ${found.get()}")
+    }
+
+    private fun webAddress(link: String?): URL? =
+        link?.let { runCatching { sloppyLinkToStrictURL(it) }.getOrNull() }?.takeIf { it.host.isNotEmpty() }
 
     private suspend fun matchRecent(auth: String): MatchStats? {
         val startedAt = System.currentTimeMillis()
@@ -948,6 +1029,9 @@ class GoogleReaderService(
      */
     /** Each of our feeds' stream on the server, by our key; set by syncSubscriptions. */
     private var serverStreams: Map<String, String> = emptyMap()
+
+    /** And the site each is of, as the server knows it. */
+    private var serverSites: Map<String, String> = emptyMap()
 
     /** The server's stream for a feed address here, or null if it doesn't carry it. */
     private fun serverStreamFor(url: String): String? =
@@ -1285,6 +1369,13 @@ class GoogleReaderService(
         const val SERVER_READ_BACKGROUND_MS = 2 * 60_000L
         const val SERVER_READ_MAX_ITEMS = 10_000
         const val SERVER_READ_RETRY_MS = 2_000L
+
+        /** Logos looked for in one sync, and for how long: a home page each, some of them big. See findLogos. */
+        const val LOGOS_A_SYNC = 24
+        const val LOGOS_ON_MOBILE_DATA = 4
+        const val LOGOS_AT_ONCE = 6
+        const val LOGOS_MS = 15_000L
+        const val LOGO_TIMEOUT_S = 8L
 
         /** How many of a feed's newest links say which site it is of. See sitesOfFeed. */
         const val SITE_LINKS = 20

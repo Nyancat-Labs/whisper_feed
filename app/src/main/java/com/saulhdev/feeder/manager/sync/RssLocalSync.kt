@@ -574,6 +574,7 @@ private suspend fun syncFeed(
     agedOut: AtomicInteger? = null,
 ): FeedFetchResult {
     Log.d(TAG, "Fetching ${feedSql.title}")
+    val settings = parseSettingsKey(maxFeedItemCount, getSyncDays(prefs), prefs.blockedWords.getValue())
 
     val response: Response =
         syncHttpClient(context).getResponse(url = feedSql.url, forceNetwork = forceNetwork, byteCounter = counter)
@@ -588,10 +589,11 @@ private suspend fun syncFeed(
         // the heap. Only when the source has articles, though - a source
         // whose articles were cleared, or one removed and added back at the
         // same address, would otherwise stay empty until the publisher next
-        // posted.
+        // posted. And only when all of it was stored, as the settings now
+        // are; see FeedDigest.
         if (response.isSuccessful &&
             servedUnchanged(response.networkResponse?.code, response.cacheResponse != null) &&
-            articleRepo.countInFeed(feedSql.id) > 0
+            articleRepo.countInFeed(feedSql.id) > 0 && FeedDigest.isStored(context, feedSql.id, settings)
         ) {
             null
         } else {
@@ -615,16 +617,15 @@ private suspend fun syncFeed(
         return FeedFetchResult.Unchanged
     }
     val (body, contentType, finalUrl) = download
-    val digest = feedDigest(
-        body,
-        parseSettingsKey(maxFeedItemCount, getSyncDays(prefs), prefs.blockedWords.getValue()),
-    )
+    val digest = feedDigest(body, settings)
     // The same condition as the unchanged case above, for the same reason.
     if (digest == FeedDigest.read(context, feedSql.id) && articleRepo.countInFeed(feedSql.id) > 0) {
         Log.d(TAG, "Identical: ${feedSql.title}")
         agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))
         return FeedFetchResult.Identical
     }
+    // Written again below, once its articles are stored.
+    FeedDigest.forget(context, listOf(feedSql.id))
 
     val feedParser = FeedParser()
     val feed: JsonFeed = feedParser.parseFeedResponse(
@@ -942,6 +943,7 @@ internal suspend fun purgeSwitchedOff(
     // In batches: a source can hold well over a thousand, and SQLite caps
     // how many values one statement can take.
     ids.chunked(500).forEach { articleRepo.deleteArticles(it) }
+    feedsRepo.onEmptied?.invoke(feeds)
     Log.i(TAG, "Purged ${ids.size} articles of ${feeds.size} sources switched off for a day")
     return ids.size
 }

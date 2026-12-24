@@ -31,10 +31,12 @@ import com.saulhdev.feeder.manager.glance.GlanceStateHolder
 import com.saulhdev.feeder.manager.glance.WeatherRepository
 import com.saulhdev.feeder.manager.models.FeedParser
 import com.saulhdev.feeder.manager.sync.SyncRestClient
+import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import com.saulhdev.feeder.manager.sync.service.GoogleReaderService
 import com.saulhdev.feeder.manager.sync.service.LocalRssService
 import com.saulhdev.feeder.manager.sync.service.RssServiceDispatcher
 import com.saulhdev.feeder.utils.ApplicationCoroutineScope
+import com.saulhdev.feeder.utils.FeedDigest
 import com.saulhdev.feeder.utils.extensions.ToastMaker
 import com.saulhdev.feeder.viewmodels.AccountViewModel
 import com.saulhdev.feeder.viewmodels.ArticleListViewModel
@@ -104,7 +106,14 @@ val dataModule = module {
     single { get<NeoFeedDb>().feedArticleDao() }
     single { get<NeoFeedDb>().feedSourceDao() }
     singleOf(::ArticleRepository)
-    singleOf(::SourcesRepository)
+    single {
+        SourcesRepository(get()).apply {
+            onEmptied = { ids ->
+                FeedDigest.forget(androidContext(), ids)
+                GoogleReaderState.emptied(androidContext(), ids)
+            }
+        }
+    }
     singleOf(::SyncRestClient)
     // Two things resolve this from Koin - FeedDiscovery and DiscoveryWorker -
     // and nothing ever registered it, so "Feeds that stopped working" crashed

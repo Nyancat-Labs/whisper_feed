@@ -556,22 +556,29 @@ interface FeedArticleDao {
      * [since]: the backlog was every article those feeds had ever brought,
      * two thousand and growing, and one night's runs downloaded 48 MB of
      * pages for articles that had already gone by unopened.
+     *
+     * Only those with a link: some feeds have items without one, and a single
+     * one saved made every run stop here (Szept 998).
      */
     @Query(
         """
         SELECT Article.uuid, Article.link FROM Article
         JOIN Feeds f ON Article.feedId = f.id
-        WHERE Article.bookmarked = 1
+        WHERE Article.link IS NOT NULL AND Article.link != ''
+          AND (Article.bookmarked = 1
            OR (f.fullTextOff = 0 AND (:allFeeds OR f.fullTextByDefault = 1)
-               AND Article.readAt = 0 AND Article.primarySortTime > :since)
+               AND Article.readAt = 0 AND Article.primarySortTime > :since))
         ORDER BY Article.bookmarked DESC, Article.primarySortTime DESC
         """
     )
     fun getArticleIdLinks(allFeeds: Boolean, since: Long): Flow<List<ArticleIdWithLink>>
 
     /** Saved articles, for downloading their whole text the moment they are saved. */
-    @Query("SELECT uuid, link FROM Article WHERE bookmarked = 1")
+    @Query("SELECT uuid, link FROM Article WHERE bookmarked = 1 AND link IS NOT NULL AND link != ''")
     suspend fun getSavedArticleIdLinks(): List<ArticleIdWithLink>
+
+    @Query("SELECT uuid FROM Article WHERE bookmarked = 1")
+    suspend fun savedIds(): List<String>
 
     @Query("SELECT uuid, link, imageUrl FROM Article WHERE bookmarked = 1")
     suspend fun getSavedArticleRefs(): List<SavedArticleRef>

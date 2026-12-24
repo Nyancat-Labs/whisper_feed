@@ -102,11 +102,12 @@ never see it.
 **With a sync server (from 1.0.9).** If you have connected a sync server
 (section 5), Whisper by default takes new articles for the feeds that server
 carries *from the server*, and does not fetch those feeds itself. The feed's
-site then sees your server's requests, not your phone's. Feeds the server
-does not carry, and every feed if you turn off "Articles from your sync
-server" on the Account page, are fetched by the phone as above. A feed the
-phone cannot fetch but your server can (a page your server scrapes, say) is
-read from the server instead.
+site then sees your server's requests, not your phone's: the phone asks it
+only for its logo, while Whisper has none for it, and for the pictures in its
+articles (section 3). Feeds the server does not carry, and every feed if you
+turn off "Articles from your sync server" on the Account page, are fetched by
+the phone as above. A feed the phone cannot fetch but your server can (a page
+your server scrapes, say) is read from the server instead.
 
 **Looking for a source by name.** When you add a source by typing a name
 rather than an address ("the potato"), Whisper does not ask any search

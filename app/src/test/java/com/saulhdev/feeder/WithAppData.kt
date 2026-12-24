@@ -121,6 +121,7 @@ abstract class WithSites : WithAppData() {
             .apply { isAccessible = true }.set(null, null)
         syncPrefs.articlesFromServer.setValue(false)
         syncPrefs.blockedWords.setValue(emptySet())
+        syncPrefs.syncRange.setValue("1w")
     }
 
     @After

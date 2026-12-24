@@ -328,6 +328,9 @@ object GoogleReaderState {
     private const val SERVER_READ_SINCE = "server_read_since"
     private const val SERVER_READ_RESUME = "server_read_resume"
     private const val LISTS_READ = "lists_read"
+    private const val CAUGHT_UP = "caught_up"
+    private const val SERVER_READ_DAYS = "server_read_days"
+    private const val SERVER_READ_WORDS = "server_read_words"
 
     /**
      * What the server ids that articles here carry are worth. A file of its
@@ -440,6 +443,45 @@ object GoogleReaderState {
 
     fun setServerReadResume(context: Context, at: Long) {
         prefs(context).edit { putLong(SERVER_READ_RESUME, at) }
+    }
+
+    /**
+     * The feeds whose articles have all been read from the server, by id: once
+     * whole, and every read since. Null before that was first noted. One the
+     * server carries and that isn't among them was switched off for a while,
+     * or emptied here, and what is new is not all it lacks (Szept 998).
+     */
+    fun caughtUp(context: Context): Set<Long>? =
+        prefs(context).getStringSet(CAUGHT_UP, null)?.mapNotNullTo(HashSet()) { it.toLongOrNull() }
+
+    fun setCaughtUp(context: Context, ids: Set<Long>) {
+        if (ids != caughtUp(context)) prefs(context).edit { putStringSet(CAUGHT_UP, ids.mapTo(HashSet()) { it.toString() }) }
+    }
+
+    /** These feeds were emptied here. */
+    fun emptied(context: Context, ids: Collection<Long>) {
+        caughtUp(context)?.let { setCaughtUp(context, it - ids.toSet()) }
+    }
+
+    /**
+     * Notes what a read from the server keeps: the sync range and the blocked
+     * words. When that is more than the last one kept, what it left out is
+     * read again, from the start of the range.
+     */
+    fun readsKeep(context: Context, days: Int, blockedWords: Set<String>) {
+        val prefs = prefs(context)
+        val words = blockedWords.mapTo(HashSet()) { it.lowercase().trim() }
+        val daysBefore = prefs.getInt(SERVER_READ_DAYS, days)
+        val wordsBefore = prefs.getStringSet(SERVER_READ_WORDS, null)?.toSet() ?: words
+        if (daysBefore == days && wordsBefore == words && prefs.contains(SERVER_READ_DAYS)) return
+        prefs.edit {
+            putInt(SERVER_READ_DAYS, days)
+            putStringSet(SERVER_READ_WORDS, words)
+            if (days > daysBefore || (wordsBefore - words).isNotEmpty()) {
+                remove(SERVER_READ_SINCE)
+                remove(SERVER_READ_RESUME)
+            }
+        }
     }
 
     /**

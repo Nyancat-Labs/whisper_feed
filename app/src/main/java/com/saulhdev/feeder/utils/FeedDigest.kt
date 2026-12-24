@@ -43,6 +43,21 @@ object FeedDigest {
         runCatching { prefs(context).edit { putString(feedId.toString(), digest) } }
     }
 
+    /**
+     * What these feeds last sent is not all here, or no longer: the next
+     * download is read whatever it says. Said when a source's articles are
+     * thrown away, since a saved one that stays made it look as if the rest
+     * were there too (Szept 998); and while a changed download is being read,
+     * so one cut off before its articles are stored is read again.
+     */
+    fun forget(context: Context, feedIds: Collection<Long>) {
+        runCatching { prefs(context).edit { feedIds.forEach { remove(it.toString()) } } }
+    }
+
+    /** Whether what the feed last sent is stored, by these same [settings]; see [parseSettingsKey]. */
+    fun isStored(context: Context, feedId: Long, settings: String): Boolean =
+        read(context, feedId)?.endsWith(settingsMark(settings)) == true
+
     /** Drops feeds that no longer exist. */
     fun keepOnly(context: Context, feedIds: Set<Long>) {
         runCatching {
@@ -63,14 +78,15 @@ object FeedDigest {
  * under different settings is a different result: raise the number of
  * articles kept per feed, or take a word off the blocked list, and articles
  * that were left out last time belong in this time. See [parseSettingsKey].
+ * Apart from the bytes, at the end, for a feed that sends none: "nothing new"
+ * is about the publisher's side only. See [FeedDigest.isStored].
  */
-fun feedDigest(body: ByteArray, settings: String): String {
-    val sha = MessageDigest.getInstance("SHA-256")
-    sha.update(body)
-    sha.update(0)
-    sha.update(settings.toByteArray())
-    return sha.digest().joinToString("") { "%02x".format(it) }
-}
+fun feedDigest(body: ByteArray, settings: String): String = sha256(body) + settingsMark(settings)
+
+private fun settingsMark(settings: String) = "/" + sha256(settings.toByteArray()).take(16)
+
+private fun sha256(bytes: ByteArray): String =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
 /** Everything that decides which of a feed's articles are kept. */
 fun parseSettingsKey(maxItems: Int, days: Int, blockedWords: Collection<String>): String =

@@ -72,6 +72,13 @@ class SourcesRepository(private val db: NeoFeedDb) {
     private val prefs: FeedPreferences by inject(FeedPreferences::class.java)
 
     /**
+     * Told which sources' articles have been thrown away, so the next sync
+     * fetches all of them again and not only what is new. What was fetched
+     * last is noted in files this class knows nothing of; see dataModule.
+     */
+    var onEmptied: ((ids: Collection<Long>) -> Unit)? = null
+
+    /**
      * Adds a source, resurrecting a removed one at the same address.
      *
      * Without this, re-adding a site somebody had removed would insert a
@@ -278,6 +285,9 @@ class SourcesRepository(private val db: NeoFeedDb) {
         feedsDao.recordFailure(feedId, System.currentTimeMillis())
     }
 
+    /** Keeps a logo found for a source the server serves, whose address nothing here has fetched; see [recordPicture]. */
+    suspend fun recordLogo(feedId: Long, logo: URL) = withContext(jcc) { feedsDao.setPicture(feedId, logo) }
+
     /** See FeedSourceDao.fetchedByServer. In chunks, under SQLite's parameter limit. */
     suspend fun fetchedByServer(feedIds: Collection<Long>, now: kotlin.time.Instant) = withContext(jcc) {
         feedIds.chunked(500).forEach { feedsDao.fetchedByServer(it, now) }
@@ -460,6 +470,8 @@ class SourcesRepository(private val db: NeoFeedDb) {
         if (articlesDao.countSavedInFeed(feedId) > 0) {
             feedsDao.markRemoved(feedId, now)
             articlesDao.clearArticlesForFeeds(listOf(feedId))
+            // It can come back: undone, or added again.
+            onEmptied?.invoke(listOf(feedId))
         } else {
             feedsDao.deleteFeedById(feedId)
         }
@@ -693,7 +705,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      */
     suspend fun clearArticles(ids: Collection<Long>): Int = withContext(jcc) {
         if (ids.isEmpty()) return@withContext 0
-        articlesDao.clearArticlesForFeeds(ids.toList())
+        ids.chunked(500).sumOf { articlesDao.clearArticlesForFeeds(it) }.also { onEmptied?.invoke(ids) }
     }
 
     /**

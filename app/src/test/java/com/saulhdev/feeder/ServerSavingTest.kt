@@ -157,7 +157,7 @@ class ServerSavingTest {
         assertEquals("one write for all the feeds of a part", 1, Regex("writeServerArticles\\(").findAll(read).count())
         assertTrue(read.indexOf("ids += idAt.toList()") < read.indexOf("writeServerArticles("))
         assertTrue("noted as read only once written", read.indexOf("writeServerArticles(") < read.indexOf("setServerReadResume("))
-        assertTrue(read.indexOf("catch (e: Exception)") < read.indexOf("cleanUpFeeds(articles, gave, context.filesDir)"))
+        assertTrue(read.indexOf("catch (e: Exception)") < read.indexOf("cleanUpFeeds(articles, served, context.filesDir)"))
         val line = serverFillSummary(ServerFill(feeds = 2, newArticles = 3, whole = true, pages = 1, storeMs = 9_000,
             lookMs = 1_000, filesMs = 500, cleanMs = 4_000))
         assertTrue(line, line.endsWith("saving 9.0s: looking up 1.0s, database 3.5s, files 0.5s, deleting old ones 4.0s)"))

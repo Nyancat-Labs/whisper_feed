@@ -765,7 +765,7 @@ class ArticleRepository(db: NeoFeedDb) {
     }
 
     suspend fun savedIds(): List<String> = withContext(cc) {
-        articlesDao.getSavedArticleIdLinks().map { it.uuid }
+        articlesDao.savedIds()
     }
 
     suspend fun savedArticleRefs(): List<SavedArticleRef> = withContext(cc) {

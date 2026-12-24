@@ -102,6 +102,15 @@ Unreleased
   once everything is read on the server it is read here too. What you read or
   saved here before the server knew the article now goes up instead of being
   undone.
+- Sources whose articles come from your sync server now get their logo, and
+  lose articles older than your sync range once they go quiet, like those the
+  phone fetches itself.
+- A source you cleared fills again at the next sync, also when you saved one
+  of its articles or its articles come from your sync server. The same goes
+  for a source you switch on again, and after choosing a longer sync range or
+  unblocking a word.
+- A saved article without a link no longer stops the sync with your server or
+  the download of full articles.
 
 1.0.8 - 15 December 2026
 ------------------------
