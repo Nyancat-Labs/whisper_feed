@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Google Play's memory and code limits: Whisper is inside them (Szept 188)
+- Why: the last thing planned for 1.0.9 that was still open. Google's limits count from 15 February 2027.
+- What: Google's table read and put beside what was measured. Phones with 4 to 8 GB: 2.0 to 2.25 GB on screen and 1.0 to 1.5 GB in the background; Whisper takes 330 to 341 MB at its highest, during a sync, and 91 to 237 MB at rest. Pictures: 200 MB in the background; Whisper 18 to 48 MB. Code: 25% optimised from 10 MB of code on; Whisper has 8.3 MB, and 90% of its classes are renamed.
+- Not tested: Google's own figures from other people's phones, which only Play Console shows (Szept 1024).
+- Undo: nothing changed in the app.
+
 ## 24 December 2026 - GitHub's check failed again; two page tests were too quick
 - Why: 2,048 tests passed here, but on GitHub "an empty page says why" (LauncherPageTest) failed. Preview bd16b5f is not affected: tests are not in the app.
 - Cause: since 1012 the chips go in Read later and come back after it. On the launcher's page they come back a frame after the message below them, and push its button down. The test tapped that button in between, and the tap fell beside it. Proven by holding the chips back until the tap: 4 of 40 failed, with the same line and the same screen. No hand is that quick.

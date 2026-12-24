@@ -302,9 +302,10 @@ Szept; this is the plan and the reasons.
   is the old way plus the fallback above. A per-source choice only if users
   ask. Checked with the #23 commenter (Szept 838).
 - **Memory and code-optimisation thresholds** (Szept 188, Google's deadline
-  February 2027): measure here, not "before 1.1.0" as first planned. The
-  redesign is unlikely to ship before February, and the measurements may
-  ask for fixes.
+  15 February 2027): done, Whisper is well inside them (24 December). At most
+  341 MB during a sync where Google allows 2 GB, about 237 MB at rest where it
+  allows 1 GB in the background, and the code rule starts at 10 MB of code,
+  of which Whisper has 8.3. The one peak found on the way was fixed.
 - **Background syncs on the charger** (Szept 808, from 807; owner, 15
   December: release 1.0.8, fix here): Android 12+ won't let a sync started
   in the background become a foreground task, so overnight runs stay slow and
@@ -437,8 +438,12 @@ which is private; here they are "a user". Item numbers are the sheet's.
 - **Home-network addresses** (73): Android 17 blocks them without a
   permission. Decided 29 October: not supported; a clear message when one
   fails. Before 1.0.6 ships.
-- **Memory and code-optimisation thresholds** (74): deadline February 2027;
-  measure Whisper against them in 1.0.9 (moved 14 December 2026).
+- **Memory and code-optimisation thresholds** (74): deadline 15 February
+  2027; inside them since 1.0.9 (Szept 188).
+- **Signing in on a new phone** (Szept 1026): from April 2027 Google wants an
+  app with a sign-in to restore it by itself on a new phone. Whether that
+  counts for a reader's own sync server is to be read once Google has said
+  more about the exceptions. Not for 1.0.9.
 - **Foldables** (65): from 2027 Play gives well-adapted apps more
   visibility; criteria to come. Nothing may be lost when a phone folds or
   unfolds (tests in batch 3); the reader off the hinge in 1.1.0; keyboard,
