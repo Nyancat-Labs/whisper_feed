@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Preview 1a1e807, the new 1.0.9 candidate (Szept 1016)
+- What: main with every fix from the sweep (992-1010), the three crashing pages (1013) and the card summaries (1015). 2,029 tests, picture tests and lint pass; signed with the release key. It takes the place of 4d1f31f, which will not be released.
+- Plan: docs/ADB_PLAN_1a1e807.md, six jobs for the test phone from 25 December, once 4d1f31f's idle night has been read. Android's backup and the start from a wiped app come last, since they change Whisper's data.
+- Not tested: any of it on a phone, or against a real sync server.
+- Undo: 4d1f31f can't be installed over it (database 35). A backup, a fresh install and a restore.
+
 ## 24 December 2026 - A feed for checking the reader on the test phone
 - Why: the reader's fixes (1006), articles without a link (1001) and a photo's credit from a real server (1015) can't be checked on whatever the day's news brings.
 - What: docs/adb/reader-test.xml, nine articles. ReaderContentTest says what each shows, on its card and in the reader; the test phone's plan has the same.

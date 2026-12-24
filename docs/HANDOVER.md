@@ -8,17 +8,17 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Devices and builds (13 December 2026).** Update this table with every new build.
+**Devices and builds (24 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 961098f (14 December evening, trimmed ADB run 771: 782 T1-T5 pass, handoff 798) | T6 diagnostics export 15 December (802), T7 a day of reading; release 1.0.8 on 19 December if the memory gate (801) passes |
-| Test phone (home server, ADB) | 961098f (14 December: A1, A9-A13 pass, handoff 792; Block C and MobSF done) | Overnight check and memory repeat 15 December 09:30 (796), report on 801 and 785 |
-| Owner's other two devices | 1.0.7 from Google Play | Nothing |
+| Owner's Pixel 10 | 4d1f31f (three pages in its Data sources menu close the app) | 1a1e807, card 1016 |
+| Test phone (home server, ADB) | 4d1f31f, on its idle night until 04:02 on 25 December | 1a1e807 from about 05:30, docs/ADB_PLAN_1a1e807.md |
+| Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
-test phone. Since the merge (12 December) main is on database 34 too, so a
-main build before the merge can no longer be installed over a newer one.
+test phone. Main is on database 35 since 24 December (1a1e807): an older build
+can't be installed over it, it would close at each start.
 
 **Plan for 1.0.8 (owner, 12 December):** the test phone's checks passed
 (737) and `feature/freshrss-matching` is merged into main (decision 734,
@@ -63,23 +63,24 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Bug sweep (24 December):** 45 bugs proven and about two dozen more read
-  in the code, all in Szept, area "Sweep 24 Dec" (992-1010). The owner
-  decides in 991 what goes into 1.0.9; until then no release, and nothing
-  changes in 4d1f31f. Each item names its test; the tests go in with the
-  fixes.
-- **Current preview (24 December): 4d1f31f, the 1.0.9 release candidate**,
-  card 984, plan docs/ADB_PLAN_4d1f31f.md. Every known bug the owner wanted
-  gone before 1.0.9: 957, 972, 956, 786, 851, 974, 973, 978, 981 (GitHub #40).
-  Watch 978: saving a server read took 17 to 182 s on both phones. Two causes
-  were fixed by reasoning (a wrong index; commits for each feed), neither
-  timed on a phone; the history now splits the time, so read that first.
-  974 shows only on a phone without a camera cutout: the owner checks it on
-  the Xperia (979). Rig jobs: install + A + F + S; Block P once Lawnchair is
-  on the test phone (976); arm the night; read it. If both sections pass,
-  release when the owner says so. Nothing in this build changes after it was
-  sent. Owner's T1-T4 and rig job 1 (install, A, F, S) passed on 24 December;
-  saving takes 3.4 s for each 100 new articles, 53 s before.
+- **Current preview (24 December, evening): 1a1e807, the new 1.0.9
+  candidate**, card 1016, plan docs/ADB_PLAN_1a1e807.md. The owner said yes
+  (991) to fixing everything the sweep of 24 December found before 1.0.9: Szept
+  992-1010, all in this build, each with its test. Also in it: three pages that
+  closed the app in 4d1f31f (1013: a constructor parameter with a default,
+  which Koin's singleOf looks up all the same; EveryPageOpensTest catches it
+  now) and link code in a card's summary (1015). Database 35. Nothing in it has
+  run on a phone yet, or against a real sync server. The release comes after
+  3 January, when the owner says "release 1.0.9".
+- **At the 1.0.9 release, not before**, since these describe the released app:
+  README's highlight "Whisper still fetches the feeds itself", and in
+  docs/FEATURES.md "rounded to about a kilometre" (ten now) and "Articles still
+  come from the feeds themselves, not the server".
+- **Previous preview (24 December): 4d1f31f**, card 984, replaced the same day
+  by the sweep's fixes. Owner's T1-T5 and rig jobs 1 and 2 passed, bar the
+  launcher page staying open after an article (1008); its idle night (988) is
+  read on 25 December. Saving takes 3.4 s for each 100 new articles, 53 s
+  before.
 - **Previous preview (23 December): 4a284ce, round ended 24 December**, card
   968. Rig: all run steps pass. Owner: T1-T5, no issue, and the report showed
   a read cut off on mobile data going on at the next sync (966) and one panel
@@ -488,7 +489,8 @@ directly. Rules:
 
 - **Every English change updates every language in the same commit.** A new
   or changed string in values/strings.xml gets its translations straight
-  away; TranslationCoverageTest fails a language under 90%.
+  away; TranslationCoverageTest fails a language that lacks a
+  sentence.
 - Terms come from `docs/translations/<lang>.csv` (Weblate's glossary
   format); add a term there before using a new one.
 - TranslationFormatTest checks placeholders, plural "other", and labels of
