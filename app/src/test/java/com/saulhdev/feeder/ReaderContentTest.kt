@@ -17,7 +17,9 @@ import androidx.compose.ui.text.SpanStyle
 import com.saulhdev.feeder.manager.models.FeedParser
 import com.saulhdev.feeder.ui.components.AnnotatedParagraphStringBuilder
 import com.saulhdev.feeder.ui.components.TableCell
+import com.saulhdev.feeder.ui.components.columnWidths
 import com.saulhdev.feeder.ui.components.withSpannedRows
+import com.saulhdev.feeder.ui.components.withoutBlankColumns
 import com.saulhdev.feeder.utils.ReaderBody
 import com.saulhdev.feeder.utils.dropCopiesOf
 import com.saulhdev.feeder.utils.getVideo
@@ -35,6 +37,7 @@ import org.jsoup.Jsoup
 import org.junit.Test
 import java.io.File
 import java.net.URL
+import kotlin.math.roundToInt
 
 /**
  * Szept 1006: what the reader left out of an article, ran together or put in
@@ -113,17 +116,30 @@ class ReaderContentTest : WithPages() {
     @Test
     fun `a list inside a list is drawn, in an item or beside one`() {
         assertEquals(
-            "• One\n\n• Inner one\n\n• Two\n\n• Inner two",
+            "• One\n\n$within• Inner one\n\n• Two\n\n$within• Inner two",
             words("<ul><li>One</li>\n<ul><li>Inner one</li></ul>\n<li>Two<ul><li>Inner two</li></ul></li></ul>"),
         )
         assertEquals("• On its own", words("<div><li>On its own</li></div>"))
+    }
+
+    /** So that it's seen which item it belongs to (Szept 1023). */
+    private val within = " ".repeat(6)
+
+    @Test
+    fun `each list within a list starts further in, up to a point`() {
+        fun nested(depth: Int): String = "<ul><li>$depth${if (depth < 7) nested(depth + 1) else ""}</li></ul>"
+        assertEquals(
+            (1..7).joinToString("\n\n") { within.repeat(minOf(it - 1, 4)) + "• $it" },
+            words(nested(1)),
+        )
+        assertEquals("a quotation within a list is no list", "• One\n\nTwo", words("<ul><li>One<blockquote>Two</blockquote></li></ul>"))
     }
 
     @Test
     fun `a list is numbered as the page numbers it`() {
         assertEquals("5. Fifth\n\n6. Sixth\n\n9. Ninth\n\n10. Tenth", words("<ol start=5><li>Fifth</li><li>Sixth</li><li value=9>Ninth</li><li>Tenth</li></ol>"))
         assertEquals("3. c\n\n2. b\n\n1. a", words("<ol reversed><li>c</li><li>b</li><li>a</li></ol>"))
-        assertEquals("1. a\n\n1. in\n\n2. b", words("<ol start=x><li>a<ol><li>in</li></ol></li><li>b</li></ol>"))
+        assertEquals("1. a\n\n${within}1. in\n\n2. b", words("<ol start=x><li>a<ol><li>in</li></ol></li><li>b</li></ol>"))
     }
 
     @Test
@@ -305,6 +321,53 @@ class ReaderContentTest : WithPages() {
         assertEquals("a row of nothing goes", listOf("xx"), shape(listOf(cell(), cell()), listOf(TableCell(), TableCell()), emptyList()))
     }
 
+    @Test
+    fun `columns that hold nothing go, and a short row stays in line with the others`() {
+        fun cell(colspan: Int = 1) = TableCell(content = listOf({}), colspan = colspan)
+        fun blank(colspan: Int = 1) = TableCell(colspan = colspan)
+        fun shape(vararg rows: List<TableCell>) = withoutBlankColumns(rows.toList())
+            .map { row -> row.joinToString("") { (if (it.content.isEmpty()) "-" else "x").repeat(it.colspan) + "|" } }
+
+        assertEquals("nothing to do", listOf("x|-|", "-|x|"), shape(listOf(cell(), blank()), listOf(blank(), cell())))
+        assertEquals("between two others", listOf("x|x|", "x|x|"), shape(listOf(cell(), blank(), cell()), listOf(cell(), blank(), cell())))
+        assertEquals("under a heading over three", listOf("xx|", "x|x|"), shape(listOf(cell(3)), listOf(cell(), blank(), cell())))
+        assertEquals("with a heading of its own it stays", listOf("x|x|", "x|-|"), shape(listOf(cell(), cell()), listOf(cell(), blank())))
+        assertEquals("two headings over one and nothing", listOf("x|x|", "x|-|"), shape(listOf(cell(2), cell()), listOf(blank(), cell(), blank())))
+        assertEquals("a row too short", listOf("x|x|x|", "x|--|"), shape(listOf(cell(), cell(), cell()), listOf(cell())))
+        assertEquals("a heading wider than the table", listOf("xx|", "x|x|"), shape(listOf(cell(1000)), listOf(cell(), cell())))
+        assertEquals(emptyList<String>(), shape())
+    }
+
+    @Test
+    fun `a column is as wide as its words need, and the table wider than the page only for that`() {
+        fun row(vararg texts: String) = texts.map { TableCell(content = listOf({}), text = it) }
+        // Ten to a character, and 8 on either side of a cell.
+        fun widths(room: Int, vararg rows: List<TableCell>) = columnWidths(rows.toList(), room.toFloat()) { it.length * 10f / 1.1f }.map { it.roundToInt() }
+
+        assertEquals("room for all: equally wide", listOf(100, 100, 100), widths(300, row("a", "bb cc dd ee", "c"), row("d", "e", "f")))
+        assertEquals("a long word gets what it needs", listOf(34, 126), widths(160, row("a b", "engineering")))
+        assertEquals("the rest goes to who has more to say", listOf(26, 126, 148), widths(300, row("a", "engineering", "of all the sorts there are and more")))
+        assertEquals("more than the page has", listOf(126, 126, 126, 26), widths(300, row("engineering", "engineering", "engineering", "a")))
+        assertEquals("sentences are not squeezed to a word", listOf(180, 126, 126, 126), widths(300, row("Words enough for a line or two", "engineering", "engineering", "engineering")))
+        assertEquals("an address does not go on for ever", listOf(180, 26), widths(100, row("https://example.org/" + "a".repeat(200), "a")))
+        assertEquals("Japanese is broken anywhere", listOf(100, 100), widths(200, row("\u6f22\u5b57\u6f22\u5b57\u6f22\u5b57\u6f22\u5b57\u6f22\u5b57\u6f22\u5b57", "a")))
+        assertEquals("a picture needs room as well", listOf(96, 104), columnWidths(listOf(listOf(TableCell(picture = 80f), TableCell(text = "engineer"))), 200f) { it.length * 10f }.map { it.roundToInt() })
+        assertEquals("not laid out yet", listOf(1, 1), widths(0, row("a", "b")))
+        assertEquals(emptyList<Int>(), widths(300))
+    }
+
+    @Test
+    fun `a table laid out around the article is not drawn as one`() {
+        val gap = "<td width=20>&nbsp;</td>"
+        assertEquals(
+            listOf("Letter\n\nTitle\n\nWords.", "picture it", "Second row."),
+            shown(
+                "<table><tr><td colspan=3>Letter</td></tr><tr>$gap<td><h2>Title</h2><p>Words.</p><img alt=it src=\"/a.jpg\"></td>$gap</tr>" +
+                    "<tr>$gap<td>Second row.</td>$gap</tr></table>"
+            ),
+        )
+    }
+
     // --- videos -------------------------------------------------------------------------
 
     @Test
@@ -394,14 +457,14 @@ class ReaderContentTest : WithPages() {
         }
         shows(
             1, "Before the lists. \n* Fruit\n  * Apple\n  * Pear\n    * Conference\n* Bread\n5. Five\n6. Six\n9. Nine\nTerm What it means. After the lists.",
-            "Before the lists.\n\n• Fruit\n\n• Apple\n\n• Pear\n\n• Conference\n\n• Bread\n\n5. Five\n\n6. Six\n\n9. Nine\n\nTerm\nWhat it means.\n\nAfter the lists.",
+            "Before the lists.\n\n• Fruit\n\n$within• Apple\n\n$within• Pear\n\n$within$within• Conference\n\n• Bread\n\n5. Five\n\n6. Six\n\n9. Nine\n\nTerm\nWhat it means.\n\nAfter the lists.",
         )
         shows(
             2, "Before the table. Heading Picture Cell one Across both After the table.",
             "Before the table.", "Heading", "Picture", "Cell one", "picture The icon in a cell", "Across both", "After the table.",
         )
         shows(
-            3, "A heading on two lines Words after the heading. Words after the line. They said just this and left. A quotation in a block. A caption with a link and a second line",
+            3, "A heading on two lines Words after the heading. Words after the line. They said “just this” and left. A quotation in a block. A caption with a link and a second line",
             "A heading\non two lines\n\nWords after the heading.", "Words after the line. They said “just this” and left.\n\nA quotation in a block.",
             "picture The dark icon", "A caption with a [link]\nand a second line",
         )

@@ -44,13 +44,23 @@ private val BLOCKS = setOf(
     "section", "article", "header", "footer", "aside", "main", "details", "summary",
 )
 
+private val SHARE = Regex("""(\b|_)(share|sharing|sharedaddy)(\b|_)""", RegexOption.IGNORE_CASE)
+private const val LONGEST_SHARE_BUTTONS = 500
+
 class HtmlToPlainTextConverter : ContentHandler {
     private val parser: Parser = Parser()
     private var builder: StringBuilder? = null
     private val listings = Stack<Listing>()
     private var ignoreCount = 0
-    private val ignoredTags = listOf("style", "script")
+    // An icon's own name, "Facebook" or "Loader", is not a word of the article.
+    private val ignoredTags = listOf("style", "script", "svg")
     private var lastImageAlt: String? = null
+    private var quotes = 0
+
+    /** For each open element the length of the text where it began if it holds share buttons, or else null. */
+    private val shares = Stack<Int?>()
+    private var keepShares = false
+    private var droppedShares = false
 
     private val isOrderedList: Boolean
         get() = listings.isNotEmpty() && listings.peek().ordered
@@ -70,10 +80,22 @@ class HtmlToPlainTextConverter : ContentHandler {
      * Converts HTML into plain text
      */
     fun convert(source: String): String {
+        keepShares = false
+        val text = read(source)
+        if (text.isNotEmpty() || !droppedShares) return text
+        // All of it was in there: not a row of buttons after all.
+        keepShares = true
+        return read(source)
+    }
+
+    private fun read(source: String): String {
         this.builder = StringBuilder()
         listings.clear()
         ignoreCount = 0
         lastImageAlt = null
+        quotes = 0
+        shares.clear()
+        droppedShares = false
 
         try {
             parser.parse(InputSource(StringReader(source)))
@@ -121,8 +143,17 @@ class HtmlToPlainTextConverter : ContentHandler {
         qName: String,
         attributes: Attributes
     ) {
+        shares.push(builder!!.length.takeIf { !keepShares && holdsShareButtons(attributes) })
         handleStartTag(localName, attributes)
     }
+
+    /**
+     * Whether an element is named as a site's own share buttons are, as
+     * Firefox's reader view decides it. "Share on Facebook, Tweet, Pin it"
+     * was the summary on some cards (Szept 1023).
+     */
+    private fun holdsShareButtons(attributes: Attributes): Boolean =
+        listOf("class", "id").any { name -> attributes.getValue("", name)?.let(SHARE::containsMatchIn) == true }
 
     private fun handleStartTag(tag: String, attributes: Attributes) {
         when {
@@ -138,6 +169,7 @@ class HtmlToPlainTextConverter : ContentHandler {
             tag.equals("cite", ignoreCase = true) -> emphasize(builder)
             tag.equals("dfn", ignoreCase = true) -> emphasize(builder)
             tag.equals("i", ignoreCase = true) -> emphasize(builder)
+            tag.equals("q", ignoreCase = true) -> builder!!.append(if (quotes++ == 0) '“' else '‘')
             tag.equals("a", ignoreCase = true) -> startA(builder, attributes)
             tag.equals("ul", ignoreCase = true) -> startUl(builder)
             tag.equals("ol", ignoreCase = true) -> startOl(builder, attributes)
@@ -153,7 +185,9 @@ class HtmlToPlainTextConverter : ContentHandler {
 
         // A picture with no alt text has nothing to say: GSMArena's review
         // descriptions are only <img alt="">, and showed "[IMG]" on the card
-        // (Szept 452). A real alt, as xkcd's, still stands in for the text.
+        // (Szept 452). A real alt, as xkcd's, still stands in for the text; a
+        // share button's doesn't.
+        if (shares.any { it != null }) return
         attributes.getValue("", "alt")?.trim()?.takeIf { it.isNotEmpty() }?.let { lastImageAlt = it }
     }
 
@@ -165,7 +199,8 @@ class HtmlToPlainTextConverter : ContentHandler {
         }
 
         // Remember list type
-        listings.push(Listing(true, attributes.number("start") ?: 1))
+        val reversed = attributes.getValue("", "reversed") != null
+        listings.push(Listing(true, attributes.number("start") ?: if (reversed) null else 1, if (reversed) -1 else 1))
     }
 
     private fun startLi(builder: StringBuilder?, attributes: Attributes) {
@@ -173,8 +208,11 @@ class HtmlToPlainTextConverter : ContentHandler {
         if (isOrderedList) {
             val listing = listings.peek()
             attributes.number("value")?.let { listing.number = it }
-            builder.append("").append(listing.number).append(". ")
-            listing.number += 1
+            val number = listing.number
+            if (number == null) listing.uncounted[listing.items] = builder.length
+            builder.append(number ?: "").append(". ")
+            listing.number = number?.plus(listing.step)
+            listing.items++
         } else {
             builder.append("* ")
         }
@@ -203,7 +241,9 @@ class HtmlToPlainTextConverter : ContentHandler {
     }
 
     private fun endOl(builder: StringBuilder?) {
-        listings.pop()
+        val listing = listings.pop()
+        // One that counts down starts at how many there are, which is only known now.
+        listing.uncounted.entries.reversed().forEach { (item, place) -> builder!!.insert(place, listing.items - item) }
     }
 
     private fun endUl(builder: StringBuilder?) {
@@ -217,6 +257,12 @@ class HtmlToPlainTextConverter : ContentHandler {
     @Throws(SAXException::class)
     override fun endElement(uri: String, localName: String, qName: String) {
         handleEndTag(localName)
+        val from = shares.pop() ?: return
+        // More than a row of buttons has: the article itself, on a page that names it so.
+        if (builder!!.length - from >= LONGEST_SHARE_BUTTONS) return
+        if (builder!!.substring(from).isNotBlank()) droppedShares = true
+        builder!!.setLength(from)
+        listings.forEach { it.uncounted.values.removeAll { place -> place >= from } }
     }
 
     private fun handleEndTag(tag: String) {
@@ -229,6 +275,7 @@ class HtmlToPlainTextConverter : ContentHandler {
             tag.equals("cite", ignoreCase = true) -> emphasize(builder)
             tag.equals("dfn", ignoreCase = true) -> emphasize(builder)
             tag.equals("i", ignoreCase = true) -> emphasize(builder)
+            tag.equals("q", ignoreCase = true) -> builder!!.append(if (--quotes == 0) '”' else '’')
             tag.equals("a", ignoreCase = true) -> endA(builder)
             tag.equals("ul", ignoreCase = true) -> endUl(builder)
             tag.equals("ol", ignoreCase = true) -> endOl(builder)
@@ -327,7 +374,11 @@ class HtmlToPlainTextConverter : ContentHandler {
 
     private class Sub
 
-    class Listing(var ordered: Boolean, var number: Int = 1)
+    /** [number] is the next item's, null while it isn't known; [uncounted] is where in the text such items stand. */
+    class Listing(var ordered: Boolean, var number: Int? = 1, val step: Int = 1) {
+        var items = 0
+        val uncounted = sortedMapOf<Int, Int>()
+    }
 
     private open class Bullet
 

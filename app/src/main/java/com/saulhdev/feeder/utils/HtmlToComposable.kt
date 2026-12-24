@@ -1327,10 +1327,15 @@ private fun TextComposer.appendList(list: Element, blocks: Blocks, preFormatted:
     }
 }
 
+private val LIST_INDENT = "\u00A0".repeat(6)
+private const val MAX_LIST_INDENTS = 4
+
 private fun TextComposer.appendListItem(item: Element, marker: String, blocks: Blocks, preFormatted: Boolean) {
+    // One in a list within a list starts further in, so that it's seen what it belongs to.
+    val within = item.parents().count { it.tagName() == "ul" || it.tagName() == "ol" } - 1
     withParagraph {
         // no break space
-        putBeforeWords("$marker\u00A0")
+        putBeforeWords(LIST_INDENT.repeat(within.coerceIn(0, MAX_LIST_INDENTS)) + "$marker\u00A0")
         appendTextChildren(item.childNodes(), blocks, preFormatted)
         dropMarker()
     }
@@ -1472,8 +1477,9 @@ private fun TextComposer.handleImage(
 /**
  * A table, or the page's layout made with one.
  *
- * With one cell to a row it is no table but a frame around part of the
- * article, and is drawn as the article is: full width, pictures and all.
+ * With one cell to a row, or one that has anything in it, nothing stands
+ * beside anything else: it is no table but a frame around part of the
+ * article, and is drawn as the article is, full width, pictures and all.
  */
 private fun TextComposer.handleTable(element: Element, blocks: Blocks, preFormatted: Boolean) {
     val rows = element.children()
@@ -1483,8 +1489,9 @@ private fun TextComposer.handleTable(element: Element, blocks: Blocks, preFormat
 
     element.children().filter { it.tagName() == "caption" }.forEach { appendElement(it, blocks, preFormatted) }
 
-    if (rows.all { it.size <= 1 }) {
-        rows.flatten().forEach { cell -> withParagraph { appendTextChildren(cell.childNodes(), blocks, preFormatted) } }
+    val filled = rows.map { row -> row.filter(::hasContent) }
+    if (filled.all { it.size <= 1 }) {
+        filled.flatten().forEach { cell -> withParagraph { appendTextChildren(cell.childNodes(), blocks, preFormatted) } }
         return
     }
 
@@ -1493,6 +1500,13 @@ private fun TextComposer.handleTable(element: Element, blocks: Blocks, preFormat
         blocks.add { Table(cells) }
     }
 }
+
+/** Whether anything in [cell] is drawn. */
+private fun hasContent(cell: Element): Boolean =
+    cell.text().isNotBlank() || cell.selectFirst("img, video, iframe, hr") != null
+
+/** A picture in a table needs this much of its column, in dp, unless the page draws it smaller. */
+private const val PICTURE_IN_CELL = 80
 
 private fun Blocks.formatCell(cell: Element, preFormatted: Boolean): TableCell {
     val content = mutableListOf<@Composable () -> Unit>()
@@ -1504,6 +1518,9 @@ private fun Blocks.formatCell(cell: Element, preFormatted: Boolean): TableCell {
         // 999). A browser stops at 1000 too.
         colspan = (cell.attr("colspan").trim().toIntOrNull() ?: 1).coerceIn(1, 1000),
         rowspan = (cell.attr("rowspan").trim().toIntOrNull() ?: 1).coerceIn(1, 1000),
+        text = cell.text(),
+        picture = cell.select("img, video, iframe").maxOfOrNull { it.attr("width").trim().toIntOrNull() ?: PICTURE_IN_CELL }
+            ?.coerceIn(0, PICTURE_IN_CELL)?.toFloat() ?: 0f,
     )
 }
 
