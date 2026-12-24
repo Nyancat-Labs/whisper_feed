@@ -121,15 +121,18 @@ interface FeedArticleDao {
     /**
      * The guids of a source's articles at these addresses, for telling the
      * server's copy of an article from the phone's own (Szept 716).
+     * `+feedId`: found by address, not by reading the source's every article;
+     * see [unmappedAt].
      */
-    @Query("SELECT link, guid FROM Article WHERE feedId = :feedId AND link IN (:links)")
+    @Query("SELECT link, guid FROM Article WHERE +feedId = :feedId AND link IN (:links)")
     suspend fun guidsByLink(feedId: Long, links: List<String>): List<LinkGuid>
 
     /**
      * The guids of a source's articles a sync server has claimed under these
      * ids, so the server's copy of one isn't stored a second time (Szept 896).
+     * `+feedId`: found by id; see [unmappedAt].
      */
-    @Query("SELECT remoteId, guid FROM Article WHERE feedId = :feedId AND remoteId IN (:ids)")
+    @Query("SELECT remoteId, guid FROM Article WHERE +feedId = :feedId AND remoteId IN (:ids)")
     suspend fun guidsByRemoteId(feedId: Long, ids: List<String>): List<RemoteGuid>
 
     @Query("SELECT * FROM Article WHERE guid IS :guid AND feedId IS :feedId")
@@ -849,8 +852,15 @@ interface FeedArticleDao {
     @Query("UPDATE Article SET remoteId = :remoteId WHERE link = :link AND remoteId IS NULL")
     suspend fun attachRemoteId(link: String, remoteId: String): Int
 
-    /** The articles at these links no server has claimed yet; see ArticleRepository.attachRemoteIds. */
-    @Query("SELECT uuid, link, readAt, bookmarked FROM Article WHERE remoteId IS NULL AND link IN (:links)")
+    /**
+     * The articles at these links no server has claimed yet; see ArticleRepository.attachRemoteIds.
+     *
+     * The `+` keeps SQLite from using that column's index. It chose the one
+     * on remoteId, and so read every article without a server id, thousands
+     * of them, for each feed of each part of a server read, to find the few
+     * at these links (Szept 978).
+     */
+    @Query("SELECT uuid, link, readAt, bookmarked FROM Article WHERE +remoteId IS NULL AND link IN (:links)")
     suspend fun unmappedAt(links: List<String>): List<UnmappedArticle>
 
     /** The server's id for one article, for pushing a change back. */

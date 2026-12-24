@@ -79,7 +79,8 @@ cards of one source while other sources' cards are beside it. `rig Shot f6`.
 S1. `rig PullRefresh` as the first read after the install; copy the brackets
 in full. Compare with 4a284ce's S1: saving 80 s for 394 items, 151 new. Give
 seconds of saving per 100 new articles, and the part "deleting old ones".
-S2. Again after 60 min or more. The same figures.
+S2. Again after 60 min or more. The same figures. On 4a284ce saving took 24 to
+203 ms an item; expect it well under 20 ms, and steady (Szept 978).
 S3. A slow connection (966), only if Szept 977 has given the rig a way that
 works: as S3 and S4 in ADB_PLAN_4a284ce.md. Else "not tested".
 S4. Joining Wi-Fi (956): `adb shell svc wifi disable`, 60 s, `adb shell svc
@@ -114,6 +115,8 @@ As in ADB_PLAN_4a284ce.md, with the watch named `idle-<hash>`.
 
 ## Block M - read the idle night (after it has ended)
 As M1-M5 in ADB_PLAN_4a284ce.md, with `idle-<hash>`, and:
+- Read Sync history from sync_log.xml over adb root: PullDiag only pulls an
+  export that exists, it doesn't make one.
 - M6. Before anything else syncs, the Account page: "Last synced" is the
   night's last sync, and today's counts are not 0 if it moved any (973).
 `rig PhoneNormal`.

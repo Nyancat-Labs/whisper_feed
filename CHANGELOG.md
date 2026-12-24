@@ -57,7 +57,8 @@ Unreleased
   or so.
 - The Account page shows the latest sync, background ones included, instead
   of the figures from when it was first opened.
-- Saving what a sync server sends takes fewer steps.
+- Saving what a sync server sends no longer reads through every unmatched
+  article for each feed, and takes fewer steps.
 - The launcher page's header no longer slides under the clock on some phones.
 - Closing an article opened from the launcher page always lands on the feed,
   not on Settings or another screen left open in the app.
