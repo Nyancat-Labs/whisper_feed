@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Full bug sweep of the app (Szept 991)
+- What: the whole app read area by area (sync and server account, parsing and reader, launcher page, screens, backup), plus the existing tests, lint, every library in the release against the OSV database, the translations, and what README and PRIVACY.md claim. Suspects were tested in a scratch copy. Nothing in the app changed; 4d1f31f stays as it was sent.
+- Found: 45 bugs proven by a test, about two dozen more by reading. Nearly all are in 1.0.8 too. Grouped in Szept 992-1010, each with its cause, evidence and fix. Whether they go into 1.0.9 is the owner's decision (991).
+- Clean: the 285 libraries (no known vulnerabilities), the translations (one sentence missing), database upgrades, sign-in data, tracked files.
+- Not covered: anything that needs a real screen (looks, speed, battery).
+- Rig job 1 on 4d1f31f passed (install, adding a feed, search, saving). Saving a server read took 3.4 s for each 100 new articles, against 53 s on 4a284ce (978); search on All 0.45 to 1.65 s, against 4 to 4.5 s (786).
+- Undo: none needed.
+
 ## 24 December 2026 - Preview 4d1f31f, the 1.0.9 candidate (Szept 984)
 - 4a284ce's round ended: rig steps that could run pass, the owner found no issue. Built 4d1f31f from main with every fix since. 1,805 tests, picture tests and lint pass. Rig plan docs/ADB_PLAN_4d1f31f.md.
 - Undo: install 4a284ce over it.

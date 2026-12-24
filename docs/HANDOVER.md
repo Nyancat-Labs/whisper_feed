@@ -63,6 +63,11 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
+- **Bug sweep (24 December):** 45 bugs proven and about two dozen more read
+  in the code, all in Szept, area "Sweep 24 Dec" (992-1010). The owner
+  decides in 991 what goes into 1.0.9; until then no release, and nothing
+  changes in 4d1f31f. Each item names its test; the tests go in with the
+  fixes.
 - **Current preview (24 December): 4d1f31f, the 1.0.9 release candidate**,
   card 984, plan docs/ADB_PLAN_4d1f31f.md. Every known bug the owner wanted
   gone before 1.0.9: 957, 972, 956, 786, 851, 974, 973, 978, 981 (GitHub #40).
@@ -73,7 +78,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   the Xperia (979). Rig jobs: install + A + F + S; Block P once Lawnchair is
   on the test phone (976); arm the night; read it. If both sections pass,
   release when the owner says so. Nothing in this build changes after it was
-  sent.
+  sent. Owner's T1-T4 and rig job 1 (install, A, F, S) passed on 24 December;
+  saving takes 3.4 s for each 100 new articles, 53 s before.
 - **Previous preview (23 December): 4a284ce, round ended 24 December**, card
   968. Rig: all run steps pass. Owner: T1-T5, no issue, and the report showed
   a read cut off on mobile data going on at the next sync (966) and one panel
