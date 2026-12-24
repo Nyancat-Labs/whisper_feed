@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A feed for the test phone (24 December 2026): each article holds something
+  the reader once left out, garbled or crashed on, so a check doesn't depend on
+  the day's news. ReaderContentTest reads it with Whisper's own code and says
+  what has to show; the steps are in docs/ADB_PLAN_<hash>.md.
+
+  No article has a date on purpose: with one they would soon be too old to be
+  kept. The example.org links lead nowhere, so leave "Fetch full articles" off.
+-->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Whisper reader test</title>
+    <link>https://github.com/nyancat-labs/whisper_feed</link>
+    <description>Articles for checking Whisper's reader.</description>
+    <item>
+      <title>Reader test 1: lists</title>
+      <link>https://example.org/reader-test/1</link>
+      <guid isPermaLink="false">whisper-reader-test-1</guid>
+      <description>Lists in lists, and numbers that start late or skip.</description>
+      <content:encoded><![CDATA[
+        <p>Before the lists.</p>
+        <ul><li>Fruit<ul><li>Apple</li><li>Pear<ul><li>Conference</li></ul></li></ul></li><li>Bread</li></ul>
+        <ol start="5"><li>Five</li><li>Six</li><li value="9">Nine</li></ol>
+        <dl><dt>Term</dt><dd>What it means.</dd></dl>
+        <p>After the lists.</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Reader test 2: tables</title>
+      <link>https://example.org/reader-test/2</link>
+      <guid isPermaLink="false">whisper-reader-test-2</guid>
+      <description>A table with a picture in it, and one with a width that isn't allowed.</description>
+      <content:encoded><![CDATA[
+        <p>Before the table.</p>
+        <table>
+          <tr><th colspan="0">Heading</th><th>Picture</th></tr>
+          <tr><td>Cell one</td><td><img src="https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/brand/02_app_icons/01_app_icon_default.png" alt="The icon in a cell" width="112" height="114"></td></tr>
+          <tr><td colspan="2">Across both</td></tr>
+        </table>
+        <p>After the table.</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Reader test 3: headings, lines and quotations</title>
+      <link>https://example.org/reader-test/3</link>
+      <guid isPermaLink="false">whisper-reader-test-3</guid>
+      <description>Words that once ran together.</description>
+      <content:encoded><![CDATA[
+        <h2>A heading<br>on two lines</h2>
+        <p>Words after the heading.</p>
+        <hr>
+        <p>Words after the line. They said <q>just this</q> and left.</p>
+        <blockquote><p>A quotation in a block.</p></blockquote>
+        <figure><img src="https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/brand/02_app_icons/03_app_icon_dark.png" alt="The dark icon" width="112" height="114"><figcaption>A caption with a <a href="https://example.org/link">link</a><br>and a second line</figcaption></figure>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Reader test 4: videos</title>
+      <link>https://example.org/reader-test/4</link>
+      <guid isPermaLink="false">whisper-reader-test-4</guid>
+      <description>Players from two sites, one of them without cookies.</description>
+      <content:encoded><![CDATA[
+        <p>Before the videos.</p>
+        <iframe src="https://player.vimeo.com/video/76979871" width="640" height="360"></iframe>
+        <p>Between the videos.</p>
+        <iframe src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" width="640" height="360"></iframe>
+        <p>After the videos.</p>
+      ]]></content:encoded>
+    </item>
+    <item>
+      <title>Reader test 5: a PDF</title>
+      <link>https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf</link>
+      <guid isPermaLink="false">whisper-reader-test-5</guid>
+      <description>The page of this article is a PDF.</description>
+    </item>
+    <item>
+      <title>Reader test 6: no link</title>
+      <guid isPermaLink="false">whisper-reader-test-6</guid>
+      <description>This article has no page of its own.</description>
+    </item>
+    <item>
+      <title>Reader test 7: one link, first article</title>
+      <link>https://example.org/reader-test/shared</link>
+      <guid isPermaLink="false">whisper-reader-test-7</guid>
+      <description>The first of two with one link.</description>
+    </item>
+    <item>
+      <title>Reader test 8: one link, second article</title>
+      <link>https://example.org/reader-test/shared</link>
+      <guid isPermaLink="false">whisper-reader-test-8</guid>
+      <description>The second of two with one link.</description>
+    </item>
+    <item>
+      <title>Reader test 9: a photo's credit</title>
+      <link>https://example.org/reader-test/9</link>
+      <guid isPermaLink="false">whisper-reader-test-9</guid>
+      <description>Only these words belong on the card.</description>
+      <media:content url="https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/brand/00_whisper_brand_toolkit_board.png" type="image/png" medium="image">
+        <media:description type="plain">Whisper's logos, colours and letters on one sheet.</media:description>
+        <media:credit><![CDATA[Illustration by Example. Photo by <a href="https://example.org/contributor/1?load_type=author&prev_url=detail">New Africa</a>/Example Stock.]]></media:credit>
+      </media:content>
+    </item>
+  </channel>
+</rss>

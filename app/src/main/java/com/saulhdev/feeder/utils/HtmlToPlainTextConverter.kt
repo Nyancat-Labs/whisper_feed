@@ -37,6 +37,13 @@ private val MARKUP = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+/** Each stands apart from its neighbours: the cells of a table ran into one word on a card. */
+private val BLOCKS = setOf(
+    "p", "div", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "hr", "address",
+    "table", "caption", "tr", "th", "td", "dl", "dt", "dd", "figure", "figcaption",
+    "section", "article", "header", "footer", "aside", "main", "details", "summary",
+)
+
 class HtmlToPlainTextConverter : ContentHandler {
     private val parser: Parser = Parser()
     private var builder: StringBuilder? = null
@@ -124,23 +131,17 @@ class HtmlToPlainTextConverter : ContentHandler {
                 // so we can safely emit the linebreaks when we handle the close tag.
             }
 
-            tag.equals("p", ignoreCase = true) -> ensureSpace(builder)
-            tag.equals("div", ignoreCase = true) -> ensureSpace(builder)
+            tag.lowercase() in BLOCKS -> ensureSpace(builder)
             tag.equals("strong", ignoreCase = true) -> strong(builder)
             tag.equals("b", ignoreCase = true) -> strong(builder)
             tag.equals("em", ignoreCase = true) -> emphasize(builder)
             tag.equals("cite", ignoreCase = true) -> emphasize(builder)
             tag.equals("dfn", ignoreCase = true) -> emphasize(builder)
             tag.equals("i", ignoreCase = true) -> emphasize(builder)
-            tag.equals("blockquote", ignoreCase = true) -> ensureSpace(builder)
             tag.equals("a", ignoreCase = true) -> startA(builder, attributes)
-            tag.length == 2 &&
-                    Character.toLowerCase(tag[0]) == 'h' &&
-                    tag[1] >= '1' && tag[1] <= '6' -> ensureSpace(builder)
-
             tag.equals("ul", ignoreCase = true) -> startUl(builder)
-            tag.equals("ol", ignoreCase = true) -> startOl(builder)
-            tag.equals("li", ignoreCase = true) -> startLi(builder)
+            tag.equals("ol", ignoreCase = true) -> startOl(builder, attributes)
+            tag.equals("li", ignoreCase = true) -> startLi(builder, attributes)
             ignoredTags.contains(tag.lowercase()) -> ignoreCount++
             tag.equals("img", ignoreCase = true) -> startImg(builder, attributes)
         }
@@ -156,7 +157,7 @@ class HtmlToPlainTextConverter : ContentHandler {
         attributes.getValue("", "alt")?.trim()?.takeIf { it.isNotEmpty() }?.let { lastImageAlt = it }
     }
 
-    private fun startOl(text: StringBuilder?) {
+    private fun startOl(text: StringBuilder?, attributes: Attributes) {
         // Start lists with linebreak
         val len = text!!.length
         if (len > 0 && text[len - 1] != '\n') {
@@ -164,19 +165,23 @@ class HtmlToPlainTextConverter : ContentHandler {
         }
 
         // Remember list type
-        listings.push(Listing(true))
+        listings.push(Listing(true, attributes.number("start") ?: 1))
     }
 
-    private fun startLi(builder: StringBuilder?) {
+    private fun startLi(builder: StringBuilder?, attributes: Attributes) {
         builder!!.append(repeated("  ", listings.size - 1))
         if (isOrderedList) {
             val listing = listings.peek()
+            attributes.number("value")?.let { listing.number = it }
             builder.append("").append(listing.number).append(". ")
             listing.number += 1
         } else {
             builder.append("* ")
         }
     }
+
+    /** The number a list says it starts at, or goes on from, as the reader shows it. */
+    private fun Attributes.number(name: String): Int? = getValue("", name)?.trim()?.toIntOrNull()
 
     private fun endLi(text: StringBuilder?) {
         // Add newline
@@ -217,20 +222,14 @@ class HtmlToPlainTextConverter : ContentHandler {
     private fun handleEndTag(tag: String) {
         when {
             tag.equals("br", ignoreCase = true) -> ensureSpace(builder)
-            tag.equals("p", ignoreCase = true) -> ensureSpace(builder)
-            tag.equals("div", ignoreCase = true) -> ensureSpace(builder)
+            tag.lowercase() in BLOCKS -> ensureSpace(builder)
             tag.equals("strong", ignoreCase = true) -> strong(builder)
             tag.equals("b", ignoreCase = true) -> strong(builder)
             tag.equals("em", ignoreCase = true) -> emphasize(builder)
             tag.equals("cite", ignoreCase = true) -> emphasize(builder)
             tag.equals("dfn", ignoreCase = true) -> emphasize(builder)
             tag.equals("i", ignoreCase = true) -> emphasize(builder)
-            tag.equals("blockquote", ignoreCase = true) -> ensureSpace(builder)
             tag.equals("a", ignoreCase = true) -> endA(builder)
-            tag.length == 2 &&
-                    Character.toLowerCase(tag[0]) == 'h' &&
-                    tag[1] >= '1' && tag[1] <= '6' -> ensureSpace(builder)
-
             tag.equals("ul", ignoreCase = true) -> endUl(builder)
             tag.equals("ol", ignoreCase = true) -> endOl(builder)
             tag.equals("li", ignoreCase = true) -> endLi(builder)
@@ -328,13 +327,7 @@ class HtmlToPlainTextConverter : ContentHandler {
 
     private class Sub
 
-    class Listing(var ordered: Boolean) {
-        var number: Int = 0
-
-        init {
-            number = 1
-        }
-    }
+    class Listing(var ordered: Boolean, var number: Int = 1)
 
     private open class Bullet
 

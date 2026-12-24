@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - A feed for checking the reader on the test phone
+- Why: the reader's fixes (1006), articles without a link (1001) and a photo's credit from a real server (1015) can't be checked on whatever the day's news brings.
+- What: docs/adb/reader-test.xml, nine articles. ReaderContentTest says what each shows, on its card and in the reader; the test phone's plan has the same.
+- Found with it: on a card the words of a table's cells, and of a list of terms, ran into one ("HeadingPictureCell one"), so a blocked word there went unseen too, and a list that starts at 5 counted from 1. In 1.0.8 as well; fixed in HtmlToPlainTextConverter. Articles stored before keep the old summary.
+- Tested: ReaderContentTest, which failed before. Not tested: on a phone, and whether a FreshRSS server takes the feed.
+- Undo: revert the commit.
+
 ## 24 December 2026 - Rig helpers: the launcher page's window (Szept 1014)
 - Why: with the page on screen `PanelWindows` counted none, and `LauncherPage` couldn't tell that it was still open (Block P on 4d1f31f).
 - Cause: Whisper lays the page into a window that the launcher describes, title included. That title is the overlay service's when the launcher is just starting, and the launcher's own when it was on screen already.
@@ -24,7 +31,7 @@ and Google Play builds on two other devices.
 
 ## 24 December 2026 - The sweep's bugs fixed (Szept 992-1010)
 - Why: the owner wants all of them gone before 1.0.9. 4d1f31f is not released; its rig steps run on, and what they find goes in too.
-- How: worst first, a commit for each group, and tests that open the real pages, run a real sync against made-up sites and servers, or open the launcher page the way a launcher does. Each fix was switched off once to see its test fail. The full check ran before every push: 1,805 tests before, 2,028 now.
+- How: worst first, a commit for each group, and tests that open the real pages, run a real sync against made-up sites and servers, or open the launcher page the way a launcher does. Each fix was switched off once to see its test fail. The full check ran before every push: 1,805 tests before, 2,029 now.
 - 992: redirects stay on https.
 - 993: the clean-up after a change to the blocked words looked for the letters anywhere in what was stored, and took saved articles. It follows the rule a sync uses.
 - 995: a sync wrote back whole rows it had read minutes before, over what the reader had changed since. It writes only the columns that are its own.

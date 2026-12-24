@@ -14,6 +14,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import com.saulhdev.feeder.manager.models.FeedParser
 import com.saulhdev.feeder.ui.components.AnnotatedParagraphStringBuilder
 import com.saulhdev.feeder.ui.components.TableCell
 import com.saulhdev.feeder.ui.components.withSpannedRows
@@ -24,11 +25,16 @@ import com.saulhdev.feeder.utils.readerBody
 import com.saulhdev.feeder.utils.readerBodyText
 import com.saulhdev.feeder.utils.storedArticle
 import com.saulhdev.feeder.utils.writeBlob
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.jsoup.Jsoup
 import org.junit.Test
+import java.io.File
+import java.net.URL
 
 /**
  * Szept 1006: what the reader left out of an article, ran together or put in
@@ -370,6 +376,44 @@ class ReaderContentTest : WithPages() {
         assertEquals("https://stock.example.org/293582?a=1&b=2", body!!.body.selectFirst(".enclosure-credits a")!!.attr("href"))
         // One without code in it is left as it is.
         assertEquals("© A <3 B C", readerBody((lead + picture("A &lt;3 B<br>C", "")).byteInputStream(), page).body.selectFirst(".enclosure-credits")!!.text())
+    }
+
+    // --- the test phone's own feed --------------------------------------------------------
+
+    /** What docs/ADB_PLAN_<hash>.md tells the test phone to look for. */
+    @Test
+    fun `the articles made for the test phone show as they should`() {
+        val file = File("../docs/adb/reader-test.xml")
+        val articles = runBlocking {
+            FeedParser().parseFeedResponse(URL("https://example.org/feed"), file.readBytes().toResponseBody("text/plain; charset=utf-8".toMediaType()), findIcon = false)
+        }.items.orEmpty()
+        assertEquals((1..9).toList(), articles.map { it.title!!.removePrefix("Reader test ").substringBefore(':').toInt() })
+        fun shows(which: Int, card: String, vararg reader: String) {
+            assertEquals("the card of $which", card, articles[which - 1].content_text)
+            assertEquals("the reader on $which", reader.toList(), shown(articles[which - 1].content_html.orEmpty()))
+        }
+        shows(
+            1, "Before the lists. \n* Fruit\n  * Apple\n  * Pear\n    * Conference\n* Bread\n5. Five\n6. Six\n9. Nine\nTerm What it means. After the lists.",
+            "Before the lists.\n\n• Fruit\n\n• Apple\n\n• Pear\n\n• Conference\n\n• Bread\n\n5. Five\n\n6. Six\n\n9. Nine\n\nTerm\nWhat it means.\n\nAfter the lists.",
+        )
+        shows(
+            2, "Before the table. Heading Picture Cell one Across both After the table.",
+            "Before the table.", "Heading", "Picture", "Cell one", "picture The icon in a cell", "Across both", "After the table.",
+        )
+        shows(
+            3, "A heading on two lines Words after the heading. Words after the line. They said just this and left. A quotation in a block. A caption with a link and a second line",
+            "A heading\non two lines\n\nWords after the heading.", "Words after the line. They said “just this” and left.\n\nA quotation in a block.",
+            "picture The dark icon", "A caption with a [link]\nand a second line",
+        )
+        shows(4, "Before the videos. Between the videos. After the videos.", "Before the videos.", "video", "Between the videos.", "video", "After the videos.")
+        val plain = listOf(
+            "The page of this article is a PDF.", "This article has no page of its own.",
+            "The first of two with one link.", "The second of two with one link.", "Only these words belong on the card.",
+        )
+        plain.forEachIndexed { at, text -> shows(at + 5, text, text) }
+        assertNull("no link", articles[5].url)
+        assertEquals("one link", articles[6].url, articles[7].url)
+        assertTrue("a picture", articles[8].image.toString().endsWith("board.png"))
     }
 
     // --- accents ------------------------------------------------------------------------

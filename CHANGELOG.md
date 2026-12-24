@@ -225,6 +225,8 @@ Unreleased
 - A card's summary no longer runs on into the photo's credit, link code and
   all, when the article comes from your sync server. Search and your blocked
   words leave the credit out too, and in the reader its link works.
+- On a card, the words of a table and of a list of terms no longer run
+  together, and a numbered list keeps its own numbers.
 
 1.0.8 - 15 December 2026
 ------------------------
