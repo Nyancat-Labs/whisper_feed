@@ -134,7 +134,7 @@ class ServerPathTest {
     @Test
     fun `the password field empties on sign-in and sign-out`() {
         val page = File("src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt").readText()
-        assertTrue(page.contains("var password by remember(state.signedIn) { mutableStateOf(\"\") }"))
+        assertTrue(page.contains("var password by remember(state.signedIn, state.needsSignIn) { mutableStateOf(\"\") }"))
     }
 
     @Test

@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -122,7 +123,7 @@ fun AccountPage(
     // Emptied whenever the reader signs in or out (Szept 914): the page lives
     // on while signed in, so after Sign out the old password was still in the
     // field and a password manager appended the new one to it.
-    var password by remember(state.signedIn) { mutableStateOf("") }
+    var password by remember(state.signedIn, state.needsSignIn) { mutableStateOf("") }
     // Past the address and on to the username and password. Starts there
     // when an address is already known, as after signing out.
     var addressDone by rememberSaveable { mutableStateOf(state.serverUrl.isNotBlank()) }
@@ -159,7 +160,7 @@ fun AccountPage(
                 )
             }
 
-            if (state.signedIn) {
+            if (state.signedIn && !state.needsSignIn) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(state.username, style = MaterialTheme.typography.titleMedium)
@@ -214,27 +215,19 @@ fun AccountPage(
                         onClick = viewModel::syncNow,
                     )
                 }
-                item {
-                    OutlinedActionButton(
-                        text = stringResource(R.string.account_sign_out),
-                        icon = Phosphor.Power,
-                        modifier = Modifier.fillMaxWidth(),
-                        // Not the red of Delete: signing out removes nothing
-                        // (the line under it says so), and the pink read as a
-                        // warning (owner, sheet 15).
-                        positive = false,
-                        destructive = false,
-                        onClick = viewModel::signOut,
-                    )
-                }
-                item {
-                    Text(
-                        text = stringResource(R.string.account_sign_out_keeps),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                signOut(viewModel::signOut)
             } else {
+                // The account is still here, and the same form signs in to it
+                // again, its address and username filled in (Szept 996).
+                if (state.needsSignIn) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.account_needs_sign_in_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
                 if (state.storeReset) {
                     item {
                         Text(
@@ -426,6 +419,7 @@ fun AccountPage(
                         )
                     }
                 }
+                if (state.needsSignIn) signOut(viewModel::signOut)
             }
 
             if (state.busy) {
@@ -441,7 +435,8 @@ fun AccountPage(
                 }
             }
 
-            state.error?.let { problem ->
+            // Not said twice: the form above has it.
+            state.error?.takeUnless { state.needsSignIn && it == AccountProblem.SIGNED_OUT }?.let { problem ->
                 item {
                     Column {
                     Text(
@@ -481,6 +476,30 @@ fun AccountPage(
                 )
             }
         }
+    }
+}
+
+/** Sign out, and what it leaves alone. */
+private fun LazyListScope.signOut(onSignOut: () -> Unit) {
+    item {
+        OutlinedActionButton(
+            text = stringResource(R.string.account_sign_out),
+            icon = Phosphor.Power,
+            modifier = Modifier.fillMaxWidth(),
+            // Not the red of Delete: signing out removes nothing
+            // (the line under it says so), and the pink read as a
+            // warning (owner, sheet 15).
+            positive = false,
+            destructive = false,
+            onClick = onSignOut,
+        )
+    }
+    item {
+        Text(
+            text = stringResource(R.string.account_sign_out_keeps),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

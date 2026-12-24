@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.manager.sync.service
 
+import com.saulhdev.feeder.utils.SIGNED_OUT
 import com.saulhdev.feeder.utils.errorKind
 import com.saulhdev.feeder.data.content.SyncAccount
 import com.saulhdev.feeder.utils.StepTrace
@@ -110,8 +111,13 @@ sealed interface SyncOutcome {
         val feeds: com.saulhdev.feeder.utils.SyncResult? = null,
     ) : SyncOutcome
 
-    /** The credential is no longer good. Distinct because it needs the reader. */
-    data object SignedOut : SyncOutcome
+    /**
+     * The credential is no longer good. Distinct because it needs the reader.
+     *
+     * [feeds] as for [Failed]: the phone fetched them itself, so nobody is
+     * left without their news until they sign in again (Szept 996).
+     */
+    data class SignedOut(val feeds: com.saulhdev.feeder.utils.SyncResult? = null) : SyncOutcome
 
     /**
      * Something transient. Worth retrying without telling anyone.
@@ -132,7 +138,8 @@ sealed interface SyncOutcome {
  */
 fun SyncOutcome.toSyncResult(): com.saulhdev.feeder.utils.SyncResult = when (this) {
     is SyncOutcome.Success -> feeds ?: com.saulhdev.feeder.utils.SyncResult.uncounted
-    SyncOutcome.SignedOut -> com.saulhdev.feeder.utils.SyncResult(due = 0, error = "signed out")
+    is SyncOutcome.SignedOut -> feeds?.copy(serverDown = SIGNED_OUT)
+        ?: com.saulhdev.feeder.utils.SyncResult(due = 0, error = SIGNED_OUT)
     is SyncOutcome.Failed -> feeds?.copy(serverDown = cause?.let(::errorKind) ?: "error")
         ?: cause?.let(com.saulhdev.feeder.utils.SyncResult::broken)
         ?: com.saulhdev.feeder.utils.SyncResult(due = 0, error = "error")

@@ -60,7 +60,9 @@ class AccountHistoryTest {
         val feeds = SyncResult(due = 40, unchanged = 10, identical = 5)
         assertEquals("ok (40 feeds, 10 unchanged, 5 identical)", syncOutcome(SyncOutcome.Success(feeds = feeds).toSyncResult()))
         assertEquals("ok", syncOutcome(SyncOutcome.Success().toSyncResult()))
-        assertEquals("failed: signed out", syncOutcome(SyncOutcome.SignedOut.toSyncResult()))
+        assertEquals("failed: signed out", syncOutcome(SyncOutcome.SignedOut().toSyncResult()))
+        assertEquals("partial (signed out by the server, feeds fetched here, 40 feeds, 10 unchanged, 5 identical)",
+            syncOutcome(SyncOutcome.SignedOut(feeds).toSyncResult()))
         assertEquals("failed: IOException", syncOutcome(SyncOutcome.Failed(IOException("x")).toSyncResult()))
     }
 
@@ -85,7 +87,7 @@ class AccountHistoryTest {
     fun `the worker tells the account screen what went wrong`() {
         val worker = source("manager/sync/FeedSyncer.kt")
         assertTrue(worker.contains("problemFrom(outcome.cause),\n                                outcome.cause?.message,"))
-        assertTrue(worker.contains("output = accountProblemData(AccountProblem.SIGNED_OUT, null)"))
+        assertTrue(worker.contains("AccountProblem.SIGNED_OUT, null, fetchedHere = outcome.feeds != null,"))
         assertTrue(worker.contains("true  -> Result.success(output)"))
         assertTrue(worker.contains("false -> Result.failure(output)"))
         val vm = source("viewmodels/AccountViewModel.kt")

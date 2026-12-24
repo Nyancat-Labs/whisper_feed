@@ -21,6 +21,7 @@ import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import com.saulhdev.feeder.data.entity.SORT_CHRONOLOGICAL
 import androidx.compose.foundation.layout.absolutePadding
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
+import com.saulhdev.feeder.ui.components.NeedsSignInCard
 import androidx.compose.runtime.collectAsState
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.utils.newSinceSeen
@@ -183,6 +184,8 @@ fun FeedScaffold(
     onClearFocusedSource: () -> Unit = {},
     onBookmarksClick: () -> Unit,
     onSettings: () -> Unit,
+    /** To the account screen, when the sync server wants the reader to sign in again. */
+    onAccount: () -> Unit,
     onArticleSeen: (FeedItem) -> Unit = {},
     onArticleDwell: (String, Long) -> Unit = { _, _ -> },
     /** Writes any batched dwell now; see TrackReading's onLeave. */
@@ -429,6 +432,7 @@ fun FeedScaffold(
                         // on; this says which, and lets it be undone here.
                         ActiveFilterBar()
                     }
+                    NeedsSignInCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onClick = onAccount)
                     // Outside the search check: how current the feed is does
                     // not change with what is being looked for. The count of
                     // new articles does, so it is left off a search.

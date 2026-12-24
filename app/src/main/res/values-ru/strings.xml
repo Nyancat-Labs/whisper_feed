@@ -473,6 +473,8 @@
     <string name="account_problem_server_error">Сервер сообщил о собственной проблеме (%1$s). С этой стороны всё в порядке — попробуй позже.</string>
     <string name="account_problem_no_token">Сервер ответил, но не так, как сервис Google Reader. Проверь, что адрес ведёт на API, а не на сайт.</string>
     <string name="account_problem_signed_out">Сервер больше не принимает этот вход. Войди ещё раз.</string>
+    <string name="account_needs_sign_in_title">Войди на свой сервер ещё раз</string>
+    <string name="account_needs_sign_in_body">Твой сервер синхронизации больше не принимает вход Whisper. Пока что Whisper загружает каналы сам. То, что ты прочитаешь и сохранишь, попадёт на сервер, когда ты снова войдёшь.</string>
     <string name="account_problem_moved">Этот адрес передал вход другому серверу, %1$s. Whisper не пересылает твой пароль на сервер, адрес которого не был введён тобой. Если это нужный, войди с его адресом.</string>
     <string name="account_problem_home_network">Android не даёт приложениям обращаться к адресам в твоей домашней сети. Используй публичный адрес сервера (тот, что начинается с https:// и работает вне дома).</string>
     <string name="account_problem_unknown">Не удалось связаться с сервером. %1$s</string>

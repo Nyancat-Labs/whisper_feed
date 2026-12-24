@@ -22,6 +22,9 @@ import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
 /**
@@ -86,6 +89,11 @@ class SyncAccount internal constructor(
      */
     private val opened = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    private val _needsSignIn = MutableStateFlow(false)
+
+    /** Signed in, but the server no longer takes it: only the reader can put that right. See [refusedAt]. */
+    val needsSignIn: StateFlow<Boolean> = _needsSignIn.asStateFlow()
+
     init {
         if (prefs.getBoolean(KEY_UNSEALABLE, false)) {
             // Last run kept the account in memory; this one starts without it.
@@ -94,6 +102,7 @@ class SyncAccount internal constructor(
         }
         moveFromLegacy()
         checkOpens()
+        _needsSignIn.value = isSignedIn && refusedAt > 0L
     }
 
     /**
@@ -166,6 +175,7 @@ class SyncAccount internal constructor(
         Log.w(TAG, "The account store could not be read; starting it again, signed out", e)
         wasReset = true
         opened.clear()
+        _needsSignIn.value = false
         prefs.edit().clear().apply()
         runCatching { cipher.forget() }
     }
@@ -220,8 +230,41 @@ class SyncAccount internal constructor(
 
     val isSignedIn: Boolean get() = authToken.isNotEmpty() && serverUrl.isNotEmpty()
 
+    /**
+     * When the server first refused this sign-in, or 0 while it takes it.
+     *
+     * The account stays (Szept 996). It was signed out here instead, without
+     * a word outside the account screen, and what had been read and saved but
+     * not yet sent went with it. Kept, those changes go up once the reader has
+     * signed in again, and a server that refused only for a moment is asked
+     * again by every sync.
+     */
+    val refusedAt: Long get() = prefs.getLong(KEY_REFUSED_AT, 0L)
+
+    /** The server refused [token]. Nothing if the reader has signed in anew since that was sent. */
+    fun refused(token: String) {
+        if (token != authToken) return
+        if (refusedAt == 0L) prefs.edit().putLong(KEY_REFUSED_AT, System.currentTimeMillis()).apply()
+        _needsSignIn.value = isSignedIn
+    }
+
+    /** The server takes the sign-in, for the first time or again. */
+    fun accepted() {
+        if (refusedAt > 0L) prefs.edit().remove(KEY_REFUSED_AT).apply()
+        _needsSignIn.value = false
+    }
+
+    /** Whether signing in as [user] at [server] is the account already here, signed in to again. */
+    fun isAgain(server: String, user: String): Boolean =
+        isSignedIn && serverUrl == server.trimEnd('/') && username == user
+
     fun signIn(server: String, user: String, token: String) {
+        val again = isAgain(server, user)
         write(mapOf(KEY_SERVER to server.trimEnd('/'), KEY_USER to user, KEY_TOKEN to token))
+        accepted()
+        // The same account again, after its server had stopped taking the old
+        // sign-in: what waits to be sent is still for this server.
+        if (again) return
         lastSync = 0L
         // Another account's memory of which feeds it had would decide what
         // happens to this one's. Starts empty, which is a first sync.
@@ -240,6 +283,7 @@ class SyncAccount internal constructor(
     fun signOut() {
         opened.clear()
         prefs.edit().clear().apply()
+        _needsSignIn.value = false
         GoogleReaderState.clear(appContext)
         AccountTallyStore.clear(appContext)
     }
@@ -257,6 +301,7 @@ class SyncAccount internal constructor(
         const val KEY_USER = "username"
         const val KEY_TOKEN = "auth_token"
         const val KEY_LAST_SYNC = "last_sync"
+        private const val KEY_REFUSED_AT = "refused_at"
         private const val KEY_UNSEALABLE = "keystore_refused"
 
         private val SEALED_KEYS = listOf(KEY_SERVER, KEY_USER, KEY_TOKEN)

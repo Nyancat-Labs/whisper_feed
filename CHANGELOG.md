@@ -89,6 +89,11 @@ Unreleased
 - Restoring settings on another phone puts favourites, muted sources and what
   More and Less have taught on the right sources. Older backup files don't say
   which sources they mean, so from those these settings are left as they are.
+- When your sync server stops accepting the sign-in, Whisper says so, in the
+  feed, on the launcher page and in Settings, and keeps the account: feeds are
+  still fetched on the phone, and what you read and save is sent once you sign
+  in again. It used to sign you out without a word and forget those changes,
+  sometimes only because the server's address or an error had "401" in it.
 
 1.0.8 - 15 December 2026
 ------------------------

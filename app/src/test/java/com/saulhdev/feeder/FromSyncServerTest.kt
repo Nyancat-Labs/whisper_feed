@@ -164,8 +164,8 @@ class FromSyncServerTest {
         assertTrue(service.contains("skipFeeds = read?.served.orEmpty(),"))
         // Read failed: null, so every feed is fetched here.
         assertTrue(service.contains("if (pages == 0) return null"))
-        // Failed before the feeds: fetched in the catch, except for a revoked token.
-        assertTrue(service.contains("if (fetchedHere == null && t.message?.contains(\"401\") != true) {"))
+        // Failed before the feeds: fetched in the catch, for a revoked token too (Szept 996).
+        assertTrue(service.contains("if (fetchedHere == null) {"))
     }
 
     @Test

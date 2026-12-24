@@ -77,7 +77,11 @@ import com.saulhdev.feeder.manager.sync.greader.SERVER_READ_PART
 import com.saulhdev.feeder.manager.sync.greader.readReached
 import com.saulhdev.feeder.manager.sync.greader.serverReadPage
 import com.saulhdev.feeder.manager.sync.greader.takenInSince
+import com.saulhdev.feeder.manager.sync.greader.ServerAnswered
+import com.saulhdev.feeder.manager.sync.greader.signInRefused
+import java.io.IOException
 import java.net.URL
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
@@ -114,12 +118,45 @@ import org.koin.java.KoinJavaComponent
 /** See [GoogleReaderService.sync]: one account sync at a time, app-wide. */
 private val accountLock = Mutex()
 
+/**
+ * Runs [change] once no account sync is running, for signing in to an account
+ * other than the one before: a sync still at work for that one writes down
+ * what it knew about its server after the reader has left it.
+ *
+ * Such a sync stops at its next request (see [stillSignedIn]), so this is a
+ * short wait. The one that is long is over fetching feeds, which has nothing
+ * to do with either account, so after [waitMs] the change is made regardless.
+ */
+suspend fun <T> withoutAccountSync(waitMs: Long = 20_000L, change: suspend () -> T): T {
+    val until = System.nanoTime() + waitMs * 1_000_000
+    var held = accountLock.tryLock()
+    while (!held && System.nanoTime() < until) {
+        delay(50)
+        held = accountLock.tryLock()
+    }
+    return try {
+        change()
+    } finally {
+        if (held) accountLock.unlock()
+    }
+}
+
+/** The reader signed out, or in to another account, while a sync for this one ran. */
+private class AccountLeft : IOException("The account was left")
+
+/** Throws once [account] is no longer the sign-in it is now. */
+private fun stillSignedIn(account: SyncAccount): () -> Unit {
+    val token = account.authToken
+    return { if (account.authToken != token) throw AccountLeft() }
+}
+
 class GoogleReaderService(
     private val context: Context,
     private val account: SyncAccount,
     private val sources: SourcesRepository,
     private val articles: ArticleRepository,
-    private val api: GoogleReaderApi = GoogleReaderApi(account.serverUrl),
+    private val checkAccount: () -> Unit = stillSignedIn(account),
+    private val api: GoogleReaderApi = GoogleReaderApi(account.serverUrl, beforeRequest = checkAccount),
 ) : RssService() {
 
     override suspend fun sync(
@@ -129,7 +166,7 @@ class GoogleReaderService(
         background: Boolean,
     ): SyncOutcome {
         val auth = account.authToken
-        if (auth.isEmpty()) return SyncOutcome.SignedOut
+        if (auth.isEmpty()) return SyncOutcome.SignedOut()
 
         // One account sync at a time, whoever asked. The first night with a
         // live server had the schedule, the panel and Sync now all comparing
@@ -182,6 +219,8 @@ class GoogleReaderService(
             // delivers them. The rest waits for the matching, as before.
             val early = step("sending matched") { pushChanges(auth, token, matchedOnly = true) }
             var tally = step("subscriptions") { syncSubscriptions(auth, token, retryRefused) }
+            // Or takes it again, after refusing it for a while.
+            account.accepted()
 
             // Articles from the server, when the reader keeps the default
             // (Szept 837): the whole reading list since the last read, shared
@@ -241,6 +280,7 @@ class GoogleReaderService(
             }
             tally = tally.copy(matched = articles.mappedArticles().size, steps = steps, match = match, recent = recent, fromServer = fromServer)
 
+            checkAccount()
             account.lastSync = System.currentTimeMillis()
             AccountTallyStore.write(context, tally, account.lastSync)
             SyncOutcome.Success(feeds = feeds.copy(account = tally))
@@ -250,22 +290,30 @@ class GoogleReaderService(
             // the cancellation - and was retried at once, eight times over.
             throw e
         } catch (t: Throwable) {
-            Log.e(TAG, "Sync failed", t)
+            Log.e(TAG, if (t is AccountLeft) "The account was left; the sync goes on without it" else "Sync failed", t)
+            // A 401 from the server itself means the token has been revoked
+            // there, which needs the reader rather than a retry. Anything else
+            // is worth retrying quietly: a server being down, or an address
+            // with those digits in it, is not a reason to log someone out.
+            val refused = signInRefused(t)
+            if (refused) account.refused(auth)
             // The server failed before the feeds were fetched: fetch them here
-            // anyway, so a server that is down still leaves the reader with
-            // their news (Szept 837). Not for a revoked token, which needs the
-            // reader. The sync still reports the server's failure.
-            if (fetchedHere == null && t.message?.contains("401") != true) {
+            // anyway, so a server that is down, or that ended the sign-in,
+            // still leaves the reader with their news (Szept 837, 996). The
+            // sync still reports the server's failure.
+            if (fetchedHere == null) {
                 fetchedHere = runCatching {
                     syncFeeds(context = context, feedId = ID_ALL, forceNetwork = forceNetwork,
                         feedDeadlineMs = backgroundFeedDeadline(background))
                 }.onFailure { if (it is CancellationException) throw it }.getOrNull()
             }
-            // A 401 means the token has been revoked server-side, which needs
-            // the reader rather than a retry. Anything else is worth retrying
-            // quietly - a server being down is not a reason to log someone out.
-            if (t.message?.contains("401") == true) SyncOutcome.SignedOut
-            else SyncOutcome.Failed(t, feeds = fetchedHere)
+            when {
+                refused -> SyncOutcome.SignedOut(feeds = fetchedHere)
+                // Not a failure: the reader left the account, and what is left
+                // of this sync is an ordinary one without it.
+                t is AccountLeft -> SyncOutcome.Success(feeds = fetchedHere)
+                else -> SyncOutcome.Failed(t, feeds = fetchedHere)
+            }
         }
     }
 
@@ -720,10 +768,10 @@ class GoogleReaderService(
      */
     private suspend fun <T> onceMore(stopAt: Long, ask: suspend () -> T): T = try {
         ask()
-    } catch (e: java.io.IOException) {
-        if (e.message?.startsWith("HTTP ") == true || System.currentTimeMillis() > stopAt) throw e
+    } catch (e: IOException) {
+        if (e is ServerAnswered || e is AccountLeft || System.currentTimeMillis() > stopAt) throw e
         Log.w(TAG, "From server: page dropped (${e.javaClass.simpleName}), asking once more")
-        kotlinx.coroutines.delay(SERVER_READ_RETRY_MS)
+        delay(SERVER_READ_RETRY_MS)
         ask()
     }
 

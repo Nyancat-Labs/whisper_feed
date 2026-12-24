@@ -21,6 +21,7 @@ import android.net.ConnectivityManager
 import com.saulhdev.feeder.manager.sync.service.SyncOutcome
 import com.saulhdev.feeder.manager.sync.service.toSyncResult
 import com.saulhdev.feeder.utils.SyncResult
+import com.saulhdev.feeder.manager.sync.greader.ServerAnswered
 import com.saulhdev.feeder.utils.errorKind
 import com.saulhdev.feeder.utils.restrictsBackground
 import com.saulhdev.feeder.utils.syncOutcome
@@ -168,6 +169,12 @@ class SyncResultTest {
             "partial (server not reached: IOException, feeds fetched here, 40 feeds, 2 failed, 5.6 MB, foreground)",
             syncOutcome(result, listOf("foreground")),
         )
+    }
+
+    @Test
+    fun `a server that answered with an error is not one that was not reached`() {
+        val result = SyncOutcome.Failed(ServerAnswered(502, "reader/api/0/subscription/list"), feeds = SyncResult(due = 40)).toSyncResult()
+        assertEquals("partial (server answered HTTP 502, feeds fetched here, 40 feeds)", syncOutcome(result))
     }
 
     @Test

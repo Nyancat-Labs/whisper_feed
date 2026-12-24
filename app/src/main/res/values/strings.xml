@@ -453,6 +453,8 @@
     <string name="account_problem_server_error">The server reported a problem of its own (%1$s). Nothing is wrong at this end - try again later.</string>
     <string name="account_problem_no_token">The server answered, but not the way a Google Reader service does. Check the address points at the API rather than the website.</string>
     <string name="account_problem_signed_out">The server no longer accepts that sign-in. Sign in again.</string>
+    <string name="account_needs_sign_in_title">Sign in to your server again</string>
+    <string name="account_needs_sign_in_body">Your sync server has stopped accepting Whisper\'s sign-in. Meanwhile Whisper fetches your feeds itself. What you read and save goes to the server once you sign in again.</string>
     <string name="account_problem_moved">That address passed the sign-in on to another server, %1$s. Whisper does not send your password on to a server you did not type. If that is the right one, sign in with its address.</string>
     <string name="account_problem_home_network">Android blocks apps from reaching addresses on your home network. Use your server\'s public address instead (one starting with https:// that works away from home).</string>
     <string name="account_problem_unknown">Could not reach that server. %1$s</string>

@@ -37,6 +37,19 @@ import okhttp3.Response
 import java.io.IOException
 
 /**
+ * The server answered, but not with what was asked for.
+ *
+ * Its own type, so what a failure means is read from the server's status and
+ * never from the words of a message: those can hold any number, a port or
+ * part of an address among them (Szept 996).
+ */
+class ServerAnswered(val status: Int, path: String) : IOException("HTTP $status for $path")
+
+/** Whether the server itself no longer takes the sign-in: its own 401, not something that only looks like one. */
+fun signInRefused(error: Throwable?): Boolean =
+    generateSequence(error) { it.cause }.take(8).any { it is ServerAnswered && it.status == 401 }
+
+/**
  * A client for the Google Reader API, as spoken by FreshRSS, Miniflux,
  * Inoreader and BazQux.
  *
@@ -59,6 +72,8 @@ import java.io.IOException
 class GoogleReaderApi(
     private val serverUrl: String,
     client: OkHttpClient = defaultClient,
+    /** Called before every request made with a sign-in; throws to have none made. */
+    private val beforeRequest: () -> Unit = {},
 ) {
 
     /**
@@ -338,7 +353,7 @@ class GoogleReaderApi(
             ?: throw IOException("Not a valid server address")
         val body = FormBody.Builder().apply { ids.forEach { add("i", it) } }.build()
         client.newCall(authorised(auth, url).post(body).build()).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("HTTP ${r.code} for stream/items/contents")
+            if (!r.isSuccessful) throw ServerAnswered(r.code, "stream/items/contents")
             streamContentsAdapter.fromJson(r.body.string())?.items.orEmpty()
         }
     }
@@ -411,11 +426,14 @@ class GoogleReaderApi(
         }.getOrDefault(0)
     }
 
-    private fun authorised(auth: String, url: HttpUrl) = Request.Builder()
-        .url(url)
-        .tag(ByteCounter::class.java, received)
-        // The protocol's own header, unchanged since Google Reader.
-        .header("Authorization", "GoogleLogin auth=$auth")
+    private fun authorised(auth: String, url: HttpUrl): Request.Builder {
+        beforeRequest()
+        return Request.Builder()
+            .url(url)
+            .tag(ByteCounter::class.java, received)
+            // The protocol's own header, unchanged since Google Reader.
+            .header("Authorization", "GoogleLogin auth=$auth")
+    }
 
     private fun getString(auth: String, path: String, vararg params: Pair<String, String>): String {
         val url = base?.newBuilder()
@@ -425,7 +443,7 @@ class GoogleReaderApi(
             ?: throw IOException("Not a valid server address: $serverUrl")
 
         client.newCall(authorised(auth, url).build()).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("HTTP ${r.code} for $path")
+            if (!r.isSuccessful) throw ServerAnswered(r.code, path)
             return r.body.string()
         }
     }

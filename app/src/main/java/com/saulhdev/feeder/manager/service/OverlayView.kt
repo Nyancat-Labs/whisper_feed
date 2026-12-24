@@ -631,6 +631,13 @@ class OverlayView(val context: Context) :
                                 )
                             }
                         },
+                        onAccount = {
+                            launchKeepingPanel {
+                                context.safeStartActivity(
+                                    MainActivity.navigateIntent(context, Routes.ACCOUNT)
+                                )
+                            }
+                        },
                     )
                 }
             }

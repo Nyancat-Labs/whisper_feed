@@ -457,6 +457,8 @@
     <string name="account_problem_server_error">Il server ha segnalato un problema suo (%1$s). Da questa parte va tutto bene: riprova più tardi.</string>
     <string name="account_problem_no_token">Il server ha risposto, ma non come fa un servizio Google Reader. Controlla che l’indirizzo punti all’API e non al sito web.</string>
     <string name="account_problem_signed_out">Il server non accetta più quell’accesso. Accedi di nuovo.</string>
+    <string name="account_needs_sign_in_title">Accedi di nuovo al tuo server</string>
+    <string name="account_needs_sign_in_body">Il tuo server di sincronizzazione non accetta più l’accesso di Whisper. Nel frattempo Whisper scarica i feed da solo. Ciò che leggi e salvi arriverà al server quando accederai di nuovo.</string>
     <string name="account_problem_moved">Quell’indirizzo ha passato l’accesso a un altro server, %1$s. Whisper non invia la tua password a un server che non hai digitato tu. Se è quello giusto, accedi con il suo indirizzo.</string>
     <string name="account_problem_home_network">Android impedisce alle app di raggiungere indirizzi della tua rete di casa. Usa invece l’indirizzo pubblico del tuo server (uno che inizi con https:// e funzioni fuori casa).</string>
     <string name="account_problem_unknown">Impossibile raggiungere quel server. %1$s</string>

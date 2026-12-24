@@ -456,6 +456,8 @@
     <string name="account_problem_server_error">El servidor informó de un problema propio (%1$s). No hay nada mal por este lado: vuelve a intentarlo más tarde.</string>
     <string name="account_problem_no_token">El servidor respondió, pero no como lo hace un servicio de Google Reader. Comprueba que la dirección apunte a la API y no al sitio web.</string>
     <string name="account_problem_signed_out">El servidor ya no acepta ese inicio de sesión. Vuelve a iniciar sesión.</string>
+    <string name="account_needs_sign_in_title">Vuelve a iniciar sesión en tu servidor</string>
+    <string name="account_needs_sign_in_body">Tu servidor de sincronización ya no acepta el inicio de sesión de Whisper. Mientras tanto, Whisper descarga los canales por sí mismo. Lo que leas y guardes llegará al servidor cuando vuelvas a iniciar sesión.</string>
     <string name="account_problem_moved">Esa dirección pasó el inicio de sesión a otro servidor, %1$s. Whisper no envía tu contraseña a un servidor que no escribiste tú. Si es el correcto, inicia sesión con su dirección.</string>
     <string name="account_problem_home_network">Android impide que las apps accedan a direcciones de tu red doméstica. Usa la dirección pública de tu servidor (una que empiece por https:// y funcione fuera de casa).</string>
     <string name="account_problem_unknown">No se pudo llegar a ese servidor. %1$s</string>

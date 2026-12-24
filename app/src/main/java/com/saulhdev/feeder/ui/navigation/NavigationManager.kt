@@ -141,7 +141,11 @@ fun NavigationManager(
             }
             composable<NavRoute.Categories> { CategoryListPage() }
             composable<NavRoute.Learned> { LearnedPage() }
-            composable<NavRoute.Account> { AccountPage() }
+            // Deep-linked for the launcher panel's "Sign in to your server
+            // again", which opens this page.
+            composable<NavRoute.Account>(
+                deepLinks = listOf(navDeepLink { uriPattern = "$NAV_BASE${Routes.ACCOUNT}" })
+            ) { AccountPage() }
             composable<NavRoute.Backup> { BackupPage() }
             composable<NavRoute.Launcher> { LauncherPage() }
             composable<NavRoute.Suggestions> { SuggestionsPage() }
@@ -190,6 +194,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val ARTICLE_VIEW = "article_page"
     const val BROKEN_FEEDS = "broken_feeds"
+    const val ACCOUNT = "account"
 }
 
 sealed class NavItem(

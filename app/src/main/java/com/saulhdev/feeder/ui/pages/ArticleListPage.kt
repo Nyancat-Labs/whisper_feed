@@ -25,6 +25,7 @@ import com.saulhdev.feeder.ui.components.showWhatsNew
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
+import com.saulhdev.feeder.ui.components.NeedsSignInCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -668,6 +669,9 @@ fun ArticleListPage(
                                     // feed is rather than inside the sheet
                                     // that set it.
                                     ActiveFilterBar()
+                                    NeedsSignInCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                        navController.navigate(NavRoute.Account)
+                                    }
                                     // Once after an update, until closed, drawn as a top story in this
                                     // layout (Szept 404, 836).
                                     if (!showBookmarks && showWhatsNew(whatsNewSeen, onboardingSeen, BuildConfig.VERSION_CODE)) {

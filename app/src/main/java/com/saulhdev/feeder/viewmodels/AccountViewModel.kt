@@ -25,6 +25,7 @@ import com.saulhdev.feeder.manager.sync.ACCOUNT_FETCHED_HERE_KEY
 import com.saulhdev.feeder.manager.sync.ACCOUNT_PROBLEM_KEY
 import com.saulhdev.feeder.manager.sync.oneTimeSyncName
 import com.saulhdev.feeder.manager.sync.requestFeedSync
+import com.saulhdev.feeder.manager.sync.service.withoutAccountSync
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -53,6 +54,8 @@ import kotlinx.coroutines.plus
 /** What the account screen is doing, and what it has to say about it. */
 data class AccountState(
     val signedIn: Boolean = false,
+    /** Signed in, but the server no longer takes it (Szept 996). */
+    val needsSignIn: Boolean = false,
     val serverUrl: String = "",
     val username: String = "",
     val lastSync: Long = 0L,
@@ -89,6 +92,7 @@ class AccountViewModel(
 
     private fun read() = AccountState(
         signedIn = account.isSignedIn,
+        needsSignIn = account.needsSignIn.value,
         serverUrl = account.serverUrl,
         username = account.username,
         lastSync = account.lastSync,
@@ -129,7 +133,10 @@ class AccountViewModel(
             }
             when (result) {
                 is GoogleReaderApi.AuthResult.Success -> {
-                    account.signIn(address, username, result.token)
+                    // Out of the one before first, which stops a sync still
+                    // running for it, unless this is the same one again.
+                    if (!account.isAgain(address, username)) account.signOut()
+                    withoutAccountSync { account.signIn(address, username, result.token) }
                     _state.value = read().copy(busy = true)
                     syncNow()
                 }
@@ -211,7 +218,6 @@ class AccountViewModel(
                     seenActive = false
                     val problem = info.outputData.getString(ACCOUNT_PROBLEM_KEY)
                         ?.let { name -> AccountProblem.entries.firstOrNull { it.name == name } }
-                    if (problem == AccountProblem.SIGNED_OUT) account.signOut()
                     _state.value = read().copy(
                         error = problem,
                         detail = info.outputData.getString(ACCOUNT_DETAIL_KEY),

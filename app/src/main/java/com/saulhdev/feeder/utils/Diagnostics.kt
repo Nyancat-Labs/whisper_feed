@@ -492,8 +492,9 @@ object Diagnostics : KoinComponent {
         val mapped = get<ArticleRepository>().mappedArticles().size
         val mappedAt = GoogleReaderState.mappedAt(context)
         val clock = SimpleDateFormat("MM-dd HH:mm", Locale.US)
+        val refusedAt = get<SyncAccount>().refusedAt
         listOf(
-            "signed in",
+            if (refusedAt > 0) "signed in, refused by the server since ${clock.format(Date(refusedAt))}" else "signed in",
             "${waiting.pending.size} changes waiting (${waiting.read.size} read, ${waiting.unread.size} unread, " +
                 "${waiting.star.size} saved, ${waiting.unstar.size} unsaved)",
             "$mapped articles matched",

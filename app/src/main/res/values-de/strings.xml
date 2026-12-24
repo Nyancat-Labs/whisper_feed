@@ -442,6 +442,8 @@
     <string name="account_problem_server_error">Der Server hat ein eigenes Problem gemeldet (%1$s). Auf dieser Seite ist alles in Ordnung – versuch es später noch einmal.</string>
     <string name="account_problem_no_token">Der Server hat geantwortet, aber nicht so, wie ein Google-Reader-Dienst antwortet. Prüfe, ob die Adresse auf die API zeigt und nicht auf die Website.</string>
     <string name="account_problem_signed_out">Der Server akzeptiert diese Anmeldung nicht mehr. Melde dich erneut an.</string>
+    <string name="account_needs_sign_in_title">Melde dich erneut bei deinem Server an</string>
+    <string name="account_needs_sign_in_body">Dein Sync-Server akzeptiert die Anmeldung von Whisper nicht mehr. Whisper ruft deine Feeds inzwischen selbst ab. Was du liest und speicherst, geht an den Server, sobald du dich wieder anmeldest.</string>
     <string name="account_problem_moved">Diese Adresse hat die Anmeldung an einen anderen Server weitergegeben, %1$s. Whisper schickt dein Passwort nicht an einen Server, den du nicht eingegeben hast. Wenn es der richtige ist, melde dich mit seiner Adresse an.</string>
     <string name="account_problem_home_network">Android hindert Apps daran, Adressen in deinem Heimnetz zu erreichen. Nutze stattdessen die öffentliche Adresse deines Servers (eine, die mit https:// beginnt und auch unterwegs funktioniert).</string>
     <string name="account_problem_unknown">Der Server war nicht erreichbar. %1$s</string>

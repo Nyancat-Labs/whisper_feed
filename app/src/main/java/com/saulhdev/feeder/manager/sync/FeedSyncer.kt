@@ -44,6 +44,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.saulhdev.feeder.R
+import com.saulhdev.feeder.utils.SIGNED_OUT
 import com.saulhdev.feeder.utils.SyncResult
 import com.saulhdev.feeder.utils.syncOutcome
 import com.saulhdev.feeder.data.content.FeedPreferences
@@ -261,13 +262,15 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                         background = background,
                     )) {
                         is SyncOutcome.Success -> outcome.feeds ?: SyncResult.uncounted
-                        SyncOutcome.SignedOut -> {
+                        is SyncOutcome.SignedOut -> {
                             // The token is gone, and retrying will not bring it
                             // back. Reported as success so WorkManager does not
                             // back off and retry a thing that needs the reader.
-                            Log.w(TAG, "Account signed out; scheduled sync stopped")
-                            output = accountProblemData(AccountProblem.SIGNED_OUT, null)
-                            SyncResult(due = 0, error = "signed out")
+                            Log.w(TAG, "The server no longer takes the sign-in; feeds fetched here")
+                            output = accountProblemData(
+                                AccountProblem.SIGNED_OUT, null, fetchedHere = outcome.feeds != null,
+                            )
+                            outcome.toSyncResult()
                         }
 
                         is SyncOutcome.Failed -> {
@@ -351,7 +354,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
         )
         // Signed out stays a success to WorkManager: retrying cannot bring a
         // token back, and a backoff would only repeat the same line.
-        val success = result.ok || result.error == "signed out"
+        val success = result.ok || result.error == SIGNED_OUT
         // A notice that syncing had stopped is taken back by the sync that
         // proves it has started again.
         if (success) {

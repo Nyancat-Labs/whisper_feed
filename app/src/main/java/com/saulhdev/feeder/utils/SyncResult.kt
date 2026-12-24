@@ -18,6 +18,7 @@
 package com.saulhdev.feeder.utils
 
 import com.saulhdev.feeder.manager.sync.greader.AccountTally
+import com.saulhdev.feeder.manager.sync.greader.ServerAnswered
 import com.saulhdev.feeder.manager.sync.greader.accountSummary
 
 /**
@@ -101,6 +102,7 @@ fun errorKind(error: Throwable): String {
     // (sheet 117).
     val chain = generateSequence(error) { it.cause }.take(8).toList()
     chain.firstNotNullOfOrNull { (it as? DownloadRefused)?.kind }?.let { return it }
+    chain.firstNotNullOfOrNull { (it as? ServerAnswered)?.status }?.let { return "HTTP $it" }
     for (e in chain) {
         when (e) {
             is java.net.SocketTimeoutException -> return "timed out"
@@ -120,6 +122,9 @@ fun errorKind(error: Throwable): String {
     return if (chain.any { it is java.io.IOException }) "network error" else "error"
 }
 
+/** The server no longer takes the account's sign-in: [SyncResult.serverDown], or [SyncResult.error] with nothing fetched. */
+const val SIGNED_OUT = "signed out"
+
 /**
  * The history's outcome for a finished run.
  *
@@ -128,8 +133,13 @@ fun errorKind(error: Throwable): String {
  * ("queued", "foreground"), kept at the end.
  */
 fun syncOutcome(result: SyncResult, notes: List<String> = emptyList()): String {
-    val serverDown = result.serverDown?.takeIf { result.error == null }
-        ?.let { "server not reached: $it, feeds fetched here" }
+    val serverDown = result.serverDown?.takeIf { result.error == null }?.let {
+        when {
+            it == SIGNED_OUT -> "signed out by the server"
+            it.startsWith("HTTP ") -> "server answered $it"
+            else -> "server not reached: $it"
+        } + ", feeds fetched here"
+    }
     val (head, counts) = when {
         result.error != null -> "failed: ${result.error}" to emptyList()
         !result.counted -> "ok" to emptyList()

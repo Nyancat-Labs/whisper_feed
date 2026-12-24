@@ -22,26 +22,23 @@ import com.saulhdev.feeder.ui.theme.SEGMENT_GAP
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import com.saulhdev.feeder.ui.components.ActionPreference
+import com.saulhdev.feeder.ui.components.AttentionCard
+import com.saulhdev.feeder.ui.components.NeedsSignInCard
 import com.saulhdev.feeder.ui.components.PreferenceIcon
 import com.saulhdev.feeder.ui.components.BasePreference
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.MaterialTheme
 import com.saulhdev.feeder.R
 import java.util.Date
 import java.text.DateFormat
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Surface
 import com.saulhdev.feeder.ui.navigation.NavRoute
 import com.saulhdev.feeder.ui.navigation.LocalNavController
 import com.saulhdev.feeder.data.content.FeedPreferences
@@ -86,32 +83,19 @@ fun PreferencesPage(
             // took somebody to wander in there.
             if (backupStoppedAt > 0L) {
                 item(key = "backup-stopped") {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        shape = MaterialTheme.shapes.large,
+                    AttentionCard(
+                        title = stringResource(R.string.backup_stopped_title),
+                        body = stringResource(
+                            R.string.backup_stopped_body,
+                            DateFormat.getDateInstance().format(Date(backupStoppedAt)),
+                        ),
                         onClick = { navController.navigate(NavRoute.Backup) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = stringResource(R.string.backup_stopped_title),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(
-                                    R.string.backup_stopped_body,
-                                    DateFormat.getDateInstance().format(Date(backupStoppedAt)),
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
+                    )
                 }
             }
 
             item(key = "sections") {
+                NeedsSignInCard(Modifier.padding(bottom = 8.dp)) { navController.navigate(NavRoute.Account) }
                 PreferenceGroup {
                     sections.forEachIndexed { i, section ->
                         BasePreference(
