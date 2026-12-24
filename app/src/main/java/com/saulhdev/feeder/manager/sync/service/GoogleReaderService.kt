@@ -62,6 +62,7 @@ import com.saulhdev.feeder.manager.sync.greader.saveLookupDue
 import com.saulhdev.feeder.manager.sync.greader.ServerFill
 import com.saulhdev.feeder.manager.sync.greader.planServerFill
 import com.saulhdev.feeder.manager.sync.greader.serverFeed
+import com.saulhdev.feeder.manager.sync.cleanUpFeeds
 import com.saulhdev.feeder.manager.sync.storeServerArticles
 import com.saulhdev.feeder.manager.sync.greader.serverIdsByLink
 import com.saulhdev.feeder.utils.getSyncDays
@@ -598,7 +599,6 @@ class GoogleReaderService(
         // minute or drops partway, and all of it is lost (Szept 966).
         val pageSize = serverReadPage(isUnmetered(context))
         val downloadTime = kotlin.time.Clock.System.now()
-        val agedOut = java.util.concurrent.atomic.AtomicInteger()
         val gave = mutableSetOf<Long>()
         var fresh = 0
         var pages = 0
@@ -648,7 +648,7 @@ class GoogleReaderService(
                             val idAt = serverIdsByLink(newest)
                             fresh += storeServerArticles(articles, feed,
                                 serverFeed(feed.title, feed.url.toString(), newest),
-                                context.filesDir, cap, downloadTime, agedOut, idAt)
+                                context.filesDir, cap, downloadTime, agedOut = null, idAt = idAt)
                             articles.attachRemoteIds(idAt.toList())
                             gave += feed.id
                         }
@@ -671,15 +671,21 @@ class GoogleReaderService(
             if (pages == 0) return null
             stoppedEarly = true
         }
+        // Once for all of them. After each feed of each part, one read looked
+        // through the same feeds' articles over and over (Szept 978).
+        val cleaning = System.currentTimeMillis()
+        val agedOut = if (gave.isEmpty()) 0 else cleanUpFeeds(articles, gave, context.filesDir)
+        val cleanMs = System.currentTimeMillis() - cleaning
+        storeMs += cleanMs
         // A read that finished means every carried feed is as fresh as the
         // server; a partial one, only those it reached. Either way served.
         if (!stoppedEarly) GoogleReaderState.setServerReadDone(context, now)
         sources.fetchedByServer(if (stoppedEarly) gave else carried, downloadTime)
         Log.i(TAG, "From server: $pages pages, ${gave.size} feeds with articles, $fresh new")
         return ServerRead(
-            ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut.get(), whole = true,
+            ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut, whole = true,
                 pages = pages, items = seen, bytes = api.receivedBytes - receivedBefore,
-                downloadMs = downloadMs, slowestPageMs = slowestMs, storeMs = storeMs),
+                downloadMs = downloadMs, slowestPageMs = slowestMs, storeMs = storeMs, cleanMs = cleanMs),
             served = carried,
         )
     }

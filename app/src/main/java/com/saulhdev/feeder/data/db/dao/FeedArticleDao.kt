@@ -153,12 +153,12 @@ interface FeedArticleDao {
     @Query(
         """
         SELECT uuid FROM Article
-        WHERE feedId = :feedId AND pinned = 0 AND bookmarked = 0
+        WHERE feedId IN (:feedIds) AND pinned = 0 AND bookmarked = 0
         AND pubDateV2 < :minKeptPubDate
         """
     )
-    suspend fun getItemsToBeCleanedFromFeed(
-        feedId: Long,
+    suspend fun getItemsToBeCleanedFromFeeds(
+        feedIds: List<Long>,
         minKeptPubDate: Long,
     ): List<String>
 

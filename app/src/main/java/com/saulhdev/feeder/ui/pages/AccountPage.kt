@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.saulhdev.feeder.ui.components.SwitchPreference
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.data.content.FeedPreferences
@@ -100,6 +101,11 @@ fun AccountPage(
     viewModel: AccountViewModel = koinNeoViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    // On every visit, so "Today" is today's after midnight as well.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
     val prefs: FeedPreferences = koinInject()
 
     // Saveable, like the step below: Android may rebuild the screen while

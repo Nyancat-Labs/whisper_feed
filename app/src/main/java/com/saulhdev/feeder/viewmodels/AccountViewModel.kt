@@ -26,6 +26,7 @@ import com.saulhdev.feeder.manager.sync.ACCOUNT_PROBLEM_KEY
 import com.saulhdev.feeder.manager.sync.oneTimeSyncName
 import com.saulhdev.feeder.manager.sync.requestFeedSync
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import androidx.lifecycle.viewModelScope
 import com.saulhdev.feeder.utils.SyncLog
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.saulhdev.feeder.manager.sync.greader.AccountProblem
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 
@@ -95,6 +97,18 @@ class AccountViewModel(
         notOnServer = if (account.isSignedIn) GoogleReaderState.notOnServer(app) else emptyList(),
         storeReset = account.wasReset && !account.isSignedIn,
     )
+
+    /**
+     * Reads the account's figures again, keeping what the screen is doing.
+     * They were read once, when this was made, and it lives on between
+     * visits: after a night of background syncs the page still said the last
+     * one was yesterday's (Szept 973).
+     */
+    fun refresh() {
+        _state.update {
+            read().copy(busy = it.busy, error = it.error, detail = it.detail, fetchedHere = it.fetchedHere)
+        }
+    }
 
     fun clearError() {
         _state.value = _state.value.copy(error = null, detail = null)
@@ -169,6 +183,7 @@ class AccountViewModel(
 
     init {
         watchSync()
+        ioScope.launch { AccountTallyStore.writes.drop(1).collect { refresh() } }
     }
 
     /**

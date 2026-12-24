@@ -759,7 +759,10 @@ internal suspend fun storeServerArticles(
     filesDir: File,
     maxFeedItemCount: Int,
     downloadTime: Instant,
-    /** Adds the articles this feed's clean-up deleted, as the phone's own fetch does. */
+    /**
+     * Adds the articles this feed's clean-up deleted, as the phone's own fetch
+     * does. Null: no clean-up here, the caller does it for all its feeds.
+     */
     agedOut: AtomicInteger? = null,
     /** The server's id for each article, by address ([serverIdsByLink]). */
     idAt: Map<String, String> = emptyMap(),
@@ -782,7 +785,8 @@ internal suspend fun storeServerArticles(
         .mapNotNull { item ->
             val itemGuid = (item.id ?: item.url).toString()
             val stored = articleRepo.getArticleByGuid(guid = itemGuid, feedId = feedSql.id)
-            val article = (stored ?: Article(firstSyncedTime = downloadTime))
+            // A new one goes in with the server's id, not a second write after.
+            val article = (stored ?: Article(firstSyncedTime = downloadTime, remoteId = item.url?.let { idAt[it] }))
                 .updateFromParsedEntry(item, itemGuid, feed, feedSql.id)
             // Already here as the server has it: not written again, row or
             // files. Every read brought back articles stored before, and
@@ -845,17 +849,21 @@ internal sealed interface FeedFetchResult {
  * Its own step so an unchanged feed still ages out: a publisher that stops
  * posting would otherwise keep last month's articles for ever.
  */
-private suspend fun cleanUpFeed(articleRepo: ArticleRepository, feed: Feed, filesDir: File): Int {
+private suspend fun cleanUpFeed(articleRepo: ArticleRepository, feed: Feed, filesDir: File): Int =
+    cleanUpFeeds(articleRepo, listOf(feed.id), filesDir)
+
+/** [cleanUpFeed] for several feeds at once: one look and one delete for them all. */
+internal suspend fun cleanUpFeeds(articleRepo: ArticleRepository, feedIds: Collection<Long>, filesDir: File): Int {
     val days = getSyncDays(prefs)
     val minKeptPubDate = Clock.System.now().minus(
         period = DateTimePeriod(days = days),
         timeZone = TimeZone.currentSystemDefault()
     ).toEpochMilliseconds()
-    val ids = articleRepo.getItemsToBeCleanedFromFeed(
-        feedId = feed.id,
+    val ids = articleRepo.getItemsToBeCleanedFromFeeds(
+        feedIds = feedIds,
         minKeptPubDate = minKeptPubDate
     )
-    Log.d(TAG, "Cleanup ${feed.title}: days=$days cutoff=$minKeptPubDate deleting=${ids.size}")
+    Log.d(TAG, "Cleanup of ${feedIds.size} feeds: days=$days cutoff=$minKeptPubDate deleting=${ids.size}")
 
     withContext(Dispatchers.IO) {
         for (id in ids) {

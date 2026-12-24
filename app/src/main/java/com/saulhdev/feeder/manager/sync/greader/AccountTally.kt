@@ -21,6 +21,10 @@ import com.saulhdev.feeder.utils.seconds
 import com.saulhdev.feeder.utils.formatBytes
 import android.content.Context
 import androidx.core.content.edit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * What one account sync did with the server, for the reader to see.
@@ -94,6 +98,8 @@ data class ServerFill(
     val downloadMs: Long = 0,
     val slowestPageMs: Long = 0,
     val storeMs: Long = 0,
+    /** Of [storeMs], deleting what had aged out. */
+    val cleanMs: Long = 0,
 )
 
 /** The history's words for a [ServerFill]. */
@@ -107,7 +113,9 @@ internal fun serverFillSummary(f: ServerFill): String = buildString {
         append(" (${f.items} items in ${f.pages} ${if (f.pages == 1) "page" else "pages"}, ${formatBytes(f.bytes)}")
         append(", downloading ${seconds(f.downloadMs)}")
         if (f.pages > 1) append(", slowest page ${seconds(f.slowestPageMs)}")
-        append(", saving ${seconds(f.storeMs)})")
+        append(", saving ${seconds(f.storeMs)}")
+        if (f.cleanMs > 0) append(", ${seconds(f.cleanMs)} of it deleting old ones")
+        append(")")
     }
 }
 
@@ -259,6 +267,11 @@ object AccountTallyStore {
     private const val DAY = "day"
     private const val DAY_PREFIX = "day_"
 
+    private val _writes = MutableStateFlow(0)
+
+    /** Goes up with each sync written, background ones too, so a screen showing the tally can read it again. */
+    val writes: StateFlow<Int> = _writes.asStateFlow()
+
     fun write(context: Context, tally: AccountTally, at: Long = System.currentTimeMillis()) {
         runCatching {
             val totals = today(context, at).plus(tally, dayKey(at))
@@ -268,6 +281,7 @@ object AccountTallyStore {
                 putString(DAY, totals.day)
                 dayFields(totals).forEach { (key, value) -> putInt(DAY_PREFIX + key, value) }
             }
+            _writes.update { it + 1 }
         }
     }
 

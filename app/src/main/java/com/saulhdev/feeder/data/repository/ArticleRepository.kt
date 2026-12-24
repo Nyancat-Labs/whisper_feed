@@ -130,7 +130,9 @@ class ArticleRepository(db: NeoFeedDb) {
     private val feedsDao = db.feedSourceDao()
 
     suspend fun deleteArticles(ids: List<String>) = withContext(jcc) {
-        articlesDao.deleteArticles(ids)
+        // Nothing to delete is no write at all: a commit for each feed that
+        // had nothing old added up (Szept 978).
+        ids.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.deleteArticles(it) }
     }
 
     suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String> = withContext(jcc) {
@@ -337,6 +339,7 @@ class ArticleRepository(db: NeoFeedDb) {
         itemsWithText: List<Pair<Article, String>>,
         block: suspend (Article, String) -> Unit
     ) = withContext(jcc) {
+        if (itemsWithText.isEmpty()) return@withContext
         val stored = articlesDao.insertOrUpdate(itemsWithText)
         stored.forEach { (article, text) -> block(article, text) }
     }
@@ -735,11 +738,10 @@ class ArticleRepository(db: NeoFeedDb) {
         }
     }
 
-    suspend fun getItemsToBeCleanedFromFeed(feedId: Long, minKeptPubDate: Long) = withContext(jcc) {
-        articlesDao.getItemsToBeCleanedFromFeed(
-            feedId = feedId,
-            minKeptPubDate = minKeptPubDate
-        )
+    suspend fun getItemsToBeCleanedFromFeeds(feedIds: Collection<Long>, minKeptPubDate: Long) = withContext(jcc) {
+        feedIds.chunked(SQLITE_ARG_LIMIT).flatMap {
+            articlesDao.getItemsToBeCleanedFromFeeds(feedIds = it, minKeptPubDate = minKeptPubDate)
+        }
     }
 
     /** Every stored article's id; see sweepOrphanArticleFiles. */
@@ -807,6 +809,10 @@ class ArticleRepository(db: NeoFeedDb) {
         if (pairs.isEmpty()) return@withContext emptyList()
         val idFor = LinkedHashMap<String, String>()
         for ((link, remoteId) in pairs) idFor.putIfAbsent(link, remoteId)
+        // Asked before the transaction: with all of them matched already,
+        // nothing waits for the write lock (Szept 978).
+        val any = idFor.keys.toList().chunked(SQLITE_ARG_LIMIT).any { articlesDao.unmappedAt(it).isNotEmpty() }
+        if (!any) return@withContext emptyList()
         db.withTransaction {
             val waiting = idFor.keys.toList().chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.unmappedAt(it) }
             for ((link, remoteId) in idFor) articlesDao.attachRemoteId(link, remoteId)
