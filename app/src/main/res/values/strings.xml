@@ -398,7 +398,7 @@
     <string name="pref_platform_device">Include in phone-to-phone transfer</string>
     <string name="pref_platform_device_summary">When you set up a new phone next to this one. A direct copy - no server involved.</string>
     <string name="pref_platform_cloud">Include in Google cloud backup</string>
-    <string name="pref_platform_cloud_summary">Your feeds and reading history are kept in your Google account. Convenient, but it does leave the phone.</string>
+    <string name="pref_platform_cloud_summary">Your sources, settings and saved articles are kept in your Google account. Convenient, but it does leave the phone.</string>
     <string name="backup_platform_heading">Android\u2019s own backup</string>
     <string name="backup_platform_body">Android can also move apps to a new phone by itself. Whisper gives it nothing unless you switch it on below. Sign-in details are never included: they would not work on the new phone.</string>
     <string name="backup_choose">Choose where backups go</string>

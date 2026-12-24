@@ -390,7 +390,7 @@
     <string name="pref_platform_device">In die Übertragung zwischen Smartphones einbeziehen</string>
     <string name="pref_platform_device_summary">Wenn du ein neues Smartphone neben diesem einrichtest. Eine direkte Kopie – ohne Server.</string>
     <string name="pref_platform_cloud">In die Google-Cloud-Sicherung einbeziehen</string>
-    <string name="pref_platform_cloud_summary">Deine Feeds und dein Leseverlauf werden in deinem Google-Konto aufbewahrt. Bequem, aber es verlässt das Smartphone.</string>
+    <string name="pref_platform_cloud_summary">Deine Quellen, Einstellungen und gespeicherten Artikel werden in deinem Google-Konto aufbewahrt. Bequem, aber es verlässt das Smartphone.</string>
     <string name="backup_platform_heading">Androids eigene Sicherung</string>
     <string name="backup_platform_body">Android kann Apps auch von selbst auf ein neues Smartphone umziehen. Whisper gibt ihm nichts, außer du schaltest es unten ein. Anmeldedaten sind nie dabei: Auf dem neuen Smartphone würden sie nicht funktionieren.</string>
     <string name="backup_choose">Speicherort für Sicherungen wählen</string>

@@ -38,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 
@@ -315,39 +316,47 @@ class BackupStore(
             val settings = if (Part.SETTINGS !in parts) null else tree.findFile(SettingsBackup.FILE_NAME)
             val saved = if (Part.SAVED !in parts) null else tree.findFile(SavedArticlesBackup.FILE_NAME)
 
-            if (opml == null && settings == null && saved == null) {
-                return@withContext Result.NothingFound
-            }
-
-            // The sources first, so the settings and the saved articles find
-            // the ones they belong to.
-            val sourcesBack = opml?.let { restore(it.uri) }
-            val settingsBack = settings?.let { restoreSettings(it.uri) }
-            val savedBack = saved?.let { restoreSaved(it.uri) }
-
-            // A file that was there and could not be read used to count as
-            // one with nothing in it, and the restore as done.
-            val unread = buildSet {
-                if (sourcesBack is Result.Failed) add(Part.SOURCES)
-                if (settingsBack is Result.Failed) add(Part.SETTINGS)
-                if (savedBack is Result.Failed) add(Part.SAVED)
-            }
-            if (unread.size == listOfNotNull(opml, settings, saved).size) {
-                return@withContext Result.Failed(null)
-            }
-
-            Result.FolderRestored(
-                feeds = (sourcesBack as? Result.Restored)?.feeds ?: 0,
-                settings = (settingsBack as? Result.SettingsRestored)?.count ?: 0,
-                saved = (savedBack as? Result.SavedRestored)?.count ?: 0,
-                parts = parts,
-                skipped = (sourcesBack as? Result.Restored)?.skipped ?: 0,
-                unread = unread,
-            )
+            restoreAll(opml?.uri, settings?.uri, saved?.uri, parts)
         } catch (t: Throwable) {
             Log.e(TAG, "Folder restore failed", t)
             Result.Failed(t)
         }
+    }
+
+    /** The same from three files of the app's own; see [CloudBackup]. */
+    internal suspend fun restoreFiles(dir: File): Result {
+        fun uri(name: String) = File(dir, name).takeIf { it.isFile }?.let { Uri.fromFile(it) }
+        return restoreAll(
+            uri(FILE_NAME), uri(SettingsBackup.FILE_NAME), uri(SavedArticlesBackup.FILE_NAME), Part.entries.toSet(),
+        )
+    }
+
+    private suspend fun restoreAll(opml: Uri?, settings: Uri?, saved: Uri?, parts: Set<Part>): Result {
+        if (opml == null && settings == null && saved == null) return Result.NothingFound
+
+        // The sources first, so the settings and the saved articles find
+        // the ones they belong to.
+        val sourcesBack = opml?.let { restore(it) }
+        val settingsBack = settings?.let { restoreSettings(it) }
+        val savedBack = saved?.let { restoreSaved(it) }
+
+        // A file that was there and could not be read used to count as
+        // one with nothing in it, and the restore as done.
+        val unread = buildSet {
+            if (sourcesBack is Result.Failed) add(Part.SOURCES)
+            if (settingsBack is Result.Failed) add(Part.SETTINGS)
+            if (savedBack is Result.Failed) add(Part.SAVED)
+        }
+        if (unread.size == listOfNotNull(opml, settings, saved).size) return Result.Failed(null)
+
+        return Result.FolderRestored(
+            feeds = (sourcesBack as? Result.Restored)?.feeds ?: 0,
+            settings = (settingsBack as? Result.SettingsRestored)?.count ?: 0,
+            saved = (savedBack as? Result.SavedRestored)?.count ?: 0,
+            parts = parts,
+            skipped = (sourcesBack as? Result.Restored)?.skipped ?: 0,
+            unread = unread,
+        )
     }
 
     /**

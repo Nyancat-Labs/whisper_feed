@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    What may travel, once the reader has agreed to it at all. Whether a backup
-    happens is PlatformBackupAgent's decision; this is what is in it when it
-    does.
+    What may travel to a new phone, once the reader has agreed to it at all.
+    Whether it does is PlatformBackupAgent's decision; this is what is in it
+    then. A backup to Google is three small files the agent makes itself; see
+    CloudBackup.
 
     The account files never travel, on any route and whatever the reader
     chose: whisper_account_sealed, and whisper_account, the older

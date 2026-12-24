@@ -401,7 +401,7 @@
     <string name="pref_platform_device">Incluir en la transferencia entre teléfonos</string>
     <string name="pref_platform_device_summary">Al configurar un teléfono nuevo junto a este. Una copia directa, sin servidores.</string>
     <string name="pref_platform_cloud">Incluir en la copia de seguridad en la nube de Google</string>
-    <string name="pref_platform_cloud_summary">Tus canales y tu historial de lectura se guardan en tu cuenta de Google. Es cómodo, pero sí sale del teléfono.</string>
+    <string name="pref_platform_cloud_summary">Tus fuentes, tus ajustes y tus artículos guardados se conservan en tu cuenta de Google. Es cómodo, pero sí sale del teléfono.</string>
     <string name="backup_platform_heading">La copia de seguridad de Android</string>
     <string name="backup_platform_body">Android también puede pasar las apps a un teléfono nuevo por sí solo. Whisper no le da nada salvo que lo actives abajo. Los datos de inicio de sesión nunca se incluyen: no funcionarían en el teléfono nuevo.</string>
     <string name="backup_choose">Elegir dónde van las copias</string>

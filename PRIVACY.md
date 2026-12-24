@@ -188,8 +188,17 @@ folder actually lives is between you and whoever provides it.
 ### 7. Android's own backup, only if you ask for it
 
 Off by default, and asked separately for cloud backup and for phone-to-phone
-transfer, because those are different questions. Your saved credentials are
-excluded from both routes regardless of what you choose.
+transfer, because those are different questions:
+
+- **Google cloud backup** keeps your sources, your settings and your saved
+  articles in your Google account - the same three files as a backup to a
+  folder of your own. No reading history and no other articles.
+- **Phone-to-phone transfer** copies everything Whisper keeps, the reading
+  history included, straight from this phone to the new one, with no server in
+  between.
+
+Your saved credentials are excluded from both routes regardless of what you
+choose: you sign in again on the new phone.
 
 ### 8. GitHub, only if you turn on update checks
 

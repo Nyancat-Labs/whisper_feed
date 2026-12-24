@@ -81,8 +81,9 @@ The full list. The [README](../README.md) has the short version.
   tap **Sync now** to go at once
 - OPML and settings backup to a folder you choose, on a schedule, with a
   button to stop it
-- Android backup, off by default and asked separately for cloud and for
-  phone-to-phone transfer
+- Android backup, off by default and asked separately for Google's cloud
+  (sources, settings and saved articles) and for phone-to-phone transfer
+  (everything but the sign-in)
 
 **When something is wrong**
 - Feeds that stop working are flagged, with their last five fetches and the

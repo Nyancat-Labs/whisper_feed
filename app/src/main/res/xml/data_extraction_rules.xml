@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     What may travel on each route, once PlatformBackupAgent has decided the
-    reader agreed to that route at all.
+    reader agreed to that route at all. To a new phone goes everything but what
+    is listed here. A backup to Google is three small files the agent makes
+    itself, whatever this says; see CloudBackup.
 
     The account files, whisper_account_sealed and the older encrypted
     whisper_account, are excluded from both. Their keys live in the Keystore,

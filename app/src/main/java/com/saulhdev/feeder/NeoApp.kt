@@ -26,10 +26,13 @@ import com.saulhdev.feeder.data.content.FeedPreferences.Companion.prefsModule
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.discovery.DiscoveryWorker
+import com.saulhdev.feeder.manager.backup.BackupWork
 import com.saulhdev.feeder.manager.backup.BackupWorker
+import com.saulhdev.feeder.manager.backup.CloudBackup
 import com.saulhdev.feeder.manager.models.scheduleSavedFullText
 import com.saulhdev.feeder.utils.SavedImages
 import com.saulhdev.feeder.manager.service.OverlayBridge
+import com.saulhdev.feeder.ui.pages.outcomeText
 import com.saulhdev.feeder.utils.ApplicationCoroutineScope
 import com.saulhdev.feeder.utils.Diagnostics
 import com.saulhdev.feeder.utils.FEED_TRACE_WINDOW_MS
@@ -66,6 +69,7 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
     fun onAppStarted() {
         registerActivityLifecycleCallbacks(activityHandler)
         reportFeedTrace()
+        restoreFromCloudBackup()
         stampOnboardingForExistingInstalls()
         purgeMisfiledFullText()
         sweepOrphanArticleFiles()
@@ -75,6 +79,13 @@ class NeoApp : Application(), KoinStartup, ImageLoaderFactory {
         // Saves made before their pictures were kept get them now; a run
         // with nothing missing is a few file checks.
         scheduleSavedFullText()
+    }
+
+    /** The first start after Android put a Google backup back; otherwise one look at a folder that isn't there. */
+    private fun restoreFromCloudBackup() {
+        get<BackupWork>().start {
+            CloudBackup.restore(this, get(), get())?.let { outcomeText(it, this, R.string.backup_read_failed) }
+        }
     }
 
     /**

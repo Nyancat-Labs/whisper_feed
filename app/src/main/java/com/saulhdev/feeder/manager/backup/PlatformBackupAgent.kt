@@ -21,15 +21,19 @@ import android.app.backup.BackupAgent
 import android.app.backup.BackupDataInput
 import android.app.backup.BackupDataOutput
 import android.app.backup.FullBackupDataOutput
+import android.content.Context
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import com.saulhdev.feeder.data.content.FeedPreferences.Companion.provideDataStore
+import com.saulhdev.feeder.data.db.NeoFeedDb
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.core.context.GlobalContext
+import java.io.File
 
 /**
  * The reader's answer to Android's own backup, asked before anything is sent.
@@ -51,6 +55,14 @@ import org.koin.core.context.GlobalContext
  *
  * Both are off until turned on. A default that uploads somebody's reading
  * history before they have opened the app is not a choice they made.
+ *
+ * **What each route gets differs too.** A new phone gets everything Whisper
+ * keeps but the sign-in; Google gets the three files in [CloudBackup].
+ *
+ * Until 1.0.9 neither ever ran (Szept 1004). The manifest named this class
+ * without fullBackupOnly, so Android asked for the older kind of backup, piece
+ * by piece, which is not kept here; and the two switches were asked of the
+ * app's own start-up, which Android leaves out when it starts an app for this.
  */
 class PlatformBackupAgent : BackupAgent() {
 
@@ -59,9 +71,15 @@ class PlatformBackupAgent : BackupAgent() {
         // that there is no device-to-device transfer to tell apart - the
         // feature did not exist - so every backup is a cloud backup and is
         // gated by the stricter of the two switches.
-        val deviceToDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-                (data.transportFlags and FLAG_DEVICE_TO_DEVICE_TRANSFER) != 0
-        val allowed = runCatching { isAllowed(deviceToDevice) }.getOrDefault(false)
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) data.transportFlags else 0
+        if (flags and TO_IPHONE != 0) {
+            Log.i(TAG, "Declined a transfer to an iPhone: there is no Whisper there to read it")
+            return
+        }
+        val deviceToDevice = flags and FLAG_DEVICE_TO_DEVICE_TRANSFER != 0
+        val allowed = runCatching { isAllowed(deviceToDevice) }
+            .onFailure { Log.w(TAG, "Could not read the switches", it) }
+            .getOrDefault(false)
 
         if (!allowed) {
             // Returning without calling super writes nothing at all. The
@@ -72,24 +90,31 @@ class PlatformBackupAgent : BackupAgent() {
         }
 
         Log.i(TAG, "Allowing ${route(deviceToDevice)}")
-        super.onFullBackup(data)
+        if (deviceToDevice) super.onFullBackup(data)
+        else runBlocking {
+            val here = this@PlatformBackupAgent
+            CloudBackup.write(here, NeoFeedDb.getInstance(here), settings(here)) { fullBackupFile(it, data) }
+        }
     }
 
     /**
-     * Reads the choice, refusing if it cannot be read.
-     *
-     * The agent runs in the app's own process, so the DataStore singleton is
-     * the one everything else uses - opening a second one against the same
-     * file would throw. If the graph is not up for any reason, the answer is
-     * no: failing closed sends nothing, and failing open would send everything.
+     * Reads the choice, refusing if it cannot be read: failing closed sends
+     * nothing, and failing open would send everything.
      */
     private fun isAllowed(deviceToDevice: Boolean): Boolean {
-        val koin = GlobalContext.getOrNull() ?: return false
-        val dataStore: DataStore<Preferences> = koin.get()
         val key = booleanPreferencesKey(
             if (deviceToDevice) KEY_DEVICE_TRANSFER else KEY_CLOUD
         )
-        return runBlocking { dataStore.data.first()[key] } == true
+        return runBlocking { settings(this@PlatformBackupAgent).data.first()[key] } == true
+    }
+
+    /** On the new phone, before Whisper's first start there. */
+    override fun onRestoreFile(
+        data: ParcelFileDescriptor, size: Long, destination: File, type: Int, mode: Long, mtime: Long,
+    ) = super.onRestoreFile(data, size, CloudBackup.placeFor(this, destination), type, mode, mtime)
+
+    override fun onQuotaExceeded(backupDataBytes: Long, quotaBytes: Long) {
+        Log.w(TAG, "Refused as too large: $backupDataBytes bytes, $quotaBytes allowed")
     }
 
     private fun route(deviceToDevice: Boolean) =
@@ -111,6 +136,20 @@ class PlatformBackupAgent : BackupAgent() {
 
     private companion object {
         const val TAG = "PlatformBackup"
+
+        /** FLAG_CROSS_PLATFORM_DATA_TRANSFER_IOS, which only the newest Android has a name for. */
+        const val TO_IPHONE = 8
+
+        private var alone: DataStore<Preferences>? = null
+
+        /**
+         * The app's own settings when it is up, else the same file opened
+         * here, once to a process: a second one on the same file throws.
+         */
+        fun settings(context: Context): DataStore<Preferences> =
+            GlobalContext.getOrNull()?.get() ?: synchronized(this) {
+                alone ?: provideDataStore(context).also { alone = it }
+            }
 
         // Named here rather than imported from FeedPreferences: this class is
         // built by the system before anything else, and reaching into the

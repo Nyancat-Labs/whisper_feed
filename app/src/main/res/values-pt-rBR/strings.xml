@@ -402,7 +402,7 @@
     <string name="pref_platform_device">Incluir na transferência entre celulares</string>
     <string name="pref_platform_device_summary">Quando você configura um celular novo ao lado deste. Uma cópia direta, sem servidor.</string>
     <string name="pref_platform_cloud">Incluir no backup na nuvem do Google</string>
-    <string name="pref_platform_cloud_summary">Seus feeds e seu histórico de leitura ficam guardados na sua Conta do Google. É prático, mas sai do celular.</string>
+    <string name="pref_platform_cloud_summary">Suas fontes, suas configurações e seus artigos salvos ficam guardados na sua Conta do Google. É prático, mas sai do celular.</string>
     <string name="backup_platform_heading">O backup do próprio Android</string>
     <string name="backup_platform_body">O Android também consegue levar os apps para um celular novo sozinho. O Whisper não entrega nada a ele, a não ser que você ative abaixo. Dados de login nunca entram: eles não funcionariam no celular novo.</string>
     <string name="backup_choose">Escolher onde ficam os backups</string>

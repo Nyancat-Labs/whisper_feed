@@ -415,7 +415,7 @@
     <string name="pref_platform_device">Включати в перенесення з телефона на телефон</string>
     <string name="pref_platform_device_summary">Коли налаштовуєш новий телефон поруч із цим. Пряма копія — без сервера.</string>
     <string name="pref_platform_cloud">Включати в хмарну копію Google</string>
-    <string name="pref_platform_cloud_summary">Твої канали й історія читання зберігаються в обліковому записі Google. Зручно, але дані залишають телефон.</string>
+    <string name="pref_platform_cloud_summary">Твої джерела, налаштування та збережені статті зберігаються в обліковому записі Google. Зручно, але дані залишають телефон.</string>
     <string name="backup_platform_heading">Власна резервна копія Android</string>
     <string name="backup_platform_body">Android також може сам переносити застосунки на новий телефон. Whisper нічого йому не дає, доки ти не ввімкнеш це нижче. Дані для входу ніколи не включаються: на новому телефоні вони не працюватимуть.</string>
     <string name="backup_choose">Обрати, куди зберігати копії</string>

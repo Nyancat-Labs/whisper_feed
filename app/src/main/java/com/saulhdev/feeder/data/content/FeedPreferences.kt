@@ -538,9 +538,9 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
      * Whether Android may put this app's data in the reader's cloud backup.
      *
      * A separate question from the transfer above, because it has a different
-     * answer for a lot of people: this one puts the subscription list and
-     * reading history in Google's hands, and the app's whole claim is that
-     * nothing leaves the phone unasked.
+     * answer for a lot of people: this one puts the subscription list, the
+     * settings and the saved articles in Google's hands, and the app's whole
+     * claim is that nothing leaves the phone unasked.
      */
     var platformBackupCloud = BooleanPref(
         titleId = R.string.pref_platform_cloud,
@@ -1379,7 +1379,7 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
             singleOf(::provideDataStore)
         }
 
-        private fun provideDataStore(context: Context): DataStore<Preferences> {
+        internal fun provideDataStore(context: Context): DataStore<Preferences> {
             return PreferenceDataStoreFactory.create(
                 produceFile = {
                     context.preferencesDataStoreFile("neo_feed")

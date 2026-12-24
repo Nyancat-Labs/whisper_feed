@@ -142,6 +142,10 @@ Unreleased
 - Turning the phone no longer ticks all three parts of a restore again.
 - Exporting over an existing, longer file no longer leaves old text at its
   end.
+- Android's own backup now works when you switch it on; until now neither
+  switch did anything. Google's backup gets your sources, settings and saved
+  articles, and Whisper starts from them on a new phone. A direct transfer to
+  a new phone takes everything but your sync sign-in.
 
 1.0.8 - 15 December 2026
 ------------------------

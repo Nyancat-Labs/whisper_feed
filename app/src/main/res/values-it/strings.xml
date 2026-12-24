@@ -402,7 +402,7 @@
     <string name="pref_platform_device">Includi nel trasferimento da telefono a telefono</string>
     <string name="pref_platform_device_summary">Quando configuri un nuovo telefono accanto a questo. Una copia diretta, senza server.</string>
     <string name="pref_platform_cloud">Includi nel backup cloud di Google</string>
-    <string name="pref_platform_cloud_summary">I tuoi feed e la cronologia di lettura vengono conservati nel tuo account Google. Comodo, ma esce dal telefono.</string>
+    <string name="pref_platform_cloud_summary">Le tue fonti, le impostazioni e gli articoli salvati vengono conservati nel tuo account Google. Comodo, ma esce dal telefono.</string>
     <string name="backup_platform_heading">Il backup di Android</string>
     <string name="backup_platform_body">Anche Android può spostare da solo le app su un nuovo telefono. Whisper non gli dà niente se non lo attivi qui sotto. I dati di accesso non sono mai inclusi: sul nuovo telefono non funzionerebbero.</string>
     <string name="backup_choose">Scegli dove vanno i backup</string>

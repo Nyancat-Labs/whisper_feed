@@ -412,7 +412,7 @@
     <string name="pref_platform_device">Uwzględnij w przenoszeniu z telefonu na telefon</string>
     <string name="pref_platform_device_summary">Gdy konfigurujesz nowy telefon obok tego. Bezpośrednia kopia — bez żadnego serwera.</string>
     <string name="pref_platform_cloud">Uwzględnij w kopii zapasowej Google</string>
-    <string name="pref_platform_cloud_summary">Twoje kanały i historia czytania są przechowywane na koncie Google. Wygodne, ale dane opuszczają telefon.</string>
+    <string name="pref_platform_cloud_summary">Twoje źródła, ustawienia i zapisane artykuły są przechowywane na koncie Google. Wygodne, ale dane opuszczają telefon.</string>
     <string name="backup_platform_heading">Kopia zapasowa Androida</string>
     <string name="backup_platform_body">Android może też sam przenieść aplikacje na nowy telefon. Whisper niczego mu nie daje, chyba że włączysz to poniżej. Dane logowania nigdy nie są uwzględniane: nie zadziałałyby na nowym telefonie.</string>
     <string name="backup_choose">Wybierz, gdzie zapisywać kopie</string>
