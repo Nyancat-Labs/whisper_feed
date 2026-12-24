@@ -126,7 +126,15 @@ function FontScale($s) { adb shell settings put system font_scale $s }
 function OpenApp { adb shell am start -n $P/com.saulhdev.feeder.MainActivity | Out-Null }
 function Home { adb shell input keyevent KEYCODE_HOME }
 # One Home can leave Whisper's page open (Szept 990); a swipe there puts a card away.
-function OnPanel { [bool](adb shell dumpsys window | Select-String 'mCurrentFocus=.*OverlayService') }
+# The page's window is told by its owner, Whisper's uid: its title may be the launcher's (Szept 1014).
+function OnPanel {
+  $uid = [regex]::Match((adb shell pm list packages -U $P | Out-String), "package:$([regex]::Escape($P)) uid:(\d+)").Groups[1].Value
+  $all = adb shell dumpsys window | Out-String
+  $id = [regex]::Match($all, 'mCurrentFocus=Window\{([0-9a-f]+)').Groups[1].Value
+  if (-not $uid -or -not $id) { return $false }
+  $w = [regex]::Match($all, "(?s)Window #\d+ Window\{$id .*?(?=Window #\d+ Window\{|\z)").Value
+  ($w -match "mOwnerUid=$uid\b") -and ($w -match ' ty=DRAWN_APPLICATION ')
+}
 function LauncherPage {
   Home; Start-Sleep 1
   if (OnPanel) { Home; Start-Sleep 1 }

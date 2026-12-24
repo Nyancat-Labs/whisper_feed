@@ -8,6 +8,51 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Rig helpers: the launcher page's window (Szept 1014)
+- Why: with the page on screen `PanelWindows` counted none, and `LauncherPage` couldn't tell that it was still open (Block P on 4d1f31f).
+- Cause: Whisper lays the page into a window that the launcher describes, title included. That title is the overlay service's when the launcher is just starting, and the launcher's own when it was on screen already.
+- What: the window is told by its owner, Whisper's uid, and by its type, which no other window of Whisper has.
+- Tested: against saved window lists, with a stand-in for adb. Not tested: on the phone; the PowerShell version was not run.
+- Undo: revert the commit.
+
+## 24 December 2026 - Link code in a card's summary (Szept 1015)
+- Why: the owner's screenshot of a Slate card on 4d1f31f. Its summary ran on into "© Photo illustration by ... <a href=...".
+- Cause: FreshRSS puts an article's pictures under its text, each with its credit and description, and HTML in a credit comes written out (its Entry.php was read to be sure). Whisper took all of that for the article's words. Only for articles from the server, so only the previews have it.
+- What: the summary, search, the blocked words and the reading time go by the article's own words. In the reader the credit is text, its link a link. A picture's or video's description that stands in for missing words loses its tags, also when the phone reads the feed. The step to database 35 cuts such a credit off the summaries already stored.
+- Tested: ServerCreditsTest, a case in ReaderContentTest, each seen to fail without its fix; the Slate article's own page, put through the reader, shows its credit right. Not tested: on a phone.
+- Undo: revert the commit.
+
+## 24 December 2026 - The sweep's bugs fixed (Szept 992-1010)
+- Why: the owner wants all of them gone before 1.0.9. 4d1f31f is not released; its rig steps run on, and what they find goes in too.
+- How: worst first, a commit for each group, and tests that open the real pages, run a real sync against made-up sites and servers, or open the launcher page the way a launcher does. Each fix was switched off once to see its test fail. The full check ran before every push: 1,805 tests before, 2,028 now.
+- 992: redirects stay on https.
+- 993: the clean-up after a change to the blocked words looked for the letters anywhere in what was stored, and took saved articles. It follows the rule a sync uses.
+- 995: a sync wrote back whole rows it had read minutes before, over what the reader had changed since. It writes only the columns that are its own.
+- 994: a settings file named sources by this phone's ids, so on another phone favourites and mutes landed on other sources. It names them by address; the ids in an older file are not used.
+- 996: "401" anywhere in an error, the server's address included, counted as a refused sign-in and signed the reader out with their unsent changes. Only the server's own answer counts, and then the account is kept and Whisper asks for the sign-in again.
+- 997: the ids of a server were taken for those of the next one, which marked other articles read. They are forgotten when the account changes, and articles are matched anew by address.
+- 998: a source with articles from the server got no logo, was never tidied, and stayed empty once cleared. The owner's report of 24 December showed the second: 1,066 articles older than the week kept. One saved article without a link stopped every sync with the server.
+- 999: a cut-off article file, a table cell with colspan 0 and a forecast without a temperature closed the app.
+- 1000: a mistyped address closed Edit source or a whole OPML import; ports, a password in an address and feed:https:// were read wrongly, and some Atom articles opened the entry's own file.
+- 1001: read articles took up places among the 500 newest, so unread ones below never showed; pinned ones dropped out; articles without a link were taken for one another. **Database 35**, for articles that have neither link nor id.
+- 1002, 1005: a place of its own for the feed, Read later, a search and one source; Back closes the last thing opened; the right reason on an empty page; Edit source keeps what was typed when the phone turns. Whether the category chips should also filter Read later is the owner's choice (1012).
+- 1003: the first sync asked for by the welcome screens was dropped as they closed; a backup or restore stopped when its page was left, and could say it was done when it was not.
+- 1004: neither switch for Android's own backup did anything. Android starts the backup in a restricted process without the app's parts, so it reads its files itself.
+- 1006: lists in lists, pictures in tables, headings and captions, more video players, old character sets. The 3,534 real articles in the test set were drawn before and after: none lost text.
+- 1007: the weather belongs to the town that is set, is asked for again when it fails, and at each look at the feed.
+- 1008: one Home press closes the launcher page after an article (the test phone found it on Lawnchair, 990); the page opens to its full width; the launcher's states are read as Lawnchair's source sends them.
+- 1009: letters instead of four pictures from GitHub on About; PRIVACY.md lists every request and permission.
+- 1010: "You're offline" instead of a spinner; the article being read stays; a PDF is not taken for an article; no full articles for sources switched off; alerts by the reader's day; a slow feed no longer holds a sync; lint now refuses texts read past the phone's language, and every language must have every sentence. slf4j-android is gone: nothing used it.
+- Not tested: any of it on a phone, or against a real server. That is the next preview.
+- Undo: revert the commit that names the item. From 1001 on an older build can't open the database: going back means a backup, a fresh install and a restore.
+
+## 24 December 2026 - Three pages closed the app in 4d1f31f (Szept 1013)
+- Why: the owner's four crash records: "Feeds that stopped working" and "Feeds still on http" closed the app. "Import bookmarks" did too.
+- Cause: the fix for GitHub #40 gave `FeedParser` a constructor value with a default. The app's parts are put together by Koin's `singleOf`, which looks up every constructor parameter and ignores defaults. No release has it, only that preview.
+- What: the part is made without it (`single { FeedParser() }`), and `EveryPageOpensTest` builds every part and opens every page of the app.
+- Tested: that test fails without the fix; full check. Not tested: on a phone.
+- Undo: revert a37eee45.
+
 ## 24 December 2026 - Full bug sweep of the app (Szept 991)
 - What: the whole app read area by area (sync and server account, parsing and reader, launcher page, screens, backup), plus the existing tests, lint, every library in the release against the OSV database, the translations, and what README and PRIVACY.md claim. Suspects were tested in a scratch copy. Nothing in the app changed; 4d1f31f stays as it was sent.
 - Found: 45 bugs proven by a test, about two dozen more by reading. Nearly all are in 1.0.8 too. Grouped in Szept 992-1010, each with its cause, evidence and fix. Whether they go into 1.0.9 is the owner's decision (991).

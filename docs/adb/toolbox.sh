@@ -36,8 +36,22 @@ FontScale() { adb shell settings put system font_scale "$1"; }            # 1.0 
 # am start, not monkey: monkey turns auto-rotate back on (OnePlus 6 rig, 12 December 2026).
 OpenApp()   { adb shell am start -n $P/com.saulhdev.feeder.MainActivity >/dev/null 2>&1; }
 Home()      { adb shell input keyevent KEYCODE_HOME; }
-# Is Whisper's launcher page open and in front? (its window is the OverlayService's)
-_onpanel() { adb shell dumpsys window | tr -d '\r' | grep 'mCurrentFocus=' | grep -q 'OverlayService'; }
+# Whisper's windows on the launcher: one line each, " (in front)" after the one that
+# has the focus. Told by their owner (Whisper's uid) and their type, which nothing
+# else of Whisper has, never by the title: that is the launcher's own when the
+# launcher was already on screen as it asked for the page (Szept 1014).
+_panels() {
+  local u; u=$(adb shell pm list packages -U $P | tr -d '\r' | sed -n "s/^package:$P uid:\([0-9]*\).*/\1/p")
+  [ -n "$u" ] || { echo "$P isn't installed" >&2; return 1; }
+  adb shell dumpsys window | tr -d '\r' | awk -v u="$u" '
+    match($0, /mCurrentFocus=Window\{[0-9a-f]+/) { f = substr($0, RSTART + 21, RLENGTH - 21) }
+    /^ *Window #[0-9]+ Window\{/ { w = $3; sub(/.*\{/, "", w); if (!(w in line)) { line[w] = $0; ids[++n] = w }; next }
+    match($0, /mOwnerUid=[0-9]+/) { if (w != "") owner[w] = substr($0, RSTART + 10, RLENGTH - 10) }
+    / ty=(DRAWN_APPLICATION|4) / { if (w != "") panel[w] = 1 }
+    END { for (i = 1; i <= n; i++) if (owner[ids[i]] == u && panel[ids[i]]) print line[ids[i]] (ids[i] == f ? " (in front)" : "") }'
+}
+# Is Whisper's launcher page open and in front?
+_onpanel() { _panels | grep -q '(in front)$'; }
 # To the launcher, then swipe its page in. One Home can leave the page open (seen
 # after an article opened from it, Szept 990); a swipe there puts a card away.
 LauncherPage() {
@@ -270,12 +284,7 @@ NetSlow()    {
 }
 NetNormal()  { adb shell settings put global ingress_rate_limit_bytes_per_second -1; echo "download cap: $(adb shell settings get global ingress_rate_limit_bytes_per_second | tr -d '\r')"; }
 # How many launcher-page windows Whisper holds (Szept 967): 0 or 1 is right, more is the leak.
-# The page's window is titled "<package>/<the overlay service>", an activity's "<package>/<activity>" (Szept 990).
-PanelWindows() {
-  adb shell dumpsys window windows | tr -d '\r' | awk -v p="$P" '
-    /^ *Window #[0-9]+ Window\{/ && index($0, p "/") && /OverlayService\}/ { n++; print }
-    END { print "panel windows: " n+0 }'
-}
+PanelWindows() { local w; w=$(_panels) || return 1; [ -n "$w" ] && echo "$w"; echo "panel windows: $(printf '%s' "$w" | grep -c .)"; }
 DozeOff()  { adb shell dumpsys deviceidle unforce | tr -d '\r'; adb shell dumpsys battery reset; DozeState; }
 DozeWindow() {
   local t0=$SECONDS st
