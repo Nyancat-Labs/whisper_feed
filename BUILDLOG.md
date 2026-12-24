@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Preview 5f8bf22, the 1.0.9 candidate (Szept 1032)
+- What: bd16b5f and the chips below. 2,057 tests, picture tests and lint pass; signed with the release key. The round starts again; bd16b5f passed the owner's four quick steps and never went on the test phone.
+- Plan: docs/ADB_PLAN_5f8bf22.md, the same jobs as planned for bd16b5f (1017-1022, from 25 December 05:30), with the chips in F7, F8 and P7.
+- Not tested: the chips on a phone.
+- Undo: bd16b5f installs over it, both have database 35.
+
 ## 24 December 2026 - The category chips work in Read later (Szept 1027)
 - Why: 1012 hid them, since a tap on one changed nothing there. The owner missed them on the first test of bd16b5f and chose working ones: a long list of saved articles needs them as much as the feed.
 - What: Read later has a chip of its own, in the app and on the launcher's page. It opens on All each time, so a chip left on in the feed never hides something that was saved, and the feed's chip is as it was on the way back. A category starts at its top, and stays on while a source is opened from it. A search looks in the category first, then offers all that is saved, then everything. "Show all" on an empty category ends that chip only. Above one source's articles there are still no chips.
@@ -18,7 +24,8 @@ and Google Play builds on two other devices.
 
 ## 24 December 2026 - Play Store reviews, read for the first time (Szept 1029)
 - Why: seven people had rated Whisper since October and four of them wrote something, but the weekly check only looked at GitHub.
-- What: the wishes are in ROADMAP under "Asked for by users". Two are done already: Portuguese (1.0.8) and breaking-news notifications (1.0.6). None of them names a fault. The weekly check covers Play Console from now on (Szept 418); the owner looks, as it needs their sign-in.
+- What: the wishes are in ROADMAP under "Asked for by users". Two are done already: Portuguese (1.0.8) and breaking-news notifications (1.0.6). None of them names a fault. The owner answered all four the same evening and turned on Play Console's email for new reviews; the weekly check covers them too from now on (Szept 418).
+- Decided with it: the home-screen widget, wished for in two of the four, comes in 1.1.0 with the redesign, once every known bug is fixed (Szept 1030, 1031). AI summaries stay 1.2.0.
 - Undo: nothing changed in the app.
 
 ## 24 December 2026 - Google Play's memory and code limits: Whisper is inside them (Szept 188)

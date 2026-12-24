@@ -1,6 +1,7 @@
 # Device test plan: preview 1a1e807, the sweep's fixes (ADB run)
 
-**Never run.** Replaced the same evening by bd16b5f: docs/ADB_PLAN_bd16b5f.md.
+**Never run.** Replaced the same evening by bd16b5f, and that by 5f8bf22:
+docs/ADB_PLAN_5f8bf22.md.
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's

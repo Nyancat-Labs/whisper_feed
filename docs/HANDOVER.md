@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 1a1e807 | bd16b5f, card 1025 |
-| Test phone (home server, ADB) | 4d1f31f, on its idle night until 04:02 on 25 December | bd16b5f from about 05:30, docs/ADB_PLAN_bd16b5f.md |
+| Owner's Pixel 10 | bd16b5f | 5f8bf22, card 1032 |
+| Test phone (home server, ADB) | 4d1f31f, on its idle night until 04:02 on 25 December | 5f8bf22 from about 05:30, docs/ADB_PLAN_5f8bf22.md |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -63,20 +63,29 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (24 December, late evening): bd16b5f, the 1.0.9
-  candidate**, card 1025, plan docs/ADB_PLAN_bd16b5f.md. It replaces 1a1e807 (card
-  1016), which passed the owner's T1-T4 and never reached the test phone: the
-  owner wanted the last small faults in 1.0.9 too (1023, "fix all"), so the
-  round started again. In it: everything the sweep of 24 December found (owner's
-  yes in 991; Szept 992-1010 and 1023), each with its test; three pages that
-  closed the app in 4d1f31f (1013: a constructor parameter with a default,
-  which Koin's singleOf looks up all the same; EveryPageOpensTest catches it
-  now); link code in a card's summary (1015); no category chips in Read later
-  (1012); unused code gone (1011). Database 35. Open: the owner's T1-T5 and the
-  test phone's jobs (1017-1022, from 25 December 05:30). Known and not in it,
-  each waiting for its reporter: GitHub #2 (blank areas, not reproduced) and
-  which feed it was in #40 (the endless spinner itself is fixed). The release
-  comes after 3 January, when the owner says "release 1.0.9".
+- **Current preview (24 December, night): 5f8bf22, the 1.0.9
+  candidate**, card 1032, plan docs/ADB_PLAN_5f8bf22.md. It replaces bd16b5f (card
+  1025) and 1a1e807 (card 1016), which passed the owner's quick steps and
+  never reached the test phone; each time the owner wanted one more thing in
+  1.0.9, and the round started again: the last small faults (1023, "fix all"),
+  then category chips that work in Read later instead of hidden ones (1027).
+  In it: everything the sweep of 24 December found (owner's yes in 991; Szept
+  992-1010 and 1023), each with its test; three pages that closed the app in
+  4d1f31f (1013: a constructor parameter with a default, which Koin's singleOf
+  looks up all the same; EveryPageOpensTest catches it now); link code in a
+  card's summary (1015); unused code gone (1011). Database 35. Open: the
+  owner's T1-T4, a day of use with a diagnostics report after it (1028), and
+  the test phone's jobs (1017-1022, from 25 December 05:30).
+  Known and not in it, each waiting for its reporter: GitHub #2 (blank areas,
+  not reproduced) and which feed it was in #40 (the endless spinner itself is
+  fixed). The release comes after 3 January, when the owner says "release
+  1.0.9".
+- **Play Store reviews** (first read and answered 24 December, 1029): Play
+  Console emails the owner about new ones, and the weekly check (418) covers
+  them. The session can't sign in there: the owner sends a screenshot or the
+  monthly export, the session drafts the replies (350 characters at most).
+- **After 1.0.9**: 1.1.0 is the redesign and the home-screen widget (1031), once
+  every known bug is fixed; AI summaries are 1.2.0 (owner, 24 December, 1030).
 - **At the 1.0.9 release, not before**, since these describe the released app:
   README's highlight "Whisper still fetches the feeds itself", and in
   docs/FEATURES.md "rounded to about a kilometre" (ten now) and "Articles still

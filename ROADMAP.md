@@ -275,8 +275,10 @@ Szept; this is the plan and the reasons.
 
 - **Every known bug first** (owner, 24 December): a sweep of the whole app
   found 45 bugs with a test and about two dozen by reading. All are fixed
-  (Szept 992-1010, 1013, 1015, 1023), in the preview bd16b5f. The release follows its
+  (Szept 992-1010, 1013, 1015, 1023), in the preview 5f8bf22. The release follows its
   test round, after 3 January, when the owner says "release 1.0.9".
+- **Category chips that work in Read later** (Szept 1027, owner, 24 December):
+  done, in the same preview.
 - **What's new after an update** (Szept 404, 836): built 15 December for
   1.0.9, as the feed's first story in every layout (owner's design). The
   lines are translated strings, not the store notes, so every language gets
@@ -328,7 +330,9 @@ Szept; this is the plan and the reasons.
   before the fix is chosen.
 
 After it: **1.1.0** the Expressive redesign (§19e) with foldables, keyboard
-and pointer, new store screenshots and the website; **1.2.0** AI summaries.
+and pointer, new store screenshots and the website, and the home-screen
+widget (*A home-screen widget*, below), once every known bug is fixed (owner,
+24 December); **1.2.0** AI summaries.
 
 ## After 1.0.6
 
@@ -373,8 +377,9 @@ which is private; here they are "a user". Item numbers are the sheet's.
 **Asked for by users**
 
 - **Home-screen widget** (77): resizable, headlines, pictures and short
-  summaries, tap to open in Whisper. Asked by two users. **After AI
-  summaries (1.2.0)** (owner, 1 November).
+  summaries, tap to open in Whisper. Asked by two users, and in two Play
+  Store reviews since. **In 1.1.0, with the redesign** (owner, 24 December;
+  before that, after AI summaries).
 - **Breaking-news notifications** (80): a user gets none and would like
   alerts like the BBC News app's. Whisper already detects breaking news (a
   story several distinct sources carry at once; see §6) but only notifies
@@ -392,11 +397,10 @@ which is private; here they are "a user". Item numbers are the sheet's.
   French.
 - **In Play Store reviews** (read 24 December 2026, four with words): a
   home-screen widget in two of them, one with headlines and photos, one like
-  Google News's, whose writer can't do without it. Its place in the order,
-  before or after AI summaries, is the owner's decision (Szept 1030). Also an
-  app for Google TV (new, not looked at), and video and audio inside Whisper
-  (as above). Portuguese and breaking-news notifications, asked for there
-  too, are done.
+  Google News's, whose writer can't do without it: that moved it up to 1.1.0
+  (Szept 1030). Also an app for Google TV (new, not looked at), and video and
+  audio inside Whisper (as above). Portuguese and breaking-news
+  notifications, asked for there too, are done.
 - **"Related articles" left in the reader** (76): French sites keep
   "Sur le même sujet" and linked "à lire aussi" headlines. Review batch 5:
   removed by their shape and by their headings in every app language;
@@ -692,7 +696,7 @@ items below can ride in it alongside what is already on main.
 7. **AI summaries** (9), **as 1.2.0** (owner, 27 October 2026) (*AI summaries*, below): your own cloud service first,
    then models downloaded to the phone. After the redesign so its page is
    built in the new style once.
-8. **The home-screen widget**, then **read aloud** (7).
+8. ~~**The home-screen widget**~~, moved to 1.1.0 (24 December), then **read aloud** (7).
 9. ~~**Translations** (10)~~: moved to 1.0.6, automatic (27 October; see *Translations*).
 10. **Reading inside the launcher panel** (11). Lawnchair readers only; not
     in the owner's list, so last.
