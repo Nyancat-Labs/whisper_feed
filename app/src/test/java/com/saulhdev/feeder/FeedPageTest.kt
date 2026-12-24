@@ -24,7 +24,7 @@ class FeedPageTest : WithPages() {
     private var web: FakeWeb? = null
 
     @After
-    fun closePage() {
+    fun closeWeb() {
         closePages()
         web?.close()
     }

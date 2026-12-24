@@ -11,6 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -23,6 +26,7 @@ import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.manager.sync.syncFeeds
 import com.saulhdev.feeder.ui.navigation.LocalNavController
 import com.saulhdev.feeder.ui.theme.AppTheme
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -69,11 +73,30 @@ abstract class WithAppData {
 
     @After
     fun stopApp() {
+        clear(models)
         db.close()
         stopKoin()
     }
 
-    protected inline fun <reified T : Any> get(): T = KoinJavaComponent.get(T::class.java)
+    private val models = ViewModelStore()
+
+    protected inline fun <reified T : Any> get(): T = KoinJavaComponent.get<T>(T::class.java).also(::keep)
+
+    @PublishedApi
+    internal fun keep(made: Any) {
+        if (made is ViewModel) models.put("${made.hashCode()}", made)
+    }
+
+    /**
+     * Ends the view models in [store] and waits until they have. They go on
+     * watching the database after it is closed otherwise, and the error that
+     * gives fails whichever test runs next.
+     */
+    protected fun clear(store: ViewModelStore) {
+        val running = store.keys().mapNotNull { store[it]?.viewModelScope?.coroutineContext?.job }
+        store.clear()
+        waitFor("the view models to stop") { running.all { it.isCompleted } }
+    }
 
     protected fun sql(statement: String) = db.openHelper.writableDatabase.execSQL(statement)
 
@@ -179,10 +202,13 @@ abstract class WithPages : WithAppData() {
     }
 
     /** Closes the page while the database is still there: the feed saves what was seen as it closes. */
-    protected fun closePages() {
+    @After
+    fun closePages() {
+        if (!open) return
         open = false
         compose.waitForIdle()
         Thread.sleep(200)
+        clear(compose.activity.viewModelStore)
     }
 
     /** Every text on the screen, top to bottom. */

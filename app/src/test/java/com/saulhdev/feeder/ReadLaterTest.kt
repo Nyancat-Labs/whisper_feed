@@ -39,7 +39,7 @@ class ReadLaterTest {
     @Test
     fun `a saved article is never cleaned away`() {
         val dao = read("data/db/dao/FeedArticleDao.kt")
-        assertTrue(dao.contains("WHERE feedId IN (:feedIds) AND pinned = 0 AND bookmarked = 0\n        AND pubDateV2 < :minKeptPubDate"))
+        assertTrue(dao.contains("WHERE feedId IN (:feedIds) AND +pinned = 0 AND +bookmarked = 0\n        AND pubDateV2 < :minKeptPubDate"))
     }
 
     @Test
