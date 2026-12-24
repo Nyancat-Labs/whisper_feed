@@ -125,7 +125,14 @@ function FontScale($s) { adb shell settings put system font_scale $s }
 # am start, not monkey: monkey turns auto-rotate back on (12 December 2026).
 function OpenApp { adb shell am start -n $P/com.saulhdev.feeder.MainActivity | Out-Null }
 function Home { adb shell input keyevent KEYCODE_HOME }
-function LauncherPage { Home; Start-Sleep 1; adb shell input swipe 100 1200 900 1200 300 }
+# One Home can leave Whisper's page open (Szept 990); a swipe there puts a card away.
+function OnPanel { [bool](adb shell dumpsys window | Select-String 'mCurrentFocus=.*OverlayService') }
+function LauncherPage {
+  Home; Start-Sleep 1
+  if (OnPanel) { Home; Start-Sleep 1 }
+  if (OnPanel) { "the page doesn't close with Home: no swipe"; return }
+  adb shell input swipe 100 1200 900 1200 300
+}
 
 # The preview APK for a build, wherever the owner downloaded it from the
 # Claude app: the run folder, the laptop's Downloads, or the phone's Download

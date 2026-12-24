@@ -36,7 +36,16 @@ FontScale() { adb shell settings put system font_scale "$1"; }            # 1.0 
 # am start, not monkey: monkey turns auto-rotate back on (OnePlus 6 rig, 12 December 2026).
 OpenApp()   { adb shell am start -n $P/com.saulhdev.feeder.MainActivity >/dev/null 2>&1; }
 Home()      { adb shell input keyevent KEYCODE_HOME; }
-LauncherPage() { Home; sleep 1; adb shell input swipe 100 1200 900 1200 300; }
+# Is Whisper's launcher page open and in front? (its window is the OverlayService's)
+_onpanel() { adb shell dumpsys window | tr -d '\r' | grep 'mCurrentFocus=' | grep -q 'OverlayService'; }
+# To the launcher, then swipe its page in. One Home can leave the page open (seen
+# after an article opened from it, Szept 990); a swipe there puts a card away.
+LauncherPage() {
+  Home; sleep 1
+  if _onpanel; then echo "the page was still open: Home once more"; Home; sleep 1; fi
+  if _onpanel; then echo "the page doesn't close with Home: no swipe"; return 1; fi
+  adb shell input swipe 100 1200 900 1200 300
+}
 Restart()   { adb shell am force-stop $P; OpenApp; }                      # after every language change
 
 # Rotation, by command (added with the runbook's PowerShell versions)
@@ -260,11 +269,11 @@ NetSlow()    {
   echo "download cap: $(adb shell settings get global ingress_rate_limit_bytes_per_second | tr -d '\r') bytes/s"
 }
 NetNormal()  { adb shell settings put global ingress_rate_limit_bytes_per_second -1; echo "download cap: $(adb shell settings get global ingress_rate_limit_bytes_per_second | tr -d '\r')"; }
-# How many launcher-panel windows Whisper holds (Szept 967): 0 or 1 is right, more is the leak.
+# How many launcher-page windows Whisper holds (Szept 967): 0 or 1 is right, more is the leak.
+# The page's window is titled "<package>/<the overlay service>", an activity's "<package>/<activity>" (Szept 990).
 PanelWindows() {
   adb shell dumpsys window windows | tr -d '\r' | awk -v p="$P" '
-    /^ *Window #[0-9]+ Window\{/ { title=$0 }
-    index($0, "package=" p " ") && index(title, p "/") == 0 { n++; print title }
+    /^ *Window #[0-9]+ Window\{/ && index($0, p "/") && /OverlayService\}/ { n++; print }
     END { print "panel windows: " n+0 }'
 }
 DozeOff()  { adb shell dumpsys deviceidle unforce | tr -d '\r'; adb shell dumpsys battery reset; DozeState; }
