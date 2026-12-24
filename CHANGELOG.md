@@ -51,6 +51,13 @@ Unreleased
   reconnects. They piled up behind the open one and used memory.
 - Search is faster with many stored articles: it loads only what may match
   instead of every article.
+- Adding a feed by its address no longer ends in a spinner that never stops
+  (#40): a search cut off by Android starts again, a feed that is found shows
+  at once, and a site that is slow or silent is given up on after a minute
+  or so.
+- The Account page shows the latest sync, background ones included, instead
+  of the figures from when it was first opened.
+- Saving what a sync server sends takes fewer steps.
 - The launcher page's header no longer slides under the clock on some phones.
 - Closing an article opened from the launcher page always lands on the feed,
   not on Settings or another screen left open in the app.

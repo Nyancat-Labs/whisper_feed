@@ -89,7 +89,11 @@ release day (215). The What's new card waits for 1.0.9 (404).
   rig plan needs: search timing as in A7, Block P again with "close the
   page" (code 6), Back from a panel article with Settings left open (tab and in-app reader), and a
   search straight after a full-text run (941, the stall seen once), and the
-  header clear of the status bar on the launcher page (974). Only a phone
+  header clear of the status bar on the launcher page (974). Also on main
+  for it: the Account page's figures after background syncs (973), saving
+  server articles in fewer writes (978: compare "saving" in the history with
+  4a284ce's S1, 80 s for 394 items), and adding a feed by address (GitHub
+  #40, 981: try a feed, a site without one, and rotating mid-search). Only a phone
   without a camera cutout seems to show 974, so the owner checks it on the
   Xperia: when this preview is built, remind them to install it there and
   set its Szept item (tagged 1.0.9, lawnchair) from waiting to ready. It is
