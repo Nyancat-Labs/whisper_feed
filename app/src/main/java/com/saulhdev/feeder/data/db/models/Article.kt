@@ -69,6 +69,13 @@ import kotlin.time.Instant
         // articles a sync took thirty seconds; at thirteen thousand, eight
         // minutes, most of them on mobile data with the phone held awake.
         Index(value = ["link"]),
+        // The Saved list and the pinned articles are asked for again at every
+        // change to an article, and each asking read the whole table to find
+        // a handful (Szept 1001). Only good for "= 1": nearly every row is 0,
+        // which SQLite doesn't know, so a query for the others writes
+        // `+pinned = 0`, and the plus keeps it from coming this way.
+        Index(value = ["bookmarked"]),
+        Index(value = ["pinned"]),
     ],
     foreignKeys = [
         ForeignKey(

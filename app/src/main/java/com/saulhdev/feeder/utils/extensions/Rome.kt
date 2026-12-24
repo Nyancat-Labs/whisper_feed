@@ -100,7 +100,8 @@ fun SyndEntry.asItem(baseUrl: URL, feedAuthor: Author? = null): Item {
         }
 
         return Item(
-            id = relativeLinkIntoAbsoluteOrNull(baseUrl, this.uri),
+            // An empty <guid> is no id: made absolute, it was the feed's own address for every item.
+            id = relativeLinkIntoAbsoluteOrNull(baseUrl, this.uri?.takeIf(String::isNotBlank)),
             url = linkToHtml(baseUrl),
             title = headline(plainTitle(), contentText),
             content_text = contentText,

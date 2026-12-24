@@ -52,7 +52,7 @@ const val ID_ALL: Long = -1L
         Suggestion::class,
         ReadingTally::class,
     ],
-    version = 34,
+    version = 35,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(
@@ -233,6 +233,7 @@ abstract class NeoFeedDb : RoomDatabase() {
 }
 
 val allMigrations = arrayOf(
+    MIGRATION_34_35,
     MIGRATION_33_34,
     MIGRATION_32_33,
     MIGRATION_31_32,
@@ -263,6 +264,18 @@ val allMigrations = arrayOf(
     MIGRATION_12_13,
     MIGRATION_13_14,
 )
+
+@Suppress("ClassName")
+object MIGRATION_34_35 : Migration(34, 35) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Articles that came without an id and a link all had the guid "null";
+        // the one Item.guid gives them now, so the next sync knows them.
+        db.execSQL("UPDATE Article SET guid = 'item:' || trim(title) || '|' || pubDateV2 WHERE guid = 'null'")
+        // Two ways to find an article sooner.
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_Article_bookmarked` ON `Article` (`bookmarked`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_Article_pinned` ON `Article` (`pinned`)")
+    }
+}
 
 @Suppress("ClassName")
 object MIGRATION_33_34 : Migration(33, 34) {

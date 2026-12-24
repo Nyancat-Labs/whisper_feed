@@ -20,6 +20,7 @@
 package com.saulhdev.feeder.data.entity
 
 import com.saulhdev.feeder.data.db.models.authorName
+import kotlin.time.Instant
 
 data class JsonFeed(
     val version: String? = "https://jsonfeed.org/version/1.1",
@@ -83,6 +84,22 @@ data class Item(
      */
     val comments_url: String? = null,
 )
+
+/**
+ * What tells this item from the others of its feed: its own id, or else its
+ * address, or else its headline and when it was published.
+ *
+ * Items may carry neither id nor link. They were all stored under the one id
+ * "null", each in the place of the one before, so such a feed only ever
+ * showed its last article (Szept 1001).
+ */
+fun Item.guid(): String {
+    id?.takeIf(String::isNotBlank)?.let { return it }
+    url?.takeIf(String::isNotBlank)?.let { return it }
+    // The moment, which stays the same if the feed writes it another way.
+    val at = runCatching { Instant.parse(date_published.orEmpty().substringBefore('[')).toEpochMilliseconds() }.getOrNull()
+    return "item:${title.orEmpty().trim().take(200)}|${at ?: (content_text ?: content_html).orEmpty().hashCode()}"
+}
 
 data class Attachment(
     val url: String?,

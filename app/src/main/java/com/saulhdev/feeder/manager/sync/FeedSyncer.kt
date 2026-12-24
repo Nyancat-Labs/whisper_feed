@@ -364,7 +364,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                 BreakingAlert.check(
                     applicationContext,
                     prefs.breakingAlerts.getValue(),
-                    db.feedArticleDao().loadAllEnabledFeedItems(BREAKING_ALERT_WINDOW, true),
+                    db.feedArticleDao().loadNewest(BREAKING_ALERT_WINDOW),
                 )
             } catch (e: CancellationException) {
                 throw e

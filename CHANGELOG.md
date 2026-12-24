@@ -150,6 +150,19 @@ Unreleased
   four pictures from GitHub each time you opened it.
 - PRIVACY.md now also lists the preview pictures of YouTube videos and every
   permission Whisper has, with what each is for.
+- With read articles hidden, the feed no longer runs short: read ones took up
+  places among the 500 newest it holds, so unread ones further down never
+  showed.
+- "Pin to the top" keeps an article there. It dropped out of the feed once 500
+  newer ones had arrived.
+- Feeds whose articles come without a link or an id, or that give them all the
+  same link, as some podcasts and noticeboards do, show every article instead
+  of only the newest. An article without a link opens in Whisper, also when
+  you have articles open in the browser.
+- Reading a story, or saying "Not interested", no longer brings up the same
+  story from another source.
+- "Forget everything" under What Whisper has learned shows hidden sources
+  again, as it says. It left them hidden.
 
 1.0.8 - 15 December 2026
 ------------------------

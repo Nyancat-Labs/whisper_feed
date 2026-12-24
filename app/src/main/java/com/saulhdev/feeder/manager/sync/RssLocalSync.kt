@@ -32,6 +32,7 @@ import com.saulhdev.feeder.data.db.ID_UNSET
 import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.entity.JsonFeed
+import com.saulhdev.feeder.data.entity.guid
 import com.saulhdev.feeder.manager.sync.greader.serverGuid
 import com.saulhdev.feeder.manager.sync.greader.notHereYet
 import com.saulhdev.feeder.manager.sync.greader.serverIdsByLink
@@ -657,7 +658,7 @@ private suspend fun syncFeed(
         items?.take(maxFeedItemCount)
             ?.reversed()
             ?.map { item ->
-                val itemGuid = (item.id ?: item.url).toString()
+                val itemGuid = item.guid()
                 val article = (articleRepo.getArticleByGuid(
                     guid = itemGuid,
                     feedId = feedSql.id
@@ -805,7 +806,7 @@ internal suspend fun prepareServerArticles(
         .filter { it.url !in here }
         .reversed()
         .mapNotNull { item ->
-            val itemGuid = (item.id ?: item.url).toString()
+            val itemGuid = item.guid()
             val stored = articleRepo.getArticleByGuid(guid = itemGuid, feedId = feedSql.id)
             // A new one goes in with the server's id, not a second write after.
             val article = (stored ?: Article(firstSyncedTime = downloadTime, remoteId = item.url?.let { idAt[it] }))

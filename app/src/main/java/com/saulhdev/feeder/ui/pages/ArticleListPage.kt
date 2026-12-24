@@ -718,7 +718,7 @@ fun ArticleListPage(
                                             onClick = {
                                                 viewModel.markOpened(item.id)
                                                 val mode = FeedPreferences.openModeFor(item.feed.openMode, openMode)
-                                                if (FeedPreferences.opensOutside(mode)) {
+                                                if (FeedPreferences.opensOutside(mode, item.link)) {
                                                     // Whisper is about to stop
                                                     // being on screen, so the
                                                     // only clock left is how
@@ -796,7 +796,7 @@ fun ArticleListPage(
                                             onClick = {
                                                 viewModel.markOpened(item.id)
                                                 val mode = FeedPreferences.openModeFor(item.feed.openMode, openMode)
-                                                if (FeedPreferences.opensOutside(mode)) {
+                                                if (FeedPreferences.opensOutside(mode, item.link)) {
                                                     // Whisper is about to stop
                                                     // being on screen, so the
                                                     // only clock left is how

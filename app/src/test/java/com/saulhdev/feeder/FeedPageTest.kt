@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.ui.pages.ArticleListPage
 import com.saulhdev.feeder.utils.READ_KEEP
 import com.saulhdev.feeder.utils.writeBlob
@@ -60,5 +61,20 @@ class FeedPageTest : WithPages() {
         tap(titles.getValue("b"))
         compose.waitUntil(5_000) { compose.waitForIdle(); texts().any { it.startsWith("b ") } }
         assertTrue("b 1." in texts())
+    }
+
+    /** There is no page to hand to a browser, and the tap did nothing (Szept 1001). */
+    @Test
+    @Config(qualifiers = "w1200dp-h2000dp-mdpi")
+    fun `an article without a link opens in the reader, also when articles open in the browser`() {
+        prefs.articleOpenMode.setValue(FeedPreferences.OPEN_MODE_BROWSER)
+        feed(1)
+        sql("UPDATE Feeds SET lastSync = $now")
+        article("a", title = "Water off in Main Street", at = now)
+        writeBlob("a", context.filesDir, "<p>From nine to noon.</p>")
+        show { ArticleListPage() }
+        waitForText("Water off in Main Street")
+        tap("Water off in Main Street")
+        waitForText("From nine to noon.")
     }
 }

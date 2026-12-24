@@ -207,11 +207,16 @@ class ArticleRepository(db: NeoFeedDb) {
         everything: Boolean = true,
         /** Above 0: also each source's newest this many. See [withEverySource]. */
         perSource: Int = 0,
+        /** "Hide read articles": the window is filled with others. See hiddenAsRead. */
+        hideRead: Boolean = false,
+        /** Each link is shown once. See [withPinnedAndCopies]. */
+        once: Boolean = false,
     ): Flow<List<FeedItem>> =
         whenChanged {
-            withEverySource(articlesDao.loadAllEnabledFeedItems(limit, everything), perSource) {
-                articlesDao.loadNewestPerSource(perSource, everything)
+            val window = withEverySource(articlesDao.loadAllEnabledFeedItems(limit, everything, hideRead), perSource) {
+                articlesDao.loadNewestPerSource(perSource, everything, hideRead)
             }
+            withPinnedAndCopies(window, hideRead, once) { feed -> everything || feed.showInAll }
         }
 
     /**
@@ -244,6 +249,9 @@ class ArticleRepository(db: NeoFeedDb) {
     fun getFeedItemsFromSources(
         limit: Int = FEED_WINDOW,
         perSource: Int = 0,
+        /** As in [getEnabledFeedItems]. */
+        hideRead: Boolean = false,
+        once: Boolean = false,
         admits: (Feed) -> Boolean,
     ): Flow<List<FeedItem>> =
         feedsDao.getEnabledFeeds()
@@ -252,9 +260,10 @@ class ArticleRepository(db: NeoFeedDb) {
             .flatMapLatest { ids ->
                 if (ids.isEmpty()) flowOf(emptyList())
                 else whenChanged {
-                    withEverySource(articlesDao.loadFeedItemsByFeedIds(ids, limit), perSource) {
-                        articlesDao.loadNewestPerSourceByFeedIds(ids, perSource)
+                    val window = withEverySource(articlesDao.loadFeedItemsByFeedIds(ids, limit, hideRead), perSource) {
+                        articlesDao.loadNewestPerSourceByFeedIds(ids, perSource, hideRead)
                     }
+                    withPinnedAndCopies(window, hideRead, once) { feed -> feed.id in ids }
                 }
             }
 
@@ -288,7 +297,7 @@ class ArticleRepository(db: NeoFeedDb) {
                     ids.isEmpty() -> flowOf(emptyList())
                     // More sources than one query can name: all of them, as before.
                     ids.size + named.size > SQLITE_ARG_LIMIT ->
-                        whenChanged { articlesDao.loadAllEnabledFeedItems(Int.MAX_VALUE, true) }
+                        whenChanged { articlesDao.loadNewest(Int.MAX_VALUE) }
                             .map { all -> ids.toHashSet().let { from -> all.filter { it.feed.id in from } } }
                     else -> whenChanged {
                         val found = articlesDao.searchArticleIds(
@@ -321,6 +330,32 @@ class ArticleRepository(db: NeoFeedDb) {
         val extra = newest().filter { it.id !in have }
         if (extra.isEmpty()) return window
         return (window + extra).sortedByDescending { it.article.primarySortTime }
+    }
+
+    /**
+     * [window] with what the newest 500 don't bring by themselves, of the
+     * sources [admits] lets through (Szept 1001):
+     *
+     * The pinned articles, however old.
+     *
+     * With [once], each link shown once, also the copies of the window's
+     * articles that were read or turned down. The feed shows the newest copy of
+     * a link, so without these, reading one would bring up the next, the same
+     * story from another source. processArticles leaves them out in the end.
+     */
+    private suspend fun withPinnedAndCopies(
+        window: List<FeedItem>,
+        hideRead: Boolean,
+        once: Boolean,
+        admits: (Feed) -> Boolean,
+    ): List<FeedItem> {
+        val links = if (once) window.mapNotNull { it.article.link?.takeIf(String::isNotBlank) }.distinct() else emptyList()
+        val copies = links.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.loadPutAwayCopies(it, hideRead) }
+        val more = (copies + articlesDao.loadPinned()).filter { admits(it.feed) }
+        if (more.isEmpty()) return window
+        // Ahead of the window's of the same moment: two feeds of one site
+        // carry a story with the same time, and the read copy counts.
+        return (more + window).distinctBy { it.id }.sortedByDescending { it.article.primarySortTime }
     }
 
     /**

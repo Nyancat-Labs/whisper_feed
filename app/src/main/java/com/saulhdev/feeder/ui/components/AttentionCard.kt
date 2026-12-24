@@ -36,7 +36,7 @@ import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.SyncAccount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.koin.compose.getKoin
+import org.koin.core.context.GlobalContext
 
 /** Something that has stopped working and only the reader can put right. A tap goes to where. */
 @Composable
@@ -75,9 +75,6 @@ fun NeedsSignInCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
 
 /** Off the main thread: the account's first use opens what the Keystore has sealed. */
 @Composable
-private fun rememberNeedsSignIn(): State<Boolean> {
-    val koin = getKoin()
-    return produceState(false, koin) {
-        withContext(Dispatchers.IO) { koin.get<SyncAccount>() }.needsSignIn.collect { value = it }
-    }
+private fun rememberNeedsSignIn(): State<Boolean> = produceState(false) {
+    withContext(Dispatchers.IO) { GlobalContext.get().get<SyncAccount>() }.needsSignIn.collect { value = it }
 }

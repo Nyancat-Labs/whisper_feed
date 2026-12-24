@@ -127,10 +127,9 @@ class LearnedViewModel(
                 // of it: a screen that explains a different sum than the one
                 // being run is worse than no screen.
                 nudge = score.coerceIn(-3, 3) * 0.35f + habit * ArticleWeight.HABIT_MAX,
-                // One state now: a hidden source is a source that is off,
-                // so this reads the feed's own column rather than a set that
-                // said the same thing in a second place.
-                hidden = !feed.isEnabled,
+                // Off, or kept out of All, which is what "Hide source" on a
+                // card has done since Szept 748.
+                hidden = !feed.isEnabled || !feed.showInAll,
                 dismissed = dismissed[id] ?: 0,
                 faded = dim && row != null && isSkippedSource(row),
             )
@@ -141,7 +140,13 @@ class LearnedViewModel(
 
     /** Puts one source back in the feed, without touching anything else. */
     fun unhide(id: Long) {
-        ioScope.launch { sourcesRepo.setEnabled(listOf(id), enabled = true) }
+        ioScope.launch { show(listOf(id)) }
+    }
+
+    /** On, and in All. */
+    private suspend fun show(ids: List<Long>) {
+        sourcesRepo.setEnabled(ids, enabled = true)
+        sourcesRepo.setShowInAll(ids, show = true)
     }
 
     /** Forgets one source entirely, leaving every other source alone. */
@@ -179,13 +184,10 @@ class LearnedViewModel(
     fun resetAll() {
         ioScope.launch {
             prefs.sourceAffinity.setValue(emptySet())
-            // Every source back on, which is what "shows any hidden sources
-            // again" has always promised - it just used to mean a separate
-            // set rather than the switch.
-            sourcesRepo.setEnabled(
-                sourcesRepo.getAllSources().map { it.id },
-                enabled = true,
-            )
+            // Every source back on and in All, which is what "shows any
+            // hidden sources again" has always promised. It asked for the
+            // sources that were on, and switched those on (Szept 1001).
+            show(sourcesRepo.getAllSubscriptions().filter { !it.isEnabled || !it.showInAll }.map { it.id })
             // Without this the button cleared the smaller half of what the
             // screen shows and left the larger one: every source kept its read
             // count and most of its weight, so "Forget everything" visibly did

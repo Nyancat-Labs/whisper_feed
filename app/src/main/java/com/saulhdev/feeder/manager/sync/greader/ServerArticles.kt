@@ -22,6 +22,7 @@ import com.saulhdev.feeder.data.entity.Attachment
 import com.saulhdev.feeder.data.entity.Author
 import com.saulhdev.feeder.data.entity.Item
 import com.saulhdev.feeder.data.entity.JsonFeed
+import com.saulhdev.feeder.data.entity.guid
 import com.saulhdev.feeder.utils.naiveFindImageLink
 import com.squareup.moshi.JsonClass
 import java.time.Instant
@@ -160,7 +161,7 @@ fun List<Item>.notHereYet(idAt: Map<String, String>, heldBy: Map<String, Set<Str
     val ids = HashSet<String>()
     val guids = HashSet<String>()
     return filter { item ->
-        val guid = (item.id ?: item.url).toString()
+        val guid = item.guid()
         val id = item.url?.let { idAt[it] }
         val elsewhere = id != null && heldBy[id]?.let { guid !in it } == true
         !elsewhere && (id == null || ids.add(id)) && guids.add(guid)

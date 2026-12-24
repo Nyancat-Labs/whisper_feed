@@ -658,7 +658,7 @@ class OverlayView(val context: Context) :
         // the top moved the feed by up to a card on the way back (Szept 483).
         launchKeepingPanel {
             val mode = FeedPreferences.openModeFor(item.feed.openMode, prefs.articleOpenMode.getValue())
-            if (FeedPreferences.opensOutside(mode)) {
+            if (FeedPreferences.opensOutside(mode, item.link)) {
                 // No lifecycle to tick against once the browser is in front,
                 // so the trip away is the measurement. See BrowserReadTimer.
                 BrowserReadTimer.left(item.id)

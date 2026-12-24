@@ -47,6 +47,22 @@ import com.saulhdev.feeder.data.db.models.FeedItem
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
+/**
+ * Not left out of the feed as read: unread, or read while "Hide read articles"
+ * is off, and not read on the sync server before this phone showed it. The
+ * rule of hiddenAsRead, decided before the window is cut: the read ones took
+ * their places among its 500, and with 300 of them read the feed held 200
+ * articles while unread ones waited just below (Szept 1001). The pinned come
+ * on their own; see [FeedArticleDao.loadPinned].
+ *
+ * The unread are looked up in the index on readAt and compared by row number,
+ * so the read ones in between, often thousands, are passed over unopened. The
+ * plus keeps SQLite on the order of time.
+ */
+internal const val NOT_PUT_AWAY_AS_READ = """
+        (NOT :hideRead OR +Article.rowid IN (SELECT rowid FROM Article WHERE readAt = 0))
+        AND (Article.readAt = 0 OR Article.readOnServerFirst = 0)"""
+
 @Dao
 interface FeedArticleDao {
     @Upsert
@@ -112,7 +128,7 @@ interface FeedArticleDao {
     @Query(
         """
         DELETE FROM Article
-        WHERE feedId IN (:feedIds) AND bookmarked = 0 AND pinned = 0
+        WHERE feedId IN (:feedIds) AND +bookmarked = 0 AND +pinned = 0
         """
     )
     suspend fun clearArticlesForFeeds(feedIds: List<Long>): Int
@@ -125,7 +141,7 @@ interface FeedArticleDao {
     suspend fun loadAllUuids(): List<String>
 
     /** Every article of these sources the reader has not asked to keep. */
-    @Query("SELECT uuid FROM Article WHERE feedId IN (:feedIds) AND bookmarked = 0 AND pinned = 0")
+    @Query("SELECT uuid FROM Article WHERE feedId IN (:feedIds) AND +bookmarked = 0 AND +pinned = 0")
     suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String>
 
     @Query("SELECT COUNT(*) FROM Article WHERE feedId = :feedId AND (bookmarked = 1 OR pinned = 1)")
@@ -158,13 +174,13 @@ interface FeedArticleDao {
     fun loadArticleById(id: String): Flow<Article?>
 
     /** What the reader sees of each article they haven't kept, for a newly blocked word. */
-    @Query("SELECT uuid, plainTitle, plainSnippet, author FROM Article WHERE bookmarked = 0 AND pinned = 0")
+    @Query("SELECT uuid, plainTitle, plainSnippet, author FROM Article WHERE +bookmarked = 0 AND +pinned = 0")
     suspend fun unsavedHeadlines(): List<ArticleHeadline>
 
     @Query(
         """
         SELECT uuid FROM Article
-        WHERE feedId IN (:feedIds) AND pinned = 0 AND bookmarked = 0
+        WHERE feedId IN (:feedIds) AND +pinned = 0 AND +bookmarked = 0
         AND pubDateV2 < :minKeptPubDate
         """
     )
@@ -624,7 +640,7 @@ interface FeedArticleDao {
     SELECT Article.* FROM Article
     JOIN Feeds ON Article.feedId = Feeds.id
     WHERE Feeds.isEnabled = 1 AND (:everything OR Feeds.showInAll = 1)
-        AND Article.hiddenAt = 0
+        AND Article.hiddenAt = 0 AND $NOT_PUT_AWAY_AS_READ
     ORDER BY Article.primarySortTime DESC
     LIMIT :limit
     """
@@ -639,7 +655,7 @@ interface FeedArticleDao {
      * search passes a larger one, because a search that only covered the
      * newest few hundred would quietly stop being true.
      */
-    fun getAllEnabledFeedItems(limit: Int, everything: Boolean): Flow<List<FeedItem>>
+    fun getAllEnabledFeedItems(limit: Int, everything: Boolean, hideRead: Boolean): Flow<List<FeedItem>>
 
     /**
      * The same query, run once on demand.
@@ -660,12 +676,57 @@ interface FeedArticleDao {
     SELECT Article.* FROM Article
     JOIN Feeds ON Article.feedId = Feeds.id
     WHERE Feeds.isEnabled = 1 AND (:everything OR Feeds.showInAll = 1)
-        AND Article.hiddenAt = 0
+        AND Article.hiddenAt = 0 AND $NOT_PUT_AWAY_AS_READ
     ORDER BY Article.primarySortTime DESC
     LIMIT :limit
     """
     )
-    suspend fun loadAllEnabledFeedItems(limit: Int, everything: Boolean): List<FeedItem>
+    suspend fun loadAllEnabledFeedItems(limit: Int, everything: Boolean, hideRead: Boolean = false): List<FeedItem>
+
+    /** The newest articles of every enabled source, read or not. */
+    @Transaction
+    @Query(
+        """
+    SELECT Article.* FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    WHERE Feeds.isEnabled = 1 AND Article.hiddenAt = 0
+    ORDER BY Article.primarySortTime DESC
+    LIMIT :limit
+    """
+    )
+    suspend fun loadNewest(limit: Int): List<FeedItem>
+
+    /**
+     * The pinned articles, however old and read or not. "Pin to the top" held
+     * only while the article was among the newest 500, which with a hundred
+     * sources is a few hours (Szept 1001).
+     */
+    @Transaction
+    @Query(
+        """
+    SELECT Article.* FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    WHERE Article.pinned = 1 AND Feeds.isEnabled = 1 AND Article.hiddenAt = 0
+    """
+    )
+    suspend fun loadPinned(): List<FeedItem>
+
+    /**
+     * The articles with one of these [links] that the feed leaves out: turned
+     * down, or read ([hideRead], or on the sync server first). See
+     * ArticleRepository.withPinnedAndCopies.
+     */
+    @Transaction
+    @Query(
+        """
+    SELECT Article.* FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    WHERE Article.link IN (:links) AND Feeds.isEnabled = 1 AND +Article.pinned = 0
+        AND (Article.hiddenAt != 0
+            OR (Article.readAt != 0 AND (:hideRead OR Article.readOnServerFirst = 1)))
+    """
+    )
+    suspend fun loadPutAwayCopies(links: List<String>, hideRead: Boolean): List<FeedItem>
 
     /**
      * The newest [perSource] articles of every enabled source, for the feed
@@ -689,15 +750,17 @@ interface FeedArticleDao {
         SELECT f.id AS cutFeed, COALESCE((
             SELECT a2.primarySortTime FROM Article a2
             WHERE a2.feedId = f.id AND a2.hiddenAt = 0
+                AND (a2.readAt = 0 OR (NOT :hideRead AND a2.readOnServerFirst = 0))
             ORDER BY a2.primarySortTime DESC LIMIT 1 OFFSET :perSource - 1
         ), 0) AS cutTime
         FROM Feeds f WHERE f.isEnabled = 1
     ) AS cut ON cut.cutFeed = Article.feedId
     WHERE Feeds.isEnabled = 1 AND (:everything OR Feeds.showInAll = 1)
         AND Article.hiddenAt = 0 AND Article.primarySortTime >= cut.cutTime
+        AND $NOT_PUT_AWAY_AS_READ
     """
     )
-    suspend fun loadNewestPerSource(perSource: Int, everything: Boolean): List<FeedItem>
+    suspend fun loadNewestPerSource(perSource: Int, everything: Boolean, hideRead: Boolean = false): List<FeedItem>
 
     /** [loadNewestPerSource] for the sources in [feedIds]. */
     @Transaction
@@ -709,15 +772,17 @@ interface FeedArticleDao {
         SELECT f.id AS cutFeed, COALESCE((
             SELECT a2.primarySortTime FROM Article a2
             WHERE a2.feedId = f.id AND a2.hiddenAt = 0
+                AND (a2.readAt = 0 OR (NOT :hideRead AND a2.readOnServerFirst = 0))
             ORDER BY a2.primarySortTime DESC LIMIT 1 OFFSET :perSource - 1
         ), 0) AS cutTime
         FROM Feeds f WHERE f.id IN (:feedIds)
     ) AS cut ON cut.cutFeed = Article.feedId
     WHERE Article.feedId IN (:feedIds) AND Feeds.isEnabled = 1
         AND Article.hiddenAt = 0 AND Article.primarySortTime >= cut.cutTime
+        AND $NOT_PUT_AWAY_AS_READ
     """
     )
-    suspend fun loadNewestPerSourceByFeedIds(feedIds: List<Long>, perSource: Int): List<FeedItem>
+    suspend fun loadNewestPerSourceByFeedIds(feedIds: List<Long>, perSource: Int, hideRead: Boolean = false): List<FeedItem>
 
     @Transaction
     @Query(
@@ -769,11 +834,12 @@ interface FeedArticleDao {
     SELECT Article.* FROM Article
     JOIN Feeds ON Article.feedId = Feeds.id
     WHERE Article.feedId IN (:feedIds) AND Feeds.isEnabled = 1 AND Article.hiddenAt = 0
+        AND $NOT_PUT_AWAY_AS_READ
     ORDER BY Article.primarySortTime DESC
     LIMIT :limit
     """
     )
-    fun getFeedItemsByFeedIdsFlow(feedIds: List<Long>, limit: Int): Flow<List<FeedItem>>
+    fun getFeedItemsByFeedIdsFlow(feedIds: List<Long>, limit: Int, hideRead: Boolean): Flow<List<FeedItem>>
 
     /** [getFeedItemsByFeedIdsFlow], run once on demand; see [loadAllEnabledFeedItems]. */
     @Transaction
@@ -782,11 +848,12 @@ interface FeedArticleDao {
     SELECT Article.* FROM Article
     JOIN Feeds ON Article.feedId = Feeds.id
     WHERE Article.feedId IN (:feedIds) AND Feeds.isEnabled = 1 AND Article.hiddenAt = 0
+        AND $NOT_PUT_AWAY_AS_READ
     ORDER BY Article.primarySortTime DESC
     LIMIT :limit
     """
     )
-    suspend fun loadFeedItemsByFeedIds(feedIds: List<Long>, limit: Int): List<FeedItem>
+    suspend fun loadFeedItemsByFeedIds(feedIds: List<Long>, limit: Int, hideRead: Boolean = false): List<FeedItem>
 
     /**
      * What a search may be looking for, newest first: every article of the

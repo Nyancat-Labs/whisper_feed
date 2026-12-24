@@ -42,6 +42,7 @@ import com.saulhdev.feeder.ui.icons.phosphor.GithubLogo
 import com.saulhdev.feeder.ui.icons.phosphor.ListDashes
 import com.saulhdev.feeder.ui.icons.phosphor.Prohibit
 import com.saulhdev.feeder.utils.getFeedLayouts
+import com.saulhdev.feeder.utils.isViewable
 import com.saulhdev.feeder.utils.getTimeFormats
 import com.saulhdev.feeder.utils.getReaderTextSizes
 import com.saulhdev.feeder.utils.READER_TEXT_DEFAULT
@@ -1422,6 +1423,9 @@ class FeedPreferences private constructor(val context: Context) : KoinComponent 
 
         /** Whether [mode] opens the page outside the reader: a tab or the browser app. */
         fun opensOutside(mode: String): Boolean = mode == OPEN_MODE_BROWSER || mode == OPEN_MODE_TAB
+
+        /** The same for the article at [link]: one without a web address has only the reader. */
+        fun opensOutside(mode: String, link: String): Boolean = opensOutside(mode) && isViewable(link)
 
         /**
          * How one article opens: its source's own choice if it has one,

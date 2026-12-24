@@ -31,6 +31,7 @@ import com.saulhdev.feeder.utils.SOURCE_ORDER
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.FEED_WINDOW
 import com.saulhdev.feeder.data.repository.SourcesRepository
+import com.saulhdev.feeder.manager.sync.greader.SERVER_GUID_PREFIX
 import com.saulhdev.feeder.ui.overlay.ArticleWeight.MAX_CONSECUTIVE_FROM_SOURCE
 import com.saulhdev.feeder.utils.READ_HIDE
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
@@ -203,7 +204,11 @@ class ArticleListViewModel(
             // 9 December 2026: 13 sources left, three hours of articles).
             sortFilterState.map { Triple(it.sourcesFilter, it.tagsFilter, isNamedSort(it.sort)) }
                 .distinctUntilChanged(),
-        ) { categories, key, focused, (muted, mutedTags, named) ->
+            // Decided in the query too, or the read ones take up the window
+            // (Szept 1001). See hiddenAsRead and withPinnedAndCopies.
+            combine(prefs.readVisibility.get(), prefs.removeDuplicates.get()) { read, once -> (read == READ_HIDE) to once }
+                .distinctUntilChanged(),
+        ) { categories, key, focused, (muted, mutedTags, named), (hideRead, once) ->
             val searching = key != null
             // The search travels with the categories rather than being
             // read again inside flatMapLatest. distinctUntilChanged below
@@ -220,6 +225,8 @@ class ArticleListViewModel(
                 chips, searching, all, focused, muted, mutedTags, requested = categories,
                 perSource = if (named && !searching && focused == null) NAMED_SORT_PER_SOURCE else 0,
                 searchKey = key,
+                hideRead = hideRead,
+                once = once,
             )
         }
             .distinctUntilChanged()
@@ -234,8 +241,8 @@ class ArticleListViewModel(
                         names = { feed -> feed.answersSearch(scope.searchKey) },
                         admits = { feed -> scope.admits(feed) },
                     )
-                    else if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit, scope.perSource) { feed -> scope.admits(feed) }
-                    else articleRepo.getEnabledFeedItems(limit, everything = !scope.all, perSource = scope.perSource)
+                    else if (scope.narrowsSources) articleRepo.getFeedItemsFromSources(limit, scope.perSource, scope.hideRead, scope.once) { feed -> scope.admits(feed) }
+                    else articleRepo.getEnabledFeedItems(limit, everything = !scope.all, perSource = scope.perSource, hideRead = scope.hideRead, once = scope.once)
                 // The debounce that used to live here has moved into the
                 // repository, onto the invalidation signal itself - see
                 // ArticleRepository.whenChanged. Debouncing here dropped lists
@@ -640,8 +647,7 @@ class ArticleListViewModel(
         // One pass rather than four. Each `let` here used to allocate a whole
         // new list, so a feed of a few thousand articles built three throwaway
         // copies before the sort even started - on every emission.
-        val seenLinks = if (removeDuplicate) HashSet<String>() else null
-        val filtered = articles.asSequence()
+        val chosen = articles.asSequence()
             .filter { item ->
                 when {
                     // Matched on the source's id rather than on its name.
@@ -653,7 +659,6 @@ class ArticleListViewModel(
                     focusedSource != null && item.sourceId != focusedSource -> false
 
                     terms != null && !item.matchesSearch(terms) -> false
-                    seenLinks != null && !seenLinks.add(item.link) -> false
                     // "Hide source" is permanent and survives a filter reset;
                     // sourcesFilter below is the filter sheet's scratchpad.
                     item.sourceId in sfm.sourcesFilter -> false
@@ -664,13 +669,15 @@ class ArticleListViewModel(
                     sfm.tagsFilter.isNotEmpty() &&
                             item.feedTags.any { it in sfm.tagsFilter } -> false
 
-                    // See hiddenAsRead.
-                    hiddenAsRead(hideRead, item.article.readAt, item.pinned, isFeed && item.article.readOnServerFirst) -> false
-
                     else -> true
                 }
             }
             .toList()
+        val filtered = (if (removeDuplicate) onceEach(chosen) else chosen).filterNot { item ->
+            hiddenAsRead(hideRead, item.article.readAt, item.pinned, isFeed && item.article.readOnServerFirst) ||
+                // Here only as a copy of another; see withPinnedAndCopies.
+                (isFeed && item.article.hiddenAt != 0L)
+        }
 
         // Newest first inside one source, whatever the feed is sorted by.
         // The weighting exists to choose between a hundred and nineteen
@@ -754,6 +761,35 @@ class ArticleListViewModel(
  */
 internal fun hiddenAsRead(hideRead: Boolean, readAt: Long, pinned: Boolean, readOnServerFirst: Boolean = false): Boolean =
     (hideRead || readOnServerFirst) && readAt != 0L && !pinned
+
+/**
+ * Each link once: the pinned copy if there is one, or else the first, which
+ * is the newest. An article without a link is nobody's copy; they all counted
+ * as one another's, and a feed that sends none showed one article only
+ * (Szept 1001).
+ *
+ * Where one source gives several articles the same link, as podcasts do with
+ * the show's page, the headline has to be the same too. Not when the article's
+ * id is that address itself, "/story#1" and "/story#2": that is one story sent
+ * again, often under a new headline.
+ */
+internal fun onceEach(articles: List<FeedItem>): List<FeedItem> {
+    val headline = HashMap<Pair<String, String>, String>()
+    val shared = HashSet<String>()
+    articles.forEach {
+        if (it.link.isBlank() || sameAddress(it.article.guid.removePrefix(SERVER_GUID_PREFIX), it.link)) return@forEach
+        if (headline.getOrPut(it.sourceId to it.link) { it.contentTitle } != it.contentTitle) shared += it.link
+    }
+    fun key(item: FeedItem) = if (item.link in shared) item.link + '\n' + item.contentTitle else item.link
+    val seen = articles.filter { it.pinned }.mapTo(HashSet(), ::key)
+    return articles.filter { it.pinned || it.link.isBlank() || seen.add(key(it)) }
+}
+
+/** The same page, whatever comes after its path. */
+private fun sameAddress(a: String, b: String): Boolean {
+    fun page(address: String) = address.substringAfter("://").substringBefore('#').substringBefore('?')
+    return page(a) == page(b)
+}
 
 /**
  * Whether an article answers a search: its source, headline or summary. See
@@ -1009,6 +1045,9 @@ internal data class FeedScope(
     val perSource: Int = 0,
     /** What the database looks for; see [searchKey]. */
     val searchKey: String? = null,
+    /** "Hide read articles", and each link shown once; see ArticleRepository.withPinnedAndCopies. */
+    val hideRead: Boolean = false,
+    val once: Boolean = false,
 ) {
     /** Anything that picks sources; otherwise one plain query over them all. */
     val narrowsSources: Boolean
