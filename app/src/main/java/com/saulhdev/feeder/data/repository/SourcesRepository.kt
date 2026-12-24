@@ -403,16 +403,18 @@ class SourcesRepository(private val db: NeoFeedDb) {
      */
     val newestSync: Flow<Long?> = feedsDao.getNewestSync().distinctUntilChanged()
 
-    fun setCurrentlySyncingOn(feedId: Long, syncing: Boolean) {
-        scope.launch {
-            feedsDao.setCurrentlySyncingOn(feedId, syncing)
-        }
+    /**
+     * Written before this returns. Sent off on their own, the "started" and
+     * "finished" marks of a feed fetched quickly could land the wrong way
+     * round and leave its row syncing until the next one (Szept 995).
+     */
+    suspend fun setCurrentlySyncingOn(feedId: Long, syncing: Boolean): Unit = withContext(jcc) {
+        feedsDao.setCurrentlySyncingOn(feedId, syncing)
     }
 
-    fun setCurrentlySyncingOn(feedId: Long, syncing: Boolean, lastSync: kotlin.time.Instant) {
-        scope.launch {
-            feedsDao.setCurrentlySyncingOn(feedId, syncing, lastSync)
-        }
+    /** As above, with the moment it was fetched. */
+    suspend fun setCurrentlySyncingOn(feedId: Long, syncing: Boolean, lastSync: kotlin.time.Instant): Unit = withContext(jcc) {
+        feedsDao.setCurrentlySyncingOn(feedId, syncing, lastSync)
     }
 
     /**

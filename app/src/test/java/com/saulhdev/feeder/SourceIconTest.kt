@@ -60,7 +60,7 @@ class SourceIconTest {
     @Test
     fun `sync looks the icon up when the stored one is the placeholder`() {
         val sync = source("manager/sync/RssLocalSync.kt")
-        assertTrue(sync.contains("val storedIcon = usableImageUrl(syncedFeed.feedImage.toString())"))
+        assertTrue(sync.contains("val storedIcon = usableImageUrl(feedSql.feedImage.toString())"))
         assertFalse(
             "a blank check is what kept those sources on a monogram",
             sync.contains("storedIcon.isNotBlank()"),

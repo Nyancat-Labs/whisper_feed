@@ -92,7 +92,7 @@ class FromSyncServerTest {
     @Test
     fun `the phone takes a server copy over when it can fetch the feed again`() {
         val sync = File("src/main/java/com/saulhdev/feeder/manager/sync/RssLocalSync.kt").readText()
-        assertTrue(sync.contains("?: item.url?.let { articleRepo.getArticleByGuid(serverGuid(it), syncedFeed.id) }"))
+        assertTrue(sync.contains("?: item.url?.let { articleRepo.getArticleByGuid(serverGuid(it), feedSql.id) }"))
         // And the server's copy of an article the phone holds is not stored.
         assertTrue(sync.contains(".filter { it.url !in here }"))
     }
