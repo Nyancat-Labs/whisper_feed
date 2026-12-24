@@ -122,7 +122,10 @@ val dataModule = module {
     // every run. A singleton rather than a factory because each instance
     // builds its own OkHttpClient, with its own connection and thread pools,
     // for a class that holds no other state.
-    singleOf(::FeedParser)
+    // Built here, not by reference: `singleOf` would look for its time limit
+    // in the graph instead of taking the usual one, and closed the same page
+    // again (Szept 1013).
+    single { FeedParser() }
     singleOf(::FeedDiscovery)
     single { SyncAccount(androidContext()) }
     single<SavedArticlesBackup.Store> { RoomSavedStore(get(), get()) }

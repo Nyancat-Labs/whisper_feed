@@ -49,9 +49,10 @@ import org.koin.test.verify.verify
  *
  * Its blind spot is worth stating: a definition written as a lambda —
  * `single { Thing(androidContext(), get()) }` — is opaque to it, because the
- * body is only a function until it runs. Those are checked by the app
- * starting. What this covers is the constructor-reference form, which is most
- * of the graph and all of the view models.
+ * body is only a function until it runs. What this covers is the
+ * constructor-reference form, which is most of the graph and all of the view
+ * models. It passes over numbers and texts too, so [EveryPageOpensTest] builds
+ * each part for real.
  */
 class AppModulesTest {
 
