@@ -82,8 +82,8 @@ object SafeAddress {
  * Asks for https, when a subscription still says http.
  *
  * Plaintext is refused outright since the September audit, and that is right -
- * article HTML is rendered in a WebView, and anyone on the network can rewrite
- * a page in transit. What it missed is that a great many perfectly healthy
+ * anyone on the network can read it, and rewrite an article in transit. What
+ * it missed is that a great many perfectly healthy
  * feeds are *stored* with an http address, from before their site moved, and
  * their server has answered a redirect to https ever since. Nobody noticed
  * because the redirect did the work.

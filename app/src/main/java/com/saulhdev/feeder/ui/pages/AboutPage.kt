@@ -25,6 +25,7 @@ import androidx.core.graphics.createBitmap
 import androidx.compose.ui.platform.LocalResources
 import android.content.ActivityNotFoundException
 import android.graphics.Canvas
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -439,8 +440,8 @@ private data class Link(
 private data class TeamMember(
     @StringRes val name: Int,
     @StringRes val descriptionRes: Int,
-    /** An address, a drawable, or null for the empty circle. */
-    val photo: Any?,
+    /** Bundled, never fetched: this page asks nothing of the network. Null draws the name's first letter. */
+    @DrawableRes val photo: Int?,
     val webpage: String
 )
 
@@ -516,8 +517,7 @@ private val whisperTeam = listOf(
     TeamMember(
         name = R.string.about_whisper_author,
         descriptionRes = R.string.about_whisper_role,
-        // Bundled rather than fetched: the About page asks nothing of the
-        // network. From docs/brand/nyancat_labs.
+        // From docs/brand/nyancat_labs.
         photo = R.drawable.nyancat_labs_symbol,
         webpage = "https://nyancatlabs.com"
     ),
@@ -535,13 +535,13 @@ private val projects = listOf(
     TeamMember(
         name = R.string.about_upstream,
         descriptionRes = R.string.about_upstream_role,
-        photo = "https://github.com/NeoApplications.png",
+        photo = null,
         webpage = "https://github.com/NeoApplications/Neo-Feed"
     ),
     TeamMember(
         name = R.string.about_origin,
         descriptionRes = R.string.about_origin_role,
-        photo = "https://github.com/iTaysonLab.png",
+        photo = null,
         webpage = "https://github.com/iTaysonLab/HomeFeeder"
     ),
 )
@@ -550,13 +550,13 @@ private val contributors = listOf(
     TeamMember(
         name = R.string.about_developer,
         descriptionRes = R.string.author_role,
-        photo = "https://avatars.githubusercontent.com/u/6044050",
+        photo = null,
         webpage = "https://github.com/saulhdev"
     ),
     TeamMember(
         name = R.string.about_developer2,
         descriptionRes = R.string.author_role,
-        photo = "https://avatars.githubusercontent.com/u/40302595",
+        photo = null,
         webpage = "https://github.com/machiav3lli"
     )
 )

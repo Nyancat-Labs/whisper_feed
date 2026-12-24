@@ -19,13 +19,14 @@ Google Play, F-Droid and GitHub Releases.
 
 ## What Whisper does to stay safe
 
-- No plain HTTP: every connection is HTTPS, checked against the phone's
-  own certificate store.
+- No plain HTTP leaves your home network: every connection is HTTPS, checked
+  against the phone's own certificate store. From 1.0.9 the one exception is a
+  sync server on your own network, after a warning.
 - No accounts with us, no analytics, no ads; see [PRIVACY.md](PRIVACY.md).
-- A sync account's password is encrypted with a key held in the Android
-  Keystore and is left out of backups.
-- The in-app browser has file and content access off, blocks mixed content
-  and uses Safe Browsing.
+- A sync account's password isn't kept. The sign-in token is encrypted with a
+  key held in the Android Keystore and is left out of backups.
+- No web page opens inside Whisper: articles are drawn without their scripts,
+  and links open in your browser.
 - Two parts of the app are open to other apps: the main screen and the
   launcher panel, which admits only launchers.
 - The update check on GitHub builds opens the release page. It never

@@ -4,9 +4,9 @@
 
     Until December 2026 this said "no plaintext HTTP, anywhere", for good
     reasons that still hold: Whisper fetches whatever addresses its
-    subscriptions name, shows pages in a WebView with JavaScript on, and signs
-    in to self-hosted servers with a password. Over http anyone on the path can
-    read the password and rewrite what the reader sees.
+    subscriptions name, and signs in to self-hosted servers with a password.
+    Over http anyone on the path can read the password and rewrite what the
+    reader sees.
 
     One case needs http: a FreshRSS server on the reader's own network that
     has no certificate (GitHub #30, Szept 641). This file can't express that:
@@ -17,9 +17,9 @@
     - every feed, article, image, weather and update client is built with
       onlyPublicHttps(), which rewrites http to https before a socket opens;
     - the sync client has plainHttpOnlyAtHome(): http only when the connection
-      reached a private address, checked on every redirect hop;
-    - the reader's WebView upgrades its own page loads (webPageOverHttps), and
-      refuses http subresources (MIXED_CONTENT_NEVER_ALLOW).
+      reached a private address, checked on every redirect hop.
+
+    No web page is shown inside Whisper: a link opens in the browser.
 
     GuardedClientsTest fails a build that adds a client without one of these.
 -->

@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,18 +30,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
+import com.saulhdev.feeder.ui.overlay.SourceMark
 import com.saulhdev.feeder.utils.extensions.launchView
 
+/** Somebody Whisper is owed to. [photo] is a picture in the app, or null for a letter, as a source without a logo has. */
 @ExperimentalCoilApi
 @Composable
 fun ContributorRow(
     @StringRes nameId: Int,
     @StringRes roleId: Int,
-    photo: Any?,
+    @DrawableRes photo: Int?,
     url: String,
     index: Int = 0,
     groupSize: Int = 1
@@ -54,7 +58,13 @@ fun ContributorRow(
         index = index,
         groupSize = groupSize,
         startWidget = {
-            Image(
+            if (photo == null) SourceMark(
+                iconUrl = null,
+                sourceName = stringResource(id = nameId),
+                size = 40.dp,
+                // The name is read out beside it.
+                modifier = Modifier.clearAndSetSemantics { },
+            ) else Image(
                 painter = rememberAsyncImagePainter(
                     ImageRequest.Builder(LocalContext.current).data(data = photo)
                         .apply(block = fun ImageRequest.Builder.() {

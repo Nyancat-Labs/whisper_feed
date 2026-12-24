@@ -14,8 +14,11 @@ the data controller for the purposes of the GDPR. Contact:
 Last reviewed: December 2026, for Whisper 1.0.9. The changes in 1.0.9: with a
 sync server, articles come from that server by default (sections 1 and 5);
 plain http is allowed to a sync server on your own home network, with a
-warning (section 5 and "What Whisper refuses to do"); and the weather row's
-coordinates are rounded more coarsely (section 4). Where a section says
+warning (section 5 and "What Whisper refuses to do"); the weather row's
+coordinates are rounded more coarsely (section 4); Google's cloud backup, if
+you switch it on, gets three small files and not everything (section 7); and
+the About page draws letters for Neo Feed's authors, where it used to load
+four pictures from GitHub each time it was opened. Where a section says
 "from 1.0.9", earlier versions behave as it says they did.
 
 ---
@@ -128,14 +131,21 @@ so anything behind a paywall stays behind it.
 Loaded from wherever the article points at them, which is usually the
 publisher's own servers or their CDN.
 
+A YouTube video in an article is shown as its preview picture, which comes
+from `img.youtube.com`: YouTube, which is Google's, sees your IP address and
+which video the picture belongs to. Nothing else of the video is loaded. Tap
+it, and it opens outside Whisper, in the YouTube app or your browser.
+
 ### 4. Open-Meteo, only if you turn on the glance row
 
 The weather and sunrise strip is optional. When it is on, Whisper asks
-[open-meteo.com](https://open-meteo.com) for a forecast.
+[open-meteo.com](https://open-meteo.com) for a forecast, at
+`api.open-meteo.com`.
 
 Whisper **does not request location permission and cannot read your device's
 location.** You type a place name. That name is sent to Open-Meteo's geocoding
-service to turn it into coordinates, and the coordinates are then **rounded to
+service, `geocoding-api.open-meteo.com`, to turn it into coordinates, and the
+coordinates are then **rounded to
 one decimal place - an area of roughly ten kilometres across - before any
 forecast is requested.** (Up to 1.0.8 it was two decimal places, about a
 kilometre.)
@@ -223,10 +233,9 @@ Turn the switch off and no request is ever made.
   instead: every network client it builds either upgrades `http` to `https`
   before a connection opens or, for the sync server alone, allows plain http
   only to an address on your own network. A test reads the source and fails
-  the build if a client carries neither guard. It matters because article
-  HTML is rendered in a WebView, and anyone on the network can rewrite a
-  page in transit: the WebView upgrades its own page loads to https and
-  refuses http content inside an https page.
+  the build if a client carries neither guard. It matters because anyone on
+  the same network can read a plain http request, and rewrite the answer on
+  its way to you.
 
   What happens to an `http://` address depends on what is at the other end of
   it, and the difference is deliberate:
@@ -250,17 +259,32 @@ Turn the switch off and no request is ever made.
   fails the build if a client neither carries the guard nor declares, in a name
   that test can find, that it is the exception. There is one exception - your
   own sync server, above - and the same test fails if a second one appears.
-- **The in-app browser opens `http` and `https` only.** Not `file:`, not
-  `content:`, not `javascript:`.
+- **No web page opens inside Whisper itself.** The reader draws an article's
+  text and pictures with the app's own code: none of the page's scripts run,
+  and nothing in it can set a cookie. "In-app" under Open articles with means
+  a tab of your own browser on top of Whisper (Android calls it a Custom Tab):
+  your browser loads the page, with its cookies and its settings, and Whisper
+  is not told what you do there.
+- **Only ordinary links are handed on.** Tap a link and Whisper passes it to
+  the app for it if it is a web address, or a mail, phone, message, map or
+  store link. Never `file:`, `content:` or `javascript:`.
 
 ## Permissions, and why
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | Fetching feeds. |
+| `INTERNET` | Fetching feeds, and the rest of the list above. |
 | `ACCESS_NETWORK_STATE` | Knowing whether to sync now or wait for wifi. |
+| `POST_NOTIFICATIONS` | Saying that feeds have stopped updating, that a story is breaking, or (GitHub copies) that there is a newer version, and the silent notice Android asks for while a sync runs. Whisper asks for it once; say no, and only the notifications are missing. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` | A sync you start yourself goes on when you leave the app, under that silent notice. |
+| `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` | From WorkManager, Android's own library for scheduled work: a sync that has started is finished with the screen off, and the schedule is still there after a restart. |
 | `SYSTEM_ALERT_WINDOW` | Not used for drawing. Holding it exempts the app from Android's background-activity-launch restriction, which is what lets a tap in the launcher panel open an article. Without it, the panel renders and taps do nothing. |
-| `READ/WRITE_EXTERNAL_STORAGE` | Android 9 and older only, capped in the manifest. Newer versions use the document picker, which grants access to one folder you choose. |
+| `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` | Android 9 and older only, capped in the manifest. Newer versions use the document picker, which grants access to one folder you choose. |
+
+A list of Whisper's permissions may also show one that ends in
+`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is Whisper's own, from
+Android's libraries, and does one thing: it keeps other apps from sending
+Whisper messages meant only for itself.
 
 There is no location permission, no contacts, no camera, no microphone, and no
 "query all packages".

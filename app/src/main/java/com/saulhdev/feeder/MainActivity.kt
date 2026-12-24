@@ -52,6 +52,7 @@ import com.saulhdev.feeder.manager.update.UpdateCheckWorker
 import com.saulhdev.feeder.ui.navigation.NAV_BASE
 import com.saulhdev.feeder.ui.navigation.NavigationManager
 import com.saulhdev.feeder.ui.navigation.backToFeed
+import com.saulhdev.feeder.ui.navigation.onlyOwnLinks
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -101,6 +102,7 @@ class MainActivity : ComponentActivity() {
         // Before super.onCreate, or the window splash never installs.
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        intent?.onlyOwnLinks()
         WindowCompat.setDecorFitsSystemWindows(window, false)
         lifecycleScope.launch {
             prefs.volumeKeyScroll.get().collect { volumeKeyScroll = it }
@@ -263,6 +265,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        intent.onlyOwnLinks()
         setIntent(intent)
         // The feed asked for to lie beneath a page from the launcher panel.
         // This is the one activity, so whatever was left open in it, Settings

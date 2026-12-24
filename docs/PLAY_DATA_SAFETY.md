@@ -21,7 +21,7 @@ Nothing here needs an app change or a store-description change.
 
 | What | Where it goes | Who started it |
 |---|---|---|
-| Feed, article and image requests (IP, user agent) | the sites the reader added | the reader's subscriptions |
+| Feed, article and image requests (IP, user agent) | the sites the reader added; a YouTube video's preview picture from img.youtube.com | the reader's subscriptions |
 | Username and password, then a sign-in token | the reader's own sync server, over HTTPS (plain http only to a home-network address, from 1.0.9) | the reader, Account page |
 | A typed place name, then coordinates rounded to ~1 km (from 1.0.9 ~10 km, Szept 892) | Open-Meteo, only with the glance row on | the reader, off by default |
 | Diagnostics report | wherever the reader sends it from Android's share sheet | the reader, each time |

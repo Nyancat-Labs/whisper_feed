@@ -17,9 +17,26 @@
  */
 package com.saulhdev.feeder
 
+import android.app.Application
+import android.content.Intent
+import androidx.core.net.toUri
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
+import androidx.navigation.createGraph
+import androidx.navigation.navDeepLink
+import androidx.test.core.app.ApplicationProvider
+import com.saulhdev.feeder.ui.navigation.NAV_BASE
+import com.saulhdev.feeder.ui.navigation.NavRoute
+import com.saulhdev.feeder.ui.navigation.onlyOwnLinks
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 
 /**
@@ -28,9 +45,10 @@ import java.io.File
  * MainActivity is exported, as the launcher entry must be, and every intent
  * it receives goes to navigation. So each deep link is something any installed
  * app can call. Opening a fixed screen, or an article by its id, is harmless;
- * opening an address of the caller's choosing inside Whisper's own browser
- * was a page that looked like part of the app, JavaScript on.
+ * an address of the caller's choosing would not be.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
 class ExportedLinksTest {
 
     private val navigation = File("src/main/java/com/saulhdev/feeder/ui/navigation/NavigationManager.kt")
@@ -56,10 +74,35 @@ class ExportedLinksTest {
     }
 
     @Test
-    fun `the in-app browser is not reachable from outside`() {
-        val source = navigation.readText()
-        val webView = source.substring(source.indexOf("composable<NavRoute.WebView>"))
-            .substringBefore("composable<NavRoute.ArticleView>")
-        assertTrue(webView, !webView.contains("deepLinks"))
+    fun `no screen of Whisper's shows a web page`() {
+        assertFalse(navigation.readText().contains("WebView"))
+    }
+
+    /** Szept 1009: a screen can also be named by its number, with any values for it. */
+    @Test
+    fun `only Whisper's own links open a screen`() {
+        val nav = NavHostController(ApplicationProvider.getApplicationContext<Application>()).apply {
+            navigatorProvider.addNavigator(ComposeNavigator())
+            graph = createGraph(startDestination = NavRoute.Main()) {
+                composable<NavRoute.Main> { }
+                composable<NavRoute.License> { }
+                composable<NavRoute.Settings>(deepLinks = listOf(navDeepLink { uriPattern = "${NAV_BASE}settings" })) { }
+            }
+        }
+        val licence = nav.graph.first { it.hasRoute<NavRoute.License>() }
+        fun byNumber() = Intent(Intent.ACTION_MAIN)
+            .putExtra("android-support-nav:controller:deepLinkIds", intArrayOf(nav.graph.id, licence.id))
+        assertTrue("the library follows it", nav.handleDeepLink(byNumber()))
+        assertFalse(nav.handleDeepLink(byNumber().apply { onlyOwnLinks() }))
+        assertTrue(nav.handleDeepLink(Intent(Intent.ACTION_VIEW, "${NAV_BASE}settings".toUri()).apply { onlyOwnLinks() }))
+        assertTrue(nav.currentDestination!!.hasRoute<NavRoute.Settings>())
+    }
+
+    @Test
+    fun `every intent is cleaned before navigation sees it`() {
+        val main = File("src/main/java/com/saulhdev/feeder/MainActivity.kt").readText()
+        assertTrue(main.indexOf("intent?.onlyOwnLinks()") in 1 until main.indexOf("setContent {"))
+        val later = main.substringAfter("override fun onNewIntent(")
+        assertTrue(later.indexOf("intent.onlyOwnLinks()") in 1 until later.indexOf("setIntent(intent)"))
     }
 }

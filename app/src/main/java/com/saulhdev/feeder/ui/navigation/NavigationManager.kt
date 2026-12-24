@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.ui.navigation
 
+import android.content.Intent
 import com.saulhdev.feeder.ui.pages.SourceEditPage
 import com.saulhdev.feeder.ui.pages.SettingsSectionPage
 import com.saulhdev.feeder.ui.pages.SettingsSection
@@ -65,7 +66,6 @@ import com.saulhdev.feeder.ui.pages.StatisticsPage
 import com.saulhdev.feeder.ui.pages.SuggestionsPage
 import com.saulhdev.feeder.ui.pages.SourceAddPage
 import com.saulhdev.feeder.ui.pages.SourceListPage
-import com.saulhdev.feeder.ui.views.ComposeWebView
 import kotlinx.serialization.Serializable
 
 val LocalNavController = staticCompositionLocalOf<NavController> {
@@ -78,6 +78,13 @@ fun NavController.backToFeed() {
 }
 
 const val NAV_BASE = "nf-navigation://androidx.navigation/"
+
+/**
+ * Whisper's own links name a screen by its address, [NAV_BASE] and a route.
+ * That is the only kind its main screen takes: an intent keeps nothing else
+ * the navigation library would follow.
+ */
+internal fun Intent.onlyOwnLinks() = removeExtra("android-support-nav:controller:deepLinkIds")
 
 @Composable
 fun NavigationManager(
@@ -160,15 +167,6 @@ fun NavigationManager(
             composable<NavRoute.Statistics> { StatisticsPage() }
             composable<NavRoute.BlockedWords> { BlockedWordsPage() }
             composable<NavRoute.Dismissed> { DismissedPage() }
-            // No deep link, on purpose. MainActivity is exported, as the
-            // launcher entry has to be, and hands every intent it receives to
-            // navigation: a link here let any installed app open a page of its
-            // choosing inside Whisper's own browser, looking like part of the
-            // app. Nothing in the app ever used it.
-            composable<NavRoute.WebView> {
-                val args = it.toRoute<NavRoute.WebView>()
-                ComposeWebView(args.url)
-            }
             composable<NavRoute.ArticleView>(
                 deepLinks = listOf(navDeepLink {
                     uriPattern = "$NAV_BASE${Routes.ARTICLE_VIEW}/{uuid}"
@@ -285,7 +283,4 @@ open class NavRoute {
 
     @Serializable
     data object License : NavRoute()
-
-    @Serializable
-    data class WebView(val url: String = "") : NavRoute()
 }

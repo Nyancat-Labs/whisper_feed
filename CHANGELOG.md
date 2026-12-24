@@ -146,6 +146,10 @@ Unreleased
   switch did anything. Google's backup gets your sources, settings and saved
   articles, and Whisper starts from them on a new phone. A direct transfer to
   a new phone takes everything but your sync sign-in.
+- The About page draws letters for Neo Feed's authors, where it used to load
+  four pictures from GitHub each time you opened it.
+- PRIVACY.md now also lists the preview pictures of YouTube videos and every
+  permission Whisper has, with what each is for.
 
 1.0.8 - 15 December 2026
 ------------------------
