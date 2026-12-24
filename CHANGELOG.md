@@ -86,6 +86,9 @@ Unreleased
   renamed, moved to another category or removed, and an article saved,
   pinned, read or put away. The sync used to write back what it had read
   before.
+- Restoring settings on another phone puts favourites, muted sources and what
+  More and Less have taught on the right sources. Older backup files don't say
+  which sources they mean, so from those these settings are left as they are.
 
 1.0.8 - 15 December 2026
 ------------------------

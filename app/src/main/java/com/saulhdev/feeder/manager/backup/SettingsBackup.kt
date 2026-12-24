@@ -95,6 +95,22 @@ object SettingsBackup {
     )
 
     /**
+     * Settings that name sources, by the number each has in this phone's own
+     * database: "4", or "4:-1" for what More and Less have taught.
+     *
+     * Another phone numbers its sources its own way, so restoring these as
+     * they stood made favourites of, muted and switched off whichever sources
+     * had those numbers there (Szept 994). The file carries the address of
+     * each source beside the settings, and a restore looks up its number here.
+     */
+    internal val BY_SOURCE = setOf(
+        "pref_favourite_sources",
+        "pref_hidden_sources",
+        "filter_sources",
+        "pref_source_affinity",
+    )
+
+    /**
      * kotlinx.serialization rather than `org.json`.
      *
      * The platform's JSON classes are stubs in a unit test - every method
@@ -104,9 +120,16 @@ object SettingsBackup {
      */
     private val json = Json { prettyPrint = true }
 
-    /** Everything currently set, as JSON. */
-    suspend fun export(dataStore: DataStore<Preferences>): String {
+    /**
+     * Everything currently set, as JSON.
+     *
+     * @param addresses each source's address by its number here; see [BY_SOURCE].
+     */
+    suspend fun export(dataStore: DataStore<Preferences>, addresses: Map<Long, String>): String {
         val prefs = dataStore.data.first()
+        val named = prefs.asMap().filterKeys { it.name in BY_SOURCE }.values
+            .flatMap { value -> (value as? Set<*>).orEmpty().map { it.toString().substringBefore(':') } }
+            .distinct()
 
         val entries = buildJsonArray {
             prefs.asMap().forEach { (key, value) ->
@@ -143,6 +166,11 @@ object SettingsBackup {
                 put("version", VERSION)
                 put("app", "whisper")
                 put("settings", entries)
+                put("sources", buildJsonObject {
+                    named.forEach { number ->
+                        addresses[number.toLongOrNull()]?.let { put(number, it) }
+                    }
+                })
             },
         )
     }
@@ -159,18 +187,29 @@ object SettingsBackup {
      * data was cleared. A setting that changed type between versions would
      * have done it with no hand-edited file at all.
      *
+     * The settings in [BY_SOURCE] are put back for the sources this phone has.
+     * They are left as they are here when the file doesn't say which sources
+     * it means, as one written before 1.0.9 doesn't, or when none of them is
+     * here.
+     *
      * @param declared what may be put back; the app's own keys unless a test
      *   says otherwise.
+     * @param sourceAt the number the source at this address has here, if any.
      */
     suspend fun import(
         dataStore: DataStore<Preferences>,
         text: String,
         declared: Map<String, PrefType> = FeedPreferences.DECLARED_KEYS,
+        sourceAt: suspend (address: String) -> Long?,
     ): Int {
         val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
             ?: return 0
         if (root["app"]?.jsonPrimitive?.contentOrNull != "whisper") return 0
         val entries = runCatching { root["settings"]?.jsonArray }.getOrNull() ?: return 0
+        val numberHere = runCatching { root["sources"]?.jsonObject }.getOrNull().orEmpty()
+            .mapNotNull { (number, address) ->
+                (address as? JsonPrimitive)?.contentOrNull?.let { sourceAt(it) }?.let { number to it.toString() }
+            }.toMap()
 
         var applied = 0
         dataStore.edit { prefs ->
@@ -195,14 +234,25 @@ object SettingsBackup {
                         PrefType.STRING -> prefs[stringPreferencesKey(name)] =
                             value.jsonPrimitive.takeIf { it.isString }?.content ?: return@forEach
 
-                        PrefType.STRING_SET -> prefs[stringSetPreferencesKey(name)] =
-                            value.jsonArray.map { it.jsonPrimitive.content }.toSet()
+                        PrefType.STRING_SET -> {
+                            val stored = value.jsonArray.map { it.jsonPrimitive.content }.toSet()
+                            prefs[stringSetPreferencesKey(name)] =
+                                if (name !in BY_SOURCE || stored.isEmpty()) stored
+                                else stored.mapNotNull { renumbered(it, numberHere) }.toSet()
+                                    .ifEmpty { return@forEach }
+                        }
                     }
                     applied++
                 }
             }
         }
         return applied
+    }
+
+    /** "4:-1" as this phone would write it, or null for a source that isn't here. */
+    private fun renumbered(entry: String, numberHere: Map<String, String>): String? {
+        val number = entry.substringBefore(':')
+        return numberHere[number]?.let { it + entry.removePrefix(number) }
     }
 
     /** Whether a file looks like one of ours, before anything is written. */

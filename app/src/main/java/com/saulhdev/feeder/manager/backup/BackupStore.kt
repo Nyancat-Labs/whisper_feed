@@ -32,6 +32,7 @@ import com.saulhdev.feeder.manager.models.OPMLParser
 import com.saulhdev.feeder.manager.models.SourceToRoom
 import com.saulhdev.feeder.manager.models.writeOutputStream
 import com.saulhdev.feeder.manager.sync.requestFeedSync
+import com.saulhdev.feeder.utils.sloppyLinkToStrictURLNoThrows
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -165,7 +166,8 @@ class BackupStore(
                 val settingsFile = tree.createFile("application/json", SettingsBackup.FILE_NAME)
                     ?: return@runCatching false
                 context.contentResolver.openOutputStream(settingsFile.uri)?.use { out ->
-                    out.write(SettingsBackup.export(dataStore).toByteArray())
+                    val addresses = sources.getAllSubscriptions().associate { it.id to it.url.toString() }
+                    out.write(SettingsBackup.export(dataStore, addresses).toByteArray())
                     true
                 } ?: false
             }.getOrElse {
@@ -240,7 +242,11 @@ class BackupStore(
             val json = context.contentResolver.openInputStream(fileUri)
                 ?.bufferedReader()?.use { it.readText() }
                 ?: return@withContext Result.Failed(null)
-            Result.SettingsRestored(SettingsBackup.import(dataStore, json))
+            Result.SettingsRestored(
+                SettingsBackup.import(dataStore, json) { address ->
+                    sources.findSourceByUrl(sloppyLinkToStrictURLNoThrows(address))?.id
+                }
+            )
         } catch (t: Throwable) {
             Log.e(TAG, "Settings restore failed", t)
             Result.Failed(t)

@@ -95,7 +95,7 @@ class SettingsImportTest {
     @Test
     fun `a setting in its own type is put back`() = runBlocking {
         val store = store()
-        val applied = SettingsBackup.import(store, document(entry("pref_sync_frequency", "string", "2")))
+        val applied = SettingsBackup.import(store, document(entry("pref_sync_frequency", "string", "2"))) { null }
         assertEquals(1, applied)
         assertEquals("2", store.data.first()[stringPreferencesKey("pref_sync_frequency")])
     }
@@ -105,7 +105,7 @@ class SettingsImportTest {
         val store = store()
         // The sync frequency is text. Written as a number, the next read of
         // it as text threw a ClassCastException, and that read is at start.
-        val applied = SettingsBackup.import(store, document(entry("pref_sync_frequency", "int", 2)))
+        val applied = SettingsBackup.import(store, document(entry("pref_sync_frequency", "int", 2))) { null }
         assertEquals(0, applied)
         assertNull(store.data.first()[stringPreferencesKey("pref_sync_frequency")])
     }
@@ -119,7 +119,7 @@ class SettingsImportTest {
                 entry("pref_from_a_later_version", "boolean", true),
                 entry("com.saulhdev.neofeed.some_old_setting", "string", "x"),
             ),
-        )
+        ) { null }
         assertEquals(0, applied)
         assertTrue(store.data.first().asMap().isEmpty())
     }
@@ -133,16 +133,16 @@ class SettingsImportTest {
                 entry("pref_pure_black", "boolean", true),
                 entry("pref_pure_black", "string", "yes"),
                 entry("pref_overlay_opacity", "float", 0.5),
-                entry("pref_hidden_sources", "stringSet", listOf("3", "7")),
+                entry("pref_blocked_words", "stringSet", listOf("3", "7")),
                 entry("pref_learned_reset_at", "long", 1_800_000_000_000L),
                 entry("pref_nobody_declared", "int", 4),
             ),
-        )
+        ) { null }
         assertEquals(4, applied)
         val prefs = store.data.first()
         assertEquals(true, prefs[booleanPreferencesKey("pref_pure_black")])
         assertEquals(0.5f, prefs[floatPreferencesKey("pref_overlay_opacity")])
-        assertEquals(setOf("3", "7"), prefs[stringSetPreferencesKey("pref_hidden_sources")])
+        assertEquals(setOf("3", "7"), prefs[stringSetPreferencesKey("pref_blocked_words")])
         assertEquals(1_800_000_000_000L, prefs[longPreferencesKey("pref_learned_reset_at")])
         assertNull(prefs[intPreferencesKey("pref_nobody_declared")])
     }
@@ -166,7 +166,7 @@ class SettingsImportTest {
             it[booleanPreferencesKey("pref_notification_permission_asked")] = true
             it[booleanPreferencesKey("pref_pure_black")] = true
         }
-        val file = SettingsBackup.export(source)
+        val file = SettingsBackup.export(source, emptyMap())
         mine.forEach { assertFalse("$it was written to the file", file.contains("\"$it\"")) }
 
         // And refused on the way in, from a file written by something else.
@@ -178,7 +178,7 @@ class SettingsImportTest {
                 entry("pref_backup_stopped_at", "long", 5L),
                 entry("pref_notification_permission_asked", "boolean", true),
             ),
-        )
+        ) { null }
         assertTrue(target.data.first().asMap().isEmpty())
     }
 
@@ -193,7 +193,7 @@ class SettingsImportTest {
             it[longPreferencesKey("pref_learned_reset_at")] = 42L
         }
         val target = store()
-        val applied = SettingsBackup.import(target, SettingsBackup.export(source))
+        val applied = SettingsBackup.import(target, SettingsBackup.export(source, emptyMap())) { null }
         assertEquals(5, applied)
         assertEquals(source.data.first().asMap(), target.data.first().asMap())
     }
