@@ -8,6 +8,17 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Play Console's three crash reports, all from 1.0.5 (Szept 1034)
+- Why: the owner opened Play Console's crash page for the first time. Three reports in 60 days, on two days in November, and none from 1.0.6 or later.
+- An EOFException in jsoup: an article whose stored file was cut off. Proven: a file cut short gives the same line. Fixed for 1.0.9 this morning (999); 1.0.8 can still crash this way.
+- "Input dispatching timed out", waiting for the garbage collector: memory was full. Most likely the feed's old view models, each loading 500 articles again at every change, gone since 1.0.8 (671). Not proven, the page shows only the first line.
+- OutOfMemoryError in the filter sheet: most likely the same, but the sheet added to it. Each chip kept the whole list of what is off as a text of its own, to tell when it changed: two taps took 17 MB with 400 sources off and 5 MB with none, one tap with 1,500 off took 70 MB.
+- What: all chips look what is off up in one set; one tap with 1,500 off takes 5 MB. Found with it: a chip didn't look at whose it was, so a source that came in while the sheet was open showed its neighbour's tick, and when that was off, a tap on it did nothing.
+- Left as it is: the sheet still draws every source's chip at once, also those below the screen. That is fine with a hundred sources and slow with a thousand; it belongs to the redesign of the sheet (1.1.0).
+- Tested: FilterSheetTest (new, 3 tests; the tick and the cost failed before).
+- Not tested: on a phone.
+- Undo: revert the commit.
+
 ## 24 December 2026 - Preview 5f8bf22, the 1.0.9 candidate (Szept 1032)
 - What: bd16b5f and the chips below. 2,057 tests, picture tests and lint pass; signed with the release key. The round starts again; bd16b5f passed the owner's four quick steps and never went on the test phone.
 - Plan: docs/ADB_PLAN_5f8bf22.md, the same jobs as planned for bd16b5f (1017-1022, from 25 December 05:30), with the chips in F7, F8 and P7.

@@ -25,11 +25,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -269,24 +271,10 @@ fun SortFilterSheet(
                     preExpanded = sourcesOption.isNotEmpty(),
                 ) {
                     DeSelectAll(state.activeSources.map { it.id.toString() }, sourcesOption)
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        state.activeSources.sortedBy { it.title.lowercase() }.forEach {
-                            val checked by remember(sourcesOption.toString()) {
-                                mutableStateOf(!sourcesOption.contains(it.id.toString()))
-                            }
-
-                            SelectChip(
-                                text = it.title,
-                                checked = checked,
-                            ) {
-                                if (checked) sourcesOption.add(it.id.toString())
-                                else sourcesOption.remove(it.id.toString())
-                            }
-                        }
-                    }
+                    OnOffChips(
+                        state.activeSources.sortedBy { it.title.lowercase() }.map { it.id.toString() to it.title },
+                        off = sourcesOption,
+                    )
                 }
             }
 
@@ -297,25 +285,34 @@ fun SortFilterSheet(
                     preExpanded = tagsOption.isNotEmpty(),
                 ) {
                     DeSelectAll(state.activeTags.map { it }, tagsOption)
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        state.activeTags.sortedBy { it.lowercase() }.forEach {
-                            val checked by remember(tagsOption.toString()) {
-                                mutableStateOf(!tagsOption.contains(it))
-                            }
-
-                            SelectChip(
-                                text = it,
-                                checked = checked,
-                            ) {
-                                if (checked) tagsOption.add(it)
-                                else tagsOption.remove(it)
-                            }
-                        }
-                    }
+                    OnOffChips(state.activeTags.sortedBy { it.lowercase() }.map { it to it }, off = tagsOption)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * A chip for each of [options], a key and its name, on unless its key is in [off].
+ *
+ * What is off is looked up in one set for all of them. Each chip kept the
+ * whole list as a text of its own, to tell when it changed: megabytes with a
+ * few hundred sources off, and more with every tap. It didn't look at whose
+ * chip it was either, so a source that came in while the sheet was open
+ * showed its neighbour's tick.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OnOffChips(options: List<Pair<String, String>>, off: SnapshotStateList<String>) {
+    val isOff = off.toSet()
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (id, name) ->
+            key(id) {
+                val checked = id !in isOff
+                SelectChip(text = name, checked = checked) { if (checked) off.add(id) else off.remove(id) }
             }
         }
     }

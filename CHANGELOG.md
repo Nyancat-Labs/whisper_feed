@@ -114,6 +114,8 @@ Unreleased
 - An article whose stored text was cut off, by a full phone or one switched
   off at the wrong moment, no longer crashes Whisper each time you open it. It
   shows what the feed sent and fetches the full text again.
+- The filter sheet takes far less memory with many sources hidden, and a
+  source that comes in while it is open no longer shows its neighbour's tick.
 - Odd content no longer crashes the reader or the launcher page: a table cell
   with colspan 0, a picture list with odd sizes, a weather forecast without a
   temperature.
