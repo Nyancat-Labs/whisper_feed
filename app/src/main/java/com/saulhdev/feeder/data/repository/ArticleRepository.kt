@@ -709,7 +709,7 @@ class ArticleRepository(db: NeoFeedDb) {
         bookmark: Boolean,
     ) = withContext(jcc) {
         articlesDao.getArticleById(articleId)?.let {
-            articlesDao.updateFeedArticle(it.copy(bookmarked = bookmark))
+            articlesDao.setSaved(articleId, bookmark)
             if (it.bookmarked != bookmark) onStarredChanged?.invoke(articleId, bookmark)
             if (bookmark && !it.bookmarked) onSaved?.invoke()
             if (!bookmark && it.bookmarked) onUnsaved?.invoke(articleId)
@@ -726,9 +726,8 @@ class ArticleRepository(db: NeoFeedDb) {
         articleId: String,
         pinned: Boolean,
     ) = withContext(jcc) {
-        articlesDao.getArticleById(articleId)?.let {
-            articlesDao.updateFeedArticle(it.copy(pinned = pinned))
-        }
+        articlesDao.setPinned(articleId, pinned)
+        Unit
     }
 
     suspend fun getItemsToBeCleanedFromFeeds(feedIds: Collection<Long>, minKeptPubDate: Long) = withContext(jcc) {

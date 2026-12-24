@@ -196,3 +196,37 @@ data class Feed(
     val tags: List<String>
         get() = tag.split(",").map(String::trim).filter(String::isNotEmpty)
 }
+
+/**
+ * What the reader sets about a source.
+ *
+ * The rest of the row belongs to the sync: when it last fetched the feed, the
+ * picture it found, its failures. Both used to write the whole row back as
+ * they had read it, so a source switched off, renamed or moved to another
+ * category while it was being fetched came back as it was (Szept 995).
+ */
+data class FeedEdit(
+    val id: Long,
+    val title: String,
+    val description: String,
+    val url: URL,
+    val tag: String,
+    val fullTextByDefault: Boolean,
+    val fullTextOff: Boolean,
+    val isEnabled: Boolean,
+    val showInAll: Boolean,
+    val openMode: String,
+) {
+    constructor(feed: Feed) : this(
+        id = feed.id,
+        title = feed.title,
+        description = feed.description,
+        url = feed.url,
+        tag = feed.tag,
+        fullTextByDefault = feed.fullTextByDefault,
+        fullTextOff = feed.fullTextOff,
+        isEnabled = feed.isEnabled,
+        showInAll = feed.showInAll,
+        openMode = feed.openMode,
+    )
+}

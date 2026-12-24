@@ -100,6 +100,6 @@ class AccountHistoryTest {
         val service = source("manager/sync/service/GoogleReaderService.kt")
         // Still cleared, now as part of planFolders' input (review 59).
         assertTrue(service.contains("val mine = existing.tags.filterNot(::isCatchAllFolder)"))
-        assertTrue(service.contains("sources.updateSource(existing.copy(tag = mine.joinToString(\",\")))"))
+        assertTrue(service.contains("val local = plan.local ?: mine.takeIf { it.size != existing.tags.size }"))
     }
 }

@@ -15,9 +15,12 @@ import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.content.FeedPreferences.Companion.prefsModule
+import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.data.db.NeoFeedDb
+import com.saulhdev.feeder.manager.sync.syncFeeds
 import com.saulhdev.feeder.ui.navigation.LocalNavController
 import com.saulhdev.feeder.ui.theme.AppTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -30,6 +33,9 @@ import org.koin.java.KoinJavaComponent
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 /**
  * The app's own repositories, preferences and view models on an empty
@@ -95,6 +101,58 @@ abstract class WithAppData {
             ShadowLooper.idleMainLooper()
         }
     }
+}
+
+/**
+ * The same, with sites that answer: a sync here fetches from [FakeWeb], one
+ * source to an address, 203.0.113.<source id>.
+ */
+abstract class WithSites : WithAppData() {
+    private var web: FakeWeb? = null
+
+    /** The settings a sync reads; kept by the sync's own file for the life of the JVM. */
+    protected val syncPrefs: FeedPreferences get() = com.saulhdev.feeder.manager.sync.prefs
+
+    @Before
+    fun freshClient() {
+        // The sync keeps one client for the life of the app, and each test's
+        // sites have their own proxy.
+        Class.forName("com.saulhdev.feeder.manager.sync.RssLocalSyncKt").getDeclaredField("feedClient")
+            .apply { isAccessible = true }.set(null, null)
+        syncPrefs.articlesFromServer.setValue(false)
+        syncPrefs.blockedWords.setValue(emptySet())
+    }
+
+    @After
+    fun closeWeb() {
+        web?.close()
+    }
+
+    protected fun sites(answer: (Asked) -> Answer): FakeWeb = FakeWeb(answer).also { web = it }
+
+    protected fun siteFeed(id: Long, tag: String = "", enabled: Int = 1, scheme: String = "https") =
+        feed(id, url = "$scheme://203.0.113.$id/feed", tag = tag, enabled = enabled)
+
+    protected fun date(daysAgo: Long): String =
+        ZonedDateTime.now(ZoneOffset.UTC).minusDays(daysAgo).minusMinutes(5).format(DateTimeFormatter.RFC_1123_DATE_TIME)
+
+    /** An RSS feed of one site, with an article for each of [names] at its own address. */
+    protected fun rss(id: Long, vararg names: String, link: Boolean = false, text: String = "Text", daysAgo: Long = 0) =
+        Answer(
+            200,
+            """<?xml version="1.0"?><rss version="2.0"><channel><title>Site $id</title>""" +
+                    (if (link) "<link>https://203.0.113.$id/</link>" else "") + "<description>d</description>" +
+                    names.joinToString("") {
+                        "<item><title>$it</title><link>https://203.0.113.$id/$it</link><guid>https://203.0.113.$id/$it</guid>" +
+                                "<pubDate>${date(daysAgo)}</pubDate><description>$text $it</description></item>"
+                    } + "</channel></rss>",
+            mapOf("Content-Type" to "application/rss+xml"),
+        )
+
+    protected fun syncAll() = runBlocking { syncFeeds(context, feedId = ID_ALL, forceNetwork = true) }
+
+    /** The site's source id, from the address it was asked at. */
+    protected val Asked.source: Long get() = host.substringAfterLast('.').toLong()
 }
 
 /** The same, with the app's pages on a screen. */

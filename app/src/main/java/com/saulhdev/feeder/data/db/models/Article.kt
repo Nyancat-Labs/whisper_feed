@@ -370,6 +370,51 @@ data class Article constructor(
         }
 }
 
+/**
+ * What a feed says of an article already here: everything
+ * [Article.updateFromParsedEntry] sets.
+ *
+ * Not what the reader did with it (saved, pinned, read, put away) nor what
+ * the account calls it, which can change while the feed is being fetched.
+ * The reading time is filled in on its own, see
+ * FeedArticleDao.fillReadingMinutes.
+ */
+data class ArticleContent(
+    val uuid: String,
+    val guid: String,
+    val title: String,
+    val plainTitle: String,
+    val imageUrl: String?,
+    val enclosureLink: String?,
+    val plainSnippet: String,
+    val description: String,
+    val author: String?,
+    @ColumnInfo(name = "pubDateV2")
+    val pubDate: Long,
+    val link: String?,
+    val feedId: Long,
+    @ColumnInfo(typeAffinity = ColumnInfo.INTEGER)
+    val primarySortTime: Instant,
+    val commentsLink: String?,
+) {
+    constructor(article: Article) : this(
+        uuid = article.uuid,
+        guid = article.guid,
+        title = article.title,
+        plainTitle = article.plainTitle,
+        imageUrl = article.imageUrl,
+        enclosureLink = article.enclosureLink,
+        plainSnippet = article.plainSnippet,
+        description = article.description,
+        author = article.author,
+        pubDate = article.pubDate,
+        link = article.link,
+        feedId = article.feedId,
+        primarySortTime = article.primarySortTime,
+        commentsLink = article.commentsLink,
+    )
+}
+
 @DatabaseView(
     """
     SELECT Article.uuid, Article.link

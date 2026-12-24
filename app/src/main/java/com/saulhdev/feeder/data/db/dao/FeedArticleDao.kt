@@ -28,6 +28,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import com.saulhdev.feeder.data.db.models.Article
+import com.saulhdev.feeder.data.db.models.ArticleContent
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
 import com.saulhdev.feeder.data.db.models.SavedArticleRef
 import com.saulhdev.feeder.data.db.models.ArticleFeedUrl
@@ -57,11 +58,23 @@ interface FeedArticleDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertFeedArticle(items: List<Article>): List<Long>
 
-    @Update
-    suspend fun updateFeedArticle(item: Article): Int
+    /** Writes what the feed says of these articles, and nothing the reader did; see [ArticleContent]. */
+    @Update(entity = Article::class)
+    suspend fun updateContent(items: List<ArticleContent>): Int
 
-    @Update
-    suspend fun updateFeedArticle(items: List<Article>): Int
+    /** Of these sources, the ones still subscribed to. */
+    @Query("SELECT id FROM Feeds WHERE id IN (:feedIds) AND removedAt = 0")
+    suspend fun stillSubscribed(feedIds: List<Long>): List<Long>
+
+    /** A count from the feed's own text, where there is none yet; see [Article.readingMinutes]. */
+    @Query("UPDATE Article SET readingMinutes = :minutes WHERE uuid = :id AND readingMinutes = 0")
+    suspend fun fillReadingMinutes(id: String, minutes: Int)
+
+    @Query("UPDATE Article SET bookmarked = :saved WHERE uuid = :id")
+    suspend fun setSaved(id: String, saved: Boolean): Int
+
+    @Query("UPDATE Article SET pinned = :pinned WHERE uuid = :id")
+    suspend fun setPinned(id: String, pinned: Boolean): Int
 
     @Delete
     suspend fun deleteFeedArticle(item: Article): Int
@@ -796,16 +809,25 @@ interface FeedArticleDao {
      * lock for the whole of a feed's disk I/O and switched dispatchers inside a
      * Room transaction, which Room confines to its own. Inserts were also issued
      * one row at a time despite a list overload existing.
+     *
+     * The articles were read before the feed was, which can be a minute ago.
+     * Only what the feed says of them is written, so one saved, read or put
+     * away meanwhile stays so; and nothing at all for a source removed
+     * meanwhile (Szept 995).
      */
     @Transaction
     suspend fun insertOrUpdate(
         itemsWithText: List<Pair<Article, String>>
     ): List<Pair<Article, String>> {
-        val (toUpdateItems, toInsertItems) = itemsWithText.partition { (item, _) ->
-            item.uuid.isNotEmpty()
-        }
+        val here = itemsWithText.map { (item, _) -> item.feedId }.distinct()
+            .chunked(500).flatMap { stillSubscribed(it) }.toSet()
+        val (toUpdateItems, toInsertItems) = itemsWithText.filter { (item, _) -> item.feedId in here }
+            .partition { (item, _) -> item.uuid.isNotEmpty() }
 
-        updateFeedArticle(toUpdateItems.map { (item, _) -> item })
+        updateContent(toUpdateItems.map { (item, _) -> ArticleContent(item) })
+        toUpdateItems.forEach { (item, _) ->
+            if (item.readingMinutes > 0) fillReadingMinutes(item.uuid, item.readingMinutes)
+        }
 
         val inserted = toInsertItems.map { (item, text) ->
             item.copy(uuid = UUID.randomUUID().toString()) to text

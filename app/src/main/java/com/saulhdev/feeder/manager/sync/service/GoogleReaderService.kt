@@ -390,9 +390,12 @@ class GoogleReaderService(
             // Taken as a category by an earlier version; see isCatchAllFolder.
             val mine = existing.tags.filterNot(::isCatchAllFolder)
             val plan = planFolders(mine, sub.folders, lastFolders[key])
-            plan.local?.let { names -> sources.updateSource(existing.copy(tag = names.joinToString(","))) }
-            if (plan.local == null && mine.size != existing.tags.size) {
-                sources.updateSource(existing.copy(tag = mine.joinToString(",")))
+            val local = plan.local ?: mine.takeIf { it.size != existing.tags.size }
+            if (local != null && !sources.setCategories(existing.id, local, was = existing.tag)) {
+                // Changed here since this sync read it: planned again next
+                // time, from what it is now, rather than put back.
+                lastFolders[key]?.let { nextFolders[key] = it }
+                continue
             }
             var sent = true
             if (plan.addOnServer.isNotEmpty() || plan.removeOnServer.isNotEmpty()) {

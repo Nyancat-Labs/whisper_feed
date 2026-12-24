@@ -82,6 +82,10 @@ Unreleased
 - Changing your blocked words no longer deletes saved or pinned articles, or
   articles that only have those letters inside a longer word or a link.
   Taking a word off the list deletes nothing.
+- What you change while a sync runs stays changed: a source switched off,
+  renamed, moved to another category or removed, and an article saved,
+  pinned, read or put away. The sync used to write back what it had read
+  before.
 
 1.0.8 - 15 December 2026
 ------------------------

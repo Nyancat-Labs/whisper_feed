@@ -25,6 +25,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.saulhdev.feeder.data.db.models.Feed
+import com.saulhdev.feeder.data.db.models.FeedEdit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.net.URL
@@ -36,11 +37,33 @@ interface FeedSourceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(feed: Feed): Long
 
-    @Update
-    suspend fun update(feed: Feed): Int
+    /** Writes what the reader set, and none of what a sync keeps in the row; see [FeedEdit]. */
+    @Update(entity = Feed::class)
+    suspend fun updateEdited(edits: List<FeedEdit>): Int
 
-    @Update
-    suspend fun updateAll(feeds: List<Feed>): Int
+    /** Keeps the picture a fetch found, and touches nothing else of the row. */
+    @Query("UPDATE Feeds SET feedImage = :image WHERE id = :feedId AND removedAt = 0")
+    suspend fun setPicture(feedId: Long, image: URL): Int
+
+    /** Whether this source is there and has not been removed. */
+    @Query("SELECT EXISTS (SELECT 1 FROM Feeds WHERE id = :id AND removedAt = 0)")
+    suspend fun isSubscribed(id: Long): Boolean
+
+    /** Moves a source to [to], unless it has been given another address meanwhile. */
+    @Query("UPDATE Feeds SET url = :to WHERE id = :feedId AND url = :from")
+    suspend fun moveAddress(feedId: Long, from: URL, to: URL): Int
+
+    /** Sets a source's categories, unless they are no longer [was]. */
+    @Query("UPDATE Feeds SET tag = :tag WHERE id = :feedId AND tag = :was")
+    suspend fun setTag(feedId: Long, tag: String, was: String): Int
+
+    @Query(
+        """
+        UPDATE Feeds SET isEnabled = :enabled, disabledAt = :disabledAt
+        WHERE id IN (:ids) AND isEnabled != :enabled AND removedAt = 0
+        """
+    )
+    suspend fun setEnabled(ids: List<Long>, enabled: Boolean, disabledAt: Long)
 
     @Query("DELETE FROM Feeds WHERE id IN (:ids)")
     suspend fun deleteFeedsByIds(ids: List<Long>)

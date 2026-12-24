@@ -62,7 +62,7 @@ class SourceToRoom internal constructor(daoForTest: FeedSourceDao?) : ParserToDa
 
         val merged = (existing.tags + source.tags).distinct().joinToString(",")
         if (merged != existing.tag) {
-            dao.update(existing.copy(tag = merged))
+            dao.setTag(existing.id, merged, was = existing.tag)
         }
     }
 

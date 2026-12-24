@@ -29,6 +29,7 @@ import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.data.db.ID_UNSET
 import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.data.db.models.Feed
+import com.saulhdev.feeder.data.db.models.FeedEdit
 import com.saulhdev.feeder.utils.normalizeFeedUrl
 import com.saulhdev.feeder.manager.models.scheduleFullTextParse
 import com.saulhdev.feeder.manager.sync.FeedSyncer
@@ -205,7 +206,9 @@ class SourcesRepository(private val db: NeoFeedDb) {
     }
 
     /**
-     * Writes a changed subscription back, reporting a clash rather than dying.
+     * Writes the reader's changes to a subscription, reporting a clash rather
+     * than dying. What a sync keeps in the row is left as it is: see
+     * [FeedEdit], and [recordPicture] for the sync's side.
      *
      * `Feeds.url` is uniquely indexed and Room's `@Update` defaults to ABORT,
      * so moving a feed onto an address another feed already holds threw
@@ -228,7 +231,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
         // exception to notice. The catch is the backstop for the race between
         // this check and the write.
         if (findOtherSourceByUrl(feed.url, feed.id) != null) return@withContext false
-        val written = runCatching { feedsDao.update(feed) }.getOrElse {
+        val written = runCatching { feedsDao.updateEdited(listOf(FeedEdit(feed))) }.getOrElse {
             if (it is SQLiteConstraintException) return@withContext false else throw it
         }
         if (written > 0) {
@@ -236,6 +239,36 @@ class SourcesRepository(private val db: NeoFeedDb) {
             if (feed.fullTextByDefault) scheduleFullTextParse()
         }
         true
+    }
+
+    /**
+     * What a fetch that worked has to say about a source, and nothing else of
+     * its row: the picture it found, if any, and that its address answers
+     * over https.
+     *
+     * Returns false when the source has been removed meanwhile, so nothing
+     * new is stored for it.
+     */
+    suspend fun recordPicture(source: Feed, image: URL?): Boolean = withContext(jcc) {
+        val https = source.url.preferringHttps()
+        if (https.toString() != source.url.toString() && findOtherSourceByUrl(https, source.id) == null) {
+            // Another source can take the address between the check and the
+            // write; then this one keeps the address it has.
+            try {
+                feedsDao.moveAddress(source.id, from = source.url, to = https)
+            } catch (_: SQLiteConstraintException) {
+            }
+        }
+        if (image == null || image.toString() == source.feedImage.toString()) feedsDao.isSubscribed(source.id)
+        else feedsDao.setPicture(source.id, image) > 0
+    }
+
+    /**
+     * Files a source under these categories for the account's sake, unless the
+     * reader has changed them since [was] was read. Returns whether it did.
+     */
+    suspend fun setCategories(feedId: Long, categories: List<String>, was: String): Boolean = withContext(jcc) {
+        feedsDao.setTag(feedId, categories.joinToString(","), was) > 0
     }
 
     fun getAllSourcesFlow(): Flow<List<Feed>> = feedsDao.getAllFeeds()
@@ -475,15 +508,18 @@ class SourcesRepository(private val db: NeoFeedDb) {
     /* Bulk editing */
 
     /**
-     * Applies one change to many sources at once.
+     * Applies one change to many sources at once: those [change] gives back.
      *
-     * A single `updateAll` rather than a loop of `update`, because each write
-     * invalidates every query that touches Feeds - and the article list is one
-     * of them. Retagging forty sources one row at a time would rebuild the feed
-     * forty times.
+     * One write rather than one per source, because each write invalidates
+     * every query that touches Feeds - and the article list is one of them.
+     * Retagging forty sources one row at a time would rebuild the feed forty
+     * times. Read and written in one transaction, so nothing changed in
+     * between is put back.
      */
-    suspend fun updateSources(feeds: List<Feed>) = withContext(jcc) {
-        if (feeds.isNotEmpty()) feedsDao.updateAll(feeds)
+    private suspend fun editSources(change: (Feed) -> Feed?): List<Feed> = db.withTransaction {
+        val changed = feedsDao.loadAllFeeds().mapNotNull(change)
+        if (changed.isNotEmpty()) feedsDao.updateEdited(changed.map(::FeedEdit))
+        changed
     }
 
     /** Forgets what was learned from these sources' articles, from now. */
@@ -495,11 +531,8 @@ class SourcesRepository(private val db: NeoFeedDb) {
     }
 
     suspend fun setEnabled(ids: Collection<Long>, enabled: Boolean) = withContext(jcc) {
-        val now = System.currentTimeMillis()
-        val feeds = feedsDao.loadAllFeeds()
-            .filter { it.id in ids && it.isEnabled != enabled }
-            .map { it.copy(isEnabled = enabled, disabledAt = if (enabled) 0L else now) }
-        if (feeds.isNotEmpty()) feedsDao.updateAll(feeds)
+        val since = if (enabled) 0L else System.currentTimeMillis()
+        db.withTransaction { ids.chunked(500).forEach { feedsDao.setEnabled(it, enabled, since) } }
     }
 
     /**
@@ -524,10 +557,13 @@ class SourcesRepository(private val db: NeoFeedDb) {
      */
     suspend fun setFullTextByDefault(ids: Collection<Long>, enabled: Boolean) = withContext(jcc) {
         val allFeeds = prefs.fullTextForAllFeeds.getValue()
-        val feeds = feedsDao.loadAllFeeds()
-            .filter { it.id in ids }
-            .mapNotNull { old -> old.withFullText(enabled, allFeeds).takeIf { it != old } }
-        if (feeds.isNotEmpty()) feedsDao.updateAll(feeds)
+        editSources { old ->
+            if (old.id !in ids) return@editSources null
+            old.withFullText(enabled, allFeeds).takeIf {
+                it.fullTextByDefault != old.fullTextByDefault || it.fullTextOff != old.fullTextOff
+            }
+        }
+        Unit
     }
 
     /**
@@ -543,19 +579,14 @@ class SourcesRepository(private val db: NeoFeedDb) {
         remove: Set<String> = emptySet(),
         replaceWith: Set<String>? = null,
     ) = withContext(jcc) {
-        val updated = feedsDao.loadAllFeeds()
-            .filter { it.id in ids }
-            .mapNotNull { feed ->
-                val tags = when {
-                    replaceWith != null -> replaceWith
-                    else -> feed.tags.toSet() + add - remove
-                }
-                val joined = tags.filter(String::isNotBlank).joinToString(",")
-                // Only the rows that actually change: every write to Feeds
-                // invalidates the article query, which joins it.
-                if (joined == feed.tag) null else feed.copy(tag = joined)
-            }
-        if (updated.isNotEmpty()) feedsDao.updateAll(updated)
+        editSources { feed ->
+            if (feed.id !in ids) return@editSources null
+            val tags = replaceWith ?: (feed.tags.toSet() + add - remove)
+            // Only the rows that actually change: every write to Feeds
+            // invalidates the article query, which joins it.
+            feed.copy(tag = tags.filter(String::isNotBlank).joinToString(",")).takeIf { it.tag != feed.tag }
+        }
+        Unit
     }
 
     /**
@@ -567,13 +598,10 @@ class SourcesRepository(private val db: NeoFeedDb) {
      */
     suspend fun renameTag(from: String, to: String) = withContext(jcc) {
         if (from.isBlank() || to.isBlank() || from == to) return@withContext
-        val updated = feedsDao.loadAllFeeds()
-            .filter { from in it.tags }
-            .map { feed ->
-                val tags = feed.tags.map { if (it == from) to else it }.distinct()
-                feed.copy(tag = tags.joinToString(","))
-            }
-        if (updated.isNotEmpty()) feedsDao.updateAll(updated)
+        editSources { feed ->
+            if (from !in feed.tags) return@editSources null
+            feed.copy(tag = feed.tags.map { if (it == from) to else it }.distinct().joinToString(","))
+        }
         // The renamed category keeps its place rather than dropping to the
         // end as a newcomer.
         val order = CategoryOrder.decode(prefs.categoryOrder.getValue())
@@ -586,11 +614,9 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * needs to undo it.
      */
     suspend fun deleteTag(tag: String): List<Long> = withContext(jcc) {
-        val updated = feedsDao.loadAllFeeds()
-            .filter { tag in it.tags }
-            .map { feed -> feed.copy(tag = (feed.tags - tag).joinToString(",")) }
-        if (updated.isNotEmpty()) feedsDao.updateAll(updated)
-        updated.map(Feed::id)
+        editSources { feed ->
+            if (tag in feed.tags) feed.copy(tag = (feed.tags - tag).joinToString(",")) else null
+        }.map(Feed::id)
     }
 
     /**
@@ -600,10 +626,10 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * so a source edited in the seconds before Undo keeps that edit.
      */
     suspend fun restoreTag(tag: String, ids: Collection<Long>) = withContext(jcc) {
-        val updated = feedsDao.loadAllFeeds()
-            .filter { it.id in ids && tag !in it.tags }
-            .map { feed -> feed.copy(tag = (feed.tags + tag).joinToString(",")) }
-        if (updated.isNotEmpty()) feedsDao.updateAll(updated)
+        editSources { feed ->
+            if (feed.id in ids && tag !in feed.tags) feed.copy(tag = (feed.tags + tag).joinToString(",")) else null
+        }
+        Unit
     }
 
     /**

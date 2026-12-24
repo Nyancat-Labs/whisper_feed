@@ -639,7 +639,6 @@ private suspend fun syncFeed(
         }
     }
 
-    val syncedFeed = feedSql.copy(lastSync = Clock.System.now())
     val items = feed.items
     Log.d(TAG, "Parsed ${items?.size ?: 0} items for ${feedSql.title}")
     val days = getSyncDays(prefs)
@@ -660,12 +659,12 @@ private suspend fun syncFeed(
                 val itemGuid = (item.id ?: item.url).toString()
                 val article = (articleRepo.getArticleByGuid(
                     guid = itemGuid,
-                    feedId = syncedFeed.id
+                    feedId = feedSql.id
                     // Read from the sync server while this feed couldn't be
                     // fetched here: taken over, not stored twice (Szept 716).
-                ) ?: item.url?.let { articleRepo.getArticleByGuid(serverGuid(it), syncedFeed.id) }
+                ) ?: item.url?.let { articleRepo.getArticleByGuid(serverGuid(it), feedSql.id) }
                 ?: Article(firstSyncedTime = downloadTime))
-                    .updateFromParsedEntry(item, itemGuid, feed, syncedFeed.id)
+                    .updateFromParsedEntry(item, itemGuid, feed, feedSql.id)
                 article to (item.content_html ?: item.content_text ?: "")
             } ?: emptyList()
     // Kept in two steps so the history can say what each one dropped. CBS
@@ -694,7 +693,7 @@ private suspend fun syncFeed(
     // see FeedItem.feedIconUrl - which is not blank, so this step read it as
     // an icon already found and the site was never asked. Sources that
     // declare no icon in their feed therefore kept a monogram for good.
-    val storedIcon = usableImageUrl(syncedFeed.feedImage.toString())
+    val storedIcon = usableImageUrl(feedSql.feedImage.toString())
     val declaredIcon = feed.icon?.takeIf { it.isNotBlank() }
     val resolvedIcon = when {
         declaredIcon != null -> declaredIcon
@@ -711,12 +710,12 @@ private suspend fun syncFeed(
             }
     }
 
-    feedsRepo.updateSource(
-        syncedFeed.copy(
-            title = syncedFeed.title,
-            feedImage = resolvedIcon?.let { sloppyLinkToStrictURLNoThrows(it) }
-                ?: syncedFeed.feedImage
-        ))
+    // Only the picture, of the whole row: the source may have been renamed,
+    // switched off or moved to another category since this fetch began.
+    if (!feedsRepo.recordPicture(feedSql, resolvedIcon?.let { sloppyLinkToStrictURLNoThrows(it) })) {
+        Log.d(TAG, "Removed while it was fetched: ${feedSql.title}")
+        return FeedFetchResult.Parsed(newArticles = 0, itemsInFeed = items?.size ?: 0)
+    }
 
     articleRepo.updateOrInsertArticle(articles) { article, text ->
         withContext(Dispatchers.IO) {
@@ -726,7 +725,7 @@ private suspend fun syncFeed(
         }
     }
 
-    agedOut?.addAndGet(cleanUpFeed(articleRepo, syncedFeed, filesDir))
+    agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))
     // Only now, with everything stored: a fingerprint written before a parse
     // that then failed would skip the next download of the same bytes, and
     // the feed would never be read at all.
