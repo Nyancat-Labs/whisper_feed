@@ -275,7 +275,7 @@ Szept; this is the plan and the reasons.
 
 - **Every known bug first** (owner, 24 December): a sweep of the whole app
   found 45 bugs with a test and about two dozen by reading. All are fixed
-  (Szept 992-1010, 1013, 1015), in the preview 1a1e807. The release follows its
+  (Szept 992-1010, 1013, 1015, 1023), in the preview bd16b5f. The release follows its
   test round, after 3 January, when the owner says "release 1.0.9".
 - **What's new after an update** (Szept 404, 836): built 15 December for
   1.0.9, as the feed's first story in every layout (owner's design). The

@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Preview bd16b5f, the 1.0.9 candidate (Szept 1025)
+- What: 1a1e807 and the entry below. 2,048 tests, picture tests and lint pass; signed with the release key. The round starts again; 1a1e807 passed the owner's four quick steps and never went on the test phone.
+- Plan: docs/ADB_PLAN_bd16b5f.md, the jobs that were planned for 1a1e807 (1017-1022, from 25 December 05:30), with steps for what is new. The test phone's own feed has a tenth article, with a wide table.
+- Not tested: the new parts on a phone.
+- Undo: 1a1e807 installs over it, both have database 35.
+
 ## 24 December 2026 - The sweep's last small faults, before 1.0.9 after all (Szept 1023, 1012, 1011)
 - Why: 1a1e807 left out five small faults and some looks. The owner wants all of them in 1.0.9 ("fix all"), so one more test build takes them along, with two jobs planned for after the release.
 - Faults: seen counts took in what was read elsewhere; "Pinned" missing in the small rows and the lists; switches and sliders kept the value they were drawn with; an https address stored with ":80" was asked at port 80; "Sync now" kept turning on Wi-Fi without internet, since only the connection was looked at and not whether it reaches the internet.

@@ -1,5 +1,7 @@
 # Device test plan: preview 1a1e807, the sweep's fixes (ADB run)
 
+**Never run.** Replaced the same evening by bd16b5f: docs/ADB_PLAN_bd16b5f.md.
+
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
 `run/<date>-1a1e807` folder, never inside the repo. Each step is one helper
