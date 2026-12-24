@@ -18,6 +18,7 @@
     <string name="search_no_results">Nada coincide con «%1$s»</string>
     <string name="search_no_results_hint">La búsqueda abarca los artículos ya descargados.</string>
     <string name="search_all_categories">Buscar en todas las categorías</string>
+    <string name="search_all_articles">Buscar en todos los artículos</string>
     <string name="more_options">Más opciones</string>
     <string name="more_like_this">Más como esto</string>
     <string name="less_like_this">Menos como esto</string>
@@ -389,6 +390,10 @@
     <string name="empty_try_again">Reintentar</string>
     <string name="empty_filtered">Nada coincide</string>
     <string name="empty_filtered_hint">La categoría o el filtro que has elegido excluye todos los artículos.</string>
+    <string name="empty_all_read">No queda nada por leer</string>
+    <string name="empty_all_read_hint">Los artículos nuevos aparecerán aquí cuando lleguen.</string>
+    <string name="empty_kept_out">No hay nada en Todo</string>
+    <string name="empty_kept_out_hint">Tus fuentes están fuera de Todo: sus artículos aparecen en sus categorías y en la búsqueda. Para recuperar una, ábrela en Fuentes y activa «Mostrar en Todo».</string>
     <string name="pref_backup">Copia de seguridad y restauración</string>
     <string name="pref_backup_summary">Tus suscripciones y tus ajustes, guardados donde tú elijas. Todo desactivado hasta que actives algo: aparte de una cuenta de sincronización, es la única parte de Whisper que puede enviar tus datos a algún sitio.</string>
     <string name="backup_explanation">Aquí hay dos cosas que vale la pena conservar: la lista de suscripciones que tanto te costó crear y los ajustes que pusiste a tu gusto. Ambas existen solo en este teléfono. Elige dónde guardar una copia y Whisper la escribirá allí una vez al día.</string>

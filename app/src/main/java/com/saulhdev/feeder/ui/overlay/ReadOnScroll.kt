@@ -189,7 +189,7 @@ fun TrackReading(
     // the loop now reads whatever the current list is and keeps its clocks
     // across the change - which is what `marked` above already does, and for
     // the same reason.
-    LaunchedEffect(thresholdMs, isGrid, lifecycleOwner, feedVisible) {
+    LaunchedEffect(thresholdMs, isGrid, listState, gridState, lifecycleOwner, feedVisible) {
         if (!feedVisible) {
             if (trace) gateLog("panel not visible - tracker idle")
             return@LaunchedEffect

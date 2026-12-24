@@ -23,6 +23,7 @@
     <string name="search_no_results">По запросу «%1$s» ничего не найдено</string>
     <string name="search_no_results_hint">Поиск идёт только по уже загруженным статьям.</string>
     <string name="search_all_categories">Искать во всех категориях</string>
+    <string name="search_all_articles">Искать во всех статьях</string>
     <string name="more_options">Другие действия</string>
     <string name="more_like_this">Больше такого</string>
     <string name="less_like_this">Меньше такого</string>
@@ -403,6 +404,10 @@
     <string name="empty_try_again">Попробовать ещё</string>
     <string name="empty_filtered">Ничего не подходит</string>
     <string name="empty_filtered_hint">Все статьи отфильтрованы выбранной категорией или фильтром.</string>
+    <string name="empty_all_read">Всё прочитано</string>
+    <string name="empty_all_read_hint">Новые статьи появятся здесь, когда придут.</string>
+    <string name="empty_kept_out">Во «Все» пусто</string>
+    <string name="empty_kept_out_hint">Твои источники не попадают во «Все»: их статьи показываются в своих категориях и в поиске. Чтобы вернуть источник, открой его в Источниках и включи «Показывать во „Все“».</string>
     <string name="pref_backup">Резервное копирование</string>
     <string name="pref_backup_summary">Твои подписки и настройки, сохранённые там, где ты выберешь. Всё отключено, пока ты что-нибудь не включишь — кроме учётной записи синхронизации, это единственная часть Whisper, которая может куда-то отправить твои данные.</string>
     <string name="backup_explanation">Здесь стоит беречь две вещи: список подписок, на который ушло много времени, и настройки, подогнанные под тебя. Оба существуют только на этом телефоне. Выбери, где хранить копию, и Whisper будет записывать её туда раз в день.</string>

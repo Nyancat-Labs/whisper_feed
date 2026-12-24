@@ -19,6 +19,7 @@
     <string name="search_no_results">Nichts passt zu „%1$s“</string>
     <string name="search_no_results_hint">Die Suche umfasst bereits heruntergeladene Artikel.</string>
     <string name="search_all_categories">In allen Kategorien suchen</string>
+    <string name="search_all_articles">In allen Artikeln suchen</string>
     <string name="more_options">Weitere Optionen</string>
     <string name="more_like_this">Mehr davon</string>
     <string name="less_like_this">Weniger davon</string>
@@ -378,6 +379,10 @@
     <string name="empty_try_again">Noch einmal</string>
     <string name="empty_filtered">Nichts passt</string>
     <string name="empty_filtered_hint">Die gewählte Kategorie oder der gewählte Filter blendet jeden Artikel aus.</string>
+    <string name="empty_all_read">Nichts mehr zu lesen</string>
+    <string name="empty_all_read_hint">Neue Artikel erscheinen hier, sobald sie da sind.</string>
+    <string name="empty_kept_out">Nichts in Alle</string>
+    <string name="empty_kept_out_hint">Deine Quellen werden nicht in Alle gezeigt: Ihre Artikel erscheinen unter ihren Kategorien und in der Suche. Um eine zurückzuholen, öffne sie unter Quellen und schalte „In Alle zeigen“ ein.</string>
     <string name="pref_backup">Sichern und Wiederherstellen</string>
     <string name="pref_backup_summary">Deine Abos und Einstellungen, an einem Ort deiner Wahl aufbewahrt. Alles aus, bis du etwas einschaltest – abgesehen von einem Sync-Konto der einzige Teil von Whisper, der deine Daten irgendwohin senden kann.</string>
     <string name="backup_explanation">Zwei Dinge hier lohnen sich aufzuheben: die Abo-Liste, an der du lange gebaut hast, und die Einstellungen, die du dir zurechtgelegt hast. Beides gibt es nur auf diesem Smartphone. Wähle einen Ort für eine Kopie, und Whisper schreibt sie dort einmal am Tag hin.</string>

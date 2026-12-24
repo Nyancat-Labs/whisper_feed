@@ -1,0 +1,100 @@
+package com.saulhdev.feeder
+
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextInput
+import com.saulhdev.feeder.utils.READ_DIM
+import com.saulhdev.feeder.utils.READ_KEEP
+import org.junit.Assert.assertEquals
+import org.junit.Before
+
+/** Sixty articles, and hands to use a feed page with, in the app or in the launcher. */
+abstract class WithFeed : WithPages() {
+    protected val now = System.currentTimeMillis()
+
+    @Before
+    fun plainFeed() {
+        prefs.onboardingSeen.setValue(true)
+        prefs.tourSeen.setValue(true)
+        prefs.whatsNewSeen.setValue(Int.MAX_VALUE.toLong())
+        prefs.readVisibility.setValue(READ_KEEP)
+        prefs.readVisibilityBeforeHide.setValue(READ_DIM)
+        prefs.sortingFilter.setValue("chronological")
+        prefs.categoryFilter.setValue(emptySet())
+        prefs.sourcesFilter.setValue(emptySet())
+        prefs.tagsFilter.setValue(emptySet())
+        prefs.markReadOnScroll.setValue(0f)
+        prefs.feedLayout.setValue("cards")
+    }
+
+    /** So that no two headlines are taken for one story. */
+    protected val words = java.util.Random(7).let { r ->
+        List(61) { List(4) { (1..3).joinToString("") { "bdfgklmnprstv"[r.nextInt(13)].toString() + "aeiou"[r.nextInt(5)] } }.joinToString(" ") }
+    }
+
+    /** Sixty articles of thirty sources, a minute apart, every other one saved. */
+    protected fun sixty() {
+        for (f in 1..30L) feed(f)
+        for (n in 1..60) article(
+            "a$n", title = "Headline $n ${words[n]}", feedId = 1L + (n * 7) % 30, saved = if (n % 2 == 0) 1 else 0,
+            at = now - n * 60_000L, link = "https://example.org/a/$n",
+        )
+        sql("UPDATE Feeds SET lastSync = $now")
+    }
+
+    /** The two headlines of [n]'s source. */
+    protected fun ofSameSource(n: Int) = listOf(n, if (n > 30) n - 30 else n + 30).sorted()
+
+    protected fun tapSourceOf(n: Int) = tap("Source ${1 + (n * 7) % 30}")
+
+    /** The headlines' numbers on screen, top to bottom. */
+    protected fun rows(): List<Int> = texts().filter { it.startsWith("Headline ") }.map { it.split(' ')[1].toInt() }
+
+    protected fun wait(what: String, done: () -> Boolean) = try {
+        compose.waitUntil(8_000) { compose.waitForIdle(); done() }
+    } catch (_: Throwable) {
+        throw AssertionError("Still waiting for: $what. On screen: ${texts()}")
+    }
+
+    protected fun scrollTo(index: Int) {
+        val lists = compose.onAllNodes(hasScrollToIndexAction())
+        val tallest = lists.fetchSemanticsNodes().withIndex().maxBy { it.value.size.height }.index
+        lists[tallest].performScrollToIndex(index)
+        compose.waitForIdle()
+    }
+
+    protected fun tapIcon(description: Int) {
+        compose.onNodeWithContentDescription(s(description)).performClick()
+        compose.waitForIdle()
+    }
+
+    protected fun tap(text: String) {
+        compose.onAllNodesWithText(text).onFirst().performClick()
+        compose.waitForIdle()
+    }
+
+    protected fun type(text: String) {
+        compose.onNode(hasSetTextAction()).performTextInput(text)
+        compose.waitForIdle()
+    }
+
+    protected fun searchOpen() = compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+
+    private val messages by lazy {
+        listOf(
+            R.string.empty_all_read, R.string.empty_filtered, R.string.empty_kept_out, R.string.empty_nothing_fetched,
+            R.string.empty_syncing, R.string.empty_no_sources, R.string.empty_bookmarks,
+        ).map(::s)
+    }
+
+    /** The empty page says [expected], from its first word on. */
+    protected fun message(expected: Int) {
+        wait("a message") { texts().any { it in messages } }
+        assertEquals(listOf(s(expected)), texts().filter { it in messages })
+    }
+}

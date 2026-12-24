@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -158,7 +159,9 @@ fun rememberFeedEndSpace(viewportHeightPx: () -> Int): Dp? {
     val setting by prefs.markReadOnScroll.asState()
     // The same "off" TrackReading reads: below a quarter of a second.
     if (setting < 0.25f) return null
-    val px by remember { derivedStateOf(viewportHeightPx) }
+    // The latest, as a search or one source's articles have a list of their own.
+    val latest by rememberUpdatedState(viewportHeightPx)
+    val px by remember { derivedStateOf { latest() } }
     if (px <= 0) return null
     return with(LocalDensity.current) { px.toDp() }
 }

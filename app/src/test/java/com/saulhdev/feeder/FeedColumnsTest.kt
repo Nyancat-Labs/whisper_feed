@@ -81,7 +81,7 @@ class FeedColumnsTest {
 
     @Test
     fun `the place in the feed survives the switch between one column and several`() {
-        assertTrue(page.contains("gridState.scrollToItem(listState.firstVisibleItemIndex)"))
-        assertTrue(page.contains("listState.scrollToItem(gridState.firstVisibleItemIndex)"))
+        // How: FeedScrollTest.
+        assertTrue(page.contains("val scrolls = rememberFeedScrolls(isGridLayout)"))
     }
 }

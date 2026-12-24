@@ -23,6 +23,7 @@
     <string name="search_no_results">Нічого не знайдено за «%1$s»</string>
     <string name="search_no_results_hint">Пошук охоплює лише вже завантажені статті.</string>
     <string name="search_all_categories">Шукати в усіх категоріях</string>
+    <string name="search_all_articles">Шукати в усіх статтях</string>
     <string name="more_options">Інші дії</string>
     <string name="more_like_this">Більше такого</string>
     <string name="less_like_this">Менше такого</string>
@@ -403,6 +404,10 @@
     <string name="empty_try_again">Спробувати ще</string>
     <string name="empty_filtered">Нічого не підходить</string>
     <string name="empty_filtered_hint">Усі статті відфільтровано вибраною категорією чи фільтром.</string>
+    <string name="empty_all_read">Усе прочитано</string>
+    <string name="empty_all_read_hint">Нові статті з’являться тут, щойно надійдуть.</string>
+    <string name="empty_kept_out">В «Усе» порожньо</string>
+    <string name="empty_kept_out_hint">Твої джерела не потрапляють в «Усе»: їхні статті показуються у своїх категоріях і в пошуку. Щоб повернути джерело, відкрий його в Джерелах і ввімкни «Показувати в „Усе“».</string>
     <string name="pref_backup">Резервне копіювання</string>
     <string name="pref_backup_summary">Твої підписки й налаштування, збережені там, де ти обереш. Усе вимкнено, доки ти щось не ввімкнеш — окрім облікового запису синхронізації, це єдина частина Whisper, яка може кудись надіслати твої дані.</string>
     <string name="backup_explanation">Тут варто берегти дві речі: список підписок, на який пішло багато часу, і налаштування, підлаштовані під тебе. Обидва існують лише на цьому телефоні. Обери, де тримати копію, і Whisper записуватиме її туди раз на день.</string>

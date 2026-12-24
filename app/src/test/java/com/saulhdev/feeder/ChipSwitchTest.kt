@@ -16,13 +16,13 @@ class ChipSwitchTest {
     @Test
     fun `the rows carry the category they were asked for`() {
         assertTrue(vm.contains("chips, searching, all, focused, muted, mutedTags, requested = categories,"))
-        assertTrue(vm.contains(".map { ScopedArticles(it, scope.requested, scope.searchKey) }"))
-        assertTrue(vm.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories, query)"))
+        assertTrue(vm.contains(".map { ScopedArticles(it, scope) }"))
+        assertTrue(vm.contains("ProcessedFeed(processed, filter.focusedSource, scope, query)"))
     }
 
     @Test
     fun `a list for another category is held back as not loaded`() {
-        assertTrue(vm.contains("val current = feed.categories == chosen"))
+        assertTrue(vm.contains("val current = feed.scope.requested == chosen"))
         assertTrue(vm.contains("articles = if (current) feed.articles else emptyList()"))
         assertTrue(vm.contains("loaded = current,"))
     }

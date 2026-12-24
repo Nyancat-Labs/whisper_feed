@@ -14,6 +14,7 @@
     <string name="search_no_results">Nothing matches “%1$s”</string>
     <string name="search_no_results_hint">Search covers articles already downloaded.</string>
     <string name="search_all_categories">Search all categories</string>
+    <string name="search_all_articles">Search all articles</string>
     <string name="more_options">More options</string>
     <string name="more_like_this">More like this</string>
     <string name="less_like_this">Less like this</string>
@@ -386,6 +387,10 @@
     <string name="empty_try_again">Try again</string>
     <string name="empty_filtered">Nothing matches</string>
     <string name="empty_filtered_hint">Every article is filtered out by the category or filter you have chosen.</string>
+    <string name="empty_all_read">Nothing left to read</string>
+    <string name="empty_all_read_hint">New articles show here when they arrive.</string>
+    <string name="empty_kept_out">Nothing in All</string>
+    <string name="empty_kept_out_hint">Your sources are kept out of All: their articles show under their categories and in search. To bring one back, open it under Sources and switch on Show in All.</string>
     <string name="pref_backup">Backup and Restore</string>
     <string name="pref_backup_summary">Your subscriptions and your settings, kept somewhere you choose. All off until you turn something on - apart from a sync account, the only part of Whisper that can send your data anywhere.</string>
     <string name="backup_explanation">Two things here are worth keeping: the subscription list you spent a long time building, and the settings you arranged to suit you. Both exist only on this phone. Choose somewhere to keep a copy and Whisper will write it there once a day.</string>

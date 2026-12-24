@@ -71,7 +71,7 @@ class FocusAnchorTest {
         )
         assertTrue(
             "and processing puts it there",
-            viewModel.contains("ProcessedFeed(processed, filter.focusedSource, scoped.categories, query)"),
+            viewModel.contains("ProcessedFeed(processed, filter.focusedSource, scope, query)"),
         )
     }
 
@@ -79,7 +79,7 @@ class FocusAnchorTest {
     fun `both surfaces anchor, from the state rather than the request`() {
         assertTrue(
             "the app feed's frame is built under the state's focus",
-            page.contains("rememberFeedFrame(\n        state.articles, state.focusedSource,"),
+            page.contains("rememberFeedFrame(\n        state.articles, state.focusedSource, state.query,"),
         )
         listOf(page to "the app feed", scaffold to "the panel").forEach { (text, what) ->
             assertTrue(
@@ -94,11 +94,8 @@ class FocusAnchorTest {
             scaffold.contains("appliedFocus: String? = null"),
         )
         assertTrue(
-            "the panel's applied focus is set from the same emission as its articles",
-            Regex(
-                """articleListState\.collect \{[^}]*articlesState\.value[^}]*appliedFocus\.value""",
-                RegexOption.DOT_MATCHES_ALL,
-            ).containsMatchIn(overlay),
+            "the panel keeps the articles and the focus they were built under in one piece",
+            overlay.contains("viewModel.articleListState.collect { feedState.value = it }"),
         )
     }
 

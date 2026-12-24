@@ -1,5 +1,6 @@
 package com.saulhdev.feeder.manager.service
 
+import com.saulhdev.feeder.data.content.asState
 import com.saulhdev.feeder.utils.TIME_RELATIVE
 import com.saulhdev.feeder.ui.overlay.LocalTimeFormat
 import android.annotation.SuppressLint
@@ -45,7 +46,6 @@ import com.saulhdev.feeder.ui.overlay.LocalFeedVisible
 import com.saulhdev.feeder.utils.BrowserReadTimer
 import com.saulhdev.feeder.utils.FrameWatch
 import com.saulhdev.feeder.utils.extensions.openOutside
-import com.saulhdev.feeder.utils.LAYOUT_CARDS
 import com.saulhdev.feeder.utils.extensions.safeShareIntent
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -61,7 +61,11 @@ import com.saulhdev.feeder.ui.theme.WhisperShapes
 import com.saulhdev.feeder.utils.extensions.safeStartActivity
 import com.saulhdev.feeder.utils.extensions.setCustomTheme
 import com.saulhdev.feeder.utils.extensions.ownedViewModel
+import com.saulhdev.feeder.ui.components.FeedEmptyReason
+import com.saulhdev.feeder.viewmodels.ArticleListState
 import com.saulhdev.feeder.viewmodels.ArticleListViewModel
+import com.saulhdev.feeder.viewmodels.cardOf
+import com.saulhdev.feeder.viewmodels.BookmarksState
 import kotlinx.coroutines.CoroutineName
 import com.saulhdev.feeder.manager.sync.clearStaleSyncNotice
 import kotlinx.coroutines.CoroutineScope
@@ -127,13 +131,18 @@ class OverlayView(val context: Context) :
      */
     private val panelVisible = mutableStateOf(false)
 
-    /** Feed content, mirrored from the view model into Compose state. */
-    private val articlesState = mutableStateOf<List<FeedItem>>(emptyList())
-    private val bookmarksState = mutableStateOf<List<FeedItem>>(emptyList())
-    private val isSyncingState = mutableStateOf(false)
+    /**
+     * The feed and Saved, mirrored from the view model into Compose state.
+     *
+     * Each kept whole. The articles, and the source and the search they were
+     * made for, have to change together, and this is written off the main
+     * thread: one by one, the page could be drawn between two of them. See
+     * FocusAnchor.
+     */
+    private val feedState = mutableStateOf(ArticleListState())
+    private val savedState = mutableStateOf(BookmarksState())
     /** Whisper's language now; checked on resume and on opening. See AppLocales. */
     private val locales = mutableStateOf(AppLocales.current(context))
-    private val feedLoaded = mutableStateOf(false)
 
     /** Typeface preference, mirrored so the overlay matches the app. */
     private val overlayFont = mutableStateOf(prefs.appFont.getValue())
@@ -180,7 +189,6 @@ class OverlayView(val context: Context) :
 
     /** Mirrored from the view model, which owns the query the feed is filtered by. */
     private val searchQuery = mutableStateOf("")
-    private val isFilterActive = mutableStateOf(false)
 
     /**
      * Whether the sort-and-filter sheet is showing.
@@ -204,10 +212,7 @@ class OverlayView(val context: Context) :
      */
     private val focusedSource = mutableStateOf<String?>(null)
 
-    /** The narrowing the articles on screen were built under. See FocusAnchor. */
-    private val appliedFocus = mutableStateOf<String?>(null)
-
-    /** The article a narrowing started from, to land on at both its edges. */
+    /** The article a source was tapped on, to open its articles at. */
     private val focusAnchor = mutableStateOf<String?>(null)
 
     /**
@@ -307,18 +312,10 @@ class OverlayView(val context: Context) :
         frameWatch = mainScope.launch { FrameWatch.watch(getWindow(), prefs.debugging.get()) }
 
         panelScope.launch {
-            viewModel.articleListState.collect {
-                articlesState.value = it.articles
-                isSyncingState.value = it.isSyncing
-                feedLoaded.value = it.loaded
-                isFilterActive.value = it.isFilterModified
-                // Set from the same emission as the articles, never separately:
-                // the pairing is the whole point. See FocusAnchor.
-                appliedFocus.value = it.focusedSource
-            }
+            viewModel.articleListState.collect { feedState.value = it }
         }
         panelScope.launch {
-            viewModel.bookmarksState.collect { bookmarksState.value = it.bookmarkedArticles }
+            viewModel.bookmarksState.collect { savedState.value = it }
         }
         panelScope.launch {
             viewModel.recentlyHidden.collect { hiddenSourceState.value = it }
@@ -386,20 +383,19 @@ class OverlayView(val context: Context) :
     }
 
     override fun onBackPressed() {
-        if (filterSheetOpen.value) {
-            filterSheetOpen.value = false
-            return
+        // The last one opened first. A search can be started in Saved, and a
+        // source tapped among its results, but none of them the other way
+        // round: a source's own bar has no search button.
+        when {
+            filterSheetOpen.value -> filterSheetOpen.value = false
+            focusedSource.value != null -> viewModel.clearFocusedSource()
+            searching.value -> {
+                searching.value = false
+                viewModel.setSearchQuery("")
+            }
+            showBookmarks.value -> showBookmarks.value = false
+            else -> super.onBackPressed()
         }
-        if (searching.value) {
-            searching.value = false
-            viewModel.setSearchQuery("")
-            return
-        }
-        if (focusedSource.value != null) {
-            viewModel.clearFocusedSource()
-            return
-        }
-        super.onBackPressed()
     }
 
     override fun onResume() {
@@ -547,26 +543,36 @@ class OverlayView(val context: Context) :
             ) {
                 val density = LocalDensity.current
                 val categories by sourcesRepo.sharedTags.collectAsState()
-                val selected by prefs.categoryFilter.get()
-                    .collectAsState(initial = emptySet())
-                val layout by prefs.feedLayout.get()
-                    .collectAsState(initial = LAYOUT_CARDS)
+                val selected by prefs.categoryFilter.asState()
+                val layout by prefs.feedLayout.asState()
                 val timeFormat by prefs.timeFormat.get()
                     .collectAsState(initial = TIME_RELATIVE)
+                val feed = feedState.value
+                val bookmarked = savedState.value
+                // A source tapped in Saved takes its place, but not before its
+                // articles are here.
+                val saved = showBookmarks.value &&
+                    (focusedSource.value == null || focusedSource.value != feed.focusedSource)
 
                 CompositionLocalProvider(
                     LocalFeedVisible provides panelVisible.value,
                     LocalTimeFormat provides timeFormat,
                 ) {
                     FeedScaffold(
-                        articles = if (showBookmarks.value) bookmarksState.value
-                        else articlesState.value,
+                        articles = if (saved) bookmarked.bookmarkedArticles else feed.articles,
+                        isSaved = saved,
+                        query = if (saved) bookmarked.query else feed.query,
+                        appliedFocus = feed.focusedSource.takeUnless { saved },
+                        isLoaded = if (saved) bookmarked.loaded else feed.loaded,
+                        emptyReason = when {
+                            !saved -> feed.emptyReason
+                            bookmarked.allMuted -> FeedEmptyReason.FilteredOut
+                            else -> null
+                        },
                         categories = categories,
                         selectedCategories = selected,
-                        isRefreshing = isSyncingState.value,
-                        isFilterActive = isFilterActive.value,
-                        // Saved articles are a separate list with no wait worth showing.
-                        isLoaded = showBookmarks.value || feedLoaded.value,
+                        isRefreshing = feed.isSyncing,
+                        isFilterActive = feed.isFilterModified,
                         isShowingBookmarks = showBookmarks.value,
                         glanceState = glanceState.value,
                         topInset = with(density) { topInsetPx.intValue.toDp() },
@@ -611,7 +617,9 @@ class OverlayView(val context: Context) :
                         onSearchQueryChange = { viewModel.setSearchQuery(it) },
                         isSearching = searching.value,
                         focusedSource = focusedSource.value,
-                        appliedFocus = appliedFocus.value,
+                        focusedCard = remember(focusedSource.value, feed.articles, bookmarked.bookmarkedArticles) {
+                            cardOf(focusedSource.value, feed, bookmarked)
+                        },
                         focusAnchor = focusAnchor.value,
                         onFocusSource = viewModel::focusSource,
                         onClearFocusedSource = viewModel::clearFocusedSource,

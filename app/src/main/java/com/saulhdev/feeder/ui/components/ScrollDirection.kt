@@ -31,15 +31,16 @@ import androidx.compose.runtime.snapshotFlow
  * For the back-to-top button (review 83): shown while going back up, out of
  * the way while reading down, where it sat over the bottom card's ⋮. As
  * Google's own apps do. [position] is the list's first visible item and its
- * offset.
+ * offset. [list] is the list itself: from one lower down to another nearer
+ * its top is not going up.
  */
 @Composable
-fun rememberScrollingUp(position: () -> Pair<Int, Int>): State<Boolean> {
-    val up = remember { mutableStateOf(false) }
+fun rememberScrollingUp(list: Any? = Unit, position: () -> Pair<Int, Int>): State<Boolean> {
+    val up = remember(list) { mutableStateOf(false) }
     // The latest [position], not the first: a feed that changes container
     // (list to Mosaic's grid) passes a new one, and the effect outlives it.
     val current = rememberUpdatedState(position)
-    LaunchedEffect(Unit) {
+    LaunchedEffect(list) {
         var last = current.value()
         snapshotFlow { current.value() }.collect { now ->
             if (now != last) {

@@ -45,10 +45,32 @@ class MosaicBackToTopTest {
         assertFalse("going down in the grid", up)
     }
 
+    /** The button showed on the way from Saved, forty cards down, to the feed (Szept 1002). */
+    @Test
+    fun `from a list lower down to another is not going up`() {
+        var list by mutableStateOf("saved")
+        var at by mutableStateOf(40 to 0)
+        var up = false
+        compose.setContent {
+            val now = list
+            val scrollingUp by rememberScrollingUp(now) { if (now == "saved") at else 3 to 0 }
+            up = scrollingUp
+        }
+        compose.waitForIdle()
+        list = "feed"
+        compose.waitForIdle()
+        assertFalse(up)
+        list = "saved"
+        compose.waitForIdle()
+        at = 30 to 0
+        compose.waitForIdle()
+        assertTrue(up)
+    }
+
     @Test
     fun `the app's back-to-top button watches and scrolls the grid in Mosaic`() {
         val page = File("src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt").readText()
-        assertTrue(page.contains("if (isGridLayout) gridState.firstVisibleItemIndex > 4 else listState.firstVisibleItemIndex > 4"))
-        assertTrue(page.contains("if (isGridLayout) gridState.animateScrollToItem(0)"))
+        assertTrue(page.contains("if (onGrid) gridState.firstVisibleItemIndex > 4 else listState.firstVisibleItemIndex > 4"))
+        assertTrue(page.contains("if (onGrid) gridState.animateScrollToItem(0)"))
     }
 }

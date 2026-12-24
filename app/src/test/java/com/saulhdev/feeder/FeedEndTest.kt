@@ -62,8 +62,9 @@ class FeedEndTest {
         val panel = "src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt"
         assertEquals(1, count(app, "feedEnd(listEnd)"))
         assertEquals(1, count(app, "feedEnd(gridEnd)"))
-        assertEquals(1, count(panel, "feedEnd(listEnd)"))
-        assertEquals(1, count(panel, "feedEnd(gridEnd)"))
+        // Nothing is marked read by scrolling in Saved, which the panel draws in the same lists.
+        assertEquals(1, count(panel, "feedEnd(listEnd.takeUnless { frame.saved })"))
+        assertEquals(1, count(panel, "feedEnd(gridEnd.takeUnless { frame.saved })"))
         val items = File("src/main/java/com/saulhdev/feeder/ui/overlay/FeedItems.kt").readText()
         assertTrue("only while mark read on scroll is on", items.contains("if (setting < 0.25f) return null"))
     }

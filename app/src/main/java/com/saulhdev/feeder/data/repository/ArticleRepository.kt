@@ -26,6 +26,7 @@ import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
 import com.saulhdev.feeder.data.db.models.SavedArticleRef
 import com.saulhdev.feeder.data.db.models.Feed
+import com.saulhdev.feeder.data.db.models.NEVER_SYNCED
 import com.saulhdev.feeder.data.db.models.FeedItem
 import com.saulhdev.feeder.utils.BlockedWords
 import com.saulhdev.feeder.utils.searchGlob
@@ -312,6 +313,21 @@ class ArticleRepository(db: NeoFeedDb) {
                 }
             }
     }
+
+    /** What there is to show from the sources [admits] lets through, and besides. */
+    fun holdings(admits: (Feed) -> Boolean): Flow<FeedHoldings> = whenChanged {
+        val all = feedsDao.loadAllFeeds()
+        val (shown, others) = all.filter(Feed::isEnabled).partition(admits)
+        FeedHoldings(
+            anySource = all.isNotEmpty(),
+            shown = haveArticles(shown),
+            others = haveArticles(others),
+            awaited = shown.any { it.lastSync == NEVER_SYNCED },
+        )
+    }
+
+    private suspend fun haveArticles(feeds: List<Feed>): Boolean =
+        feeds.map(Feed::id).chunked(SQLITE_ARG_LIMIT).any { articlesDao.anyFrom(it) }
 
     /**
      * The window plus each source's newest [perSource], once each, for the
@@ -1037,6 +1053,18 @@ internal fun appliedReading(before: Long, requested: Long, cap: Long): Long {
     if (requested <= 0L) return 0L
     return (minOf(before + requested, cap) - before).coerceAtLeast(0L)
 }
+
+/**
+ * Whether there is a source at all, and an article from the switched on ones
+ * a feed shows ([shown]) or from the rest of them ([others]). [awaited]: one
+ * it shows has never been fetched.
+ */
+data class FeedHoldings(
+    val anySource: Boolean,
+    val shown: Boolean,
+    val others: Boolean,
+    val awaited: Boolean,
+)
 
 /** How far back dismissals count towards a source's weighting. */
 private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000

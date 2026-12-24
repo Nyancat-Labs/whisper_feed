@@ -19,6 +19,7 @@
     <string name="search_no_results">Aucun résultat pour « %1$s »</string>
     <string name="search_no_results_hint">La recherche porte sur les articles déjà téléchargés.</string>
     <string name="search_all_categories">Chercher dans toutes les catégories</string>
+    <string name="search_all_articles">Chercher dans tous les articles</string>
     <string name="more_options">Plus d’options</string>
     <string name="more_like_this">Plus de ce genre</string>
     <string name="less_like_this">Moins de ce genre</string>
@@ -389,6 +390,10 @@
     <string name="empty_try_again">Réessayer</string>
     <string name="empty_filtered">Aucun résultat</string>
     <string name="empty_filtered_hint">Tous les articles sont exclus par la catégorie ou le filtre que vous avez choisi.</string>
+    <string name="empty_all_read">Plus rien à lire</string>
+    <string name="empty_all_read_hint">Les nouveaux articles s’affichent ici dès leur arrivée.</string>
+    <string name="empty_kept_out">Rien dans Tout</string>
+    <string name="empty_kept_out_hint">Vos sources n’apparaissent pas dans Tout : leurs articles s’affichent dans leurs catégories et dans la recherche. Pour en remettre une, ouvrez-la dans Sources et activez « Afficher dans Tout ».</string>
     <string name="pref_backup">Sauvegarde et restauration</string>
     <string name="pref_backup_summary">Vos abonnements et vos paramètres, gardés à l’endroit de votre choix. Tout est désactivé jusqu’à ce que vous activiez quelque chose : à part un compte de synchronisation, c’est la seule partie de Whisper qui puisse envoyer vos données ailleurs.</string>
     <string name="backup_explanation">Deux choses ici méritent d’être gardées : la liste d’abonnements que vous avez mis longtemps à construire, et les paramètres que vous avez réglés à votre goût. Les deux n’existent que sur ce téléphone. Choisissez où en garder une copie et Whisper l’y écrira une fois par jour.</string>

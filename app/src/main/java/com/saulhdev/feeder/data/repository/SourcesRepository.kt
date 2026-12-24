@@ -414,6 +414,15 @@ class SourcesRepository(private val db: NeoFeedDb) {
     val newestSync: Flow<Long?> = feedsDao.getNewestSync().distinctUntilChanged()
 
     /**
+     * The same, kept as [sharedTags] is. The line that shows it came in a
+     * moment late whenever its list opened, and pushed the articles down from
+     * under the finger (Szept 1002).
+     */
+    val sharedNewestSync: StateFlow<Long?> by lazy {
+        newestSync.stateIn(scope, SharingStarted.WhileSubscribed(KEEP_WARM_MS), null)
+    }
+
+    /**
      * Written before this returns. Sent off on their own, the "started" and
      * "finished" marks of a feed fetched quickly could land the wrong way
      * round and leave its row syncing until the next one (Szept 995).

@@ -19,6 +19,7 @@
     <string name="search_no_results">Nada corresponde a «%1$s»</string>
     <string name="search_no_results_hint">A pesquisa abrange os artigos já transferidos.</string>
     <string name="search_all_categories">Pesquisar em todas as categorias</string>
+    <string name="search_all_articles">Pesquisar em todos os artigos</string>
     <string name="more_options">Mais opções</string>
     <string name="more_like_this">Mais como isto</string>
     <string name="less_like_this">Menos como isto</string>
@@ -389,6 +390,10 @@
     <string name="empty_try_again">Tentar outra vez</string>
     <string name="empty_filtered">Nada corresponde</string>
     <string name="empty_filtered_hint">A categoria ou o filtro que escolheste exclui todos os artigos.</string>
+    <string name="empty_all_read">Não há mais nada para ler</string>
+    <string name="empty_all_read_hint">Os novos artigos aparecem aqui quando chegam.</string>
+    <string name="empty_kept_out">Nada em Tudo</string>
+    <string name="empty_kept_out_hint">As tuas fontes ficam fora de Tudo: os artigos delas aparecem nas categorias e na pesquisa. Para trazeres uma de volta, abre-a em Fontes e ativa «Mostrar em Tudo».</string>
     <string name="pref_backup">Cópia de segurança e restauro</string>
     <string name="pref_backup_summary">As tuas subscrições e definições, guardadas onde escolheres. Tudo desativado até ativares alguma coisa: além de uma conta de sincronização, é a única parte do Whisper que pode enviar os teus dados para algum lado.</string>
     <string name="backup_explanation">Há aqui duas coisas que vale a pena guardar: a lista de subscrições que demoraste a construir e as definições que ajustaste ao teu gosto. Ambas existem só neste telemóvel. Escolhe onde guardar uma cópia e o Whisper escreve-a lá uma vez por dia.</string>

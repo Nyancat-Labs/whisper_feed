@@ -163,6 +163,19 @@ Unreleased
   story from another source.
 - "Forget everything" under What Whisper has learned shows hidden sources
   again, as it says. It left them hidden.
+- Back closes a search, and Read later, before it leaves Whisper, in the app
+  and on the launcher page.
+- The feed, Read later, a search and one source's articles each keep a place
+  of their own, instead of opening where another was left.
+- An empty feed gives the right reason: everything is read and hidden, with a
+  button that shows it again, or every source is kept out of All.
+- Tapping a source in a search or in Read later shows all of its articles.
+- The search in Read later looks through what you saved, and can go on in all
+  articles.
+- The "Updated …" line is there as soon as a list opens, so the articles no
+  longer move from under your finger.
+- Scrolling through Read later on the launcher page no longer marks articles
+  read.
 
 1.0.8 - 15 December 2026
 ------------------------

@@ -44,16 +44,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Lands both edges of a narrowing on the article the reader tapped.
+ * Opens a source's articles on the one the reader tapped it from.
  *
  * A filtered feed is a different list of a different length, and a scroll
  * position is an index into whichever list is on screen. Kept across the
  * change it therefore points at a different story - tap a source on one
  * article and the filtered feed opens somewhere else entirely, which is
- * exactly how it looked. The way out has the same problem in reverse.
+ * exactly how it looked.
  *
- * The article id is the one thing both lists agree on, so it is the anchor in
- * both directions: into the narrowing, and back out of it.
+ * The article id is the one thing both lists agree on, so it is the anchor.
+ * Only on the way in: the list the reader comes back to kept its own place
+ * meanwhile, whichever it was. See FeedScrolls.
  *
  * ## Keyed on the list that arrived, not on the request
  *
@@ -69,12 +70,12 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * ## Once per change, not once per visit
  *
- * The anchor outlives its use: the view model keeps it so the way back out
- * can land on it too. A LaunchedEffect runs again whenever the feed comes
- * back into composition, as it does on the way back from Settings, so the
- * feed jumped to the source's article long after the reader had scrolled
- * away from it (Szept 457). The change last applied is saved with the
- * screen's state, and the same change is not applied twice.
+ * The view model keeps the anchor. A LaunchedEffect runs again whenever the
+ * feed comes back into composition, as it does on the way back from Settings,
+ * so the feed jumped to the source's article long after the reader had
+ * scrolled away from it (Szept 457). The change last applied is saved with
+ * the screen's state, and the same change is not applied twice. Coming back
+ * out is a change too, or the same source opened again would not land.
  */
 @Composable
 fun AnchorFeedOnFocusChange(
@@ -93,10 +94,10 @@ fun AnchorFeedOnFocusChange(
         val change = anchorChangeKey(appliedFocus, id)
         if (change == applied) return@LaunchedEffect
         applied = change
+        if (appliedFocus == null) return@LaunchedEffect
         val position = articles.indexOfFirst { it.id == id }
-        // Not in this list at all - the article that started the detour can be
-        // filtered out of the feed being returned to, by a category chip or by
-        // hide-read. Leaving the scroll where it is beats guessing.
+        // Not in this list at all: read, and hidden as such, say. Staying at
+        // the top beats guessing.
         if (position < 0) return@LaunchedEffect
         val index = feedListIndex(position, breaks)
         if (isGrid) gridState.scrollToItem(index) else listState.scrollToItem(index)

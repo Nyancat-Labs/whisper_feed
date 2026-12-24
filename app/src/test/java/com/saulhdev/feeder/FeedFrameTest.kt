@@ -142,7 +142,7 @@ class FeedFrameTest {
             assertTrue("$what builds a frame", text.contains("rememberFeedFrame("))
             assertTrue(
                 "$what holds it while its list moves",
-                text.contains("listState.isScrollInProgress || gridState.isScrollInProgress"),
+                text.contains(") {\n        scrolls.isMoving\n    }"),
             )
             listOf("rememberFeedEmphasis(", "rememberStoryClusters(", "clusterStories(", "feedEmphasisFor(").forEach {
                 assertFalse("$what calls $it during composition again", text.contains(it))

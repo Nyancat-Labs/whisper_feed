@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.overlay
 
+import com.saulhdev.feeder.data.content.asState
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import com.saulhdev.feeder.data.entity.SORT_CHRONOLOGICAL
 import androidx.compose.foundation.layout.absolutePadding
@@ -43,8 +44,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.SmallFloatingActionButton
@@ -64,6 +63,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -111,6 +111,8 @@ import com.saulhdev.feeder.ui.icons.phosphor.SlidersHorizontal
 import com.saulhdev.feeder.ui.icons.phosphor.MagnifyingGlass
 import com.saulhdev.feeder.ui.components.FeedEmptyReason
 import com.saulhdev.feeder.ui.components.FeedEmptyState
+import com.saulhdev.feeder.ui.components.BookmarksEmptyState
+import com.saulhdev.feeder.ui.components.EmptyFeedPage
 import com.saulhdev.feeder.ui.components.SearchEmptyState
 
 /**
@@ -138,6 +140,13 @@ fun FeedScaffold(
     isFilterActive: Boolean,
     /** False while the first list is still loading: see ArticleListState.loaded. */
     isLoaded: Boolean = true,
+    /** Whether [articles] are the saved ones. */
+    isSaved: Boolean = false,
+    /** The search [articles] answer, empty for all of them. */
+    query: String = "",
+    /** What to say while [articles] is empty; null for "nothing saved yet". */
+    emptyReason: FeedEmptyReason? = FeedEmptyReason.NothingFetched,
+    /** The header's Read later button is on; a source tapped there is on top of it. */
     isShowingBookmarks: Boolean,
     glanceState: GlanceState,
     topInset: Dp,
@@ -170,6 +179,8 @@ fun FeedScaffold(
     modifier: Modifier = Modifier,
     /** The one source the feed is narrowed to, or null for all of them. */
     focusedSource: String? = null,
+    /** An article of that source, for its name and icon. */
+    focusedCard: FeedItem? = null,
     /**
      * The narrowing [articles] was actually built under.
      *
@@ -178,7 +189,7 @@ fun FeedScaffold(
      * [AnchorFeedOnFocusChange].
      */
     appliedFocus: String? = null,
-    /** The article a narrowing started from, to land on at both its edges. */
+    /** The article a source was tapped on, to open its articles at. */
     focusAnchor: String? = null,
     onFocusSource: (String, String) -> Unit = { _, _ -> },
     onClearFocusedSource: () -> Unit = {},
@@ -203,68 +214,80 @@ fun FeedScaffold(
     dismissedToday: kotlinx.coroutines.flow.Flow<List<FeedItem>>? = null,
     onBringBack: ((FeedItem) -> Unit)? = null,
 ) {
-    val listState = rememberLazyListState()
-    val gridState = rememberLazyStaggeredGridState()
-    val listEnd = rememberFeedEndSpace { listState.layoutInfo.viewportSize.height }
-    val gridEnd = rememberFeedEndSpace { gridState.layoutInfo.viewportSize.height }
     val scope = rememberCoroutineScope()
     val appBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(appBarState)
 
-    // Matches the old scroll listener's threshold, which only offered the jump
-    // back once a few articles had gone by.
     val isGrid = feedLayoutIsGrid(layout)
+    val scrolls = rememberFeedScrolls(isGrid)
+
+    // What is drawn: the articles with their sizes and stories, built off the
+    // main thread and never swapped in under a moving finger. See FeedFrame.
+    val sortPrefs: FeedPreferences = koinInject()
+    val sort by sortPrefs.sortingFilter.asState()
+    // Mosaic's two lanes levelled before lead stories (review 42), in date
+    // order only: sorted by title or source, a move would show.
+    val frame = rememberFeedFrame(
+        articles, appliedFocus, query, isSaved,
+        lanes = if (isGrid && sort == SORT_CHRONOLOGICAL) 2 else 0,
+    ) {
+        scrolls.isMoving
+    }
+
+    // Which list is on screen, and so where it stands.
+    val place = scrolls.of(frame.saved, frame.focus, frame.query)
+    val listState = place.list
+    val gridState = place.grid
+    StartListsAtTop(scrolls, frame.saved, frame.focus, frame.query, typed = searchQuery)
+    // The header with each list, and after a search: scrolling the one before
+    // had moved it out of sight.
+    LaunchedEffect(place, isSearching) { scrollBehavior.state.heightOffset = 0f }
+    val listEnd = rememberFeedEndSpace { listState.layoutInfo.viewportSize.height }
+    val gridEnd = rememberFeedEndSpace { gridState.layoutInfo.viewportSize.height }
+
     // From the empty end of the feed back to the new articles. See FeedEndReturn.
-    FeedEndReturn(
-        articles = articles,
-        visibleKeys = {
-            if (isGrid) gridState.layoutInfo.visibleItemsInfo.map { it.key }
-            else listState.layoutInfo.visibleItemsInfo.map { it.key }
-        },
-        scrollToTop = { if (isGrid) gridState.scrollToItem(0) else listState.scrollToItem(0) },
-    )
+    if (!frame.saved) key(place) {
+        FeedEndReturn(
+            articles = frame.articles,
+            visibleKeys = {
+                if (isGrid) gridState.layoutInfo.visibleItemsInfo.map { it.key }
+                else listState.layoutInfo.visibleItemsInfo.map { it.key }
+            },
+            scrollToTop = { if (isGrid) gridState.scrollToItem(0) else listState.scrollToItem(0) },
+        )
+    }
     // Only on the way back up (review 83); see rememberScrollingUp.
-    val scrollingUp by rememberScrollingUp {
+    val scrollingUp by rememberScrollingUp(place) {
         if (isGrid) gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset
         else listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
     }
-    val showScrollToTop by remember(isGrid) {
+    // Matches the old scroll listener's threshold, which only offered the jump
+    // back once a few articles had gone by.
+    val showScrollToTop by remember(place, isGrid) {
         derivedStateOf {
             if (isGrid) gridState.firstVisibleItemIndex > 5
             else listState.firstVisibleItemIndex > 5
         }
     }
 
-    // What is drawn: the articles with their sizes and stories, built off the
-    // main thread and never swapped in under a moving finger. See FeedFrame.
-    val sortPrefs: FeedPreferences = koinInject()
-    val sort by sortPrefs.sortingFilter.get().collectAsState(initial = SORT_CHRONOLOGICAL)
-    // Mosaic's two lanes levelled before lead stories (review 42), in date
-    // order only: sorted by title or source, a move would show.
-    val frame = rememberFeedFrame(
-        articles, appliedFocus,
-        lanes = if (isGrid && sort == SORT_CHRONOLOGICAL) 2 else 0,
-    ) {
-        listState.isScrollInProgress || gridState.isScrollInProgress
-    }
-
-    // Tapping a source narrows the feed to it, and backing out widens it
-    // again; both land on the article the tap came from. See FocusAnchor.
+    // Tapping a source narrows the feed to it, opened on the article the tap
+    // came from. See FocusAnchor.
     AnchorFeedOnFocusChange(
         appliedFocus = frame.focus,
         anchorId = focusAnchor,
         articles = frame.articles,
         isGrid = isGrid,
-        listState = listState,
-        gridState = gridState,
+        listState = scrolls.source.list,
+        gridState = scrolls.source.grid,
     )
     // In step with the app's feed. See FeedPlace.
     SyncFeedPlace(
         surface = FeedSurface.PANEL,
         articles = frame.articles,
         isGrid = isGrid,
-        listState = listState,
-        gridState = gridState,
+        listState = scrolls.feed.list,
+        gridState = scrolls.feed.grid,
+        enabled = !isSearching && place === scrolls.feed,
     )
 
     // Hiding a source is one tap with no confirmation, so the way back is
@@ -310,15 +333,12 @@ fun FeedScaffold(
         Column(modifier = Modifier.fillMaxSize()) {
             if (focusedSource != null) {
                 // Ahead of the search bar, because the two cannot both be
-                // showing and this is the more specific state: a search can be
-                // started from inside a narrowed feed, and coming back out of
-                // it should land here rather than at the whole feed.
-                val focusedFeed = remember(focusedSource, articles) {
-                    articles.firstOrNull { it.sourceId == focusedSource }
-                }
+                // showing and this is the later one: a source can be tapped
+                // among a search's results, and the way out of it leads back
+                // to them.
                 SourceFilterBar(
-                    title = focusedFeed?.feedTitle.orEmpty(),
-                    iconUrl = focusedFeed?.feedIconUrl,
+                    title = focusedCard?.feedTitle.orEmpty(),
+                    iconUrl = focusedCard?.feedIconUrl,
                     onClear = onClearFocusedSource,
                     // This window's own insets are not to be trusted; topInset
                     // is measured by the overlay's listener. Same reasoning as
@@ -417,28 +437,24 @@ fun FeedScaffold(
                         onSetLocation = onSettings,
                     )
 
-                    // Hidden while searching: a search deliberately ignores
-                    // the selected category, so leaving the chips up - one of
-                    // them highlighted - would claim a narrowing that is not
-                    // happening.
-                    if (!isSearching) {
-                        CategoryChipRow(
-                            categories = categories,
-                            selected = selectedCategories,
-                            onSelectedChange = onCategoriesChange,
-                        )
-                        // What the filter is doing, where the shortened feed
-                        // is. The funnel in the header says only that one is
-                        // on; this says which, and lets it be undone here.
-                        ActiveFilterBar()
-                    }
+                    // While searching too, as in the app: a search follows
+                    // the chip and the filter (Szept 764).
+                    CategoryChipRow(
+                        categories = categories,
+                        selected = selectedCategories,
+                        onSelectedChange = onCategoriesChange,
+                    )
+                    // What the filter is doing, where the shortened feed
+                    // is. The funnel in the header says only that one is
+                    // on; this says which, and lets it be undone here.
+                    ActiveFilterBar()
                     NeedsSignInCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onClick = onAccount)
-                    // Outside the search check: how current the feed is does
-                    // not change with what is being looked for. The count of
-                    // new articles does, so it is left off a search.
+                    // How current the feed is does not change with what is
+                    // being looked for. The count of new articles does, so it
+                    // is left off a search, and off Saved.
                     val prefs: FeedPreferences = koinInject()
                     val seenAt by prefs.feedSeenAt.get().collectAsState(initial = 0L)
-                    SyncFreshnessLine(newCount = if (isSearching) 0 else newSinceSeen(articles, seenAt))
+                    SyncFreshnessLine(newCount = if (isSearching || isSaved) 0 else newSinceSeen(articles, seenAt))
                 }
             }
 
@@ -465,7 +481,9 @@ fun FeedScaffold(
                 val showSummaries = rememberShowSummaries()
                     val skipped = rememberSkippedSources()
                 val clusters = frame.clusters
-                TrackReading(
+                // Not in Saved, as in the app: scrolling through it marked what
+                // was put there to be read later as read (Szept 1008).
+                if (!frame.saved) TrackReading(
                     articles = frame.articles,
                     isGrid = isGrid,
                     listState = listState,
@@ -474,44 +492,42 @@ fun FeedScaffold(
                     onDwell = onArticleDwell,
                     onLeave = onDwellFlush,
                 )
-                if (isSearching && searchQuery.isNotBlank() && frame.articles.isEmpty() && articles.isEmpty() && isLoaded) {
+                if (isSearching && frame.focus == null && searchQuery.isNotBlank() && frame.articles.isEmpty() && articles.isEmpty() && isLoaded) {
                     // After the chip's rows have loaded, with the chips above
                     // (Szept 768); see ArticleListPage.
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                    header()
-                    SearchEmptyState(
-                        searchQuery,
-                        onSearchAll = if (selectedCategories.isNotEmpty()) {
-                            { onCategoriesChange(emptySet()) }
-                        } else null,
-                    )
+                    EmptyFeedPage(isRefreshing, onRefresh, padding, { header() }) {
+                        SearchEmptyState(
+                            searchQuery,
+                            onSearchAll = when {
+                                isSaved -> onBookmarksClick
+                                selectedCategories.isNotEmpty() -> {
+                                    { onCategoriesChange(emptySet()) }
+                                }
+                                else -> null
+                            },
+                            inSaved = isSaved,
+                        )
+                    }
                 } else if (frame.articles.isEmpty() && (!isLoaded || articles.isNotEmpty())) {
                     // Still loading: say nothing rather than "Nothing came back".
                     // Also while the rows wait for their frame (Szept 759, 760).
                     // Empty all the same, so the bar comes back as below.
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                    header()
+                    EmptyFeedPage(isRefreshing, onRefresh, padding, { header() })
                 } else if (frame.articles.isEmpty()) {
-                    // An empty page cannot scroll, so a bar scrolled away over
-                    // the last one could never come back (owner, 25 October).
+                    // A bar scrolled away over the last page came back too late,
+                    // or never, over an empty one (owner, 25 October).
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                    // Nothing to scroll, so the header has nowhere to scroll
-                    // away to and is drawn plainly.
-                    header()
-                    // The launcher surface cannot reach the sources list, so it
-                    // reports the two cases it can actually tell apart and
-                    // leaves "no sources" to the app, which can say where to
-                    // go and open it.
-                    FeedEmptyState(
-                        when {
-                            isRefreshing -> FeedEmptyReason.Syncing
-                            isFilterActive || selectedCategories.isNotEmpty() ->
-                                FeedEmptyReason.FilteredOut
-
-                            else -> FeedEmptyReason.NothingFetched
-                        },
-                        onRetry = onRefresh,
-                    )
+                    EmptyFeedPage(isRefreshing, onRefresh, padding, { header() }) {
+                        if (emptyReason == null) BookmarksEmptyState()
+                        // Adding a source is left to the app: this window
+                        // cannot open that page.
+                        else FeedEmptyState(
+                            emptyReason,
+                            onRetry = onRefresh,
+                        )
+                    }
                 } else if (feedLayoutIsGrid(layout)) {
                     // The app's own container, rather than a second one built
                     // here. Two wrappers around the same Material indicator is
@@ -574,7 +590,7 @@ fun FeedScaffold(
                                 )
                             }
                         }
-                        feedEnd(gridEnd)
+                        feedEnd(gridEnd.takeUnless { frame.saved })
                         },
                     )
                 } else {
@@ -614,7 +630,7 @@ fun FeedScaffold(
                                 },
                                 article = article,
                             )
-                            feedEnd(listEnd)
+                            feedEnd(listEnd.takeUnless { frame.saved })
                         },
                     )
                 }

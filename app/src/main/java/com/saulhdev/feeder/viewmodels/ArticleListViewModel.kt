@@ -30,8 +30,10 @@ import com.saulhdev.feeder.data.entity.SortFilterModel
 import com.saulhdev.feeder.utils.SOURCE_ORDER
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.FEED_WINDOW
+import com.saulhdev.feeder.data.repository.FeedHoldings
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.greader.SERVER_GUID_PREFIX
+import com.saulhdev.feeder.ui.components.FeedEmptyReason
 import com.saulhdev.feeder.ui.overlay.ArticleWeight.MAX_CONSECUTIVE_FROM_SOURCE
 import com.saulhdev.feeder.utils.READ_HIDE
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
@@ -47,8 +49,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -102,7 +106,7 @@ class ArticleListViewModel(
     val focusedSource: StateFlow<String?> = _focusedSource.asStateFlow()
 
     /**
-     * The article the narrowing started from, so both edges can land on it.
+     * The article the source was tapped on, for its articles to open at.
      *
      * A filtered feed is a different list of a different length, and the
      * scroll position is an index into whichever list is on screen. Keeping
@@ -110,10 +114,6 @@ class ArticleListViewModel(
      * source on one article and the filtered feed opens somewhere else
      * entirely, which is precisely what it looked like. The article id is the
      * one thing both lists agree on.
-     *
-     * Kept when the narrowing is cleared rather than reset with it: the way
-     * out has the same problem as the way in, and it is the same article that
-     * answers it.
      */
     private val _focusAnchor = MutableStateFlow<String?>(null)
     val focusAnchor: StateFlow<String?> = _focusAnchor.asStateFlow()
@@ -191,7 +191,8 @@ class ArticleListViewModel(
         // Focusing one source bypasses the chip: the tap named a source, not
         // a source within whichever chip happens to be selected. Left in force, tapping a Tech source while
         // the News chip was active would open an empty screen that had
-        // obediently done what both instructions said.
+        // obediently done what both instructions said. A search is set aside in
+        // the same way, and is there again on the way back.
         combine(
             // One category at a time: several, saved before that, is All.
             prefs.categoryFilter.get().map { oneCategory(it) },
@@ -208,7 +209,8 @@ class ArticleListViewModel(
             // (Szept 1001). See hiddenAsRead and withPinnedAndCopies.
             combine(prefs.readVisibility.get(), prefs.removeDuplicates.get()) { read, once -> (read == READ_HIDE) to once }
                 .distinctUntilChanged(),
-        ) { categories, key, focused, (muted, mutedTags, named), (hideRead, once) ->
+        ) { categories, typed, focused, (muted, mutedTags, named), (hideRead, once) ->
+            val key = typed.takeIf { focused == null }
             val searching = key != null
             // The search travels with the categories rather than being
             // read again inside flatMapLatest. distinctUntilChanged below
@@ -252,7 +254,7 @@ class ArticleListViewModel(
                 // What arrives now has already survived that, so every
                 // emission counted here is a query that genuinely ran.
                 source.onEach { FeedTrace.emission(it.size) }
-                    .map { ScopedArticles(it, scope.requested, scope.searchKey) }
+                    .map { ScopedArticles(it, scope) }
             }
             .conflate()
 
@@ -262,6 +264,7 @@ class ArticleListViewModel(
      * content, and combining the two meant every toggle re-sorted the whole
      * list for a result that was identical to the one before it.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val processedArticles: Flow<ProcessedFeed> = combine(
         categoryArticles,
         filterState,
@@ -279,9 +282,12 @@ class ArticleListViewModel(
         // The five-flow overload is typed. One flow fewer and this stops
         // compiling rather than crashing on somebody's phone.
     ) { scoped, filter, removeDuplicate, settled, readVisibility ->
-        // Rows loaded for one search hold nothing for another. Until the
-        // new ones arrive, the list stays what it was.
-        val query = if (scoped.searchKey == searchKey(settled)) settled else scoped.searchKey.orEmpty()
+        val scope = scoped.scope
+        // The source was tapped, whatever had been searched for: see above.
+        val query = if (filter.focusedSource == null) settled else ""
+        // Rows loaded for one search or one source are not all there is for
+        // another. Until the new ones arrive, the list stays what it was.
+        if (!scope.covers(filter.focusedSource, query)) return@combine null
         val started = System.nanoTime()
         val processed = processArticles(
             articles = scoped.articles,
@@ -297,8 +303,18 @@ class ArticleListViewModel(
         // fresh focus with the previous list still attached - and the scroll
         // that lands on the anchor article would then measure the list being
         // left rather than the one arriving.
-        ProcessedFeed(processed, filter.focusedSource, scoped.categories, query)
-    }.flowOn(Dispatchers.Default)
+        ProcessedFeed(processed, filter.focusedSource, scope, query)
+            // Of a source just tapped these rows are the newest only. They
+            // will do for the moment if the article tapped is among them.
+            .takeIf { filter.focusedSource == scope.focused || processed.any { it.id == _focusAnchor.value } }
+    }
+        .filterNotNull()
+        // Nothing to show, and nothing looked for: the page says why.
+        .flatMapLatest { feed ->
+            if (feed.articles.isNotEmpty() || feed.query.isNotEmpty()) flowOf(feed)
+            else articleRepo.holdings(feed.scope::admits).map { feed.copy(holdings = it) }
+        }
+        .flowOn(Dispatchers.Default)
 
     val articleListState: StateFlow<ArticleListState> = combine(
         processedArticles,
@@ -316,14 +332,16 @@ class ArticleListViewModel(
         //
         // Nor does an empty answer to an earlier search speak for the one
         // being typed: "Nothing matches" waits for its own answer.
-        val current = feed.categories == chosen &&
-            (feed.articles.isNotEmpty() || feed.query == typed)
+        val current = feed.scope.requested == chosen &&
+            (feed.articles.isNotEmpty() || feed.focusedSource != null || feed.query == typed)
         ArticleListState(
             articles = if (current) feed.articles else emptyList(),
             isFilterModified = sfm != SortFilterModel(),
             isSyncing = isSyncing,
             focusedSource = feed.focusedSource,
+            query = feed.query,
             loaded = current,
+            emptyReason = feed.holdings?.emptyReason(feed.scope, isSyncing) ?: FeedEmptyReason.NothingFetched,
         )
     }.stateIn(
         ioScope,
@@ -332,24 +350,33 @@ class ArticleListViewModel(
     )
 
     @OptIn(FlowPreview::class)
-    private val processedBookmarks: Flow<List<FeedItem>> = combine(
+    private val processedBookmarks: Flow<BookmarksState> = combine(
         // Debounced in the repository now, on the signal rather than on the
         // list - the same move as the feed above, and left here it would be
         // the one flow still paying to build lists nobody reads.
         articleRepo.getBookmarkedFeedItems().conflate(),
         sortFilterState,
         prefs.removeDuplicates.get(),
-    ) { articles, sfm, removeDuplicate ->
-        processArticles(articles, sfm, removeDuplicate)
+        settledQuery,
+    ) { articles, sfm, removeDuplicate, query ->
+        val shown = processArticles(articles, sfm, removeDuplicate, query)
+        BookmarksState(
+            bookmarkedArticles = shown,
+            query = query,
+            allMuted = shown.isEmpty() && articles.isNotEmpty() && query.isEmpty(),
+        )
     }.flowOn(Dispatchers.Default)
 
     val bookmarksState: StateFlow<BookmarksState> = combine(
         processedBookmarks,
-        feedsRepo.isSyncing
-    ) { articles, isSyncing ->
-        BookmarksState(
-            bookmarkedArticles = articles,
-            isSyncing = isSyncing
+        feedsRepo.isSyncing,
+        _searchQuery.map { it.trim() }.distinctUntilChanged(),
+    ) { saved, isSyncing, typed ->
+        // Nothing found for an earlier search is no answer to this one; see
+        // articleListState.
+        saved.copy(
+            isSyncing = isSyncing,
+            loaded = saved.bookmarkedArticles.isNotEmpty() || saved.query == typed,
         )
     }.stateIn(
         ioScope,
@@ -879,15 +906,16 @@ private const val SEARCH_DEBOUNCE_MS = 250L
 private data class ProcessedFeed(
     val articles: List<FeedItem>,
     val focusedSource: String?,
-    val categories: Set<String>,
+    val scope: FeedScope,
     val query: String,
+    /** What there is to show, asked when [articles] is empty. */
+    val holdings: FeedHoldings? = null,
 )
 
-/** The feed query's rows, and the category and search it was asked with. */
+/** The feed query's rows, and what it was asked for. */
 private data class ScopedArticles(
     val articles: List<FeedItem>,
-    val categories: Set<String>,
-    val searchKey: String?,
+    val scope: FeedScope,
 )
 
 data class ArticleListState(
@@ -901,6 +929,8 @@ data class ArticleListState(
      * narrowing from the previous list still on its way out. See focusAnchor.
      */
     val focusedSource: String? = null,
+    /** The search these articles answer, empty for the feed. Carried for the same reason. */
+    val query: String = "",
     /**
      * False until the first list has come back from the database.
      *
@@ -910,11 +940,19 @@ data class ArticleListState(
      * until the articles arrived (owner, 4 December 2026).
      */
     val loaded: Boolean = false,
+    /** What to say while [articles] is empty and nothing is searched for. */
+    val emptyReason: FeedEmptyReason = FeedEmptyReason.NothingFetched,
 )
 
 data class BookmarksState(
     val bookmarkedArticles: List<FeedItem> = emptyList(),
     val isSyncing: Boolean = false,
+    /** The search these articles answer, empty for all that is saved. */
+    val query: String = "",
+    /** False until the first list has come back; see ArticleListState.loaded. */
+    val loaded: Boolean = false,
+    /** Something is saved, all of it from muted sources or categories. */
+    val allMuted: Boolean = false,
 )
 
 /**
@@ -1053,6 +1091,16 @@ internal data class FeedScope(
     val narrowsSources: Boolean
         get() = chips.isNotEmpty() || focused != null || muted.isNotEmpty() || mutedTags.isNotEmpty()
 
+    /**
+     * Whether rows loaded for this hold what a feed of [source], or a search
+     * for [query], is made of. An empty key brought every article.
+     */
+    fun covers(source: String?, query: String): Boolean {
+        val key = searchKey(query)
+        return (focused == null || focused == source) &&
+            (searchKey == key || (searchKey == "" && key != null))
+    }
+
     fun admits(feed: Feed): Boolean {
         val id = feed.id.toString()
         return when {
@@ -1064,4 +1112,29 @@ internal data class FeedScope(
             else -> true
         }
     }
+}
+
+/**
+ * An article of [source], for the name and icon above its articles. From Saved
+ * when the feed has none: tapped there, on an article that has left the feed.
+ */
+internal fun cardOf(source: String?, feed: ArticleListState, saved: BookmarksState): FeedItem? =
+    feed.articles.firstOrNull { it.sourceId == source }
+        ?: saved.bookmarkedArticles.firstOrNull { it.sourceId == source }
+
+/**
+ * Why a feed of [scope] shows nothing.
+ *
+ * It was read off the settings: any sort but the usual one, or any category,
+ * and an empty feed was the filter's doing; none of them, and nothing had come
+ * back. With everything read and read articles hidden, neither is so, and
+ * "Show all" and "Try again" changed nothing (Szept 1002).
+ */
+internal fun FeedHoldings.emptyReason(scope: FeedScope, isSyncing: Boolean): FeedEmptyReason = when {
+    !anySource -> FeedEmptyReason.NoSources
+    shown -> FeedEmptyReason.AllRead
+    isSyncing && (awaited || !others) -> FeedEmptyReason.Syncing
+    !others -> FeedEmptyReason.NothingFetched
+    scope.narrowsSources -> FeedEmptyReason.FilteredOut
+    else -> FeedEmptyReason.KeptOutOfAll
 }

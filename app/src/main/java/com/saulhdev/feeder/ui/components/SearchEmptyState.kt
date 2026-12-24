@@ -46,9 +46,11 @@ fun SearchEmptyState(
     modifier: Modifier = Modifier,
     /**
      * Set while a category chip is selected: a search covers that chip only
-     * (Szept 764), so nothing found may just mean it is filed elsewhere.
+     * (Szept 764), so nothing found may just mean it is filed elsewhere. In
+     * Saved it covers what is saved, and [inSaved] offers all articles instead.
      */
     onSearchAll: (() -> Unit)? = null,
+    inSaved: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -71,7 +73,7 @@ fun SearchEmptyState(
         )
         if (onSearchAll != null) {
             TextButton(onClick = onSearchAll) {
-                Text(stringResource(R.string.search_all_categories))
+                Text(stringResource(if (inSaved) R.string.search_all_articles else R.string.search_all_categories))
             }
         }
     }

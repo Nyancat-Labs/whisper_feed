@@ -169,13 +169,12 @@ class SourceFilterTest {
             "the filter is cleared after back has already reached the launcher",
             body.indexOf("clearFocusedSource") < body.indexOf("super.onBackPressed()"),
         )
-        // Below the search clause: a search can be started from inside a
-        // narrowed feed, so leaving the search should land on the narrowed
-        // feed rather than skipping both at once.
-        assertTrue(
-            "leaving a search now skips past the narrowed feed",
-            body.indexOf("setSearchQuery") < body.indexOf("clearFocusedSource"),
-        )
+        // The last one opened first: a source is tapped among a search's
+        // results, never a search started from a source, whose bar has no
+        // button for it (Szept 1002).
+        val order = listOf("filterSheetOpen.value = false", "clearFocusedSource", "setSearchQuery", "showBookmarks.value = false", "super.onBackPressed()")
+        assertEquals("back no longer closes the last one opened first", order.sortedBy { body.indexOf(it) }, order)
+        assertTrue("$body", order.all { it in body })
     }
 
     @Test

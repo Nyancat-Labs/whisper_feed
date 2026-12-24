@@ -67,10 +67,11 @@ class FocusAnchorOnceTest {
         compose.waitForIdle()
         assertEquals("into the source: lands on the article", anchored, list.firstVisibleItemIndex)
 
-        // Back out of the source: the same article again, on the full feed.
+        // Back out of the source: the list there kept its own place.
+        runBlocking { list.scrollToItem(10) }
         focus = null
         compose.waitForIdle()
-        assertEquals(anchored, list.firstVisibleItemIndex)
+        assertEquals("back out: nothing moves", 10, list.firstVisibleItemIndex)
 
         // The reader scrolls to the top, then goes to Settings and back.
         runBlocking { list.scrollToItem(0) }

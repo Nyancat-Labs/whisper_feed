@@ -144,6 +144,10 @@ interface FeedArticleDao {
     @Query("SELECT uuid FROM Article WHERE feedId IN (:feedIds) AND +bookmarked = 0 AND +pinned = 0")
     suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String>
 
+    /** Whether any of these sources has an article, for the message on an empty feed. */
+    @Query("SELECT EXISTS (SELECT 1 FROM Article WHERE feedId IN (:feedIds))")
+    suspend fun anyFrom(feedIds: List<Long>): Boolean
+
     @Query("SELECT COUNT(*) FROM Article WHERE feedId = :feedId AND (bookmarked = 1 OR pinned = 1)")
     suspend fun countSavedInFeed(feedId: Long): Int
 

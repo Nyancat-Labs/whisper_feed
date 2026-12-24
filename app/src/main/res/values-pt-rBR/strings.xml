@@ -20,6 +20,7 @@
     <string name="search_no_results">Nada corresponde a “%1$s”</string>
     <string name="search_no_results_hint">A pesquisa abrange os artigos já baixados.</string>
     <string name="search_all_categories">Pesquisar em todas as categorias</string>
+    <string name="search_all_articles">Pesquisar em todos os artigos</string>
     <string name="more_options">Mais opções</string>
     <string name="more_like_this">Mais disso</string>
     <string name="less_like_this">Menos disso</string>
@@ -390,6 +391,10 @@
     <string name="empty_try_again">Tentar de novo</string>
     <string name="empty_filtered">Nada corresponde</string>
     <string name="empty_filtered_hint">A categoria ou o filtro que você escolheu exclui todos os artigos.</string>
+    <string name="empty_all_read">Não há mais nada para ler</string>
+    <string name="empty_all_read_hint">Os novos artigos aparecem aqui quando chegam.</string>
+    <string name="empty_kept_out">Nada em Tudo</string>
+    <string name="empty_kept_out_hint">Suas fontes ficam fora de Tudo: os artigos delas aparecem nas categorias e na pesquisa. Para trazer uma de volta, abra-a em Fontes e ative “Mostrar em Tudo”.</string>
     <string name="pref_backup">Backup e restauração</string>
     <string name="pref_backup_summary">Suas assinaturas e configurações, guardadas onde você escolher. Tudo desativado até você ativar algo: além de uma conta de sincronização, é a única parte do Whisper que pode enviar seus dados para algum lugar.</string>
     <string name="backup_explanation">Duas coisas aqui valem ser guardadas: a lista de assinaturas que você levou tempo para montar e as configurações que você ajustou do seu jeito. As duas existem só neste celular. Escolha onde guardar uma cópia e o Whisper grava lá uma vez por dia.</string>

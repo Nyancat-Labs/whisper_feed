@@ -19,6 +19,7 @@
     <string name="search_no_results">Nessun risultato per «%1$s»</string>
     <string name="search_no_results_hint">La ricerca copre gli articoli già scaricati.</string>
     <string name="search_all_categories">Cerca in tutte le categorie</string>
+    <string name="search_all_articles">Cerca in tutti gli articoli</string>
     <string name="more_options">Altre opzioni</string>
     <string name="more_like_this">Più cose così</string>
     <string name="less_like_this">Meno cose così</string>
@@ -390,6 +391,10 @@
     <string name="empty_try_again">Riprova</string>
     <string name="empty_filtered">Nessun risultato</string>
     <string name="empty_filtered_hint">La categoria o il filtro che hai scelto esclude tutti gli articoli.</string>
+    <string name="empty_all_read">Non resta nulla da leggere</string>
+    <string name="empty_all_read_hint">I nuovi articoli appaiono qui quando arrivano.</string>
+    <string name="empty_kept_out">Niente in Tutto</string>
+    <string name="empty_kept_out_hint">Le tue fonti restano fuori da Tutto: i loro articoli appaiono nelle loro categorie e nella ricerca. Per riportarne una, aprila in Fonti e attiva «Mostra in Tutto».</string>
     <string name="pref_backup">Backup e ripristino</string>
     <string name="pref_backup_summary">Le tue iscrizioni e impostazioni, conservate dove scegli tu. Tutto disattivato finché non attivi qualcosa: a parte un account di sincronizzazione, è l’unica parte di Whisper che può inviare i tuoi dati da qualche parte.</string>
     <string name="backup_explanation">Qui ci sono due cose che vale la pena conservare: l’elenco delle iscrizioni che hai impiegato tanto a costruire e le impostazioni che hai sistemato a modo tuo. Entrambe esistono solo su questo telefono. Scegli dove tenerne una copia e Whisper la scriverà lì una volta al giorno.</string>

@@ -30,8 +30,10 @@ class FoldUnfoldTest {
 
     @Test
     fun `the feed keeps its place`() {
-        assertTrue(page.contains("rememberLazyStaggeredGridState()"))
-        assertTrue(page.contains("rememberLazyListState") || page.contains("listState"))
+        assertTrue(page.contains("rememberFeedScrolls("))
+        val places = File("src/main/java/com/saulhdev/feeder/ui/overlay/FeedScroll.kt").readText()
+        assertTrue(places.contains("rememberLazyStaggeredGridState()"))
+        assertTrue(places.contains("rememberLazyListState()"))
     }
 
     @Test

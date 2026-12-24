@@ -18,6 +18,7 @@
     <string name="search_no_results">Nic nie pasuje do „%1$s”</string>
     <string name="search_no_results_hint">Wyszukiwanie obejmuje już pobrane artykuły.</string>
     <string name="search_all_categories">Szukaj we wszystkich kategoriach</string>
+    <string name="search_all_articles">Szukaj we wszystkich artykułach</string>
     <string name="more_options">Więcej opcji</string>
     <string name="more_like_this">Więcej takich</string>
     <string name="less_like_this">Mniej takich</string>
@@ -400,6 +401,10 @@
     <string name="empty_try_again">Spróbuj ponownie</string>
     <string name="empty_filtered">Nic nie pasuje</string>
     <string name="empty_filtered_hint">Wszystkie artykuły odpadają przez wybraną kategorię lub filtr.</string>
+    <string name="empty_all_read">Nie ma już nic do przeczytania</string>
+    <string name="empty_all_read_hint">Nowe artykuły pojawią się tutaj, gdy nadejdą.</string>
+    <string name="empty_kept_out">Pusto we „Wszystko”</string>
+    <string name="empty_kept_out_hint">Twoje źródła nie trafiają do „Wszystko”: ich artykuły pokazują się w swoich kategoriach i w wyszukiwaniu. Aby przywrócić któreś, otwórz je w Źródłach i włącz opcję Pokazuj we „Wszystko”.</string>
     <string name="pref_backup">Kopia zapasowa i przywracanie</string>
     <string name="pref_backup_summary">Twoje subskrypcje i ustawienia, przechowywane tam, gdzie wybierzesz. Wszystko wyłączone, dopóki czegoś nie włączysz — poza kontem synchronizacji to jedyna część Whispera, która może gdzieś wysłać twoje dane.</string>
     <string name="backup_explanation">Dwie rzeczy warto tu zachować: listę subskrypcji, której zbudowanie zajęło sporo czasu, i ustawienia dopasowane do ciebie. Obie istnieją tylko na tym telefonie. Wybierz miejsce na kopię, a Whisper będzie ją tam zapisywać raz dziennie.</string>

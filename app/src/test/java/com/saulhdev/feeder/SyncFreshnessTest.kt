@@ -128,16 +128,13 @@ class SyncFreshnessTest {
     @Test
     fun `the panel line shows while searching`() {
         val src = File("src/main/java/com/saulhdev/feeder/ui/overlay/FeedScaffold.kt").readText()
-        val search = src.indexOf("if (!isSearching) {\n                        CategoryChipRow")
-        assertTrue(search > 0)
-        val block = src.substring(search, src.indexOf("SyncFreshnessLine("))
-        // Every brace the search check opens is closed before the line.
-        assertEquals(block.count { it == '{' }, block.count { it == '}' })
+        val header = src.substring(src.indexOf("val header: @Composable () -> Unit = {"), src.indexOf("SyncFreshnessLine("))
+        assertFalse(header, header.contains("if (!isSearching)"))
     }
 
     @Test
     fun `the line reads the newest successful fetch and the running syncs`() {
-        assertTrue(line.contains("sources.newestSync"))
+        assertTrue(line.contains("sources.sharedNewestSync"))
         assertTrue(line.contains("sources.isSyncing"))
         val dao = File("src/main/java/com/saulhdev/feeder/data/db/dao/FeedSourceDao.kt").readText()
         assertTrue(dao.contains("SELECT MAX(lastSync) FROM Feeds WHERE isEnabled IS 1 AND removedAt = 0"))

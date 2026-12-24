@@ -42,8 +42,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.DropdownMenuItem
@@ -137,6 +135,7 @@ import com.saulhdev.feeder.ui.icons.phosphor.Power
 import com.saulhdev.feeder.ui.navigation.LocalNavController
 import com.saulhdev.feeder.ui.navigation.NavRoute
 import com.saulhdev.feeder.viewmodels.ArticleListViewModel
+import com.saulhdev.feeder.viewmodels.cardOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -162,7 +161,6 @@ import com.saulhdev.feeder.ui.overlay.FEED_HEADER_KEY
 import com.saulhdev.feeder.ui.overlay.rememberFeedEndSpace
 import com.saulhdev.feeder.ui.overlay.feedEnd
 import com.saulhdev.feeder.utils.BrowserReadTimer
-import com.saulhdev.feeder.utils.LAYOUT_CARDS
 import com.saulhdev.feeder.ui.overlay.FeedArticleItem
 import com.saulhdev.feeder.ui.overlay.GlanceRow
 import com.saulhdev.feeder.ui.overlay.SyncFreshnessLine
@@ -175,11 +173,15 @@ import com.saulhdev.feeder.ui.components.FeedSearchBar
 import com.saulhdev.feeder.ui.components.SourceFilterBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import com.saulhdev.feeder.ui.overlay.LocalFocusSource
+import com.saulhdev.feeder.ui.overlay.StartListsAtTop
+import com.saulhdev.feeder.ui.overlay.rememberFeedScrolls
 import com.saulhdev.feeder.ui.components.HeaderAction
 import com.saulhdev.feeder.ui.icons.phosphor.MagnifyingGlass
 import com.saulhdev.feeder.ui.components.FeedEmptyReason
 import com.saulhdev.feeder.ui.components.BookmarksEmptyState
+import com.saulhdev.feeder.ui.components.EmptyFeedPage
 import com.saulhdev.feeder.ui.components.FeedEmptyState
 import com.saulhdev.feeder.ui.components.SearchEmptyState
 import com.saulhdev.feeder.ui.onboarding.ProvideTourTargets
@@ -225,7 +227,9 @@ fun ArticleListPage(
     // on every article tap - the one moment the UI most has to stay responsive.
     val openMode by prefs.articleOpenMode.asState()
     val bookmarked by viewModel.bookmarksState.collectAsState()
-    val layout by prefs.feedLayout.get().collectAsState(initial = LAYOUT_CARDS)
+    // The value it has at once: a moment in the usual layout first counted as
+    // a change of container, and moved the feed.
+    val layout by prefs.feedLayout.asState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val focusedSource by viewModel.focusedSource.collectAsState()
     val focusAnchor by viewModel.focusAnchor.collectAsState()
@@ -233,15 +237,14 @@ fun ArticleListPage(
     // already filtered to this source, so its first card carries the name and
     // the icon the bar needs, and a second query for what is already in hand
     // would be a second query.
-    val focusedFeed = remember(focusedSource, state.articles) {
-        state.articles.firstOrNull { it.sourceId == focusedSource }
+    val focusedFeed = remember(focusedSource, state.articles, bookmarked.bookmarkedArticles) {
+        cardOf(focusedSource, state, bookmarked)
     }
     // Saveable, as everything here that a fold must not lose (review 65):
     // folding or unfolding rebuilds the screen, and a plain remember came
     // back closed while the query, kept in the view model, still filtered
     // the feed, with no search field to say so or to clear it.
     var searching by rememberSaveable { mutableStateOf(false) }
-    val gridState = rememberLazyStaggeredGridState()
 
     // The same offer the overlay feed makes: hiding a source is one tap from a
     // menu, so the way back is shown where the article disappeared from.
@@ -313,13 +316,8 @@ fun ArticleListPage(
     // rather than assuming; somebody who has set the animation scale to zero
     // has said what they want.
     val animate = !reducedMotion()
-    val listState = rememberLazyListState()
-    val listEnd = rememberFeedEndSpace { listState.layoutInfo.viewportSize.height }
-    val gridEnd = rememberFeedEndSpace { gridState.layoutInfo.viewportSize.height }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
-    // Volume keys, when the reader has turned them on. Whichever container the
-    // layout is using is the one that moves; asking both would fight.
     // Columns by the width the feed has: the window, or the narrow pane
     // beside an open article. See feedColumns.
     val windowWidthDp = with(LocalDensity.current) {
@@ -335,79 +333,91 @@ fun ArticleListPage(
     val feedWidthDp = if (articleOpenBeside) FEED_BESIDE_ARTICLE_DP else windowWidthDp
     val columns = feedColumns(layout, feedWidthDp)
     val isGridLayout = columns > 1
+    val scrolls = rememberFeedScrolls(isGridLayout)
+
+    // What is drawn: the articles with their sizes and stories, built off the
+    // main thread and never swapped in under a moving finger. See FeedFrame.
+    val sort by prefs.sortingFilter.asState()
+    val frame = rememberFeedFrame(
+        state.articles, state.focusedSource, state.query,
+        lanes = if (feedLayoutIsGrid(layout) && sort == SORT_CHRONOLOGICAL) columns else 0,
+    ) {
+        scrolls.isMoving
+    }
+
+    // Which list is on screen, and so where it stands. A source tapped in
+    // Saved takes its place, but not before its articles are here.
+    val saved = showBookmarks && (focusedSource == null || frame.focus != focusedSource)
+    val searched = if (saved) bookmarked.query else frame.query
+    val place = scrolls.of(saved, frame.focus, searched)
+    val listState = place.list
+    val gridState = place.grid
+    // Saved is a column on every screen.
+    val onGrid = isGridLayout && !saved
+    StartListsAtTop(scrolls, saved, frame.focus, searched, typed = searchQuery)
+    // The header with each list, and after a search: scrolling the one before
+    // had moved it out of sight.
+    LaunchedEffect(place, searching) { scrollBehavior.state.heightOffset = 0f }
+    val listEnd = rememberFeedEndSpace { listState.layoutInfo.viewportSize.height }
+    val gridEnd = rememberFeedEndSpace { gridState.layoutInfo.viewportSize.height }
+
     // Whichever container is on screen: Mosaic scrolls the grid, and watching
     // only the list kept Back to top from ever appearing there (reader email,
     // 24 November). The launcher page's FeedScaffold already did this.
-    val showFAB by remember(isGridLayout) {
+    val showFAB by remember(place, onGrid) {
         derivedStateOf {
-            if (isGridLayout) gridState.firstVisibleItemIndex > 4 else listState.firstVisibleItemIndex > 4
+            if (onGrid) gridState.firstVisibleItemIndex > 4 else listState.firstVisibleItemIndex > 4
         }
     }
     // Only on the way back up (review 83); see rememberScrollingUp.
-    val scrollingUp by rememberScrollingUp {
-        if (isGridLayout) gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset
+    val scrollingUp by rememberScrollingUp(place) {
+        if (onGrid) gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset
         else listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
     }
-    // The two containers keep separate positions, so switching between them
-    // - opening an article narrows the feed to one column - carries the place
-    // across rather than jumping back to the top.
-    LaunchedEffect(isGridLayout) {
-        if (isGridLayout) {
-            if (listState.firstVisibleItemIndex > 0) gridState.scrollToItem(listState.firstVisibleItemIndex)
-        } else if (gridState.firstVisibleItemIndex > 0) {
-            listState.scrollToItem(gridState.firstVisibleItemIndex)
-        }
-    }
-    LaunchedEffect(isGridLayout) {
+    // Volume keys, when the reader has turned them on. Whichever container the
+    // layout is using is the one that moves; asking both would fight.
+    LaunchedEffect(place, onGrid) {
         VolumeScroll.events.collect { direction ->
-            val viewport = if (isGridLayout) gridState.layoutInfo.viewportSize.height
+            val viewport = if (onGrid) gridState.layoutInfo.viewportSize.height
             else listState.layoutInfo.viewportSize.height
             val distance = viewport * VolumeScroll.PAGE_FRACTION * direction
-            if (isGridLayout) gridState.animateScrollBy(distance)
+            if (onGrid) gridState.animateScrollBy(distance)
             else listState.animateScrollBy(distance)
         }
     }
 
-    // What is drawn: the articles with their sizes and stories, built off the
-    // main thread and never swapped in under a moving finger. See FeedFrame.
-    val sort by prefs.sortingFilter.get().collectAsState(initial = SORT_CHRONOLOGICAL)
-    val frame = rememberFeedFrame(
-        state.articles, state.focusedSource,
-        lanes = if (feedLayoutIsGrid(layout) && sort == SORT_CHRONOLOGICAL) columns else 0,
-    ) {
-        listState.isScrollInProgress || gridState.isScrollInProgress
-    }
-
-    // Day headings, in date order only: sorted by title or by source, a
-    // heading per day would be scattered through the list. See FeedDays.
     // "· 8 new" on the freshness line: the feed only, not a search or Saved.
     val seenAt by prefs.feedSeenAt.get().collectAsState(initial = 0L)
-    val newCount = remember(frame.articles, seenAt, searching, showBookmarks) {
-        if (searching || showBookmarks) 0 else newSinceSeen(frame.articles, seenAt)
+    val newCount = remember(frame.articles, seenAt, searching, saved) {
+        if (searching || saved) 0 else newSinceSeen(frame.articles, seenAt)
     }
     // From the empty end of the feed back to the new articles. See FeedEndReturn.
-    FeedEndReturn(
-        articles = frame.articles,
-        visibleKeys = {
-            if (isGridLayout) gridState.layoutInfo.visibleItemsInfo.map { it.key }
-            else listState.layoutInfo.visibleItemsInfo.map { it.key }
-        },
-        scrollToTop = { if (isGridLayout) gridState.scrollToItem(0) else listState.scrollToItem(0) },
-    )
-    val dayBreaks = remember(frame.articles, sort, searching) {
-        if (sort == SORT_CHRONOLOGICAL && !searching) feedDayBreaks(frame.articles) else emptyList()
+    if (!saved) key(place) {
+        FeedEndReturn(
+            articles = frame.articles,
+            visibleKeys = {
+                if (isGridLayout) gridState.layoutInfo.visibleItemsInfo.map { it.key }
+                else listState.layoutInfo.visibleItemsInfo.map { it.key }
+            },
+            scrollToTop = { if (isGridLayout) gridState.scrollToItem(0) else listState.scrollToItem(0) },
+        )
+    }
+    // Day headings, in date order only: sorted by title or by source, a
+    // heading per day would be scattered through the list. See FeedDays.
+    val dayBreaks = remember(frame, sort) {
+        if (sort == SORT_CHRONOLOGICAL && frame.query.isEmpty()) feedDayBreaks(frame.articles) else emptyList()
     }
     val segments = remember(frame.articles, dayBreaks) { feedSegments(frame.articles.size, dayBreaks) }
 
-    // Tapping a source narrows the feed to it, and backing out widens it
-    // again; both land on the article the tap came from. See FocusAnchor.
+    // Tapping a source narrows the feed to it, opened on the article the tap
+    // came from. See FocusAnchor.
     AnchorFeedOnFocusChange(
         appliedFocus = frame.focus,
         anchorId = focusAnchor,
         articles = frame.articles,
         isGrid = isGridLayout,
-        listState = listState,
-        gridState = gridState,
+        listState = scrolls.source.list,
+        gridState = scrolls.source.grid,
         breaks = dayBreaks,
     )
     // In step with the launcher panel: opens where the reader last was
@@ -416,17 +426,11 @@ fun ArticleListPage(
         surface = FeedSurface.APP,
         articles = frame.articles,
         isGrid = isGridLayout,
-        listState = listState,
-        gridState = gridState,
+        listState = scrolls.feed.list,
+        gridState = scrolls.feed.grid,
         breaks = dayBreaks,
-        enabled = !searching && !showBookmarks,
+        enabled = !searching && place === scrolls.feed,
     )
-
-    BackHandler(scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
-        scope.launch {
-            scaffoldState.bottomSheetState.hide()
-        }
-    }
 
     // Whether something is covering the feed. A screen reader does not care
     // what is drawn on top of what: without this the feed behind the welcome
@@ -435,17 +439,28 @@ fun ArticleListPage(
     // modal for everybody except the people it matters most to.
     val covered = !onboardingSeen || (!tourSeen && state.articles.isNotEmpty() && !searching)
 
-    // The way out that the reader will reach for first. The filter is not a
-    // navigation destination - it narrows the feed in place - so there is no
+    val closeSearch = {
+        viewModel.setSearchQuery("")
+        searching = false
+    }
+
+    // The way out that the reader will reach for first. None of these is a
+    // navigation destination - they change the feed in place - so there is no
     // back stack entry for the system to pop, and without this the gesture
-    // leaves the app with the feed still narrowed.
+    // leaves the app. Back closes the last one opened: of those that are on,
+    // the last below is asked.
+    BackHandler(enabled = showBookmarks) { showBookmarks = false }
+    BackHandler(enabled = searching) { closeSearch() }
     BackHandler(enabled = focusedSource != null) { viewModel.clearFocusedSource() }
+    BackHandler(scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) {
+        scope.launch {
+            scaffoldState.bottomSheetState.hide()
+        }
+    }
 
     ProvideTourTargets {
-    // Offered here, so every card on this surface can narrow the feed, and
-    // offered *only* here: the launcher panel leaves it null, because its back
-    // gesture belongs to the launcher and a filter opened there could not be
-    // undone. See LocalFocusSource.
+    // Offered here, so every card on this surface can narrow the feed. See
+    // LocalFocusSource.
     CompositionLocalProvider(LocalFocusSource provides viewModel::focusSource) {
     Box(modifier = Modifier.fillMaxSize()) {
     NavigableListDetailPaneScaffold(
@@ -509,7 +524,7 @@ fun ArticleListPage(
                             ) else if (searching) FeedSearchBar(
                                 query = searchQuery,
                                 onQueryChange = viewModel::setSearchQuery,
-                                onClose = { searching = false },
+                                onClose = closeSearch,
                             ) else TopAppBar(
                                 colors = TopAppBarDefaults.topAppBarColors(
                                     containerColor = MaterialTheme.colorScheme.background,
@@ -600,7 +615,7 @@ fun ArticleListPage(
                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     onClick = {
                                         scope.launch {
-                                            if (isGridLayout) gridState.animateScrollToItem(0)
+                                            if (onGrid) gridState.animateScrollToItem(0)
                                             else listState.animateScrollToItem(0)
                                         }
                                     },
@@ -628,12 +643,7 @@ fun ArticleListPage(
                             // preference, so a category chosen in one is reflected
                             // in the other.
                             val categories by sourcesRepo.sharedTags.collectAsState()
-                            // "No sources" and "sources but no articles" are
-                            // different problems with different answers, and
-                            // the empty state has to tell them apart.
-                            val allSources by sourcesRepo.sharedSources.collectAsState()
-                            val selectedCategories by prefs.categoryFilter.get()
-                                .collectAsState(initial = emptySet())
+                            val selectedCategories by prefs.categoryFilter.asState()
 
                             val glance by glanceHolder.state.collectAsState()
                             // Scrolled with the feed rather than fixed above
@@ -647,7 +657,7 @@ fun ArticleListPage(
                             // by key rather than by layout position - with
                             // headers in the list those two stopped agreeing.
                             val freshnessBesideHeading =
-                                !showBookmarks && firstSegmentHasHeading(segments)
+                                !saved && firstSegmentHasHeading(segments)
                             val header: @Composable () -> Unit = {
                                 Column {
                                     GlanceRow(
@@ -700,13 +710,24 @@ fun ArticleListPage(
                             }
 
                             when {
-                                showBookmarks -> LazyColumn(
+                                saved -> LazyColumn(
                                     state = listState,
                                     contentPadding = FEED_PADDING,
                                 ) {
                                     item(key = FEED_HEADER_KEY) { header() }
-                                    if (bookmarked.bookmarkedArticles.isEmpty()) {
-                                        item(key = "bookmarks-empty") { BookmarksEmptyState() }
+                                    if (bookmarked.loaded && bookmarked.bookmarkedArticles.isEmpty()) {
+                                        item(key = "bookmarks-empty") {
+                                            when {
+                                                searched.isNotEmpty() -> SearchEmptyState(
+                                                    searched,
+                                                    onSearchAll = { showBookmarks = false },
+                                                    inSaved = true,
+                                                )
+
+                                                bookmarked.allMuted -> FeedEmptyState(FeedEmptyReason.FilteredOut)
+                                                else -> BookmarksEmptyState()
+                                            }
+                                        }
                                     }
                                     itemsIndexed(
                                         bookmarked.bookmarkedArticles,
@@ -826,7 +847,7 @@ fun ArticleListPage(
 
                                     // One decision for every layout, made once.
                                     val emphasis = frame.emphasis
-                                    if (searching && searchQuery.isNotBlank() &&
+                                    if (searching && frame.focus == null && searchQuery.isNotBlank() &&
                                         frame.articles.isEmpty() && state.articles.isEmpty() && state.loaded
                                     ) {
                                         // Not before the chip's rows have
@@ -837,13 +858,14 @@ fun ArticleListPage(
                                         // took the chip row away (owner,
                                         // 13 December, Szept 768).
                                         LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                                        header()
-                                        SearchEmptyState(
-                                            searchQuery,
-                                            onSearchAll = if (selectedCategories.isNotEmpty()) {
-                                                { prefs.categoryFilter.set(emptySet()) }
-                                            } else null,
-                                        )
+                                        EmptyFeedPage(state.isSyncing, syncClient::syncAllFeeds, FEED_PADDING, { header() }) {
+                                            SearchEmptyState(
+                                                searchQuery,
+                                                onSearchAll = if (selectedCategories.isNotEmpty()) {
+                                                    { prefs.categoryFilter.set(emptySet()) }
+                                                } else null,
+                                            )
+                                        }
                                     } else if (frame.articles.isEmpty() &&
                                         (!state.loaded || state.articles.isNotEmpty())
                                     ) {
@@ -857,33 +879,24 @@ fun ArticleListPage(
                                         // message flashed, "first fetch"
                                         // during a sync (Szept 759, 760).
                                         LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                                        header()
+                                        EmptyFeedPage(state.isSyncing, syncClient::syncAllFeeds, FEED_PADDING, { header() })
                                     } else if (frame.articles.isEmpty()) {
-                                        // An empty page cannot scroll, so a bar scrolled away over
-                                        // the last one could never come back (owner, 25 October).
+                                        // A bar scrolled away over the last page came back too late,
+                                        // or never, over an empty one (owner, 25 October).
                                         LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                                        // Nothing to scroll, so the header has
-                                        // nowhere to scroll away to.
-                                        header()
-                                        // Which of the four it is decides what
-                                        // the reader should do about it, so the
-                                        // reasons are told apart rather than
-                                        // collapsed into "nothing here".
-                                        FeedEmptyState(
-                                            when {
-                                                allSources.isEmpty() -> FeedEmptyReason.NoSources
-                                                state.isSyncing -> FeedEmptyReason.Syncing
-                                                state.isFilterModified ||
-                                                        selectedCategories.isNotEmpty() ->
-                                                    FeedEmptyReason.FilteredOut
-
-                                                else -> FeedEmptyReason.NothingFetched
-                                            },
-                                            onAddSource = {
-                                                navController.navigate(NavRoute.SourceAdd())
-                                            },
-                                            onRetry = { scope.launch { syncClient.syncAllFeeds() } },
-                                        )
+                                        // Which reason it is decides what the
+                                        // reader should do about it, so they
+                                        // are told apart rather than collapsed
+                                        // into "nothing here".
+                                        EmptyFeedPage(state.isSyncing, syncClient::syncAllFeeds, FEED_PADDING, { header() }) {
+                                            FeedEmptyState(
+                                                state.emptyReason,
+                                                onAddSource = {
+                                                    navController.navigate(NavRoute.SourceAdd())
+                                                },
+                                                onRetry = { scope.launch { syncClient.syncAllFeeds() } },
+                                            )
+                                        }
                                     } else if (isGridLayout) {
                                         PullToRefreshStaggeredGrid(
                                             isRefreshing = state.isSyncing,

@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.FeedPreferences
+import com.saulhdev.feeder.data.content.asState
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.utils.AgeUnit
 import com.saulhdev.feeder.utils.SyncFreshness
@@ -80,9 +81,9 @@ fun SyncFreshnessText(modifier: Modifier = Modifier, textAlign: TextAlign? = nul
     val prefs: FeedPreferences = koinInject()
     val context = LocalContext.current
 
-    val newestSync by sources.newestSync.collectAsState(initial = null)
+    val newestSync by sources.sharedNewestSync.collectAsState()
     val syncing by sources.isSyncing.collectAsState()
-    val frequency by prefs.syncFrequency.get().collectAsState(initial = "1")
+    val frequency by prefs.syncFrequency.asState()
 
     // Ticks on the minute, and restarts whenever a sync starts or lands so
     // the line never shows an age measured from a stale clock.

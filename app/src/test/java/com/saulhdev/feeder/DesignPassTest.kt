@@ -162,7 +162,7 @@ class DesignPassTest {
         listOf("categoryFilter", "tagsFilter", "sourcesFilter").forEach {
             assertTrue("Show all leaves $it on", showAll.substringBefore("FeedEmptyReason.Syncing").contains("prefs.$it.setValue(emptySet())"))
         }
-        assertTrue(state.contains("FeedEmptyReason.Syncing -> null"))
+        assertTrue(state.contains("FeedEmptyReason.Syncing, FeedEmptyReason.KeptOutOfAll -> null"))
 
         val app = source("ui/pages/ArticleListPage.kt")
         assertTrue(app.contains("navController.navigate(NavRoute.SourceAdd())"))

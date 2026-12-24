@@ -26,7 +26,7 @@ class SharedSourceListsTest {
     @Test
     fun `the feed screen, the launcher panel and the filter bar use the shared lists`() {
         val uses = mapOf(
-            "ui/pages/ArticleListPage.kt" to listOf("sharedTags", "sharedSources"),
+            "ui/pages/ArticleListPage.kt" to listOf("sharedTags"),
             "manager/service/OverlayView.kt" to listOf("sharedTags"),
             "ui/overlay/ActiveFilters.kt" to listOf("sharedSources"),
         )

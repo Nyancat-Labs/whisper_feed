@@ -207,8 +207,9 @@ class FeedPlaceTest {
     fun `wired into both feeds, off for search and Saved, and not moved by a tap in the panel`() {
         val src = { p: String -> File("src/main/java/com/saulhdev/feeder/$p").readText() }
         assertTrue(src("ui/pages/ArticleListPage.kt").contains("surface = FeedSurface.APP"))
-        assertTrue(src("ui/pages/ArticleListPage.kt").contains("enabled = !searching && !showBookmarks"))
+        assertTrue(src("ui/pages/ArticleListPage.kt").contains("enabled = !searching && place === scrolls.feed"))
         assertTrue(src("ui/overlay/FeedScaffold.kt").contains("surface = FeedSurface.PANEL"))
+        assertTrue(src("ui/overlay/FeedScaffold.kt").contains("enabled = !isSearching && place === scrolls.feed"))
         assertTrue(!src("manager/service/OverlayView.kt").contains("FeedPlace.record("))
     }
 }

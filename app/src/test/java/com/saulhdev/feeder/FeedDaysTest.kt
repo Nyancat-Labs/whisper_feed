@@ -73,7 +73,7 @@ class FeedDaysTest {
     @Test
     fun `headings only in date order, and not while searching`() {
         val page = source("ui/pages/ArticleListPage.kt")
-        assertTrue(page.contains("if (sort == SORT_CHRONOLOGICAL && !searching) feedDayBreaks(frame.articles) else emptyList()"))
+        assertTrue(page.contains("if (sort == SORT_CHRONOLOGICAL && frame.query.isEmpty()) feedDayBreaks(frame.articles) else emptyList()"))
         assertTrue("both containers", Regex("segments.forEach \\{ segment ->").findAll(page).count() == 2)
         assertTrue("and the return-to-article scroll counts them", page.contains("breaks = dayBreaks,"))
         assertTrue(source("ui/overlay/FocusAnchor.kt").contains("val index = feedListIndex(position, breaks)"))
@@ -115,7 +115,7 @@ class FreshnessBesideHeadingTest {
     fun `the page draws it in exactly one of the two places`() {
         val src = File("src/main/java/com/saulhdev/feeder/ui/pages/ArticleListPage.kt").readText()
         assertTrue(src.contains("if (!freshnessBesideHeading) SyncFreshnessLine(newCount = newCount)"))
-        assertTrue(src.contains("!showBookmarks && firstSegmentHasHeading(segments)"))
+        assertTrue(src.contains("!saved && firstSegmentHasHeading(segments)"))
         // Both containers, grid and list, hand it to the first heading only.
         assertEquals(2, Regex("""trailing = firstHeadingTrailing\s*\.takeIf \{ segment\.from == 0 \}""").findAll(src).count())
     }

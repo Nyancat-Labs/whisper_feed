@@ -21,6 +21,7 @@ package com.saulhdev.feeder.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,10 +40,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.FeedPreferences
+import com.saulhdev.feeder.data.content.asState
+import com.saulhdev.feeder.utils.READ_HIDE
+import com.saulhdev.feeder.utils.readVisibilityOnShow
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
-/** Why the feed has nothing in it. The four cases are genuinely different. */
+/** Why the feed has nothing in it. The cases are genuinely different. */
 enum class FeedEmptyReason {
     /** No sources at all. Nothing has gone wrong; nothing has been added. */
     NoSources,
@@ -54,6 +59,36 @@ enum class FeedEmptyReason {
 
     /** There are articles, but the current filter or category excludes them. */
     FilteredOut,
+
+    /** The sources shown here have articles, all of them read or turned down. */
+    AllRead,
+
+    /** There are articles, all from sources kept out of All, and this is All. */
+    KeptOutOfAll,
+}
+
+/**
+ * An empty feed: [header] and [message], which scroll and refresh by pulling
+ * as the feed itself does. With everything read, pulling is all there is to
+ * ask for more with; and held sideways, a phone had the button off its edge.
+ */
+@Composable
+fun EmptyFeedPage(
+    isRefreshing: Boolean,
+    onRefresh: suspend () -> Unit,
+    contentPadding: PaddingValues,
+    header: @Composable () -> Unit,
+    message: @Composable () -> Unit = {},
+) {
+    PullToRefreshLazyColumn(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        contentPadding = contentPadding,
+        content = {
+            item { header() }
+            item { message() }
+        },
+    )
 }
 
 /**
@@ -64,14 +99,14 @@ enum class FeedEmptyReason {
  * from a broken app, and it made an empty feed impossible to diagnose from a
  * screenshot, since every cause looks identical.
  *
- * The four reasons are separated because the right response differs completely.
+ * The reasons are separated because the right response differs completely.
  * Somebody with no sources needs to add one; somebody mid-sync needs to wait;
  * somebody whose sync returned nothing has a problem worth looking at; and
  * somebody who has filtered everything out has done it to themselves and needs
  * to know that rather than to be told their feed is empty.
  *
- * Three of the four carry the way out as a button, not as directions to it:
- * add a source, try again, show everything. Waiting needs no button.
+ * The way out is a button, not directions to it: add a source, try again,
+ * show everything, show the read ones. Waiting needs no button.
  */
 @Composable
 fun FeedEmptyState(
@@ -86,6 +121,7 @@ fun FeedEmptyState(
     // show this, and clearing the filter is the same on either.
     val prefs: FeedPreferences = koinInject()
     val scope = rememberCoroutineScope()
+    val readVisibility by prefs.readVisibility.asState()
 
     Column(
         modifier = modifier
@@ -113,6 +149,8 @@ fun FeedEmptyState(
                     FeedEmptyReason.Syncing -> R.string.empty_syncing
                     FeedEmptyReason.NothingFetched -> R.string.empty_nothing_fetched
                     FeedEmptyReason.FilteredOut -> R.string.empty_filtered
+                    FeedEmptyReason.AllRead -> R.string.empty_all_read
+                    FeedEmptyReason.KeptOutOfAll -> R.string.empty_kept_out
                 }
             ),
             style = MaterialTheme.typography.titleMedium,
@@ -127,6 +165,8 @@ fun FeedEmptyState(
                     FeedEmptyReason.Syncing -> R.string.empty_syncing_hint
                     FeedEmptyReason.NothingFetched -> R.string.empty_nothing_fetched_hint
                     FeedEmptyReason.FilteredOut -> R.string.empty_filtered_hint
+                    FeedEmptyReason.AllRead -> R.string.empty_all_read_hint
+                    FeedEmptyReason.KeptOutOfAll -> R.string.empty_kept_out_hint
                 }
             ),
             style = MaterialTheme.typography.bodyMedium,
@@ -145,7 +185,10 @@ fun FeedEmptyState(
                 }
                 Unit
             }
-            FeedEmptyReason.Syncing -> null
+            FeedEmptyReason.AllRead -> (R.string.show_read_articles to {
+                prefs.readVisibility.set(readVisibilityOnShow(prefs.readVisibilityBeforeHide.getValue()))
+            }).takeIf { readVisibility == READ_HIDE }
+            FeedEmptyReason.Syncing, FeedEmptyReason.KeptOutOfAll -> null
         }
         action?.let { (label, onClick) ->
             Button(onClick = onClick, modifier = Modifier.padding(top = 4.dp)) {

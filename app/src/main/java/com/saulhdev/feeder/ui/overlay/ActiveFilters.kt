@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.FeedPreferences
+import com.saulhdev.feeder.data.content.asState
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.ui.icons.Phosphor
@@ -75,9 +76,10 @@ fun ActiveFilterBar(modifier: Modifier = Modifier) {
     val sources: SourcesRepository = koinInject()
     val scope = rememberCoroutineScope()
 
-    val sourceIds by prefs.sourcesFilter.get().collectAsState(initial = emptySet())
-    val tags by prefs.tagsFilter.get().collectAsState(initial = emptySet())
-    val sort by prefs.sortingFilter.get().collectAsState(initial = "")
+    // The values at once: a bar a moment late pushed the articles down.
+    val sourceIds by prefs.sourcesFilter.asState()
+    val tags by prefs.tagsFilter.asState()
+    val sort by prefs.sortingFilter.asState()
     val allSources by sources.sharedSources.collectAsState()
 
     // A muted source is stored by id, and an id is not a thing to show

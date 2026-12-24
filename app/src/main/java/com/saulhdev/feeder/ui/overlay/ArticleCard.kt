@@ -218,6 +218,10 @@ fun FeedArticleItem(
             LocalHeadlineMuted provides headlineMuted,
             LocalSourceGreyed provides cardFaded,
             LocalCardLongPress provides { previewing = true },
+            // A source switched off or removed, as a saved article's may be,
+            // has nothing to show.
+            LocalFocusSource provides LocalFocusSource.current
+                .takeIf { item.feed.isEnabled && item.feed.removedAt == 0L },
         ) {
         when (feedCardShape(index, hasImage, layout, emphasis)) {
             FeedCardShape.Hero    -> ArticleCard(
