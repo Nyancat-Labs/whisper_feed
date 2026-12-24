@@ -318,3 +318,8 @@ Drive; NYT Sports → CBS Sports; and so on). Rerun afterwards: 0 to replace;
 734 ok, 88 quiet, 79 unknown, 9 undated. The quiet and unknown ones are
 untouched: unknown is mostly bot checks and timeouts, not dead feeds.
 
+24 December 2026, ahead of 1.0.9: 3 to replace (Toronto Sun answers with a web
+page; decoist and Tempo give 404); 717 ok, 91 quiet, 90 unknown, 9 undated.
+Not swapped yet: the build under test is frozen, so it happens in the release
+commit, after one more run that day (Szept 1037).
+

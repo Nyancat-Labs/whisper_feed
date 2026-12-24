@@ -8,6 +8,15 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - The release checks for 1.0.9, ahead of time (Szept 1037)
+- Why: the owner asked whether 1.0.9 is almost ready. Whatever the release needs should show now, not on the day: the build under test is frozen, and a change to the code would mean another round.
+- What: a trial of the release files on be2e66e2 (the code of 4ba8c4b). Play's bundle and the APK build and carry our certificate; the APK also builds without our key, as F-Droid does it. Since 1.0.8 no new permission and nothing new open to other apps; no Google services, trackers or other libraries F-Droid refuses, and no binaries in the repo besides Gradle's wrapper. GitHub's check on be2e66e2 passes.
+- Feed library: 3 of 910 feeds are dead, see docs/FEED_LIBRARY.md. Addresses only, so they are swapped in the release commit, without a new test round.
+- The release is Szept 1037 now: the owner's decision, what a yes covers, and the draft store notes. There was no item for it.
+- The owner's T1 and T2 on 4ba8c4b passed, so the filter sheet is tested on a phone.
+- Not tested: F-Droid's own tool (fdroidserver isn't installed here) and the MobSF scan. Both are for release day, as with 1.0.8.
+- Undo: nothing to undo; the trial files are only in this session's scratch folder.
+
 ## 24 December 2026 - Preview 4ba8c4b, the 1.0.9 candidate (Szept 1036)
 - What: 5f8bf22 and the entry below. 2,060 tests, picture tests and lint pass; signed with the release key. It replaces 5f8bf22 within the hour; the owner's four quick steps passed on that one, so the chips in Read later are tested on a phone. It never went on the test phone.
 - Plan: docs/ADB_PLAN_4ba8c4b.md, the same jobs (1017-1022, from 25 December 05:30), with the filter sheet in F9.

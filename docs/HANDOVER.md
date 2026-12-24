@@ -12,7 +12,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 5f8bf22 | 4ba8c4b, card 1036 |
+| Owner's Pixel 10 | 4ba8c4b | 1.0.9, once the owner says so (Szept 1037) |
 | Test phone (home server, ADB) | 4d1f31f, on its idle night until 04:02 on 25 December | 4ba8c4b from about 05:30, docs/ADB_PLAN_4ba8c4b.md |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
@@ -75,13 +75,19 @@ release day (215). The What's new card waits for 1.0.9 (404).
   992-1010 and 1023), each with its test; three pages that closed the app in
   4d1f31f (1013: a constructor parameter with a default, which Koin's singleOf
   looks up all the same; EveryPageOpensTest catches it now); link code in a
-  card's summary (1015); unused code gone (1011). Database 35. Open: the
-  owner's T1-T4, a day of use with a diagnostics report after it (1028), and
-  the test phone's jobs (1017-1022, from 25 December 05:30).
+  card's summary (1015); unused code gone (1011). Database 35. The
+  owner's T1 and T2 passed on 24 December. Open: a day of use with a
+  diagnostics report after it (1028), and the test phone's jobs (1017-1022,
+  from 25 December 05:30), which report on 1036 although it is ticked done.
   Known and not in it, each waiting for its reporter: GitHub #2 (blank areas,
   not reproduced) and which feed it was in #40 (the endless spinner itself is
   fixed). The release comes after 3 January, when the owner says "release
-  1.0.9".
+  1.0.9" or yes to Szept 1037, which has what a yes covers and the draft store
+  notes. Checked ahead of it on 24 December, on be2e66e2: Play's bundle, the
+  signed APK and the APK without our key all build; no new permission, no new
+  way in for other apps, no library F-Droid refuses. Left for that day:
+  F-Droid's own tool, the MobSF scan, and the library's dead feeds (3 so far,
+  docs/FEED_LIBRARY.md).
 - **Play Store reviews** (first read and answered 24 December, 1029): Play
   Console emails the owner about new ones, and the weekly check (418) covers
   them. The session can't sign in there: the owner sends a screenshot or the
