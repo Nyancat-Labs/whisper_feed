@@ -1,6 +1,7 @@
 package com.saulhdev.feeder.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -62,7 +66,7 @@ fun Table(
             Column(
                 modifier = Modifier
                     .padding(EDGE)
-                    .then(if (wide) Modifier.horizontalScroll(sideways).width(columns.sum().dp) else Modifier)
+                    .then(if (wide) Modifier.goesOn(sideways).horizontalScroll(sideways).width(columns.sum().dp) else Modifier)
             ) {
                 aligned.forEachIndexed { ri, row ->
                     val cells = widthsOf(row, columns)
@@ -89,6 +93,29 @@ fun Table(
 
 private val EDGE = 1.dp
 private val CELL_PADDING = 8.dp
+private val SHADE = 20.dp
+
+/** A shade at the side where there is more to see: a column can end just where the page does, and nothing else would tell. */
+@Composable
+private fun Modifier.goesOn(state: ScrollState): Modifier {
+    val shade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    return drawWithContent {
+        drawContent()
+        val wide = SHADE.toPx()
+        fun shadeAt(right: Boolean) {
+            val from = if (right) size.width - wide else wide
+            val to = if (right) size.width else 0f
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Transparent, shade), startX = from, endX = to),
+                topLeft = Offset(minOf(from, to), 0f),
+                size = Size(wide, size.height),
+            )
+        }
+        val ltr = layoutDirection == LayoutDirection.Ltr
+        if (state.canScrollForward) shadeAt(right = ltr)
+        if (state.canScrollBackward) shadeAt(right = !ltr)
+    }
+}
 
 /** Lines between the cells of a row, as wide as [widths] says, and [above] each but one that goes on from the row before. */
 private fun Modifier.cellLines(row: List<TableCell>, widths: List<Float>, color: Color, above: Boolean): Modifier = drawBehind {
@@ -142,23 +169,28 @@ internal fun columnWidths(rows: List<List<TableCell>>, room: Float, measure: (St
     val around = CELL_PADDING.value * 2
     // The longest word is not always the widest, and some stand in bold.
     fun wide(text: String) = if (text.isEmpty()) 0f else measure(text) * 1.1f
-    val word = List(count) { maxOf(wide(longestWord[it]).coerceAtMost(LONGEST_WORD), picture[it]) + around }
+    // In letters, so that it grows with the size of the text; more than the page has cannot be read either.
+    val enough = minOf(measure("n".repeat(ENOUGH_LETTERS)), room - around)
+    val word = List(count) { maxOf(minOf(wide(longestWord[it]), enough), picture[it]) + around }
     if (word.all { it <= room / count }) return List(count) { room / count }
 
     val text = List(count) { maxOf(word[it], wide(longestText[it].take(LONGEST_LINE)) + around) }
     val left = room - word.sum()
-    if (left < 0) return List(count) { maxOf(word[it], minOf(text[it], READABLE)) }
+    if (left < 0) return List(count) { maxOf(word[it], minOf(text[it], enough + around)) }
     val more = List(count) { text[it] - word[it] }
     val all = more.sum()
     return List(count) { word[it] + if (all > 0) left * more[it] / all else left / count }
 }
 
-/** A web address must not make a column that never ends, nor a long text take long to measure. */
-private const val LONGEST_WORD = 160f
-private const val LONGEST_LINE = 400
+/**
+ * Room for the longest words, not for a web address, which would make a column
+ * that never ends. A column of sentences has it too, in a table that is moved
+ * sideways.
+ */
+private const val ENOUGH_LETTERS = 20
 
-/** A column of sentences, in a table that is moved sideways. */
-private const val READABLE = 180f
+/** More of a text need not be measured to know that it is long. */
+private const val LONGEST_LINE = 400
 
 /** The parts of [text] that stay on one line, as [ends] finds them: Japanese has no blanks between its words. */
 private fun wordsOf(text: String, ends: BreakIterator): List<String> {

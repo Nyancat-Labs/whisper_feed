@@ -229,8 +229,9 @@ Unreleased
   together, a numbered list keeps its own numbers, a short quotation its
   marks, and the words of share buttons are left out.
 - In the reader, a list within a list starts further in, and a table's
-  columns are as wide as their words need. A table wider than the page moves
-  sideways instead of breaking its words, and its empty columns are gone.
+  columns are as wide as their words need, in large text too. A table wider
+  than the page moves sideways instead of breaking its words, with a shade at
+  the side where there is more, and its empty columns are gone.
 - The category chips are hidden in Read later and above one source's
   articles. They changed nothing there.
 - A pinned article says "Pinned" in the small rows of Cards and Magazine and

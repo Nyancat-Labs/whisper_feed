@@ -11,7 +11,7 @@ and Google Play builds on two other devices.
 ## 24 December 2026 - The sweep's last small faults, before 1.0.9 after all (Szept 1023, 1012, 1011)
 - Why: 1a1e807 left out five small faults and some looks. The owner wants all of them in 1.0.9 ("fix all"), so one more test build takes them along, with two jobs planned for after the release.
 - Faults: seen counts took in what was read elsewhere; "Pinned" missing in the small rows and the lists; switches and sliders kept the value they were drawn with; an https address stored with ":80" was asked at port 80; "Sync now" kept turning on Wi-Fi without internet, since only the connection was looked at and not whether it reaches the internet.
-- Reader: an indent for a list in a list. Table columns by the width of their words, measured; one too wide for the page moves sideways. Columns without content go, and a table with at most one filled cell to a row is a frame: its content is drawn as the article.
+- Reader: an indent for a list in a list. Table columns by the width of their words, measured; one too wide for the page moves sideways, with a shade at the side where there is more. The limits count letters, not dp, so that they hold in large text. Columns without content go, and a table with at most one filled cell to a row is a frame: its content is drawn as the article.
 - Cards: share buttons are known by the names sites give them, by the rule of Firefox's reader view; an article that is named so as a whole keeps its words. The reader itself still shows such words when the feed sends them; full articles lose them already.
 - Chips (1012, the owner's choice): hidden in Read later. Hidden above one source's articles too, where a tap did nothing either.
 - Unused code deleted (1011).

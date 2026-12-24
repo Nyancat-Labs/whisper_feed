@@ -15,6 +15,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.saulhdev.feeder.ui.theme.AppTheme
+import com.saulhdev.feeder.ui.theme.scaled
 import com.saulhdev.feeder.utils.readerBody
 import com.saulhdev.feeder.utils.readerBodyText
 import org.junit.Rule
@@ -37,11 +38,14 @@ class ReaderPictureTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun show(html: String) = compose.setContent {
+    private fun show(html: String, textScale: Float = 1f) = compose.setContent {
         AppTheme(mode = "light", dynamicColor = false, pureBlack = false, fontPref = "inter") {
-            val body = readerBody(html.byteInputStream(), "https://example.org/story")
-            LazyColumn(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
-                readerBodyText(body, "https://example.org/story", R.drawable.placeholder_image_article_day) {}
+            // As ArticlePage does for the reader's own text size.
+            MaterialTheme(typography = MaterialTheme.typography.scaled(textScale)) {
+                val body = readerBody(html.byteInputStream(), "https://example.org/story")
+                LazyColumn(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
+                    readerBodyText(body, "https://example.org/story", R.drawable.placeholder_image_article_day) {}
+                }
             }
         }
     }
@@ -58,10 +62,24 @@ class ReaderPictureTest {
         save("lists")
     }
 
+    private fun row(tag: String, vararg cells: String) = "<tr>" + cells.joinToString("") { "<$tag>$it</$tag>" } + "</tr>"
+
+    /** Whisper's largest text, on a phone whose own is large as well: words stay whole here too. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun `tables in large text`() {
+        show(
+            "<table>" + row("th", "No.", "", "Name", "Manufacturer", "What it is for") +
+                row("td", "1", "", "Alpha", "Example Industries", "Reading in bed and on the train") + "</table>" +
+                "<table>" + row("th", "Recommendations", "Administration") + row("td", "Internationalisation", "Responsibilities") + "</table>",
+            textScale = 1.3f,
+        )
+        save("tables-large")
+    }
+
     /** What fits stays as it was, a word is not broken while there is room, and more than that moves sideways. */
     @Test
     fun `tables of all widths`() {
-        fun row(tag: String, vararg cells: String) = "<tr>" + cells.joinToString("") { "<$tag>$it</$tag>" } + "</tr>"
         show(
             "<table>" + row("th", "Model", "Price") + row("td", "The small one", "199") + "</table>" +
                 "<table>" + row("th", "No.", "", "Name", "Manufacturer", "What it is for") +
