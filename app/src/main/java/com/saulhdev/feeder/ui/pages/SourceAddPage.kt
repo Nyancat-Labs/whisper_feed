@@ -108,6 +108,8 @@ import com.saulhdev.feeder.viewmodels.SearchFeedViewModel
 import com.saulhdev.feeder.viewmodels.SearchResult
 import com.saulhdev.feeder.viewmodels.SourceListViewModel
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.net.MalformedURLException
 import java.net.URL
@@ -148,18 +150,25 @@ fun SourceAddPage(
         title = title,
         onBackAction = { navController.popBackStack() }
     ) { paddingValues ->
-        var currentlySearching by rememberSaveable {
-            mutableStateOf(false)
-        }
+        // What is being looked for, not only that something is. The search
+        // ends with the screen, and Android may rebuild the screen meanwhile:
+        // "searching" was put back with nothing searching, a spinner that
+        // never ended (GitHub #40). Now it starts again; see below.
+        var searchingFor by rememberSaveable { mutableStateOf<String?>(null) }
+        val currentlySearching = searchingFor != null
         var errors by rememberSaveable {
             mutableStateOf(listOf<SearchResult>())
         }
-        var feedUrl by remember { mutableStateOf(query) }
+        var feedUrl by rememberSaveable { mutableStateOf(query) }
+        var searchJob by remember { mutableStateOf<Job?>(null) }
 
         // An address is searched as one; anything else as a name, through the
         // built-in library and the addresses the name most likely has. See
         // FeedNameSearch: no search service is asked.
         val search: (String) -> Unit = { text ->
+            // One at a time: a second tap mixed two searches' results.
+            searchJob?.cancel()
+            searchingFor = null
             results = emptyList()
             errors = emptyList()
             if (!whisperHasNetwork(context)) {
@@ -172,8 +181,8 @@ fun SourceAddPage(
                     )
                 )
             } else {
-            currentlySearching = true
-            coroutineScope.launch {
+            searchingFor = text
+            searchJob = coroutineScope.launch {
                 val address = FeedNameSearch.addressFrom(text)
                 val found = if (address != null) {
                     searchFeedViewModel.searchForFeeds(sloppyLinkToStrictURLNoThrows(address))
@@ -185,7 +194,8 @@ fun SourceAddPage(
                     )
                 }
                 found
-                    .onCompletion { currentlySearching = false }
+                    // Not when stopped: a newer search, or the screen going.
+                    .onCompletion { if (it !is CancellationException) searchingFor = null }
                     .collect {
                         if (it.isError) errors = errors + it else results = results + it
                     }
@@ -194,7 +204,9 @@ fun SourceAddPage(
         }
         // Arrived with something to look for: look for it.
         LaunchedEffect(query) {
-            if (query.isNotBlank() && results.isEmpty()) search(query)
+            val interrupted = searchingFor
+            if (interrupted != null) search(interrupted)
+            else if (query.isNotBlank() && results.isEmpty()) search(query)
         }
 
         Column(

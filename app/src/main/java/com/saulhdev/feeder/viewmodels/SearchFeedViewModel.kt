@@ -29,6 +29,7 @@ import com.saulhdev.feeder.utils.candidateFeedUrls
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
 import com.saulhdev.feeder.utils.normalizeFeedUrl
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -39,7 +40,9 @@ import java.net.URL
 class SearchFeedViewModel(
     private val sourcesRepo: SourcesRepository,
 ) : NeoViewModel() {
-    private val feedParser: FeedParser = FeedParser()
+    /** Replaced in tests, like [clock]. */
+    internal var feedParser: FeedParser = FeedParser(SEARCH_CALL_TIMEOUT_S)
+    internal var clock: () -> Long = { android.os.SystemClock.elapsedRealtime() }
 
     /**
      * Turns whatever the user typed into feeds they can subscribe to.
@@ -60,8 +63,15 @@ class SearchFeedViewModel(
      *
      * Results are emitted as they are found rather than collected at the end,
      * so the first feed appears while the rest are still being checked.
+     *
+     * Somebody is watching a spinner, so it ends: each address gets
+     * [SEARCH_CALL_TIMEOUT_S], and after [SEARCH_LIMIT_MS] no other is tried.
+     * With a sync's three minutes for each of up to sixteen guesses, a site
+     * that answered slowly spun for the better part of an hour (GitHub #40).
      */
-    fun searchForFeeds(url: URL): Flow<SearchResult> = flow {
+    fun searchForFeeds(url: URL): Flow<SearchResult> = searchForFeeds(url, clock() + SEARCH_LIMIT_MS)
+
+    private fun searchForFeeds(url: URL, stopAt: Long): Flow<SearchResult> = flow {
         val seen = mutableSetOf<String>()
         var unreachable = false
         // A feed the site refused to hand over (403): the address typed or
@@ -71,8 +81,11 @@ class SearchFeedViewModel(
 
         suspend fun tryUrl(candidate: URL, mayBeRefused: Boolean = true): SearchResult? {
             if (!seen.add(normalizeFeedUrl(candidate))) return null
+            unreachable = false
             return try {
-                feedParser.parseFeedUrl(candidate)?.let { feed ->
+                // Without its icon, which is not shown here: a feed already
+                // found waited for its site's home page to load (GitHub #40).
+                feedParser.parseFeedUrl(candidate, findIcon = false)?.let { feed ->
                     SearchResult(
                         title = feed.title.orEmpty(),
                         url = feed.feed_url ?: candidate.toString(),
@@ -81,6 +94,8 @@ class SearchFeedViewModel(
                         alreadyAdded = sourcesRepo.findSourceByUrl(candidate) != null,
                     )
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (t: Throwable) {
                 unreachable = isNetworkFailure(t)
                 if (mayBeRefused && refused == null && refusesApps(t)) refused = candidate
@@ -114,7 +129,8 @@ class SearchFeedViewModel(
 
         // 2. What the page declares.
         var found = false
-        feedParser.getAlternateFeedLinksAtUrl(url).forEach { (link, _) ->
+        for ((link, _) in feedParser.getAlternateFeedLinksAtUrl(url)) {
+            if (clock() >= stopAt) break
             tryUrl(sloppyLinkToStrictURL(link))?.let {
                 found = true
                 emit(it)
@@ -124,11 +140,14 @@ class SearchFeedViewModel(
 
         // 3. Where feeds conventionally live.
         for (candidate in candidateFeedUrls(url)) {
+            if (clock() >= stopAt) break
             tryUrl(candidate, mayBeRefused = false)?.let {
                 found = true
                 emit(it)
             }
             if (found) return@flow
+            // It answered before and has stopped: the other guesses are the same site.
+            if (unreachable) break
         }
 
         // Nothing anywhere. One failure for the address the user gave, rather
@@ -172,6 +191,7 @@ class SearchFeedViewModel(
         library: List<LibraryFeed>,
     ): Flow<SearchResult> = flow {
         val seen = mutableSetOf<String>()
+        val stopAt = clock() + SEARCH_LIMIT_MS
         library.filter { FeedNameSearch.matches(name, it.title, it.url) }
             .take(LIBRARY_MATCHES)
             .forEach { feed ->
@@ -188,8 +208,9 @@ class SearchFeedViewModel(
                 )
             }
         for (host in FeedNameSearch.candidateHosts(name, country)) {
+            if (clock() >= stopAt) break
             val url = runCatching { URL("https://$host") }.getOrNull() ?: continue
-            searchForFeeds(url).collect { result ->
+            searchForFeeds(url, stopAt).collect { result ->
                 if (result.isError) return@collect
                 val found = runCatching { sloppyLinkToStrictURL(result.url) }.getOrNull() ?: return@collect
                 if (seen.add(normalizeFeedUrl(found))) emit(result)
@@ -203,6 +224,12 @@ class SearchFeedViewModel(
     companion object {
         /** Library entries shown for one name, at most. */
         const val LIBRARY_MATCHES = 10
+
+        /** The longest one address may take while somebody waits for the answer. */
+        const val SEARCH_CALL_TIMEOUT_S = 30L
+
+        /** After this long no further address is tried. */
+        const val SEARCH_LIMIT_MS = 60_000L
         const val FAILED_TO_PARSE_PLACEHOLDER = "failed_to_parse"
         private const val TAG = "SearchFeedViewModel"
     }

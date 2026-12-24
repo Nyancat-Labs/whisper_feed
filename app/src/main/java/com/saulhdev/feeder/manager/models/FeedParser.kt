@@ -61,7 +61,8 @@ import java.util.concurrent.TimeUnit
 
 private const val YOUTUBE_CHANNEL_ID_ATTR = "data-channel-external-id"
 
-class FeedParser {
+/** [callTimeoutS] is the longest one address may take, to its last byte. */
+open class FeedParser(callTimeoutS: Long = FEED_CALL_TIMEOUT_S) {
     private val client = OkHttpClient.Builder()
         .asFeedReader()
         // Every hop, including the ones OkHttp follows on its own. A feed URL
@@ -73,7 +74,7 @@ class FeedParser {
         .connectTimeout(10, TimeUnit.SECONDS)
         .writeTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
-        .feedCallLimits()
+        .feedCallLimits(callTimeoutS)
         .build()
 
     private val jsonFeedParser: JsonFeedParser = JsonFeedParser()
@@ -167,7 +168,7 @@ class FeedParser {
     /**
      * Returns all alternate links in the header of an HTML/XML document pointing to feeds.
      */
-    suspend fun getAlternateFeedLinksAtUrl(url: URL): List<Pair<String, String>> {
+    open suspend fun getAlternateFeedLinksAtUrl(url: URL): List<Pair<String, String>> {
         return try {
             val html = curl(url)
             when {
@@ -260,11 +261,15 @@ class FeedParser {
         client.curlAndOnResponse(url, block)
 
     @Throws(FeedParsingError::class)
-    suspend fun parseFeedUrl(url: URL): JsonFeed? {
+    open suspend fun parseFeedUrl(
+        url: URL,
+        /** See [parseFeedResponse]: no where the icon is not shown, as the site's home page is fetched for it. */
+        findIcon: Boolean = true,
+    ): JsonFeed? {
         try {
             var result: JsonFeed? = null
             curlAndOnResponse(url) {
-                result = parseFeedResponse(it)
+                result = parseFeedResponse(it, findIcon)
             }
             // Preserve original URL to maintain authentication data and/or tokens in query params
             return result?.copy(feed_url = url.toString())
@@ -283,12 +288,13 @@ class FeedParser {
      * the weekly discovery pass, read until the app ran out of memory.
      */
     @Throws(FeedParsingError::class)
-    suspend fun parseFeedResponse(response: Response): JsonFeed {
+    suspend fun parseFeedResponse(response: Response, findIcon: Boolean = true): JsonFeed {
         return response.body.use {
             it.refuseMedia("a feed")
             parseFeedResponse(
                 response.request.url.toUrl(),
                 it.bytesAtMost(FEED_MAX_BYTES).toResponseBody(it.contentType()),
+                findIcon,
             )
         }
     }
@@ -400,8 +406,8 @@ internal fun answersFeedChallenge(asking: okhttp3.HttpUrl, feedHost: String): Bo
 internal const val FEED_CALL_TIMEOUT_S = 180L
 
 /** The time limits every feed fetch shares; see [FEED_CALL_TIMEOUT_S]. */
-fun OkHttpClient.Builder.feedCallLimits(): OkHttpClient.Builder =
-    callTimeout(FEED_CALL_TIMEOUT_S, TimeUnit.SECONDS)
+fun OkHttpClient.Builder.feedCallLimits(seconds: Long = FEED_CALL_TIMEOUT_S): OkHttpClient.Builder =
+    callTimeout(seconds, TimeUnit.SECONDS)
 
 /**
  * [Call.execute], ended by cancelling the coroutine that waits for it.
