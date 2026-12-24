@@ -94,6 +94,14 @@ Unreleased
   still fetched on the phone, and what you read and save is sent once you sign
   in again. It used to sign you out without a word and forget those changes,
   sometimes only because the server's address or an error had "401" in it.
+- Signing in to another sync server or account no longer marks this phone's
+  articles read: they are matched again, by address, to the new server's. Two
+  sources with one title, such as "News", are only taken for the same feed
+  when they are of the same site.
+- An unread article the sync server has thrown away stays unread here, and
+  once everything is read on the server it is read here too. What you read or
+  saved here before the server knew the article now goes up instead of being
+  undone.
 
 1.0.8 - 15 December 2026
 ------------------------

@@ -23,6 +23,7 @@ import com.saulhdev.feeder.manager.sync.greader.Outbox
 import com.saulhdev.feeder.manager.sync.greader.collectPages
 import com.saulhdev.feeder.manager.sync.greader.planSubscriptions
 import com.saulhdev.feeder.manager.sync.greader.readChanges
+import com.saulhdev.feeder.manager.sync.greader.readThere
 import com.saulhdev.feeder.manager.sync.greader.rememberAfter
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -182,17 +183,25 @@ class TwoWaySyncTest {
             a("unreadHere", "3", read = false),
             a("readThere", "4", read = false),
         )
-        val (toRead, toUnread) = readChanges(mapped, serverUnread = setOf("1", "2", "3"), complete = true, waiting = setOf("readHereWaiting"))
+        val (missing, toUnread) = readChanges(mapped, serverUnread = setOf("1", "2", "3"), complete = true, waiting = setOf("readHereWaiting"))
         assertEquals(listOf("readHere"), toUnread)
-        assertEquals(listOf("readThere"), toRead)
+        assertEquals(listOf("readThere"), missing.map { it.uuid })
     }
 
     @Test
-    fun `absence means read only in a whole, non-empty list`() {
-        val mapped = listOf(a("x", "9", read = false))
-        assertTrue("partial list", readChanges(mapped, setOf("1"), complete = false, waiting = emptySet()).first.isEmpty())
-        assertTrue("empty list", readChanges(mapped, emptySet(), complete = true, waiting = emptySet()).first.isEmpty())
-        assertEquals(listOf("x"), readChanges(mapped, setOf("1"), complete = true, waiting = emptySet()).first)
+    fun `an article missing from a whole unread list is read there, or gone`() {
+        val x = a("x", "9", read = false)
+        fun missing(unread: Set<String>, complete: Boolean, gone: Set<String> = emptySet()) =
+            readChanges(listOf(x), unread, complete, waiting = emptySet(), gone = gone).missing
+        assertTrue("partial list", missing(setOf("1"), complete = false).isEmpty())
+        assertTrue("known to be gone", missing(setOf("1"), complete = true, gone = setOf("9")).isEmpty())
+        assertEquals(listOf(x), missing(setOf("1"), complete = true))
+
+        assertEquals("on the list of read ones", listOf(x), readThere(listOf(x), setOf("9"), nothingUnread = false))
+        assertEquals("even with nothing unread there", listOf(x), readThere(listOf(x), setOf("9"), nothingUnread = true))
+        assertTrue("on neither list", readThere(listOf(x), setOf("1"), nothingUnread = false).isEmpty())
+        assertEquals("a server that can't say", listOf(x), readThere(listOf(x), null, nothingUnread = false))
+        assertTrue("which may also have answered oddly", readThere(listOf(x), null, nothingUnread = true).isEmpty())
     }
 
     // --- paging -----------------------------------------------------------

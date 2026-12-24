@@ -93,6 +93,36 @@ private val FEED_HOSTS = setOf(
  */
 fun isFeedHost(host: String): Boolean = registrableDomain(host) in FEED_HOSTS
 
+/** The site an address is on, or null when it only carries other people's feeds, or isn't an address. */
+private fun siteOf(address: String?): String? =
+    address?.let { runCatching { URL(it).host }.getOrNull() }
+        ?.takeIf { it.isNotEmpty() && !isFeedHost(it) }
+        ?.let(::registrableDomain)
+
+/**
+ * The sites a feed is of: that of its own address, and the one most of its
+ * [links] lead to, which is the only thing to go by for a feed behind
+ * FeedBurner. Not of every link: a feed that points all over the web is not
+ * of all of it.
+ */
+fun sitesOfFeed(address: String, links: List<String>): Set<String> {
+    val led = links.mapNotNull(::siteOf)
+    val main = led.groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value * 2 > led.size }?.key
+    return setOfNotNull(siteOf(address), main)
+}
+
+/**
+ * Whether two feeds with the same [title] can be one and the same, given the
+ * sites each is of.
+ *
+ * "News" and "Blog" are what half the web calls its feed. Where the site of
+ * one can't be told, a title of its own is still enough, and one of those
+ * isn't.
+ */
+fun sameFeedByTitle(title: String, sites: Set<String>, otherSites: Set<String>): Boolean =
+    if (sites.isEmpty() || otherSites.isEmpty()) titleKeys(title).isNotEmpty()
+    else sites.any { it in otherSites }
+
 /**
  * Words too generic to mean two feeds are related.
  *

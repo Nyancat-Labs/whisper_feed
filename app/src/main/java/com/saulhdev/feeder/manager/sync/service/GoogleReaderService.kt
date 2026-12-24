@@ -52,7 +52,13 @@ import com.saulhdev.feeder.manager.sync.greader.refusedDueForRetry
 import com.saulhdev.feeder.manager.sync.greader.planFolders
 import com.saulhdev.feeder.manager.sync.greader.planSubscriptions
 import com.saulhdev.feeder.manager.sync.greader.matchFeeds
+import com.saulhdev.feeder.manager.sync.greader.Paged
 import com.saulhdev.feeder.manager.sync.greader.readChanges
+import com.saulhdev.feeder.manager.sync.greader.readThere
+import com.saulhdev.feeder.manager.sync.greader.titleKey
+import com.saulhdev.feeder.utils.errorKind
+import com.saulhdev.feeder.utils.sameFeedByTitle
+import com.saulhdev.feeder.utils.sitesOfFeed
 import com.saulhdev.feeder.manager.sync.greader.rememberAfter
 import com.saulhdev.feeder.manager.sync.greader.savesToKeep
 import com.saulhdev.feeder.manager.sync.greader.starsToLookUp
@@ -210,6 +216,7 @@ class GoogleReaderService(
                     trace?.finished(name, ms)
                 }
             }
+            forgetOtherIds()
             val token = step("sign-in") { api.writeToken(auth) }
             // Except what the server can already place: that goes up first.
             // Android cuts a background sync off as Whisper leaves the
@@ -341,10 +348,19 @@ class GoogleReaderService(
 
         // Which server feed is which of ours, addresses aside; see matchFeeds.
         val oldAliases = GoogleReaderState.aliases(context)
+        // Only the title could pair these up, so their sites are looked at too.
+        val titles = remoteByKey.filterKeys { it !in localByKey && oldAliases[it] !in localByKey }
+            .values.mapTo(HashSet()) { titleKey(it.title) }
+        val sites = localByKey.filter { (key, feed) -> key !in remoteByKey && titleKey(feed.title) in titles }
+            .mapValues { (_, feed) -> sitesOfFeed(feed.url.toString(), articles.newestLinks(feed.id, SITE_LINKS)) }
         val match = matchFeeds(
             local = localByKey.mapValues { it.value.title },
             server = remoteByKey.mapValues { it.value.title },
             aliases = oldAliases,
+            sameSite = { here, there ->
+                val sub = remoteByKey.getValue(there)
+                sameFeedByTitle(sub.title, sites[here].orEmpty(), sitesOfFeed(sub.feedUrl, listOfNotNull(sub.htmlUrl)))
+            },
         )
         // In Whisper's keys from here on: a server feed matched to one of
         // ours goes by our key.
@@ -485,6 +501,24 @@ class GoogleReaderService(
             feedsRemoved = unsubscribed.size,
             feedsAdded = plan.addLocal.size,
         )
+    }
+
+    /**
+     * Forgets the ids articles have from another account, once, before
+     * anything is made of them.
+     *
+     * They are that server's own. Kept, the next server's list of unread held
+     * none of them, so every article matched before was marked read here, and
+     * what the reader did to one went out under a number that meant nothing
+     * there, or another article (Szept 997). Matched afresh by address, they
+     * get this server's.
+     */
+    private suspend fun forgetOtherIds() {
+        val whose = GoogleReaderState.idsOf(context)
+        if (whose == account.mark) return
+        // Not noted before 1.0.9: an account that has synced by then is where they came from.
+        if (whose != null || account.lastSync == 0L) articles.forgetServerIds()
+        GoogleReaderState.setIdsOf(context, account.mark)
     }
 
     /**
@@ -719,7 +753,9 @@ class GoogleReaderService(
                         }
                         lookMs += System.currentTimeMillis() - looking
                         filesMs += writeServerArticles(articles, toWrite, context.filesDir)
-                        articles.attachRemoteIds(ids)
+                        // Read or saved here before the server had it: that
+                        // goes up, or its "unread" would undo it below.
+                        queueNewlyMatched(articles.attachRemoteIds(ids))
                         fresh += newAt(toWrite, downloadTime)
                         gave += inPart
                         parts++
@@ -806,7 +842,7 @@ class GoogleReaderService(
             val feed = serverFeed(ask.feed.title, ask.feed.url.toString(), items)
             val idAt = serverIdsByLink(items)
             fresh += storeServerArticles(articles, ask.feed, feed, context.filesDir, cap, downloadTime, agedOut, idAt)
-            articles.attachRemoteIds(idAt.toList())
+            queueNewlyMatched(articles.attachRemoteIds(idAt.toList()))
             filled += ask.feed.id
         }
         GoogleReaderState.setServerFilled(context, filled)
@@ -1064,8 +1100,9 @@ class GoogleReaderService(
      * The unread list is read page by page, and only a *complete* one is
      * allowed to mark anything read: "not in the list" means read only when
      * the list is all of it. An incomplete one still marks unread what it
-     * does name. An empty one changes nothing - everything read, or a server
-     * that answered oddly, and the second is the one to guard against.
+     * does name. What is missing from it is then looked for in the server's
+     * list of read articles, since it may also have been thrown away there;
+     * see readThere.
      *
      * Nothing still waiting in the outbox is touched: what the reader did
      * here is newer than anything the server can say.
@@ -1077,18 +1114,49 @@ class GoogleReaderService(
             excludeTag = GoogleReaderIds.TAG_READ,
         )
         val unread = page.items.toHashSet()
+        val mapped = articles.mappedArticles()
+        val gone = GoogleReaderState.gone(context)
+        val change = readChanges(mapped, unread, page.complete, GoogleReaderState.outbox(context).pending, gone)
+        val listed = if (change.missing.isEmpty()) null else listedRead(auth, change.missing)
+        val readThere = readThere(change.missing, listed?.items?.toHashSet(), unread.isEmpty())
+        val nowGone = if (listed?.complete == true) change.missing - readThere.toSet() else emptyList()
+        // Only while unread here and still not on the server's list.
+        val unreadHere = mapped.filter { it.readAt == 0L }.mapTo(HashSet()) { it.remoteId }
+        GoogleReaderState.setGone(
+            context,
+            (gone + nowGone.map { it.remoteId }).filterTo(HashSet()) { it in unreadHere && it !in unread },
+        )
+        // As it is now: the reader may have done something meanwhile.
         val waiting = GoogleReaderState.outbox(context).pending
-        val change = readChanges(articles.mappedArticles(), unread, page.complete, waiting)
+        val toRead = readThere.map { it.uuid }.filter { it !in waiting }
+        val toUnread = change.toUnread.filter { it !in waiting }
         // When the feed was last left: what arrived after it hasn't been seen.
         val seenAt = runCatching { KoinJavaComponent.get<FeedPreferences>(FeedPreferences::class.java).feedSeenAt.getValue() }
             .getOrDefault(Long.MAX_VALUE)
-        articles.applyServerRead(read = change.first, unread = change.second, seenAt = seenAt)
+        articles.applyServerRead(read = toRead, unread = toUnread, seenAt = seenAt)
         Log.i(
             TAG,
-            "Read state applied: ${change.first.size} read, ${change.second.size} unread, " +
-                "${unread.size} unread on the server${if (page.complete) "" else " (partial)"}"
+            "Read state applied: ${toRead.size} read, ${toUnread.size} unread, " +
+                "${unread.size} unread on the server${if (page.complete) "" else " (partial)"}, " +
+                "${nowGone.size} no longer there"
         )
-        return change.first.size to change.second.size
+        return toRead.size to toUnread.size
+    }
+
+    /** The ids the server has as read, from the time of the oldest of [missing] on; null when it can't say. */
+    private suspend fun listedRead(auth: String, missing: List<MappedArticle>): Paged<String>? {
+        val day = 24 * 60 * 60_000L
+        val oldest = articles.oldestOf(missing.map { it.uuid })?.takeIf { it > 0L }
+            ?: (System.currentTimeMillis() - getSyncDays(prefs) * day)
+        val page = try {
+            api.allItemIds(auth, stream = GoogleReaderIds.STREAM_READ, since = oldest - day)
+        } catch (e: Exception) {
+            if (e is CancellationException || e is AccountLeft) throw e
+            Log.w(TAG, "The server gave no list of read articles: ${errorKind(e)}")
+            return null
+        }
+        if (page.items.isNotEmpty()) GoogleReaderState.setListsRead(context)
+        return page.takeIf { GoogleReaderState.listsRead(context) }
     }
 
     /**
@@ -1217,6 +1285,9 @@ class GoogleReaderService(
         const val SERVER_READ_BACKGROUND_MS = 2 * 60_000L
         const val SERVER_READ_MAX_ITEMS = 10_000
         const val SERVER_READ_RETRY_MS = 2_000L
+
+        /** How many of a feed's newest links say which site it is of. See sitesOfFeed. */
+        const val SITE_LINKS = 20
 
         /** How far into one feed's stream a waiting save is looked for: 1,000 items. */
         const val SAVE_LOOKUP_PAGES = 4

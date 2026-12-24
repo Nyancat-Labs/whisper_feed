@@ -358,6 +358,24 @@ interface FeedArticleDao {
     @Query("SELECT uuid, remoteId, readAt, bookmarked FROM Article WHERE remoteId IS NOT NULL")
     suspend fun loadMapped(): List<MappedArticle>
 
+    /**
+     * When the oldest of these was published or first seen here, whichever is
+     * earlier, in milliseconds; 0 when one of them carries no date.
+     */
+    @Query(
+        "SELECT MIN(CASE WHEN pubDateV2 > 0 THEN MIN(pubDateV2, firstSyncedTime) ELSE 0 END) " +
+            "FROM Article WHERE uuid IN (:ids)"
+    )
+    suspend fun oldestOf(ids: List<String>): Long?
+
+    /** No article is known to any server any more; see ArticleRepository.forgetServerIds. */
+    @Query("UPDATE Article SET remoteId = NULL WHERE remoteId IS NOT NULL")
+    suspend fun forgetRemoteIds()
+
+    /** Where a source's newest articles lead. */
+    @Query("SELECT link FROM Article WHERE feedId = :feedId AND link IS NOT NULL ORDER BY primarySortTime DESC LIMIT :limit")
+    suspend fun newestLinks(feedId: Long, limit: Int): List<String>
+
     @Query("UPDATE Article SET bookmarked = 1 WHERE uuid IN (:ids)")
     suspend fun setBookmarked(ids: List<String>)
 

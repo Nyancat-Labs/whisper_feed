@@ -254,6 +254,9 @@ class SyncAccount internal constructor(
         _needsSignIn.value = false
     }
 
+    /** Tells one account from another without naming either. */
+    val mark: Int get() = "$serverUrl $username".hashCode()
+
     /** Whether signing in as [user] at [server] is the account already here, signed in to again. */
     fun isAgain(server: String, user: String): Boolean =
         isSignedIn && serverUrl == server.trimEnd('/') && username == user

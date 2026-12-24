@@ -848,6 +848,18 @@ class ArticleRepository(db: NeoFeedDb) {
         if (ids.isNotEmpty()) onSaved?.invoke()
     }
 
+    /** Forgets which server article each one here is; see GoogleReaderService.forgetOtherIds. */
+    suspend fun forgetServerIds() = withContext(cc) { articlesDao.forgetRemoteIds() }
+
+    /** The earliest any of [ids] was published or first seen here; 0 when one has no date, null for none. */
+    suspend fun oldestOf(ids: List<String>): Long? = withContext(cc) {
+        ids.chunked(SQLITE_ARG_LIMIT).mapNotNull { articlesDao.oldestOf(it) }.minOrNull()
+    }
+
+    /** Where a source's newest articles lead, for telling which site it is of. */
+    suspend fun newestLinks(feedId: Long, limit: Int): List<String> =
+        withContext(cc) { articlesDao.newestLinks(feedId, limit) }
+
     /** How many articles a server has claimed. */
     suspend fun countWithRemoteId(): Int = withContext(cc) { articlesDao.countWithRemoteId() }
 

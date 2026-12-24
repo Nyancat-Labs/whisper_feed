@@ -45,6 +45,7 @@ object GoogleReaderIds {
     const val STREAM_READING_LIST = "user/-/state/com.google/reading-list"
     const val STREAM_STARRED = "user/-/state/com.google/starred"
     const val TAG_READ = "user/-/state/com.google/read"
+    const val STREAM_READ = TAG_READ
     const val TAG_STARRED = "user/-/state/com.google/starred"
 
     private const val ITEM_PREFIX = "tag:google.com,2005:reader/item/"

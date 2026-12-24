@@ -19,6 +19,7 @@ package com.saulhdev.feeder.manager.sync.greader
 
 import android.content.Context
 import androidx.core.content.edit
+import com.saulhdev.feeder.data.db.models.MappedArticle
 
 /**
  * Changes made in Whisper that the server has not been told about yet.
@@ -115,7 +116,8 @@ fun planSubscriptions(
  *
  * So, in order: the same address; a pairing remembered from an earlier sync
  * ([aliases]); then the same title, one to one, which is what both sides take
- * from the feed itself. A pairing found by title is returned in
+ * from the feed itself, where the two are of [sameSite] as well: two blogs
+ * that are both called "Blog" are not one feed (Szept 997). A pairing found by title is returned in
  * [FeedMatch.newAliases] to be remembered, so a rename later does not undo it.
  * When several feeds share a title - a paper's sections are often all called
  * "The Guardian" - the one whose address ends the most alike is taken.
@@ -139,6 +141,7 @@ fun matchFeeds(
     local: Map<String, String>,
     server: Map<String, String>,
     aliases: Map<String, String>,
+    sameSite: (local: String, server: String) -> Boolean = { _, _ -> true },
 ): FeedMatch {
     val serverAs = LinkedHashMap<String, String>()
     val claimed = HashSet<String>()
@@ -160,7 +163,7 @@ fun matchFeeds(
     server.keys.sorted().filter { it !in serverAs }.forEach { s ->
         val t = titleKey(server.getValue(s))
         if (t.isEmpty()) return@forEach
-        val pick = byTitle[t].orEmpty().filter { it !in claimed }
+        val pick = byTitle[t].orEmpty().filter { it !in claimed && sameSite(it, s) }
             .maxByOrNull { commonSuffixLength(it, s) } ?: return@forEach
         serverAs[s] = pick
         claimed += pick
@@ -249,27 +252,52 @@ fun planFolders(local: List<String>, server: List<String>, last: Set<String>?): 
     }
 }
 
+/** What the server's unread list says about the articles here; see [readChanges]. */
+data class ReadChanges(
+    /** Unread here and not in the list: read there, or no longer there at all. See [readThere]. */
+    val missing: List<MappedArticle>,
+    /** Read here and unread there, to mark unread. */
+    val toUnread: List<String>,
+)
+
 /**
- * What the server's unread list changes here: (to mark read, to mark unread).
+ * What the server's unread list changes here.
  *
  * Over articles the server has claimed only, and never one still waiting in
- * the outbox. "Read" only from a [complete] list, and never from an empty
- * one; see GoogleReaderService.pullReadState.
+ * the outbox, nor one already known to be [gone] from the server. "Missing"
+ * only from a [complete] list; see GoogleReaderService.pullReadState.
  */
 fun readChanges(
-    mapped: List<com.saulhdev.feeder.data.db.models.MappedArticle>,
+    mapped: List<MappedArticle>,
     serverUnread: Set<String>,
     complete: Boolean,
     waiting: Set<String>,
-): Pair<List<String>, List<String>> {
+    gone: Set<String> = emptySet(),
+): ReadChanges {
     val settled = mapped.filter { it.uuid !in waiting }
-    val toUnread = settled.filter { it.readAt != 0L && it.remoteId in serverUnread }.map { it.uuid }
-    val toRead = if (complete && serverUnread.isNotEmpty()) {
-        settled.filter { it.readAt == 0L && it.remoteId !in serverUnread }.map { it.uuid }
-    } else {
-        emptyList()
-    }
-    return toRead to toUnread
+    return ReadChanges(
+        missing = if (!complete) emptyList()
+        else settled.filter { it.readAt == 0L && it.remoteId !in serverUnread && it.remoteId !in gone },
+        toUnread = settled.filter { it.readAt != 0L && it.remoteId in serverUnread }.map { it.uuid },
+    )
+}
+
+/**
+ * Which of the articles [missing] from the server's list of unread it has as
+ * read, going by [listed], its list of read ones.
+ *
+ * A server throws articles away, unread ones too: FreshRSS keeps a set number
+ * a feed. Such a one is missing as well, and used to be marked read here
+ * without anyone having seen it (Szept 997).
+ *
+ * [listed] is null for a server that can't give that list. Missing then means
+ * read, as it always did, except when nothing at all is unread there: that is
+ * as likely a server that answered oddly.
+ */
+fun readThere(missing: List<MappedArticle>, listed: Set<String>?, nothingUnread: Boolean): List<MappedArticle> = when {
+    listed != null -> missing.filter { it.remoteId in listed }
+    nothingUnread -> emptyList()
+    else -> missing
 }
 
 /**
@@ -299,6 +327,16 @@ object GoogleReaderState {
     private const val SERVER_FILLED = "server_filled"
     private const val SERVER_READ_SINCE = "server_read_since"
     private const val SERVER_READ_RESUME = "server_read_resume"
+    private const val LISTS_READ = "lists_read"
+
+    /**
+     * What the server ids that articles here carry are worth. A file of its
+     * own: the list of those gone can be long, and the one above is written
+     * with every article read; and whose they are outlives a sign-out.
+     */
+    private const val IDS_FILE = "greader_ids"
+    private const val GONE = "gone"
+    private const val IDS_OF = "ids_of"
 
     private val lock = Any()
 
@@ -404,6 +442,36 @@ object GoogleReaderState {
         prefs(context).edit { putLong(SERVER_READ_RESUME, at) }
     }
 
+    /**
+     * Whether this server has ever given a list of read articles. One that has
+     * means it when the list is empty; from another, that may only be how it
+     * answers a list it doesn't know.
+     */
+    fun listsRead(context: Context): Boolean = prefs(context).getBoolean(LISTS_READ, false)
+
+    fun setListsRead(context: Context) {
+        if (!listsRead(context)) prefs(context).edit { putBoolean(LISTS_READ, true) }
+    }
+
+    /** Articles unread here that the server has thrown away, by its ids, so it isn't asked again. See [readThere]. */
+    fun gone(context: Context): Set<String> = idsPrefs(context).getStringSet(GONE, null).orEmpty().toSet()
+
+    fun setGone(context: Context, ids: Set<String>) {
+        if (ids != gone(context)) idsPrefs(context).edit { putStringSet(GONE, ids) }
+    }
+
+    /**
+     * Whose ids the articles here carry, by SyncAccount.mark, or null when
+     * that was never noted. Kept when signing out: signed in to the same
+     * account again, they are still the right ones.
+     */
+    fun idsOf(context: Context): Int? =
+        idsPrefs(context).let { if (it.contains(IDS_OF)) it.getInt(IDS_OF, 0) else null }
+
+    fun setIdsOf(context: Context, mark: Int) {
+        idsPrefs(context).edit { putInt(IDS_OF, mark) }
+    }
+
     /** Each feed's categories as both sides held them at the last sync. See planFolders. */
     fun folders(context: Context): Map<String, Set<String>> =
         prefs(context).getStringSet(FOLDERS, null).orEmpty().mapNotNull { entry ->
@@ -488,10 +556,14 @@ object GoogleReaderState {
 
     fun clear(context: Context) {
         runCatching { synchronized(lock) { prefs(context).edit { clear() } } }
+        idsPrefs(context).edit { remove(GONE) }
     }
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    private fun idsPrefs(context: Context) =
+        context.applicationContext.getSharedPreferences(IDS_FILE, Context.MODE_PRIVATE)
 }
 
 /**
