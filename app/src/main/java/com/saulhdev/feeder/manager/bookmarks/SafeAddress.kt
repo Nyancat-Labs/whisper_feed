@@ -79,16 +79,6 @@ object SafeAddress {
 }
 
 /**
- * Refuses any hop that lands on the reader's own network.
- *
- * A **network** interceptor rather than an application one, and the difference
- * is the whole point: OkHttp follows redirects itself, and an application
- * interceptor runs once for the call while a network interceptor runs for
- * every hop. Checking only the address that was typed would miss a public host
- * that redirects to `192.168.1.1`, which is exactly the trick worth stopping -
- * a bookmark cannot be trusted to stay where it points.
- */
-/**
  * Asks for https, when a subscription still says http.
  *
  * Plaintext is refused outright since the September audit, and that is right -
@@ -120,10 +110,43 @@ object SafeAddress {
 class UpgradeToHttps : okhttp3.Interceptor {
     override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
         val request = chain.request()
-        val upgraded = upgradedUrl(request.url)
-        if (upgraded == request.url) return chain.proceed(request)
-        return chain.proceed(request.newBuilder().url(upgraded).build())
+        val first = upgradedUrl(request.url)
+        var response = chain.proceed(
+            if (first == request.url) request else request.newBuilder().url(first).build()
+        )
+        // Redirects stay on https too. OkHttp hands back the ones that name an
+        // http address (see onlyPublicHttps), and they are asked for over
+        // https here. An address asked before ends it: a site that sends
+        // https back to http has nothing else to give.
+        val asked = mutableSetOf(first)
+        while (asked.size <= MAX_UPGRADED_REDIRECTS) {
+            val next = redirectOverHttps(response) ?: break
+            if (!asked.add(next.url)) break
+            response.close()
+            response = chain.proceed(next)
+        }
+        return response
     }
+
+    private companion object {
+        const val MAX_UPGRADED_REDIRECTS = 5
+    }
+}
+
+private val REDIRECT_CODES = setOf(300, 301, 302, 303, 307, 308)
+
+/**
+ * The request that follows a redirect to an http address, over https; null
+ * when this isn't one. Never with the sign-in of the request before it: the
+ * new address has to ask for that itself.
+ */
+internal fun redirectOverHttps(response: okhttp3.Response): okhttp3.Request? {
+    if (response.code !in REDIRECT_CODES) return null
+    val from = response.request
+    if (from.method != "GET" && from.method != "HEAD") return null
+    val target = response.header("Location")?.let(from.url::resolve) ?: return null
+    if (target.isHttps) return null
+    return from.newBuilder().url(upgradedUrl(target)).removeHeader("Authorization").build()
 }
 
 /**
@@ -138,6 +161,16 @@ class UpgradeToHttps : okhttp3.Interceptor {
 internal fun upgradedUrl(url: okhttp3.HttpUrl): okhttp3.HttpUrl =
     if (url.isHttps) url else url.newBuilder().scheme("https").build()
 
+/**
+ * Refuses any hop that lands on the reader's own network.
+ *
+ * A **network** interceptor rather than an application one, and the difference
+ * is the whole point: OkHttp follows redirects itself, and an application
+ * interceptor runs once for the call while a network interceptor runs for
+ * every hop. Checking only the address that was typed would miss a public host
+ * that redirects to `192.168.1.1`, which is exactly the trick worth stopping -
+ * a bookmark cannot be trusted to stay where it points.
+ */
 class BlockPrivateNetworks : okhttp3.Interceptor {
     override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
         val route = chain.connection()?.route()
@@ -249,9 +282,17 @@ internal fun phoneUsesProxy(): Boolean = runCatching {
  * interceptor so the scheme is rewritten before a socket is opened;
  * [BlockPrivateNetworks] is a network interceptor so it runs on every redirect
  * hop rather than only on the address that was typed.
+ *
+ * OkHttp follows redirects below the application interceptors, so it is told
+ * to leave the ones that change between https and http: [UpgradeToHttps] asks
+ * for those over https. And the client is given no way to speak plain http at
+ * all, so whatever slips past is refused before a socket opens.
  */
 fun okhttp3.OkHttpClient.Builder.onlyPublicHttps(): okhttp3.OkHttpClient.Builder =
-    addInterceptor(UpgradeToHttps()).refusingPrivateNetworks()
+    addInterceptor(UpgradeToHttps())
+        .followSslRedirects(false)
+        .connectionSpecs(listOf(okhttp3.ConnectionSpec.MODERN_TLS))
+        .refusingPrivateNetworks()
 
 /**
  * Declares that a client is allowed to reach the reader's own network.
@@ -285,7 +326,7 @@ fun okhttp3.OkHttpClient.Builder.allowingPrivateNetworks(): okhttp3.OkHttpClient
  * Android can't express "private addresses only" there: it matches names, not
  * address ranges. So the rule lives here instead, and every other client
  * never sends plain http at all: [onlyPublicHttps] rewrites the scheme before
- * a socket is opened, and the reader's WebView upgrades its own links.
+ * a socket is opened, on redirects as well, and can't open a plain one.
  *
  * Judged on the address the connection actually reached, after the lookup,
  * so a public name can't pose as a home one, and on every hop, so an http

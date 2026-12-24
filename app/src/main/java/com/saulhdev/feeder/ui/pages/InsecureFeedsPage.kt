@@ -58,7 +58,7 @@ import com.saulhdev.feeder.viewmodels.Upgrade
  * them.
  *
  * Nothing here is fetched in the clear - an interceptor already rewrites the
- * scheme before any connection opens, and Android is told to refuse cleartext
+ * scheme before any connection opens, and the client can't open a plain one
  * besides. What this fixes is the address that is *stored*, which the
  * interceptor never touches: the sources list showing `http://`, an OPML
  * export handing that address to the next reader, and the fact that the

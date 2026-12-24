@@ -77,6 +77,8 @@ Unreleased
   row in the lists, under "Updates · Whisper". Tap it for all changes, after
   which it's gone, or put it away with the ×. Once per version, never after a
   fresh install.
+- A feed, article or picture that redirects to an http address is fetched
+  over https there, instead of failing.
 
 1.0.8 - 15 December 2026
 ------------------------
