@@ -143,6 +143,27 @@ class LauncherPageTest : WithFeed() {
         assertTrue("News" in texts())
     }
 
+    /** Neither follows a chip, and one that was tapped there lit up and changed nothing (Szept 1012). */
+    @Test
+    fun `the chips are where they choose something, not in Saved nor above one source`() {
+        sixty()
+        sql("UPDATE Feeds SET tag = 'Some category'")
+        open()
+        wait("the feed and its chips") { 1 in rows() && "Some category" in texts() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
+        assertFalse("${texts()}", "Some category" in texts() || s(R.string.all_categories) in texts())
+        tapSourceOf(2)
+        wait("the source's") { rows() == ofSameSource(2) }
+        assertFalse("${texts()}", "Some category" in texts())
+        back()
+        back()
+        wait("the feed again, and its chips") { 1 in rows() && "Some category" in texts() }
+        tapSourceOf(1)
+        wait("that source's") { rows() == ofSameSource(1) }
+        assertFalse("${texts()}", "Some category" in texts())
+    }
+
     @Test
     fun `an empty page says why`() {
         prefs.readVisibility.setValue(READ_HIDE)

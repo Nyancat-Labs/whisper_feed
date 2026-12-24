@@ -20,6 +20,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.saulhdev.feeder.data.content.FeedPreferences
@@ -207,6 +208,15 @@ abstract class WithPages : WithAppData() {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    /**
+     * As a phone in the hand, from before the screen is there. A test begins
+     * as if with a keyboard: what is on the screen takes the focus, and a
+     * list keeps the card that has it, wherever it is scrolled to.
+     */
+    init {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+    }
+
     @Composable
     protected fun App(content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalNavController provides rememberNavController()) {
@@ -225,6 +235,7 @@ abstract class WithPages : WithAppData() {
         shown = content
         compose.setContent(screen)
         compose.waitForIdle()
+        check(compose.activity.window.decorView.isInTouchMode)
     }
 
     /** Turns or unfolds the phone: Android builds the screen anew, from what the last one saved. */

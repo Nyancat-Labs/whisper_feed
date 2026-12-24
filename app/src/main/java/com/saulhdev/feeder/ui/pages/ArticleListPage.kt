@@ -323,6 +323,8 @@ fun ArticleListPage(
     // Until read, as if closed: no card flashing up before the real value.
     val whatsNewSeen by prefs.whatsNewSeen.get().collectAsState(initial = Long.MAX_VALUE)
     val tourSeen by prefs.tourSeen.get().collectAsState(initial = true)
+    // The tour is of the feed: Saved has no chips to point at.
+    LaunchedEffect(tourSeen) { if (!tourSeen) showBookmarks = false }
     // Movement the reader has not switched off. Everything below asks this
     // rather than assuming; somebody who has set the animation scale to zero
     // has said what they want.
@@ -678,7 +680,9 @@ fun ArticleListPage(
                                         },
                                         modifier = Modifier.tourTarget(TourTarget.Glance),
                                     )
-                                    CategoryChipRow(
+                                    // Not in Saved nor above one source: neither
+                                    // follows a chip (Szept 1012).
+                                    if (!showBookmarks && frame.focus == null) CategoryChipRow(
                                         modifier = Modifier.tourTarget(TourTarget.Chips),
                                         categories = categories,
                                         selected = selectedCategories,

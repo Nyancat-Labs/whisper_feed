@@ -149,6 +149,32 @@ class FeedListsTest : WithFeed() {
         wait("the one") { rows() == listOf(41) }
     }
 
+    /** Neither follows a chip, and one that was tapped there lit up and changed nothing (Szept 1012). */
+    @Test
+    fun `the chips are where they choose something, not in Saved nor above one source`() {
+        sixty()
+        sql("UPDATE Feeds SET tag = 'Some category'")
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        assertTrue("${texts()}", "Some category" in texts())
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
+        assertFalse("${texts()}", "Some category" in texts() || s(R.string.all_categories) in texts())
+        tap("Source 15")
+        wait("the source's") { rows() == listOf(2, 32) }
+        assertFalse("${texts()}", "Some category" in texts())
+        back()
+        wait("Saved again") { rows().size > 2 && rows().all { it % 2 == 0 } }
+        assertFalse("${texts()}", "Some category" in texts())
+        back()
+        wait("the feed again, and its chips") { 1 in rows() && "Some category" in texts() }
+        tapSourceOf(1)
+        wait("that source's") { rows() == ofSameSource(1) }
+        assertFalse("${texts()}", "Some category" in texts())
+        back()
+        wait("the chips once more") { "Some category" in texts() }
+    }
+
     @Test
     fun `a source tapped in Saved shows its articles, and Back returns to Saved`() {
         sixty()
