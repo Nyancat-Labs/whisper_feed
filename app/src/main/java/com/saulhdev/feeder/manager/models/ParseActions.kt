@@ -67,6 +67,10 @@ suspend fun ContentResolver.exportOpml(uri: Uri, tagsFeedMap: Map<String, List<F
         }
     }
 
+/** How many lines of an OPML file were left out because their address isn't one. */
+fun sourcesSkipped(context: Context, count: Int): String =
+    context.resources.getQuantityString(R.plurals.opml_skipped, count, count)
+
 /**
  * Imports OPML on a background thread
  */
@@ -81,6 +85,11 @@ suspend fun ContentResolver.importOpml(uri: Uri) = withContext(Dispatchers.IO) {
                 }
             }
             requestFeedSync(origin = SyncLog.ORIGIN_IMPORT)
+            if (parser.skipped > 0) {
+                val toastMaker: ToastMaker by inject(ToastMaker::class.java)
+                val context: Context by inject(Context::class.java)
+                toastMaker.makeToast(sourcesSkipped(context, parser.skipped))
+            }
         }
         Log.d("OPML", "Imported OPML in $time ms")
     } catch (e: Throwable) {

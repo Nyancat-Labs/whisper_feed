@@ -41,6 +41,7 @@
     <string name="source_open_mode">Ouvrir les articles</string>
     <string name="source_preview">Aperçu de ce flux</string>
     <string name="source_preview_not_feed">Aucun flux à cette adresse. Il a peut-être changé de place : Ouvrir le site, dans Flux qui ne fonctionnent plus, affiche le site.</string>
+    <string name="source_address_invalid">Ce n’est pas une adresse web. Elle devrait ressembler à https://example.org/feed</string>
     <string name="source_preview_unreachable">Impossible de joindre cette adresse. Vérifiez votre connexion et l’adresse.</string>
     <string name="source_open_mode_summary">Pour cette source uniquement. Par défaut, suit Paramètres → Lecture.</string>
     <string name="source_open_as_settings">Par défaut</string>
@@ -569,6 +570,11 @@
     <string name="sources_import_opml">Importer des flux depuis un OPML</string>
     <string name="sources_export_opml">Exporter les flux en OPML</string>
     <string name="failed_to_import_OPML">Échec de l’import OPML</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">%1$d source ignorée : son adresse n’est pas une adresse web</item>
+        <item quantity="many">%1$d sources ignorées : leurs adresses ne sont pas des adresses web</item>
+        <item quantity="other">%1$d sources ignorées : leurs adresses ne sont pas des adresses web</item>
+    </plurals>
     <string name="failed_to_export_OPML">Échec de l’export OPML</string>
     <string name="share">Partager</string>
     <string name="title_bookmarks">À lire plus tard</string>

@@ -30,7 +30,7 @@ import com.saulhdev.feeder.data.entity.SourceEditViewState
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
-import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import com.saulhdev.feeder.utils.webAddressOrNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -106,7 +106,10 @@ class SourceEditViewModel : NeoViewModel() {
         val saved = repository.updateSource(
             feed = currentFeed.copy(
                 title = state.title,
-                url = sloppyLinkToStrictURL(state.url),
+                // The page doesn't close on an address that isn't one, so this
+                // is an address nobody touched. It stays, and the rest is
+                // saved; it used to throw here and take the app down.
+                url = webAddressOrNull(state.url) ?: currentFeed.url,
                 tag = state.tag,
                 fullTextByDefault = state.fullTextByDefault,
                 fullTextOff = state.fullTextOff,
@@ -167,9 +170,9 @@ class SourceEditViewModel : NeoViewModel() {
         previewJob?.cancel()
         _preview.value = FeedPreview.Loading
         previewJob = viewModelScope.launch(Dispatchers.IO) {
-            val url = runCatching { sloppyLinkToStrictURL(address.trim()) }.getOrNull()
+            val url = webAddressOrNull(address)
             _preview.value = when {
-                url == null -> FeedPreview.Failed(FeedPreview.Why.NotAFeed)
+                url == null -> FeedPreview.Failed(FeedPreview.Why.NotAnAddress)
                 isHomeNetworkHost(url.host) -> FeedPreview.Failed(FeedPreview.Why.HomeNetwork)
                 else -> try {
                     val feed = FeedParser().parseFeedUrl(url)
@@ -204,5 +207,5 @@ sealed interface FeedPreview {
     data object Loading : FeedPreview
     data class Found(val title: String, val headlines: List<String>, val count: Int) : FeedPreview
     data class Failed(val why: Why) : FeedPreview
-    enum class Why { NotAFeed, Unreachable, HomeNetwork, BlocksApps }
+    enum class Why { NotAnAddress, NotAFeed, Unreachable, HomeNetwork, BlocksApps }
 }

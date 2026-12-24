@@ -67,6 +67,7 @@ import androidx.core.net.toUri
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.manager.backup.BackupStore
+import com.saulhdev.feeder.manager.models.sourcesSkipped
 import com.saulhdev.feeder.manager.backup.BackupWorker
 import com.saulhdev.feeder.manager.backup.backupFolderIsOnDevice
 import com.saulhdev.feeder.manager.backup.stopAutomaticBackup
@@ -522,6 +523,10 @@ private fun RestoreDialog(
     )
 }
 
+/** A line of its own for the sources a restore left out, or nothing. */
+private fun skipped(context: android.content.Context, count: Int): String =
+    if (count > 0) "\n" + sourcesSkipped(context, count) else ""
+
 /** Turns an outcome into the one sentence the screen shows. */
 private fun report(
     result: BackupStore.Result,
@@ -546,12 +551,14 @@ private fun report(
             is BackupStore.Result.SettingsRestored ->
                 context.resources.getQuantityString(R.plurals.backup_settings_restored, result.count, result.count)
 
-            is BackupStore.Result.Restored ->
-                if (result.feeds > 0) {
+            is BackupStore.Result.Restored -> {
+                val said = if (result.feeds > 0) {
                     context.resources.getQuantityString(R.plurals.backup_restored, result.feeds, result.feeds)
                 } else {
                     context.getString(R.string.backup_restored_none)
                 }
+                said + skipped(context, result.skipped)
+            }
 
             is BackupStore.Result.SavedRestored ->
                 if (result.count > 0) {
@@ -576,11 +583,12 @@ private fun report(
                         add(res.getQuantityString(R.plurals.backup_folder_saved, result.saved, result.saved))
                     }
                 }
-                when (said.size) {
+                val all = when (said.size) {
                     1 -> context.getString(R.string.backup_folder_restored_one, said[0])
                     2 -> context.getString(R.string.backup_folder_restored, said[0], said[1])
                     else -> context.getString(R.string.backup_folder_restored_saved, said[0], said[1], said[2])
                 }
+                all + skipped(context, result.skipped)
             }
 
             is BackupStore.Result.Exported ->

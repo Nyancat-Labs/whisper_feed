@@ -17,7 +17,35 @@
  */
 package com.saulhdev.feeder.utils
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.URL
+
+/**
+ * The web address [text] means, or null when it isn't one.
+ *
+ * Asked before an address somebody typed, or an import brought, is stored.
+ * "example.org:feed" typed in Edit source took the app down, an empty field
+ * was saved as "https:", and one such line stopped a whole OPML import with
+ * nothing added (Szept 1000).
+ */
+fun webAddressOrNull(text: String): URL? {
+    val typed = text.trim().replaceFirst(FEED_SCHEME, "")
+    val hasScheme = WEB_SCHEME.containsMatchIn(typed)
+    val url = runCatching { URL(if (hasScheme) typed else "https://$typed") }.getOrNull() ?: return null
+    // Read as the fetch will read it. java.net.URL takes a space in a site's
+    // name, or a port that can't exist, and leaves it to the next sync.
+    val asked = url.toHttpUrlOrNull() ?: return null
+    if (!hasScheme) {
+        // With no https:// in front it has to look like a site:
+        // "htp://example.org" would be one called "htp", and
+        // name@example.org is somebody's email address.
+        if ('.' !in asked.host && ':' !in asked.host || EMAIL.matches(typed)) return null
+    }
+    // OkHttp knows which site "https:/example.org" is; java.net.URL finds none.
+    return if (url.host.isNullOrEmpty()) asked.toUrl() else url
+}
+
+private val EMAIL = Regex("^(mailto:.*|[^/]*@[^/]*)$", RegexOption.IGNORE_CASE)
 
 /**
  * A comparison key for a feed address.
@@ -78,10 +106,14 @@ fun normalizeFeedUrl(url: URL): String {
  * Only `http` is touched. A scheme this app does not fetch over is not this
  * function's business to rewrite, and turning something unparseable into
  * `https://` + rubbish would be worse than leaving it.
+ *
+ * A name and password in the address stay: without them the feed answered
+ * "not allowed" from then on. Port 80 goes, as it is http's own, and nothing
+ * answers https there.
  */
 fun URL.preferringHttps(): URL =
     if (protocol.equals("http", ignoreCase = true)) {
-        runCatching { URL("https", host, port, file) }.getOrDefault(this)
+        runCatching { URL("https://" + authority.orEmpty().removeSuffix(":80") + file) }.getOrDefault(this)
     } else {
         this
     }

@@ -29,6 +29,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.saulhdev.feeder.data.entity.Item
 import com.saulhdev.feeder.data.entity.JsonFeed
+import com.saulhdev.feeder.data.entity.authorNames
 import com.saulhdev.feeder.utils.HtmlToPlainTextConverter
 import com.saulhdev.feeder.utils.ReadingTime
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsolute
@@ -328,7 +329,7 @@ data class Article constructor(
             // with one slash stops storing pictures that can never load.
             imageUrl = usableImageUrl(absoluteImage),
             enclosureLink = entry.attachments?.firstOrNull()?.url,
-            author = authorName(entry.author?.name) ?: authorName(feed.author?.name),
+            author = authorNames(entry.author, entry.authors) ?: authorNames(feed.author, feed.authors),
             link = entry.url,
             pubDate = newPubDate,
             primarySortTime = newSortTime,

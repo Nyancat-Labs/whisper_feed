@@ -45,6 +45,7 @@
     <string name="source_open_mode">Відкривати статті</string>
     <string name="source_preview">Переглянути канал</string>
     <string name="source_preview_not_feed">За цією адресою немає каналу. Можливо, він переїхав: «Відкрити сайт» у розділі «Канали, що перестали працювати» покаже сайт.</string>
+    <string name="source_address_invalid">Це не вебадреса. Вона має виглядати так: https://example.org/feed</string>
     <string name="source_preview_unreachable">Не вдалося зв’язатися з цією адресою. Перевір з’єднання й адресу.</string>
     <string name="source_open_mode_summary">Лише для цього джерела. Типово — як у Налаштування → Читання.</string>
     <string name="source_open_as_settings">Типово</string>
@@ -587,6 +588,12 @@
     <string name="sources_import_opml">Імпортувати канали з OPML</string>
     <string name="sources_export_opml">Експортувати канали в OPML</string>
     <string name="failed_to_import_OPML">"Не вдалося імпортувати OPML"</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">Пропущено %1$d джерело: його адреса не є вебадресою</item>
+        <item quantity="few">Пропущено %1$d джерела: їхні адреси не є вебадресами</item>
+        <item quantity="many">Пропущено %1$d джерел: їхні адреси не є вебадресами</item>
+        <item quantity="other">Пропущено %1$d джерела: їхні адреси не є вебадресами</item>
+    </plurals>
     <string name="failed_to_export_OPML">"Не вдалося експортувати OPML"</string>
     <string name="share">Поділитися</string>
     <string name="title_bookmarks">Прочитати пізніше</string>

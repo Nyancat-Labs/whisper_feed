@@ -37,6 +37,7 @@
     <string name="source_open_mode">Open articles</string>
     <string name="source_preview">Preview this feed</string>
     <string name="source_preview_not_feed">No feed at that address. It may have moved: Open website on Feeds that stopped working shows the site.</string>
+    <string name="source_address_invalid">That isn\'t a web address. It should look like https://example.org/feed</string>
     <string name="source_preview_unreachable">Couldn\'t reach that address. Check your connection and the address.</string>
     <string name="source_open_mode_summary">For this source only. Default follows Settings → Reading.</string>
     <string name="source_open_as_settings">Default</string>
@@ -566,6 +567,10 @@
     <string name="sources_import_opml">Import feeds from OPML</string>
     <string name="sources_export_opml">Export feeds to OPML</string>
     <string name="failed_to_import_OPML">"Failed to import OPML"</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">%1$d source was skipped: its address isn\'t a web address</item>
+        <item quantity="other">%1$d sources were skipped: their addresses aren\'t web addresses</item>
+    </plurals>
     <string name="failed_to_export_OPML">"Failed to export OPML"</string>
     <string name="share">Share</string>
     <string name="title_bookmarks">Read later</string>

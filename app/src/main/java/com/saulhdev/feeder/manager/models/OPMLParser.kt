@@ -1,7 +1,7 @@
 package com.saulhdev.feeder.manager.models
 
 import com.saulhdev.feeder.data.db.models.Feed
-import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import com.saulhdev.feeder.utils.webAddressOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.ccil.cowan.tagsoup.Parser
@@ -22,6 +22,10 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
     private var ignoring = 0
     var feeds: MutableList<Feed> = mutableListOf()
 
+    /** How many lines had an address that isn't one, and were left out. */
+    var skipped = 0
+        private set
+
     init {
         parser.contentHandler = this
     }
@@ -29,6 +33,7 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
     @Throws(IOException::class, SAXException::class)
     suspend fun parseInputStream(inputStream: InputStream) = withContext(Dispatchers.IO) {
         feeds = mutableListOf()
+        skipped = 0
         tagStack.clear()
         isFeedTag = false
         ignoring = 0
@@ -72,6 +77,12 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
                 ignoring > 0 || isFeedTag -> ignoring++
                 outlineIsFeed(atts) -> {
                     isFeedTag = true
+                    // One odd line is left out, not the whole file.
+                    val address = webAddressOrNull(atts?.getValue("xmlurl").orEmpty())
+                    if (address == null) {
+                        skipped++
+                        return
+                    }
                     val feedTitle = unescape(
                         atts?.getValue("title") ?: atts?.getValue("text")
                         ?: ""
@@ -79,7 +90,7 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
                     val feed = Feed(
                         title = feedTitle,
                         tag = if (tagStack.isNotEmpty()) tagStack.peek() else "",
-                        url = sloppyLinkToStrictURL(atts?.getValue("xmlurl") ?: ""),
+                        url = address,
                         // Whisper's own per-source settings, when the file
                         // came from a Whisper backup (sheet 114). Absent,
                         // a source gets the defaults, as before.

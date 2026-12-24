@@ -40,6 +40,7 @@
     <string name="source_open_mode">Otwieraj artykuły</string>
     <string name="source_preview">Podgląd kanału</string>
     <string name="source_preview_not_feed">Pod tym adresem nie ma kanału. Mógł się przenieść: „Otwórz stronę” w sekcji „Kanały, które przestały działać” pokaże witrynę.</string>
+    <string name="source_address_invalid">To nie jest adres strony. Powinien wyglądać tak: https://example.org/feed</string>
     <string name="source_preview_unreachable">Nie udało się połączyć z tym adresem. Sprawdź połączenie i adres.</string>
     <string name="source_open_mode_summary">Tylko dla tego źródła. „Domyślnie” oznacza ustawienie z Ustawienia → Czytanie.</string>
     <string name="source_open_as_settings">Domyślnie</string>
@@ -584,6 +585,12 @@
     <string name="sources_import_opml">Importuj kanały z OPML</string>
     <string name="sources_export_opml">Eksportuj kanały do OPML</string>
     <string name="failed_to_import_OPML">"Nie udało się zaimportować OPML"</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">Pominięto %1$d źródło: jego adres nie jest adresem strony</item>
+        <item quantity="few">Pominięto %1$d źródła: ich adresy nie są adresami stron</item>
+        <item quantity="many">Pominięto %1$d źródeł: ich adresy nie są adresami stron</item>
+        <item quantity="other">Pominięto %1$d źródła: ich adresy nie są adresami stron</item>
+    </plurals>
     <string name="failed_to_export_OPML">"Nie udało się wyeksportować OPML"</string>
     <string name="share">Udostępnij</string>
     <string name="title_bookmarks">Do przeczytania</string>

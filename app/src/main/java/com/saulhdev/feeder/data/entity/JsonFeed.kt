@@ -19,6 +19,8 @@
 
 package com.saulhdev.feeder.data.entity
 
+import com.saulhdev.feeder.data.db.models.authorName
+
 data class JsonFeed(
     val version: String? = "https://jsonfeed.org/version/1.1",
     val title: String?,
@@ -30,6 +32,8 @@ data class JsonFeed(
     val icon: String? = null,
     val favicon: String? = null,
     val author: Author? = null,
+    /** See [Item.authors]. */
+    val authors: Any? = null,
     val expired: Boolean? = null,
     val hubs: List<Hub>? = null,
     val items: List<Item>?
@@ -40,6 +44,17 @@ data class Author(
     val url: String? = null,
     val avatar: String? = null
 )
+
+/**
+ * Who wrote it, as shown on a card: the names in [authors], or else [author]'s.
+ */
+fun authorNames(author: Author?, authors: Any?): String? =
+    (authors as? List<*>).orEmpty()
+        .mapNotNull { authorName((it as? Map<*, *>)?.get("name") as? String) }
+        .distinct()
+        .joinToString(", ")
+        .ifEmpty { null }
+        ?: authorName(author?.name)
 
 data class Item(
     val id: String?,
@@ -54,6 +69,12 @@ data class Item(
     val date_published: String? = null,
     val date_modified: String? = null,
     val author: Author? = null,
+    /**
+     * JSON Feed 1.1's list of authors, which took the place of `author`. Kept
+     * as whatever the feed sent, so one that writes it wrongly costs the
+     * names and not the feed; read by [authorNames].
+     */
+    val authors: Any? = null,
     val tags: List<String>? = null,
     val attachments: List<Attachment>? = null,
     /**

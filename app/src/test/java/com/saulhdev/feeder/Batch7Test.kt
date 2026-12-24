@@ -107,7 +107,7 @@ class Batch7Test {
         val vm = source("viewmodels/SourceEditViewModel.kt")
         assertTrue(vm.contains("if (_feedId.replayCache.firstOrNull() != value) clearPreview()"))
         assertTrue(vm.contains("refusesApps(e) -> FeedPreview.Why.BlocksApps"))
-        assertTrue(source("ui/pages/SourceEditPage.kt").contains("onAddressChanged = { viewModel.clearPreview() }"))
+        assertTrue(Regex("""onAddressChanged = \{\s+viewModel\.clearPreview\(\)""").containsMatchIn(source("ui/pages/SourceEditPage.kt")))
     }
 
     // 127

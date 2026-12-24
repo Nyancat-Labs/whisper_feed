@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
@@ -91,6 +92,7 @@ import com.saulhdev.feeder.ui.icons.phosphor.Check
 import com.saulhdev.feeder.ui.icons.phosphor.TrashSimple
 import com.saulhdev.feeder.utils.extensions.interceptKey
 import com.saulhdev.feeder.utils.extensions.koinNeoViewModel
+import com.saulhdev.feeder.utils.webAddressOrNull
 import com.saulhdev.feeder.viewmodels.SourceEditViewModel
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
@@ -129,6 +131,8 @@ fun SourceEditPage(
     var started by remember(feedId) { mutableStateOf(editState.value) }
     var loadedHere by remember(feedId) { mutableStateOf(false) }
     val showDialog = remember { mutableStateOf(false) }
+    // Save was pressed on an address that isn't one; the field says so.
+    var notAnAddress by remember(feedId) { mutableStateOf(false) }
 
     LaunchedEffect(feedId) {
         viewModel.setFeedId(feedId)
@@ -217,8 +221,14 @@ fun SourceEditPage(
                                     .toSet() + pending
                                 editState.value.copy(tag = tags.joinToString(","))
                             }
-                        viewModel.updateFeed(toSave)
-                        onDismiss()
+                        // One nobody touched is not asked about: it may be an
+                        // old one, and this may be about the category.
+                        if (toSave.url != started.url && webAddressOrNull(toSave.url) == null) {
+                            notAnAddress = true
+                        } else {
+                            viewModel.updateFeed(toSave)
+                            onDismiss()
+                        }
                     }
                 }
             }
@@ -242,7 +252,11 @@ fun SourceEditPage(
                 fullTextForAll = fullTextForAll,
                 preview = preview,
                 onPreview = { viewModel.preview(editState.value.url) },
-                onAddressChanged = { viewModel.clearPreview() },
+                onAddressChanged = {
+                    viewModel.clearPreview()
+                    notAnAddress = false
+                },
+                notAnAddress = notAnAddress,
             )
         }
     }
@@ -289,11 +303,18 @@ fun SourceEditView(
     onPreview: (() -> Unit)? = null,
     /** The address changed, so a preview of the old one no longer applies. */
     onAddressChanged: () -> Unit = {},
+    notAnAddress: Boolean = false,
 ) {
     val (focusTitle, focusTag) = createRefs()
     val focusManager = LocalFocusManager.current
+    val listState = rememberLazyListState()
+    // The address is at the top, and Save is pressed from anywhere below it.
+    LaunchedEffect(notAnAddress) {
+        if (notAnAddress) listState.animateScrollToItem(0)
+    }
 
     LazyColumn(
+        state = listState,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
@@ -306,6 +327,10 @@ fun SourceEditView(
                 },
                 label = {
                     Text(stringResource(id = R.string.add_input_hint))
+                },
+                isError = notAnAddress,
+                supportingText = if (!notAnAddress) null else {
+                    { Text(stringResource(R.string.source_address_invalid)) }
                 },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
@@ -366,6 +391,7 @@ fun SourceEditView(
                     is FeedPreview.Failed -> Text(
                         text = stringResource(
                             when (p.why) {
+                                FeedPreview.Why.NotAnAddress -> R.string.source_address_invalid
                                 FeedPreview.Why.NotAFeed -> R.string.source_preview_not_feed
                                 FeedPreview.Why.Unreachable -> R.string.source_preview_unreachable
                                 FeedPreview.Why.HomeNetwork -> R.string.add_feed_home_network_hint

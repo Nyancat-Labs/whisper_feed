@@ -241,12 +241,31 @@ fun getBackgroundOptions(context: Context): Map<String, String> {
  * produce an address that is wrong about a feed that works, which is precisely
  * what it did.
  */
-fun sloppyLinkToStrictURL(url: String): URL = try {
-    // If no exception, it's valid
-    URL(url)
-} catch (_: MalformedURLException) {
-    URL("https://$url")
+fun sloppyLinkToStrictURL(url: String): URL {
+    val address = withoutFeedScheme(url.trim())
+    return try {
+        // If no exception, it's valid
+        URL(address)
+    } catch (_: MalformedURLException) {
+        URL("https://$address")
+    }
 }
+
+/**
+ * `feed://site/rss` and `feed:https://site/rss` as the web address they mean.
+ *
+ * Other readers and older browsers mark a feed's address this way, and it
+ * turns up in their exports. The first was stored as `https://feed://site/rss`,
+ * a site called "feed", and the second threw (Szept 1000).
+ */
+fun withoutFeedScheme(url: String): String {
+    val mark = FEED_SCHEME.find(url) ?: return url
+    val address = url.substring(mark.range.last + 1)
+    return if (WEB_SCHEME.containsMatchIn(address)) address else "https://$address"
+}
+
+internal val FEED_SCHEME = Regex("^feed:/*", RegexOption.IGNORE_CASE)
+internal val WEB_SCHEME = Regex("^https?:", RegexOption.IGNORE_CASE)
 
 /**
  * Returns a URL but does not guarantee that it accurately represents the input string if the input string is an invalid URL.

@@ -40,6 +40,7 @@
     <string name="source_open_mode">Abrir artículos</string>
     <string name="source_preview">Previsualizar este canal</string>
     <string name="source_preview_not_feed">No hay ningún canal en esa dirección. Puede que se haya movido: Abrir sitio web, en Canales que dejaron de funcionar, muestra el sitio.</string>
+    <string name="source_address_invalid">Eso no es una dirección web. Debería ser algo así: https://example.org/feed</string>
     <string name="source_preview_unreachable">No se pudo acceder a esa dirección. Comprueba tu conexión y la dirección.</string>
     <string name="source_open_mode_summary">Solo para esta fuente. Predeterminado sigue Ajustes → Lectura.</string>
     <string name="source_open_as_settings">Predeterminado</string>
@@ -568,6 +569,11 @@
     <string name="sources_import_opml">Importar canales desde OPML</string>
     <string name="sources_export_opml">Exportar canales a OPML</string>
     <string name="failed_to_import_OPML">"No se pudo importar el OPML"</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">Se omitió %1$d fuente: su dirección no es una dirección web</item>
+        <item quantity="many">Se omitieron %1$d fuentes: sus direcciones no son direcciones web</item>
+        <item quantity="other">Se omitieron %1$d fuentes: sus direcciones no son direcciones web</item>
+    </plurals>
     <string name="failed_to_export_OPML">"No se pudo exportar el OPML"</string>
     <string name="share">Compartir</string>
     <string name="title_bookmarks">Leer más tarde</string>

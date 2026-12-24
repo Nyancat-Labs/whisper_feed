@@ -41,6 +41,7 @@
     <string name="source_open_mode">Apri articoli</string>
     <string name="source_preview">Anteprima di questo feed</string>
     <string name="source_preview_not_feed">Nessun feed a quell’indirizzo. Potrebbe essersi spostato: Apri sito web, in Feed che non funzionano più, mostra il sito.</string>
+    <string name="source_address_invalid">Non è un indirizzo web. Dovrebbe essere simile a https://example.org/feed</string>
     <string name="source_preview_unreachable">Impossibile raggiungere quell’indirizzo. Controlla la connessione e l’indirizzo.</string>
     <string name="source_open_mode_summary">Solo per questa fonte. Predefinito segue Impostazioni → Lettura.</string>
     <string name="source_open_as_settings">Predefinito</string>
@@ -569,6 +570,11 @@
     <string name="sources_import_opml">Importa feed da OPML</string>
     <string name="sources_export_opml">Esporta feed in OPML</string>
     <string name="failed_to_import_OPML">"Importazione OPML non riuscita"</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">%1$d fonte saltata: il suo indirizzo non è un indirizzo web</item>
+        <item quantity="many">%1$d fonti saltate: i loro indirizzi non sono indirizzi web</item>
+        <item quantity="other">%1$d fonti saltate: i loro indirizzi non sono indirizzi web</item>
+    </plurals>
     <string name="failed_to_export_OPML">"Esportazione OPML non riuscita"</string>
     <string name="share">Condividi</string>
     <string name="title_bookmarks">Leggi dopo</string>

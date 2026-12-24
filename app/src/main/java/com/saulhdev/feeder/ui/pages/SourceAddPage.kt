@@ -103,7 +103,8 @@ import com.saulhdev.feeder.ui.components.OutlinedActionButton
 import com.saulhdev.feeder.utils.extensions.launchView
 import com.saulhdev.feeder.ui.icons.phosphor.Check
 import com.saulhdev.feeder.ui.icons.phosphor.Info
-import com.saulhdev.feeder.utils.sloppyLinkToStrictURLNoThrows
+import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import com.saulhdev.feeder.utils.webAddressOrNull
 import com.saulhdev.feeder.viewmodels.SearchFeedViewModel
 import com.saulhdev.feeder.viewmodels.SearchResult
 import com.saulhdev.feeder.viewmodels.SourceListViewModel
@@ -111,7 +112,6 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.net.MalformedURLException
 import java.net.URL
 
 @Composable
@@ -171,7 +171,16 @@ fun SourceAddPage(
             searchingFor = null
             results = emptyList()
             errors = emptyList()
-            if (!whisperHasNetwork(context)) {
+            val typed = FeedNameSearch.addressFrom(text)
+            val address = typed?.let(::webAddressOrNull)
+            if (typed != null && address == null) {
+                errors = listOf(
+                    SearchResult(
+                        FAILED_TO_PARSE_PLACEHOLDER, text.trim(), "",
+                        isError = true, failure = SearchFailure.NotAnAddress,
+                    )
+                )
+            } else if (!whisperHasNetwork(context)) {
                 // Asking every candidate address with no network would end in
                 // "No feed found", which blames the site.
                 errors = listOf(
@@ -183,9 +192,8 @@ fun SourceAddPage(
             } else {
             searchingFor = text
             searchJob = coroutineScope.launch {
-                val address = FeedNameSearch.addressFrom(text)
                 val found = if (address != null) {
-                    searchFeedViewModel.searchForFeeds(sloppyLinkToStrictURLNoThrows(address))
+                    searchFeedViewModel.searchForFeeds(address)
                 } else {
                     searchFeedViewModel.searchByName(
                         name = text,
@@ -405,6 +413,8 @@ fun SearchResult(
                 )
                 SearchFailure.NotFound -> stringResource(R.string.failed_to_parse, error.url) to
                     stringResource(R.string.add_feed_not_found_hint)
+                SearchFailure.NotAnAddress -> stringResource(R.string.failed_to_parse, error.url) to
+                    stringResource(R.string.source_address_invalid)
                 // The site turns apps away but lets browsers in (sheet 117):
                 // say so, and offer the reader the way to see it for themselves.
                 SearchFailure.BlocksApps -> stringResource(R.string.add_feed_blocks_apps, hostOf(error.url)) to
@@ -715,22 +725,9 @@ fun ErrorResultView(
     }
 }
 
-private fun isValidUrl(url: String): Boolean {
-    if (url.isBlank()) {
-        return false
-    }
-    return try {
-        try {
-            URL(url)
-            true
-        } catch (_: MalformedURLException) {
-            URL("http://$url")
-            true
-        }
-    } catch (e: Exception) {
-        false
-    }
-}
+/** Whether what is typed so far can still become an address; [webAddressOrNull] judges it when it is searched for. */
+private fun isValidUrl(url: String): Boolean =
+    url.isNotBlank() && runCatching { sloppyLinkToStrictURL(url) }.isSuccess
 
 private fun isNotValidUrl(url: String) = !isValidUrl(url)
 

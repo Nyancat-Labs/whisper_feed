@@ -247,7 +247,7 @@ data class SearchResult(
 ) : Parcelable
 
 /** Why a search came back empty, so the reader is told the right thing. */
-enum class SearchFailure { NotFound, Unreachable, Offline, BlocksApps }
+enum class SearchFailure { NotFound, NotAnAddress, Unreachable, Offline, BlocksApps }
 
 /**
  * Whether [t] is a site refusing to serve the feed to an app (403), which

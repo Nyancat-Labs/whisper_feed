@@ -30,6 +30,8 @@ import com.saulhdev.feeder.utils.extensions.asFeed
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsolute
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsoluteOrThrow
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
+import com.saulhdev.feeder.utils.webAddressOrNull
+import com.saulhdev.feeder.utils.withoutFeedScheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.async
@@ -205,7 +207,7 @@ open class FeedParser(callTimeoutS: Long = FEED_CALL_TIMEOUT_S) {
                 }
             }
             .filter { element ->
-                val l = element.attr("href").lowercase(Locale.getDefault())
+                val l = withoutFeedScheme(element.attr("href")).lowercase(Locale.getDefault())
                 try {
                     if (baseUrl != null) {
                         relativeLinkIntoAbsoluteOrThrow(base = baseUrl, link = l)
@@ -221,7 +223,7 @@ open class FeedParser(callTimeoutS: Long = FEED_CALL_TIMEOUT_S) {
                 when {
                     baseUrl != null -> relativeLinkIntoAbsolute(
                         base = baseUrl,
-                        link = it.attr("href")
+                        link = withoutFeedScheme(it.attr("href"))
                     ) to it.attr("type")
 
                     else -> sloppyLinkToStrictURL(it.attr("href")).toString() to it.attr("type")
@@ -321,8 +323,9 @@ open class FeedParser(callTimeoutS: Long = FEED_CALL_TIMEOUT_S) {
                 else -> parseRssAtom(url, responseBody, findIcon)
             }
 
-            return if (feed.feed_url == null) {
-                // Nice to return non-null value here
+            return if (feed.feed_url?.let(::webAddressOrNull) == null) {
+                // Pictures with a relative address are found from this one, so
+                // one the feed got wrong is replaced by the one that answered.
                 feed.copy(feed_url = url.toString())
             } else {
                 feed

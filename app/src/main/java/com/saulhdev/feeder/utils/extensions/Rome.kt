@@ -38,6 +38,7 @@ import com.saulhdev.feeder.utils.HtmlToPlainTextConverter
 import com.saulhdev.feeder.utils.naiveFindImageLink
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsolute
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsoluteOrNull
+import com.saulhdev.feeder.utils.webAddressOrNull
 import org.jsoup.parser.Parser.unescapeEntities
 import java.net.URL
 import kotlin.time.Instant
@@ -58,8 +59,9 @@ suspend fun SyndFeed.asFeed(baseUrl: URL, feedIconFinder: suspend (URL) -> Strin
             url.startsWith("data:") -> null
             else -> url
         }
-    } ?: siteUrl?.let {
-        feedIconFinder(URL(it))
+    // A site's address the feed got wrong costs its logo, not the feed.
+    } ?: siteUrl?.let(::webAddressOrNull)?.let {
+        feedIconFinder(it)
     }
 
     try {
@@ -161,26 +163,22 @@ fun SyndEntry.commentsLink(feedBaseUrl: URL): String? {
 }
 
 /**
- * Returns an absolute link, or null
+ * The article's own page as an absolute link, or null.
+ *
+ * In Atom an entry can have several links. "alternate" is the page, with its
+ * type or, as in most feeds, without one; "self" is the entry as a feed reader
+ * fetches it. An entry with an untyped "alternate" and a "self" opened the
+ * second, a page of code (Szept 1000), so "self" now comes last.
  */
 fun SyndEntry.linkToHtml(feedBaseUrl: URL): String? {
-    this.links?.firstOrNull { "alternate" == it.rel && "text/html" == it.type }?.let {
-        return relativeLinkIntoAbsoluteOrNull(feedBaseUrl, it.href)
-    }
-
-    this.links?.firstOrNull { "self" == it.rel && "text/html" == it.type }?.let {
-        return relativeLinkIntoAbsoluteOrNull(feedBaseUrl, it.href)
-    }
-
-    this.links?.firstOrNull { "self" == it.rel }?.let {
-        return relativeLinkIntoAbsoluteOrNull(feedBaseUrl, it.href)
-    }
-
-    this.link?.let {
-        return relativeLinkIntoAbsoluteOrNull(feedBaseUrl, it)
-    }
-
-    return null
+    val links = links.orEmpty().filterNot { it.href.isNullOrBlank() }
+    val pages = links.filter { it.rel.isNullOrBlank() || it.rel == "alternate" }
+    val page = pages.firstOrNull { it.type == "text/html" }?.href
+        ?: pages.firstOrNull { it.type.isNullOrBlank() || it.type == "application/xhtml+xml" }?.href
+        ?: links.firstOrNull { it.rel == "self" && it.type == "text/html" }?.href
+        ?: link?.takeIf { it.isNotBlank() }
+        ?: links.firstOrNull { it.rel == "self" }?.href
+    return relativeLinkIntoAbsoluteOrNull(feedBaseUrl, page)
 }
 
 fun SyndEnclosure.asAttachment(baseUrl: URL): Attachment {

@@ -89,7 +89,8 @@ class BackupStore(
             /** False when the saved articles could not be written; see [backUp]. */
             val savedWritten: Boolean = true,
         ) : Result
-        data class Restored(val feeds: Int) : Result
+        /** [skipped]: lines whose address isn't one, left out. */
+        data class Restored(val feeds: Int, val skipped: Int = 0) : Result
         data class SettingsRestored(val count: Int) : Result
         data class SavedRestored(val count: Int) : Result
         data class FolderRestored(
@@ -98,6 +99,8 @@ class BackupStore(
             val saved: Int = 0,
             /** What the reader asked for; the rest was left alone. */
             val parts: Set<Part> = Part.entries.toSet(),
+            /** See [Restored]. */
+            val skipped: Int = 0,
         ) : Result
         data class Exported(val feeds: Int) : Result
         data object NothingFound : Result
@@ -221,7 +224,7 @@ class BackupStore(
 
             val after = sources.getAllSubscriptions().size
             requestFeedSync(origin = SyncLog.ORIGIN_RESTORE)
-            Result.Restored(after - before)
+            Result.Restored(after - before, parser.skipped)
         } catch (t: Throwable) {
             Log.e(TAG, "Restore failed", t)
             Result.Failed(t)
@@ -310,12 +313,8 @@ class BackupStore(
                 return@withContext Result.NothingFound
             }
 
-            val feeds = opml?.let {
-                when (val result = restore(it.uri)) {
-                    is Result.Restored -> result.feeds
-                    else -> 0
-                }
-            } ?: 0
+            val sourcesBack = opml?.let { restore(it.uri) } as? Result.Restored
+            val feeds = sourcesBack?.feeds ?: 0
 
             val restored = settings?.let {
                 when (val result = restoreSettings(it.uri)) {
@@ -332,7 +331,7 @@ class BackupStore(
                 }
             } ?: 0
 
-            Result.FolderRestored(feeds, restored, savedCount, parts)
+            Result.FolderRestored(feeds, restored, savedCount, parts, sourcesBack?.skipped ?: 0)
         } catch (t: Throwable) {
             Log.e(TAG, "Folder restore failed", t)
             Result.Failed(t)

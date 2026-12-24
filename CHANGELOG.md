@@ -119,6 +119,17 @@ Unreleased
   temperature.
 - The reader reads an article's text once and in the background, so scrolling
   stays smooth, and turning the phone keeps your place in the article.
+- A mistyped address in Edit source no longer closes the app. The field says
+  "That isn't a web address" and the page stays open.
+- One odd address no longer stops a whole OPML import: that line is skipped,
+  and Whisper says how many were. Addresses written as feed://site or
+  feed:https://site, as other readers export them, now work everywhere.
+- A feed address with a name and password in it keeps them when http becomes
+  https, and one with http's own port (:80) works.
+- A feed whose own site address is malformed is read, instead of failing
+  whole.
+- Articles from some Atom feeds open the article's page, no longer the entry's
+  own file, and JSON feeds that list several authors show them.
 
 1.0.8 - 15 December 2026
 ------------------------

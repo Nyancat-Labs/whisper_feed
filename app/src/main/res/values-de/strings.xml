@@ -41,6 +41,7 @@
     <string name="source_open_mode">Artikel öffnen</string>
     <string name="source_preview">Vorschau dieses Feeds</string>
     <string name="source_preview_not_feed">Unter dieser Adresse gibt es keinen Feed. Vielleicht ist er umgezogen: Website öffnen unter Feeds, die nicht mehr funktionieren, zeigt die Seite.</string>
+    <string name="source_address_invalid">Das ist keine Webadresse. Sie sollte so aussehen: https://example.org/feed</string>
     <string name="source_preview_unreachable">Diese Adresse war nicht erreichbar. Prüfe deine Verbindung und die Adresse.</string>
     <string name="source_open_mode_summary">Nur für diese Quelle. Standard folgt Einstellungen → Lesen.</string>
     <string name="source_open_as_settings">Standard</string>
@@ -552,6 +553,10 @@
     <string name="sources_import_opml">Feeds aus OPML importieren</string>
     <string name="sources_export_opml">Feeds als OPML exportieren</string>
     <string name="failed_to_import_OPML">"OPML-Import fehlgeschlagen"</string>
+    <plurals name="opml_skipped">
+        <item quantity="one">%1$d Quelle ohne gültige Webadresse übersprungen</item>
+        <item quantity="other">%1$d Quellen ohne gültige Webadresse übersprungen</item>
+    </plurals>
     <string name="failed_to_export_OPML">"OPML-Export fehlgeschlagen"</string>
     <string name="share">Teilen</string>
     <string name="title_bookmarks">Später lesen</string>
