@@ -51,6 +51,19 @@ class LazyImageTest {
     }
 
     @Test
+    fun `a video's file and picture come back too`() {
+        val body = Jsoup.parse(
+            "<video data-poster=\"/still.jpg\" data-src-hls=\"/x.m3u8\" data-preview-src=\"/preview.mp4\" data-src=\"/a.mp4\"></video>" +
+                "<iframe src=\"about:blank\" data-lazy-src=\"https://www.youtube.com/embed/abc\"></iframe>" +
+                "<iframe src=\"https://example.com/frame\" data-src=\"https://example.com/other\"></iframe>",
+            "https://example.com/story",
+        ).body().also(::restoreLazyImages)
+        assertEquals("/a.mp4", body.selectFirst("video")!!.attr("src"))
+        assertEquals("/still.jpg", body.selectFirst("video")!!.attr("poster"))
+        assertEquals(listOf("https://www.youtube.com/embed/abc", "https://example.com/frame"), body.select("iframe").map { it.attr("src") })
+    }
+
+    @Test
     fun `the reader shows the restored picture`() {
         val reader = readerBody(
             // Two full paragraphs first, so the picture is inside the article

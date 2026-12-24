@@ -89,6 +89,14 @@ class SavedImagesTest {
         assertNotNull(SavedImages.local(dir, listOf("$base/rel.jpg")))
     }
 
+    /** As the reader shows them: Szept 1006. */
+    @Test
+    fun `a picture that waits for a script is kept, and an emoji isn't asked for`() {
+        assertEquals(1, download("""<p>Text <img class="wp-smiley" alt=":)" src="$base/smile.png"></p><img src="data:image/gif;base64,R0lGOD" data-src="$base/late.jpg">"""))
+        assertNotNull(SavedImages.local(dir, listOf("$base/late.jpg")))
+        assertEquals(listOf("/late.jpg"), hits.toList())
+    }
+
     @Test
     fun `the feed's lead picture is kept when the reader would add it`() {
         // A body with no picture of its own: the reader puts the card's

@@ -1,8 +1,10 @@
 package com.saulhdev.feeder
 
+import com.saulhdev.feeder.utils.dropRepeatedImages
 import com.saulhdev.feeder.utils.imageIdentity
 import com.saulhdev.feeder.utils.sizedImageUrl
 import org.junit.Assert.assertNotEquals
+import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -92,6 +94,49 @@ class SizedImageTest {
             imageIdentity(a),
             imageIdentity("https://image.theregister.com/?width=1600&amp;imageId=5317911"),
         )
+    }
+
+    /** Szept 1006: a site may send every picture through one address, and only the first was shown. */
+    @Test
+    fun `pictures behind one address are told apart by what names them`() {
+        val apart = listOf(
+            // A resizer given the picture's own address, whole or its path.
+            "https://example.org/_next/image?url=%2Fphotos%2Fa.jpg&w=828&q=75" to "https://example.org/_next/image?url=%2Fphotos%2Fb.jpg&w=828&q=75",
+            "https://cdn.example.org/resize?width=300&url=https%3A%2F%2Fimg.example.org%2Fa.png" to "https://cdn.example.org/resize?width=300&url=https%3A%2F%2Fimg.example.org%2Fb.png",
+            "https://example.org/imagemanager/scale?server=x&file=/images/crop/a.jpg&w=300" to "https://example.org/imagemanager/scale?server=x&file=/images/crop/b.jpg&w=300",
+            // A script given a number or a code.
+            "https://example.org/image.php?id=1" to "https://example.org/image.php?id=2",
+            "https://example.org/Picture.ashx?c=17&w=300" to "https://example.org/Picture.ashx?c=18&w=300",
+            "https://example.org/media/show?fileId=abc" to "https://example.org/media/show?fileId=abd",
+        )
+        for ((a, b) in apart) assertNotEquals(a, imageIdentity(a), imageIdentity(b))
+        val body = Jsoup.parse(apart.joinToString("") { (a, b) -> "<img src=\"$a\"><p>Words</p><img src=\"$b\">" }, "https://example.org/").body()
+        dropRepeatedImages(body)
+        assertEquals(2 * apart.size, body.select("img").size)
+    }
+
+    @Test
+    fun `the same picture in another size is still the same picture`() {
+        val same = listOf(
+            "https://example.org/_next/image?url=%2Fphotos%2Fa.jpg&w=828&q=75" to "https://example.org/_next/image?w=1920&amp;q=60&amp;url=%2Fphotos%2Fa.jpg",
+            // Beside its own address, which is how the feed may have it.
+            "https://cdn.example.org/resize?width=300&url=https%3A%2F%2Fimg.example.org%2Fa.png%3Fv%3D2" to "https://img.example.org/a.png",
+            "https://example.org/_next/image?url=%2Fphotos%2Fa.jpg&w=828" to "https://example.org/photos/a.jpg",
+            "https://example.org/image.php?id=1&w=300" to "https://example.org/image.php?width=900&id=1&quality=80",
+            // Signatures, crops and counters that go with a size.
+            "https://img.example.org/v2/abcdef?ixid=1&s=11&w=300" to "https://img.example.org/v2/abcdef?ixid=2&s=22&w=900",
+            "https://img.example.org/7f3c?cropH=533&xPos=0" to "https://img.example.org/7f3c?cropH=300&xPos=9",
+            "https://pbs.example.org/media/Gabc?format=jpg&name=small" to "https://pbs.example.org/media/Gabc?format=png&name=900x900",
+        )
+        for ((a, b) in same) assertEquals(imageIdentity(a), imageIdentity(b))
+    }
+
+    @Test
+    fun `an address that can't be read is no crash`() {
+        for (odd in listOf("https://example.org/r?url=%", "https://example.org/r?url", "https://example.org/r?&&=x&", "?", "", "https://example.org/a.php?")) {
+            imageIdentity(odd)
+        }
+        assertEquals("example.org/r?url=%", imageIdentity("https://example.org/r?url=%"))
     }
 
     @Test

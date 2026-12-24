@@ -95,7 +95,7 @@ class ImageSizingTest {
         // These cannot take one from the layout: fillMaxWidth with the height
         // left to the picture is an unbounded constraint, which is no bound.
         val sites = callSites(read("utils/HtmlToComposable.kt"), "AsyncImage(")
-        assertTrue("the article body's images moved", sites.size == 3)
+        assertTrue("the article body's images moved", sites.size == 2)
         sites.forEachIndexed { index, site ->
             assertTrue(
                 "body image $index lost its request size and will decode whole",

@@ -8,6 +8,18 @@ class TextComposer(
 ) {
     val spanStack: MutableList<Span> = mutableListOf()
 
+    /**
+     * Set where a block has ended: the next words go below it, in whatever tag
+     * they come. "Title" and the loose words after its heading were one word.
+     */
+    private var blockEnded = false
+
+    /** A list item's bullet or number, until the item's first words. */
+    private var marker: String? = null
+
+    /** How many styles and links were open around the block that ended, or around the item. */
+    private var openAround = 0
+
     // The identity of this will change - do not reference it in blocks
     var builder: AnnotatedParagraphStringBuilder = AnnotatedParagraphStringBuilder()
 
@@ -21,33 +33,104 @@ class TextComposer(
 
         builder = AnnotatedParagraphStringBuilder()
 
-        for (span in spanStack) {
-            when (span) {
-                is SpanWithStyle -> builder.pushStyle(span.spanStyle)
-                is SpanWithAnnotation -> builder.pushStringAnnotation(
-                    tag = span.tag,
-                    annotation = span.annotation
-                )
+        spanStack.forEach(::open)
+    }
 
-                is SpanWithComposableStyle -> builder.pushComposableStyle(span.spanStyle)
-                is SpanWithVerbatim -> builder.pushVerbatimTtsAnnotation(span.verbatim)
-            }
+    private fun open(span: Span) {
+        when (span) {
+            is SpanWithStyle -> builder.pushStyle(span.spanStyle)
+            is SpanWithAnnotation -> builder.pushStringAnnotation(
+                tag = span.tag,
+                annotation = span.annotation
+            )
+
+            is SpanWithComposableStyle -> builder.pushComposableStyle(span.spanStyle)
+            is SpanWithVerbatim -> builder.pushVerbatimTtsAnnotation(span.verbatim)
         }
     }
 
+    /** After a block too: the page's line breaks between two blocks are no blank. */
     val endsWithWhitespace: Boolean
-        get() = builder.endsWithWhitespace
+        get() = blockEnded || builder.endsWithWhitespace
 
-    fun ensureDoubleNewline() =
+    fun ensureDoubleNewline() {
+        blockEnded = false
         builder.ensureDoubleNewline()
+    }
 
-    fun append(text: String) =
+    /** Starts a line of its own, close under the words before it. */
+    fun ensureSingleNewline() {
+        blockEnded = false
+        builder.ensureSingleNewline()
+    }
+
+    /** Whatever words come next belong below those so far. */
+    fun endBlock() {
+        blockEnded = true
+        openAround = if (marker == null) spanStack.size else minOf(openAround, spanStack.size)
+    }
+
+    /**
+     * Puts [text] in front of the next words, right beside them: the item may
+     * open with a paragraph, and the bullet stood alone above it; or with a
+     * picture, or hold no words at all. [dropMarker] when the item is done.
+     */
+    fun putBeforeWords(text: String) {
+        marker = text
+        openAround = spanStack.size
+    }
+
+    fun dropMarker() {
+        marker = null
+    }
+
+    /**
+     * What is due before words: the gap under the block that ended, and the
+     * item's marker. Outside the styles and the link opened since, or a bullet
+     * would be underlined with the link it stands beside.
+     */
+    fun startWords() {
+        if (!blockEnded && marker == null) return
+        val around = openAround.coerceAtMost(spanStack.size)
+        val inside = spanStack.drop(around)
+        val (composable, plain) = spanStack.take(around).partition { it is SpanWithComposableStyle }
+        repeat(inside.count { it is SpanWithComposableStyle }) { builder.popComposableStyle(composable.size) }
+        if (inside.any { it !is SpanWithComposableStyle }) builder.pop(plain.size)
+        if (blockEnded) ensureDoubleNewline()
+        marker?.let(builder::append)
+        marker = null
+        inside.forEach(::open)
+    }
+
+    /** White space after a block, or on an empty line, is the page's own layout, and is left out. */
+    fun append(text: String) {
+        if (text.isNotBlank()) startWords() else if (blockEnded || builder.endsWithEmptyLine) return
         builder.append(text)
+    }
+
+    /** A listing's text, as it is: its white space is the code's own indents. Only the line break between two blocks isn't. */
+    fun appendAsIs(text: String) {
+        if (blockEnded && text.isBlank() && '\n' in text) return
+        startWords()
+        builder.append(text)
+    }
 
     fun append(char: Char) =
         builder.append(char)
 
+    /**
+     * A line break the page asked for. None at the start of a text, where a
+     * picture ends its line anyway, and never more than one empty line: pages
+     * put breaks around icons that aren't drawn, and a row of those left half
+     * a screen of nothing.
+     */
+    fun breakLine() {
+        if (!builder.isEmpty() && !builder.endsWithEmptyLine) builder.append('\n')
+    }
+
+    /** Ends the text here, for a table or a listing to go below it. An item that opens with one keeps its number, above it. */
     fun <R> appendTable(block: () -> R): R {
+        if (marker != null) startWords()
         terminateCurrentText()
         return block()
     }
@@ -104,7 +187,7 @@ inline fun <R : Any> TextComposer.withParagraph(
     crossinline block: TextComposer.() -> R
 ): R {
     ensureDoubleNewline()
-    return block(this)
+    return block(this).also { endBlock() }
 }
 
 inline fun <R : Any> TextComposer.withStyle(

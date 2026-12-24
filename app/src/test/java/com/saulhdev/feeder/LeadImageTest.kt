@@ -2,6 +2,7 @@ package com.saulhdev.feeder
 
 import com.saulhdev.feeder.utils.ensureLeadImage
 import com.saulhdev.feeder.utils.imageIdentity
+import com.saulhdev.feeder.utils.naiveFindImageLink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -103,6 +104,15 @@ class LeadImageTest {
     fun `no lead means no change`() {
         assertEquals(emptyList<String>(), sources("<p>Body.</p>", null))
         assertEquals(emptyList<String>(), sources("<p>Body.</p>", "   "))
+    }
+
+    /** Szept 1006: in two of 400 real feeds the card's picture was an emoji. */
+    @Test
+    fun `an emoji is never the card's picture`() {
+        val star = "<img src=\"https://s.w.org/images/core/emoji/17.0.2/72x72/2b50.png\" alt=\"star\" class=\"wp-smiley\">"
+        assertEquals("https://example.org/a.jpg", naiveFindImageLink("<p>$star Words</p><p><img class=x src='https://example.org/a.jpg'></p>"))
+        assertEquals(null, naiveFindImageLink("<p>Only words $star and a smile <img src=\"/wp-includes/images/smilies/icon_smile.gif\"></p>"))
+        assertEquals("https://example.org/emoji-movie.jpg", naiveFindImageLink("<img src=\"https://example.org/emoji-movie.jpg\">"))
     }
 
     @Test

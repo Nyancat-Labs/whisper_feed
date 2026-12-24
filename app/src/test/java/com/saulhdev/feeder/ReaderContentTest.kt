@@ -1,0 +1,368 @@
+package com.saulhdev.feeder
+
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import com.saulhdev.feeder.ui.components.AnnotatedParagraphStringBuilder
+import com.saulhdev.feeder.ui.components.TableCell
+import com.saulhdev.feeder.ui.components.withSpannedRows
+import com.saulhdev.feeder.utils.ReaderBody
+import com.saulhdev.feeder.utils.dropCopiesOf
+import com.saulhdev.feeder.utils.getVideo
+import com.saulhdev.feeder.utils.readerBody
+import com.saulhdev.feeder.utils.readerBodyText
+import com.saulhdev.feeder.utils.storedArticle
+import com.saulhdev.feeder.utils.writeBlob
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.jsoup.Jsoup
+import org.junit.Test
+
+/**
+ * Szept 1006: what the reader left out of an article, ran together or put in
+ * the wrong place. Each case is from a real article, made short.
+ */
+class ReaderContentTest : WithPages() {
+    private val page = "https://example.org/story"
+    private val opened = mutableListOf<String>()
+    private var body by mutableStateOf<ReaderBody?>(null)
+    private var redraws by mutableIntStateOf(0)
+    private val list = LazyListState()
+
+    /** An opening picture of its own, so that none of the article's goes above the headline. */
+    private val lead = "<img src=\"https://example.org/lead.jpg\" width=\"900\" height=\"500\">"
+
+    /**
+     * What the reader shows for [html], from top to bottom, a part to a line:
+     * words as they are with their links in brackets, a picture as "picture"
+     * and its description, a video as "video".
+     */
+    private fun shown(html: String): List<String> {
+        val next = (lead + html).byteInputStream().use { readerBody(it, page) }
+        if (body == null) {
+            body = next
+            show {
+                LazyColumn(state = list) {
+                    redraws
+                    readerBodyText(body!!, page, R.drawable.placeholder_image_article_day) { opened += it }
+                }
+            }
+        } else {
+            body = next
+        }
+        compose.waitForIdle()
+        return compose.onAllNodes(
+            SemanticsMatcher("a part of the article") {
+                SemanticsProperties.Text in it.config || SemanticsProperties.ContentDescription in it.config
+            },
+            useUnmergedTree = true,
+        ).fetchSemanticsNodes()
+            .sortedWith(compareBy({ it.positionInRoot.y }, { it.positionInRoot.x }))
+            .map(::describe)
+            .filter { it != s(R.string.touch_to_play_video) }
+    }
+
+    private fun describe(node: SemanticsNode): String {
+        val text = node.config.getOrNull(SemanticsProperties.Text)?.single()
+            ?: return node.config[SemanticsProperties.ContentDescription].single()
+                .let { if (it == s(R.string.touch_to_play_video)) "video" else "picture $it" }
+        val marked = StringBuilder(text.text)
+        text.getLinkAnnotations(0, text.length).filter { it.item is LinkAnnotation.Clickable }
+            .flatMap { listOf(it.start to "[", it.end to "]") }
+            .sortedByDescending { it.first }
+            .forEach { (at, mark) -> marked.insert(at, mark) }
+        // The list's own no-break space, and the blank lines a block ends with.
+        return marked.toString().replace('\u00A0', ' ').replace(Regex(" +\n"), "\n").trim()
+    }
+
+    private fun words(html: String) = shown(html).single()
+
+    /** The one text on the screen as it is, white space and all. */
+    private fun drawn(): String =
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+            .fetchSemanticsNodes().single().config[SemanticsProperties.Text].single().text
+
+    /** Taps the [which]th video. */
+    private fun play(which: Int = 0) {
+        val video = SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(s(R.string.touch_to_play_video)))
+        val node = compose.onAllNodes(video).fetchSemanticsNodes().sortedBy { it.positionInRoot.y }[which]
+        compose.runOnUiThread { node.config[SemanticsActions.OnClick].action!!.invoke() }
+        compose.waitForIdle()
+    }
+
+    // --- lists --------------------------------------------------------------------
+
+    @Test
+    fun `a list inside a list is drawn, in an item or beside one`() {
+        assertEquals(
+            "• One\n\n• Inner one\n\n• Two\n\n• Inner two",
+            words("<ul><li>One</li>\n<ul><li>Inner one</li></ul>\n<li>Two<ul><li>Inner two</li></ul></li></ul>"),
+        )
+        assertEquals("• On its own", words("<div><li>On its own</li></div>"))
+    }
+
+    @Test
+    fun `a list is numbered as the page numbers it`() {
+        assertEquals("5. Fifth\n\n6. Sixth\n\n9. Ninth\n\n10. Tenth", words("<ol start=5><li>Fifth</li><li>Sixth</li><li value=9>Ninth</li><li>Tenth</li></ol>"))
+        assertEquals("3. c\n\n2. b\n\n1. a", words("<ol reversed><li>c</li><li>b</li><li>a</li></ol>"))
+        assertEquals("1. a\n\n1. in\n\n2. b", words("<ol start=x><li>a<ol><li>in</li></ol></li><li>b</li></ol>"))
+    }
+
+    @Test
+    fun `a bullet stands beside its item's first words`() {
+        assertEquals("• First.\n\nMore of it.\n\n• Second.", words("<ul>\n<li>\n<p>First.</p>\n<p>More of it.</p></li><li><div><p>Second.</p></div></li></ul>"))
+        assertEquals("not part of the link", "• [Link] and words", words("<ul><li><a href=\"/x\">Link</a> and words</li></ul>"))
+        assertEquals("an item without words has none", "• One\n\n• Two", words("<ul><li>One</li><li></li><li> <span></span></li><li>Two</li></ul>Loose").removeSuffix("\n\nLoose"))
+        assertEquals(listOf("picture of it", "• Its words"), shown("<ul><li><img alt=\"of it\" src=\"/a.jpg\">Its words</li></ul>"))
+        assertEquals(listOf("1.", "code"), shown("<ol><li><pre>code</pre></li></ol>"))
+    }
+
+    // --- blocks and the words around them -------------------------------------------
+
+    @Test
+    fun `words after a heading, a paragraph or a list start on their own line`() {
+        assertEquals("Heading\n\nLoose words", words("<h2>Heading</h2>Loose words"))
+        assertEquals("Paragraph\n\nLoose [link]", words("<p>Paragraph</p>\nLoose <a href=\"/x\">link</a>"))
+        assertEquals("• Item\n\nLoose", words("<ul><li>Item</li></ul><b>Loose</b>"))
+        assertEquals("One\n\nTwo\n\nThree", words("<section>One</section><figure>Two</figure><address>Three</address>"))
+    }
+
+    @Test
+    fun `a dividing line stands between the words before and after it`() {
+        val drawn = shown("<p>First.</p>Before the line.<hr>After the line.<p>Last.</p>")
+        assertEquals(listOf("First.\n\nBefore the line.", "After the line.\n\nLast."), drawn)
+        val items = compose.runOnIdle { list.layoutInfo.visibleItemsInfo.map { it.size } }
+        assertEquals("words, line, words", 3, items.size)
+        assertTrue("the line is the one between: $items", items[1] in 1 until items[0])
+    }
+
+    @Test
+    fun `a quotation has one pair of marks`() {
+        assertEquals("She said “hello there” and left.", words("<p>She said <q>hello there</q> and left.</p>"))
+        assertEquals("“They called it ‘done’ too”", words("<q>They called it <q>done</q> too</q>"))
+    }
+
+    @Test
+    fun `a term and its meaning are not one word`() {
+        assertEquals(
+            "Term\nIts meaning\n\nSecond\nAnother, [linked]\n\nAfter",
+            words("<dl><dt>Term</dt><dd>Its meaning</dd> <dt>Second</dt> <dd>Another, <a href=\"/x\">linked</a></dd></dl>After"),
+        )
+    }
+
+    @Test
+    fun `headings keep their links, line breaks and pictures`() {
+        assertEquals("A [link]\nand a second line", words("<h2>A <a href=\"https://example.org/x\">link</a><br>and a second line</h2>"))
+        assertEquals(listOf("picture in the heading", "Title"), shown("<h3><img alt=\"in the heading\" src=\"/h.jpg\" width=400 height=300>Title</h3>"))
+        assertEquals(listOf("picture it", "Photo: [Someone]"), shown("<figure><img alt=it src=\"/p.jpg\"><figcaption>Photo: <a href=\"/p\">Someone</a></figcaption></figure>"))
+    }
+
+    @Test
+    fun `a heading's link to its own place is no link`() {
+        assertEquals("Section", words("<h2>Section<a href=\"#section\">#</a></h2>"))
+        assertEquals("Section", words("<h2><a href=\"$page#section\" class=anchor>¶</a> Section</h2>"))
+        assertEquals("the words stay", "Section", words("<h2><a href=\"#section\">Section</a></h2>"))
+        assertEquals("a note in the text is one", "Text[1]", words("<p>Text<a href=\"#note\">1</a></p>"))
+        assertEquals("nor is a name or a script", "Name Button", words("<h2><a name=x>Name</a> <a href=\"javascript:go()\">Button</a></h2>"))
+    }
+
+    @Test
+    fun `an icon's own name is not a word of the article`() {
+        assertEquals("Share this", words("<p>Share <svg><title>Facebook</title><path d=\"M0 0\"/></svg>this</p>"))
+    }
+
+    @Test
+    fun `an emoji sent as a picture is a character again`() {
+        val star = "<img src=\"https://s.w.org/images/core/emoji/17.0.2/72x72/2b50.png\" alt=\"⭐\" class=\"wp-smiley\" style=\"height: 1em;\">"
+        assertEquals("Whisper ⭐ goes on.", words("<p>Whisper $star goes on.</p>"))
+        assertEquals(listOf("One :) two", "picture real"), shown("<p>One <img alt=\":)\" src=\"/wp-includes/images/smilies/simple-smile.png\"> two</p><img alt=real src=\"/a.jpg\">"))
+    }
+
+    @Test
+    fun `words stay apart where a picture shown before is taken out between them`() {
+        assertEquals(
+            listOf("picture it", "Bicycle with a [picture]"),
+            shown("<p><img alt=it src=\"/a.jpg\"></p><p>Bicycle<img src=\"/a.jpg?w=90\">with a <a href=\"/x\">picture</a><a href=\"/y\"><img src=\"/a.jpg?w=50\"></a></p>"),
+        )
+        val card = "<p>Bicycle<img src=\"https://example.org/card.jpg?w=9\">shop</p>".byteInputStream().use {
+            readerBody(it, page, leadImageUrl = "https://example.org/card.jpg")
+        }
+        assertEquals("Bicycle shop", card.body.text())
+        // A blank in a span of its own, as editors write them.
+        assertEquals("easier to read", words("<p>easier<span>&nbsp;</span>to<span> </span><b>read</b></p>").replace('\u00A0', ' '))
+        // One picture holding two copies of it, as justcreative.com has.
+        val twice = Jsoup.parseBodyFragment("<p>Bicycle<picture><img src=\"/a.jpg?w=1\"><img src=\"/a.jpg?w=2\"></picture>shop</p>", page).body()
+        dropCopiesOf(twice, "https://example.org/a.jpg")
+        assertEquals("Bicycle shop", twice.text())
+    }
+
+    @Test
+    fun `no blank is left at the end of a line`() {
+        val html = "<div>\n <h2>Title</h2>\n <p>One</p>\n <ul>\n <li>Two</li>\n <li>Three</li>\n </ul>\n <p><strong><a href=\"/x\">Link</a></strong></p>\n</div>"
+        shown(html)
+        assertEquals("Title\n\nOne\n\n•\u00A0Two\n\n•\u00A0Three\n\nLink", drawn())
+    }
+
+    @Test
+    fun `line breaks leave one empty line at most`() {
+        assertEquals("One\n\nTwo\nThree", words("<p>One<br><br> <br>\u00A0<br>Two<br>Three</p>"))
+        val icon = "<li><a href=\"/share\"><br />\n\t<svg><path d=\"M0 0\"/></svg><br />\n</a>\n</li>"
+        assertEquals("Share\n\nDetails", words("<h2>Share</h2><ul>\n$icon\n$icon\n$icon</ul><h2>Details</h2>"))
+        shown("<p><img src=\"/a.jpg\"><br>Under it</p>")
+        assertEquals("Under it", drawn())
+    }
+
+    @Test
+    fun `a listing keeps its own lines and indents`() {
+        shown("<pre>one<br><br><br>two</pre>")
+        assertEquals("one\n\n\ntwo", drawn())
+        shown("<pre>\n<div><span>def</span> f():</div>\n<div><span>    </span><span>return</span> 1</div>\n</pre>")
+        assertEquals("def f():\n\n    return 1", drawn().trimEnd())
+        shown("<pre><code>if (a) {\n\n<span>    </span><span>b()</span>\n}</code></pre>")
+        assertEquals("if (a) {\n\n    b()\n}", drawn())
+        shown("<pre><code><span>return</span><span class=\"w\"> </span><span>1</span></code></pre>")
+        assertEquals("return 1", drawn())
+    }
+
+    @Test
+    fun `drawing a text again adds nothing to it`() {
+        val text = AnnotatedParagraphStringBuilder().apply {
+            val at = pushComposableStyle { SpanStyle(color = Color.Red) }
+            append("Red")
+            popComposableStyle(at)
+            pushComposableStyle { SpanStyle(color = Color.Blue) }
+            append("Blue")
+        }
+        val styles = mutableListOf<Int>()
+        show {
+            redraws
+            styles += text.toComposableAnnotatedString().spanStyles.size
+        }
+        repeat(3) {
+            compose.runOnIdle { redraws++ }
+            compose.waitForIdle()
+        }
+        assertEquals(listOf(2, 2, 2, 2), styles)
+    }
+
+    // --- tables -----------------------------------------------------------------------
+
+    @Test
+    fun `a table's cells show their pictures, among their words`() {
+        val drawn = shown("<p>Before.</p><table><tr><td>Name<img alt=it src=\"/a.jpg\">Details</td><td>Two</td></tr></table><p>After.</p>")
+        assertEquals(setOf("Before.", "Name", "Two", "picture it", "Details", "After."), drawn.toSet())
+        assertEquals("each once", 6, drawn.size)
+        assertEquals("in its cell", listOf("Name", "picture it", "Details", "After."), drawn.filter { it != "Two" && it != "Before." })
+    }
+
+    @Test
+    fun `the article stays as long as it was when it's drawn again`() {
+        shown("<table><tr><td><img alt=it src=\"/a.jpg\"></td><td>Two</td></tr></table>" + (1..30).joinToString("") { "<pre>Paragraph $it</pre>" })
+        val lengths = List(4) {
+            compose.runOnIdle { redraws++ }
+            compose.waitForIdle()
+            compose.runOnIdle { list.layoutInfo.totalItemsCount }
+        }
+        assertEquals(1, lengths.distinct().size)
+    }
+
+    @Test
+    fun `a page laid out with a table is drawn as an article`() {
+        val drawn = shown("<table><tr><td><h2>Title</h2><p>Words.</p><img alt=it src=\"/a.jpg\"></td></tr><tr><td>Second row.</td></tr></table>")
+        assertEquals(listOf("Title\n\nWords.", "picture it", "Second row."), drawn)
+        val columns = compose.runOnIdle { list.layoutInfo.totalItemsCount }
+        assertEquals("each a part of the article itself", 3, columns)
+    }
+
+    @Test
+    fun `a cell that reaches down keeps the next row under its own headings`() {
+        fun cell(rowspan: Int = 1, colspan: Int = 1) = TableCell(content = listOf({}), colspan = colspan, rowspan = rowspan)
+        fun shape(vararg rows: List<TableCell>) = withSpannedRows(rows.toList()).map { row -> row.joinToString("") { (if (it.fromAbove) "-" else "x").repeat(it.colspan) } }
+
+        assertEquals(listOf("xx", "xx"), shape(listOf(cell(), cell()), listOf(cell(), cell())))
+        assertEquals(listOf("xxx", "-xx", "xxx"), shape(listOf(cell(rowspan = 2), cell(), cell()), listOf(cell(), cell()), listOf(cell(), cell(), cell())))
+        assertEquals("in the middle, two wide", listOf("xxxx", "x--x", "x--x"), shape(listOf(cell(), cell(3, 2), cell()), listOf(cell(), cell()), listOf(cell(), cell())))
+        assertEquals("at the end", listOf("xx", "x-"), shape(listOf(cell(), cell(rowspan = 9)), listOf(cell())))
+        assertEquals("two from different rows", listOf("xxx", "-xx", "--x"), shape(listOf(cell(3), cell(), cell()), listOf(cell(2), cell()), listOf(cell())))
+        assertEquals("a row of nothing goes", listOf("xx"), shape(listOf(cell(), cell()), listOf(TableCell(), TableCell()), emptyList()))
+    }
+
+    // --- videos -------------------------------------------------------------------------
+
+    @Test
+    fun `a video plays the file its source names`() {
+        assertEquals(listOf("Before.", "video", "After."), shown("<p>Before.</p><video poster=\"/poster.jpg\"><source src=\"/clip.webm\" type=\"video/webm\"><source src=\"/clip.mp4\" type=\"video/mp4\"></video><p>After.</p>"))
+        play()
+        shown("<video src=\"/own.mp4\"></video>")
+        play()
+        shown("<p>One.</p><video data-src=\"https://stream.example.org/lazy.m3u8\" src=\"\"></video>")
+        play()
+        assertEquals(listOf("https://example.org/clip.mp4", "https://example.org/own.mp4", "https://stream.example.org/lazy.m3u8"), opened)
+    }
+
+    @Test
+    fun `a video that names no file opens its page`() {
+        shown("<p>One.</p><video poster=\"/poster.jpg\"></video><video src=\"blob:https://example.org/1\"></video>")
+        play()
+        play(1)
+        assertEquals(listOf(page, page), opened)
+    }
+
+    @Test
+    fun `privacy-mode YouTube, Vimeo and other players are shown`() {
+        val frames = listOf(
+            "src=\"https://www.youtube-nocookie.com/embed/abc123def45?rel=0\"",
+            "data-src=\"https://www.youtube.com/embed/xyz-_123456\"",
+            "src=\"https://player.vimeo.com/video/123456\"",
+            "src=\"https://ads.example.org/frame\"",
+        )
+        assertEquals(listOf("Before.", "video", "video", "video", "After."), shown("<p>Before.</p>" + frames.joinToString("") { "<iframe $it></iframe>" } + "<p>After.</p>"))
+        repeat(3) { play(it) }
+        assertEquals(
+            listOf("https://www.youtube.com/watch?v=abc123def45", "https://www.youtube.com/watch?v=xyz-_123456", "https://player.vimeo.com/video/123456"),
+            opened,
+        )
+    }
+
+    @Test
+    fun `only YouTube is asked for a video's picture, and only for a video`() {
+        assertEquals("https://img.youtube.com/vi/abc123def45/hqdefault.jpg", getVideo("https://www.youtube.com/embed/abc123def45")!!.imageUrl)
+        for (player in listOf(
+            "https://player.vimeo.com/video/123456",
+            "https://cdn.jwplayer.com/players/AbCd1234-XyZ.html",
+            "https://content.jwplatform.com/players/AbCd1234-XyZ.html",
+            "https://www.dailymotion.com/embed/video/x8abc",
+            "https://www.youtube.com/embed/videoseries?list=PL123",
+            "https://www.youtube.com/embed/live_stream?channel=UC123",
+            "https://www.youtube.com/embed/?listType=playlist&list=UU123",
+        )) {
+            assertEquals(player, player, getVideo(player)!!.link)
+            assertNull(player, getVideo(player)!!.imageUrl)
+        }
+        for (other in listOf(null, "", "https://example.org/embed/abc", "https://www.google.com/maps/embed?pb=1", "https://example.org/?u=https://player.vimeo.com/video/1")) {
+            assertNull(other, getVideo(other))
+        }
+    }
+
+    // --- accents ------------------------------------------------------------------------
+
+    @Test
+    fun `accents are right when the text names an older character set`() {
+        val html = "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=iso-8859-1\"></head><body><p>Café “quote”</p></body></html>"
+        writeBlob("a", context.filesDir, html)
+        val body = storedArticle("a", context.filesDir, full = false) { readerBody(it, page) }
+        assertEquals("Café “quote”", body!!.body.text())
+    }
+}

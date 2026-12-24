@@ -98,6 +98,9 @@ object SavedImages {
         client: OkHttpClient = savedImageClient,
     ): Int = withContext(Dispatchers.IO) {
         val body = Jsoup.parse(html, baseUrl).body()
+        // As the reader does, or a picture that waits for a script isn't kept.
+        restoreLazyImages(body)
+        restoreEmoji(body)
         ensureLeadImage(body, leadImageUrl)
         val urls = body.select("img")
             .asSequence()

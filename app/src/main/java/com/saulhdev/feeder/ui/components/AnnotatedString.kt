@@ -80,27 +80,33 @@ class AnnotatedParagraphStringBuilder {
 
     @Composable
     fun toComposableAnnotatedString(): AnnotatedString {
+        // On a copy: this runs at every redraw, and each one added the styles again.
+        val styled = AnnotatedString.Builder(builder.toAnnotatedString())
         for (composableStyle in poppedComposableStyles) {
-            builder.addStyle(
+            styled.addStyle(
                 style = composableStyle.style(),
                 start = composableStyle.start,
                 end = composableStyle.end
             )
         }
         for (composableStyle in composableStyles) {
-            builder.addStyle(
+            styled.addStyle(
                 style = composableStyle.style(),
                 start = composableStyle.start,
                 end = builder.length
             )
         }
-        return builder.toAnnotatedString()
+        return styled.toAnnotatedString()
     }
 
     fun toAnnotatedString(): AnnotatedString {
         return builder.toAnnotatedString()
     }
 }
+
+/** Whether the next words stand below an empty line. */
+val AnnotatedParagraphStringBuilder.endsWithEmptyLine: Boolean
+    get() = lastTwoChars.peekLatest() == '\n' && lastTwoChars.peekSecondLatest() == '\n'
 
 fun AnnotatedParagraphStringBuilder.isEmpty() = lastTwoChars.isEmpty()
 fun AnnotatedParagraphStringBuilder.isNotEmpty() = lastTwoChars.isNotEmpty()
@@ -121,7 +127,7 @@ fun AnnotatedParagraphStringBuilder.ensureDoubleNewline() {
             // Nothing to do
         }
 
-        lastTwoChars.peekLatest() == '\n' && lastTwoChars.peekSecondLatest() == '\n' -> {
+        endsWithEmptyLine -> {
             // Nothing to do
         }
 
@@ -135,7 +141,7 @@ fun AnnotatedParagraphStringBuilder.ensureDoubleNewline() {
     }
 }
 
-private fun AnnotatedParagraphStringBuilder.ensureSingleNewline() {
+fun AnnotatedParagraphStringBuilder.ensureSingleNewline() {
     when {
         lastTwoChars.isEmpty() -> {
             // Nothing to do

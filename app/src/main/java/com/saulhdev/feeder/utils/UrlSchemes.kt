@@ -123,6 +123,12 @@ internal fun isSvgAddress(url: String): Boolean {
         url.regionMatches(end - 5, ".svgz", 0, 5, ignoreCase = true)
 }
 
+/** Where the big publishing systems keep their emoji and smileys: a character drawn as a picture, never an article's own. */
+internal fun isEmojiAddress(url: String): Boolean = EMOJI_ADDRESS.containsMatchIn(url)
+
+private val EMOJI_ADDRESS =
+    Regex("""//s\.w\.org/images/core/emoji/|//abs\.twimg\.com/emoji/|/twemoji|/images/(?:emoji|smilies)/""", RegexOption.IGNORE_CASE)
+
 internal fun isFetchableImageUrl(url: String): Boolean {
     val hostStart = when {
         url.startsWith("https://", ignoreCase = true) -> 8

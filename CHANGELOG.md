@@ -185,6 +185,18 @@ Unreleased
 - "Look for a new address" on a broken feed always ends with an answer.
 - The Launcher page notices at once when you have given Whisper permission to
   show over other apps.
+- The reader shows what it used to leave out or garble: lists inside lists,
+  numbering that starts at 5 or skips, pictures in tables, links, line breaks
+  and pictures in headings and captions, and all pictures of sites that serve
+  them through one resizing address.
+- Words no longer run together after a heading, a list, a line or a picture,
+  and in lists of terms; a bullet stands beside its words, a dividing line
+  between its texts, and a quotation has one pair of marks. Emoji a site sends
+  as pictures are characters again, in their sentence, and never an article's
+  picture.
+- Videos from Vimeo, privacy-mode YouTube and other players show in the
+  article, and a video whose file is named the second way HTML allows plays.
+- Accents are right in articles whose text names an old character set.
 
 1.0.8 - 15 December 2026
 ------------------------

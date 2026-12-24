@@ -163,7 +163,7 @@ class ReaderDuplicationTest {
         assertFalse("but no longer a caption", Regex("""Text\(\s*alt""").containsMatchIn(image))
         assertTrue(
             "the page's own caption is set as one",
-            html.contains("\"figcaption\"             -> {"),
+            html.contains("\"caption\", \"figcaption\" -> withParagraph {"),
         )
     }
 }

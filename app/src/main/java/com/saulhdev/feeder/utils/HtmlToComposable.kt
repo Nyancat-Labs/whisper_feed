@@ -62,6 +62,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
@@ -166,10 +168,11 @@ fun LazyListScope.htmlFormattedText(
      */
     leadImageUrl: String? = null,
 ) {
-    Jsoup.parse(inputStream, null, baseUrl)
+    Jsoup.parse(inputStream, STORED_AS, baseUrl)
         .body()
         .let { body ->
             restoreLazyImages(body)
+            restoreEmoji(body)
             dropRelatedBlocks(body, baseUrl)
             dropFurnitureLines(body)
             dropEmptySlots(body)
@@ -505,12 +508,20 @@ internal fun removePicture(img: Element) {
         next.remove()
         next = after
     }
-    picture.remove()
+    takeOut(picture)
     if (wrapper != null && wrapper.tagName() != "body" && wrapper.select("img").isEmpty() &&
         wrapper.text().isBlank()
     ) {
         wrapper.remove()
     }
+}
+
+/**
+ * Leaves a blank in its place: the words on its two sides, which it kept
+ * apart, are not one word. A picture may be out already, with its copy.
+ */
+private fun takeOut(element: Element) {
+    if (element.parent() != null) element.replaceWith(TextNode(" "))
 }
 
 /** A caption or a credit, by its tag or by the class the page gave it. */
@@ -557,8 +568,9 @@ fun readerBody(
     leadImageUrl: String? = null,
     author: String? = null,
 ): ReaderBody {
-    val body = Jsoup.parse(inputStream, null, baseUrl).body()
+    val body = Jsoup.parse(inputStream, STORED_AS, baseUrl).body()
     restoreLazyImages(body)
+    restoreEmoji(body)
     dropRelatedBlocks(body, baseUrl)
     dropFurnitureLines(body)
     dropEmptySlots(body)
@@ -577,6 +589,13 @@ fun readerBody(
     if (lead != null) dropStrayCredits(body)
     return ReaderBody(lead, body)
 }
+
+/**
+ * What Whisper writes its article files in, whatever the feed was in. Left to
+ * find out, the parser believes a line in the article that names an older
+ * character set, and "café" came out as "cafÃ©" (Szept 1006).
+ */
+private const val STORED_AS = "UTF-8"
 
 /**
  * The article [id] as stored on the phone, made ready with [ready]: its full
@@ -619,8 +638,35 @@ internal fun restoreLazyImages(body: Element) {
                 ?.let { img.attr("srcset", it.value.trim()) }
         }
     }
+    // Videos and players wait for the same script, on an empty page or none.
+    body.select("video, video source, iframe").forEach { video ->
+        val src = video.attr("src").trim()
+        if (src.isEmpty() || src.startsWith("data:") || src.startsWith("about:")) putWaiting(video, "src", LAZY_SRC)
+        if (video.attr("poster").isBlank()) putWaiting(video, "poster", LAZY_POSTER)
+    }
 }
 
+/** Gives [element] the address that waits in the plainest of its `data-…` attributes: `data-src` before `data-preview-src`. */
+private fun putWaiting(element: Element, name: String, waiting: Regex) {
+    element.attributes().filter { waiting.matches(it.key) && isAddress(it.value) }
+        .minByOrNull { it.key.length }
+        ?.let { element.attr(name, it.value.trim()) }
+}
+
+/**
+ * Writes a character back where the page drew it as a picture.
+ *
+ * WordPress sends "™" and "🎉" in a post as pictures 72 pixels wide. Each cut
+ * its sentence in two, and one near the top could become the article's own
+ * picture (Szept 1006).
+ */
+internal fun restoreEmoji(body: Element) {
+    body.select("img")
+        .filter { it.attr("alt").isNotBlank() && (it.hasClass("wp-smiley") || it.hasClass("emoji") || isEmojiAddress(it.attr("src"))) }
+        .forEach { it.replaceWith(TextNode(it.attr("alt"))) }
+}
+
+private val LAZY_POSTER = Regex("""data-[\w-]*poster""", RegexOption.IGNORE_CASE)
 private val LAZY_SRC = Regex("""data-[\w-]*src""", RegexOption.IGNORE_CASE)
 private val LAZY_SRCSET = Regex("""data-[\w-]*srcset""", RegexOption.IGNORE_CASE)
 
@@ -647,6 +693,8 @@ internal fun dropStrayCredits(body: Element) {
         val text = line.text().trim()
         if (text.length >= FULL_PARAGRAPH_CHARS) return
         if (line.selectFirst("img, picture, figure, video") != null) continue
+        // Under a picture that is still there, it is that picture's.
+        if (line.closest("figure")?.selectFirst(MEDIA) != null) continue
         if (text.length <= LEFTOVER_CAPTION_CHARS && STRAY_CREDIT.containsMatchIn(text)) line.remove()
     }
 }
@@ -697,8 +745,9 @@ private const val MIN_STATED_PX = 16f
 internal fun dropEmptySlots(body: Element) {
     body.select("div, aside, section, ins, figure, p, span")
         .reversed()
-        .filter { it.parent() != null && it.text().isBlank() && it.selectFirst(SHOWABLE) == null }
-        .forEach { it.remove() }
+        // Not in a listing, where each blank of the code has a span of its own.
+        .filter { it.text().isBlank() && it.selectFirst(SHOWABLE) == null && it.closest("pre") == null }
+        .forEach(::takeOut)
 }
 
 private const val SHOWABLE =
@@ -861,7 +910,7 @@ internal fun dropRepeatedImages(body: Element) {
         if (src.isBlank()) return@forEach
         val identity = imageIdentity(src)
         if (identity.isEmpty()) return@forEach
-        if (!seen.add(identity)) img.remove()
+        if (!seen.add(identity)) takeOut(img)
     }
 }
 
@@ -893,23 +942,54 @@ private fun withoutExtension(identity: String): String =
  * Host and path, lowercased, with the query string and the fragment dropped -
  * those carry the size and the crop, which is exactly what differs between
  * the copy in the feed and the copy in the page.
+ *
+ * Unless the query is what names the picture. A site may serve them all from
+ * one address: `/_next/image?url=…&w=828`, `image.php?id=1`, The Register's
+ * `image.theregister.com/?imageId=N&width=800`. Those were all one picture,
+ * and only the first was shown (Szept 935, 1006). An address handed over to be
+ * resized is the picture's own; otherwise the parts that name it count, and
+ * the sizes and signatures beside them, which differ from copy to copy, don't.
  */
 internal fun imageIdentity(url: String): String {
     val noFragment = url.substringBefore('#')
     val path = noFragment.substringBefore('?').substringAfter("://").trimEnd('/').lowercase()
-    // A server that names its pictures in the query alone, The Register's
-    // `image.theregister.com/?imageId=N&width=800`, has no path to tell them
-    // apart: every picture was "image.theregister.com" and any body picture
-    // matched the lead (Szept 935). There the query is the identity, less the
-    // size, which still differs between the feed's copy and the page's.
-    if ('/' in path || '?' !in noFragment) return path
+    if ('?' !in noFragment || PICTURE_FILE.containsMatchIn(path)) return path
     val query = noFragment.substringAfter('?').replace("&amp;", "&").split('&')
-        .filter { it.isNotEmpty() && it.substringBefore('=').lowercase() !in SIZE_PARAMS }
+        .filter { it.isNotEmpty() }
+        .map { it.substringBefore('=').lowercase() to it.substringAfter('=', "") }
+    query.filter { it.first in NAMING_PARAMS }.firstNotNullOfOrNull { (_, value) ->
+        runCatching { value.urlDecode() }.getOrNull()
+            ?.takeIf { '/' in it && PICTURE_FILE.containsMatchIn(it.substringBefore('#').substringBefore('?')) }
+    }?.let { picture ->
+        return imageIdentity(if ("//" in picture) picture.substringAfter("//") else path.substringBefore('/') + "/" + picture.trimStart('/'))
+    }
+    // The path of a script says nothing of the picture, so all counts there
+    // but the look; any other path may well name it, so only a name counts.
+    val scripted = '/' !in path || SCRIPT_FILE.containsMatchIn(path)
+    val names = query.filter { (name, _) -> if (scripted) name !in LOOK_PARAMS else name in NAMING_PARAMS }
+        .map { (name, value) -> "$name=$value" }
         .sorted()
-    return if (query.isEmpty()) path else path + "?" + query.joinToString("&")
+    return if (names.isEmpty()) path else path + "?" + names.joinToString("&")
 }
 
-private val SIZE_PARAMS = setOf("width", "height", "w", "h")
+private val PICTURE_FILE = Regex("""\.(?:jpe?g|jfif|png|gif|webp|avif|hei[cf]|bmp|tiff?)$""", RegexOption.IGNORE_CASE)
+
+private val SCRIPT_FILE = Regex("""\.(?:php|aspx?|ashx|axd|cgi|dll|do|jsp|pl)$""")
+
+/** What sites call the picture itself in a query. Not "name": on X it is the size. */
+private val NAMING_PARAMS = setOf(
+    "url", "uri", "u", "src", "image", "imageurl", "image_url", "img", "imgurl", "img_url",
+    "file", "filename", "path", "photo", "picture", "original",
+    "id", "imageid", "image_id", "imgid", "img_id", "fileid", "file_id", "fid", "pid", "aid",
+    "mediaid", "media_id", "photoid", "photo_id", "pictureid", "picture_id",
+    "attachmentid", "attachment_id", "assetid", "asset_id", "uuid", "guid",
+)
+
+/** What they call its size and finish. */
+private val LOOK_PARAMS = setOf(
+    "width", "height", "w", "h", "maxwidth", "maxheight", "mw", "mh", "size", "sz", "dpr", "scale", "zoom",
+    "q", "quality", "fit", "crop", "resize", "rect", "auto", "format", "fm",
+)
 
 private val HEADING_TAGS = setOf("h1", "h2", "h3", "h4")
 
@@ -951,16 +1031,43 @@ internal fun normalizedHeading(text: String): String =
         .trim('.', ',', ':', ';', '-', '|', '\u2026')
         .trim()
 
+/**
+ * Where a part of the article is drawn, and what its links and pictures need.
+ *
+ * [add] puts one block - a run of text, a picture, a table - below those
+ * before it: as an item of the article's own list, or in a table's cell. A
+ * cell's pictures used to go to the list as well, from inside the drawing of
+ * the table: they never showed (Szept 1006).
+ */
+private class Blocks(
+    val baseUrl: String,
+    @param:DrawableRes val imagePlaceholder: Int,
+    val onLinkClick: (String) -> Unit,
+    val add: (@Composable () -> Unit) -> Unit,
+)
+
 private fun LazyListScope.formatBody(
     element: Element,
     @DrawableRes imagePlaceholder: Int,
     onLinkClick: (String) -> Unit,
     baseUrl: String,
 ) {
+    Blocks(baseUrl, imagePlaceholder, onLinkClick) { block -> item { block() } }
+        .formatText(element.childNodes()) { bodyStyle() }
+}
+
+/** Draws [nodes] one below the other, their words in [style]. [tight] leaves out the blank lines at the end of a block. */
+private fun Blocks.formatText(
+    nodes: List<Node>,
+    preFormatted: Boolean = false,
+    tight: Boolean = false,
+    style: @Composable () -> TextStyle,
+) {
     val composer = TextComposer { paragraphBuilder ->
-        item {
+        add {
             val dimens = LocalDimens.current
-            val paragraph = paragraphBuilder.toComposableAnnotatedString()
+            val whole = paragraphBuilder.toComposableAnnotatedString()
+            val paragraph = if (tight) whole.subSequence(0, whole.text.trimEnd().length) else whole
 
             WithBidiDeterminedLayoutDirection(paragraph.text) {
                 // Each link is its own tappable span, so a tap anywhere else
@@ -970,32 +1077,21 @@ private fun LazyListScope.formatBody(
                 val linked = remember(paragraph) { withLinks(paragraph) { openLink(it) } }
                 Text(
                     text = linked,
-                    style = bodyStyle(),
+                    style = style(),
                     modifier = Modifier.width(dimens.maxContentWidth)
                 )
             }
         }
     }
 
-    composer.appendTextChildren(
-        element.childNodes(),
-        lazyListScope = this,
-        imagePlaceholder = imagePlaceholder,
-        onLinkClick = onLinkClick,
-        baseUrl = baseUrl,
-    )
+    composer.appendTextChildren(nodes, this, preFormatted)
 
     composer.terminateCurrentText()
 }
 
-private fun LazyListScope.formatCodeBlock(
-    element: Element,
-    @DrawableRes imagePlaceholder: Int,
-    onLinkClick: (String) -> Unit,
-    baseUrl: String,
-) {
+private fun Blocks.formatCodeBlock(element: Element) {
     val composer = TextComposer { paragraphBuilder ->
-        item {
+        add {
             val dimens = LocalDimens.current
             val scrollState = rememberScrollState()
             Surface(
@@ -1020,32 +1116,21 @@ private fun LazyListScope.formatCodeBlock(
         }
     }
 
-    composer.appendTextChildren(
-        element.childNodes(),
-        preFormatted = true,
-        lazyListScope = this,
-        imagePlaceholder = imagePlaceholder,
-        onLinkClick = onLinkClick,
-        baseUrl = baseUrl,
-    )
+    composer.appendTextChildren(element.childNodes(), this, preFormatted = true)
 
     composer.terminateCurrentText()
 }
 
 private fun TextComposer.appendTextChildren(
     nodes: List<Node>,
+    blocks: Blocks,
     preFormatted: Boolean = false,
-    lazyListScope: LazyListScope,
-    @DrawableRes imagePlaceholder: Int,
-    onLinkClick: (String) -> Unit,
-    baseUrl: String,
 ) {
-    var node = nodes.firstOrNull()
-    while (node != null) {
+    for (node in nodes) {
         when (node) {
             is TextNode -> {
                 if (preFormatted) {
-                    append(node.wholeText)
+                    appendAsIs(node.wholeText)
                 } else {
                     node.appendCorrectlyNormalizedWhiteSpace(
                         this,
@@ -1054,492 +1139,202 @@ private fun TextComposer.appendTextChildren(
                 }
             }
 
-            is Element  -> {
-                val element = node
-                when (element.tagName().lowercase()) {
-                    "div"                    -> {
-                        // Handle div based on its role/class
-                        when {
-                            element.hasClass("readability-styled") -> {
-                                // Handle readability-styled divs similar to p tags
-                                appendTextChildren(
-                                    element.childNodes(),
-                                    lazyListScope = lazyListScope,
-                                    imagePlaceholder = imagePlaceholder,
-                                    onLinkClick = onLinkClick,
-                                    baseUrl = baseUrl,
-                                )
-                            }
+            is Element  -> appendElement(node, blocks, preFormatted)
+        }
+    }
+}
 
-                            element.hasClass("blockextract")       -> {
-                                withParagraph {
-                                    withComposableStyle(
-                                        style = { blockQuoteStyle() }
-                                    ) {
-                                        appendTextChildren(
-                                            element.childNodes(),
-                                            lazyListScope = lazyListScope,
-                                            imagePlaceholder = imagePlaceholder,
-                                            onLinkClick = onLinkClick,
-                                            baseUrl = baseUrl,
-                                        )
-                                    }
-                                }
-                            }
+private fun TextComposer.appendElement(element: Element, blocks: Blocks, preFormatted: Boolean) {
+    fun inside() = appendTextChildren(element.childNodes(), blocks, preFormatted)
 
-                            element.attr("role") == "alert"        -> {
-                                withParagraph {
-                                    withComposableStyle(
-                                        style = { SpanStyle(color = MaterialTheme.colorScheme.error) }
-                                    ) {
-                                        appendTextChildren(
-                                            element.childNodes(),
-                                            lazyListScope = lazyListScope,
-                                            imagePlaceholder = imagePlaceholder,
-                                            onLinkClick = onLinkClick,
-                                            baseUrl = baseUrl,
-                                        )
-                                    }
-                                }
-                            }
+    when (val tag = element.tagName()) {
+        "div"                    -> when {
+            // Readability4j wraps loose words in p and div tags for its own
+            // sums. They screw up formatting.
+            element.hasClass("readability-styled") -> inside()
 
-                            else                                   -> {
-                                // General div handling - treat as a block-level container
-                                withParagraph {
-                                    appendTextChildren(
-                                        element.childNodes(),
-                                        lazyListScope = lazyListScope,
-                                        imagePlaceholder = imagePlaceholder,
-                                        onLinkClick = onLinkClick,
-                                        baseUrl = baseUrl,
-                                    )
-                                }
-                            }
-                        }
-                    }
+            element.hasClass("blockextract")       -> withParagraph {
+                withComposableStyle(style = { blockQuoteStyle() }) { inside() }
+            }
 
-                    "p"                      -> {
-                        // Readability4j inserts p-tags in divs for algorithmic purposes.
-                        // They screw up formatting.
-                        if (node.hasClass("readability-styled")) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        } else {
-                            withParagraph {
-                                appendTextChildren(
-                                    element.childNodes(),
-                                    lazyListScope = lazyListScope,
-                                    imagePlaceholder = imagePlaceholder,
-                                    onLinkClick = onLinkClick,
-                                    baseUrl = baseUrl,
-                                )
-                            }
-                        }
-                    }
+            element.attr("role") == "alert"        -> withParagraph {
+                withComposableStyle(
+                    style = { SpanStyle(color = MaterialTheme.colorScheme.error) }
+                ) { inside() }
+            }
 
-                    "br"                     -> append('\n')
-                    "h1"                     -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { MaterialTheme.typography.headlineMedium.toSpanStyle() }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+            else                                   -> withParagraph { inside() }
+        }
 
-                    "h2"                     -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { MaterialTheme.typography.headlineSmall.toSpanStyle() }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+        "p"                      -> if (element.hasClass("readability-styled")) inside() else withParagraph { inside() }
 
-                    // A caption, set as one: small and quiet, directly under
-                    // its picture. It fell through to the default branch and
-                    // was set as body text, so "Credit: Tim Brookes / How-To
-                    // Geek" read like the first sentence of the article.
-                    "figcaption"             -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = {
-                                    MaterialTheme.typography.labelMedium.toSpanStyle()
-                                        .copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+        "br"                     -> if (preFormatted) append('\n') else breakLine()
 
-                    "h3"                     -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { MaterialTheme.typography.titleLarge.toSpanStyle() }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+        // With its links, line breaks and pictures, which were left out
+        // (Szept 1006). A caption is set as one: small and quiet, directly
+        // under its picture, not like the first sentence of the article.
+        "h1", "h2", "h3", "h4", "h5", "h6", "caption", "figcaption" -> withParagraph {
+            withComposableStyle(style = { headingStyle(tag) }) { inside() }
+        }
 
-                    "h4"                     -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { MaterialTheme.typography.titleMedium.toSpanStyle() }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+        "strong", "b"            -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { inside() }
+        "i", "em", "cite", "dfn" -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { inside() }
+        "tt"                     -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace)) { inside() }
+        "u"                      -> withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { inside() }
+        "sup"                    -> withStyle(SpanStyle(baselineShift = BaselineShift.Superscript)) { inside() }
+        "sub"                    -> withStyle(SpanStyle(baselineShift = BaselineShift.Subscript)) { inside() }
+        "font"                   -> withStyle(SpanStyle(fontFamily = element.attr("face").asFontFamily())) { inside() }
+        "del", "s", "strike"     -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { inside() }
+        "mark"                   -> withComposableStyle(
+            style = { SpanStyle(background = MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)) }
+        ) { inside() }
 
-                    "h5"                     -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { MaterialTheme.typography.titleSmall.toSpanStyle() }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+        "pre"                    -> appendTable { blocks.formatCodeBlock(element) }
 
-                    "h6"                     -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { MaterialTheme.typography.labelLarge.toSpanStyle() }
-                            ) {
-                                element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                                    this,
-                                    stripLeading = endsWithWhitespace
-                                )
-                            }
-                        }
-                    }
+        "code"                   -> if (element.parent()?.tagName() == "pre") {
+            appendTable { blocks.formatCodeBlock(element) }
+        } else {
+            // inline code
+            withComposableStyle(style = { codeInlineStyle() }) { inside() }
+        }
 
-                    "strong", "b"            -> {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
+        "blockquote"             -> withParagraph {
+            withComposableStyle(style = { blockQuoteStyle() }) { inside() }
+        }
 
-                    "i", "em", "cite", "dfn" -> {
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
+        "a"                      -> {
+            val address = element.attr("abs:href")
+            when {
+                // A heading's link to its own place on the page, which is no
+                // place here: its words stay, a lone "#" goes.
+                isHeadingAnchor(element, address, blocks.baseUrl) ->
+                    if (element.text().any(Char::isLetterOrDigit)) inside()
 
-                    "tt"                     -> {
-                        withStyle(SpanStyle(fontFamily = FontFamily.Monospace)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
+                // The name of a place on the page, or a button's script.
+                !isViewable(address) -> inside()
 
-                    "u"                      -> {
-                        withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
-
-                    "sup"                    -> {
-                        withStyle(SpanStyle(baselineShift = BaselineShift.Superscript)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
-
-                    "sub"                    -> {
-                        withStyle(SpanStyle(baselineShift = BaselineShift.Subscript)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
-
-                    "font"                   -> {
-                        val fontFamily: FontFamily? = element.attr("face").asFontFamily()
-                        withStyle(SpanStyle(fontFamily = fontFamily)) {
-                            appendTextChildren(
-                                element.childNodes(),
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        }
-                    }
-
-                    "pre"                    -> {
-                        terminateCurrentText()
-                        lazyListScope.formatCodeBlock(
-                            element = element,
-                            imagePlaceholder = imagePlaceholder,
-                            onLinkClick = onLinkClick,
-                            baseUrl = baseUrl,
-                        )
-                    }
-
-                    "code"                   -> {
-                        if (element.parent()?.tagName() == "pre") {
-                            terminateCurrentText()
-                            lazyListScope.formatCodeBlock(
-                                element = element,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl,
-                            )
-                        } else {
-                            // inline code
-                            withComposableStyle(
-                                style = { codeInlineStyle() }
-                            ) {
-                                appendTextChildren(
-                                    element.childNodes(),
-                                    preFormatted = preFormatted,
-                                    lazyListScope = lazyListScope,
-                                    imagePlaceholder = imagePlaceholder,
-                                    onLinkClick = onLinkClick,
-                                    baseUrl = baseUrl,
-                                )
-                            }
-                        }
-                    }
-
-                    "blockquote"             -> {
-                        withParagraph {
-                            withComposableStyle(
-                                style = { blockQuoteStyle() }
-                            ) {
-                                appendTextChildren(
-                                    element.childNodes(),
-                                    lazyListScope = lazyListScope,
-                                    imagePlaceholder = imagePlaceholder,
-                                    onLinkClick = onLinkClick,
-                                    baseUrl = baseUrl,
-                                )
-                            }
-                        }
-                    }
-
-                    "a"                      -> {
-                        withComposableStyle(
-                            style = { linkTextStyle().toSpanStyle() }
-                        ) {
-                            withAnnotation("URL", element.attr("abs:href")) {
-                                appendTextChildren(
-                                    element.childNodes(),
-                                    lazyListScope = lazyListScope,
-                                    imagePlaceholder = imagePlaceholder,
-                                    onLinkClick = onLinkClick,
-                                    baseUrl = baseUrl,
-                                )
-                            }
-                        }
-                    }
-
-                    "img"                    -> handleImage(
-                        element,
-                        lazyListScope,
-                        onLinkClick,
-                        imagePlaceholder,
-                        baseUrl,
-                    )
-
-                    "ul"                     -> {
-                        element.children()
-                            .filter { e -> e.tagName() == "li" }
-                            .forEach { listItem ->
-                                withParagraph {
-                                    // no break space
-                                    append("• ")
-                                    appendTextChildren(
-                                        listItem.childNodes(),
-                                        lazyListScope = lazyListScope,
-                                        imagePlaceholder = imagePlaceholder,
-                                        onLinkClick = onLinkClick,
-                                        baseUrl = baseUrl,
-                                    )
-                                }
-                            }
-                    }
-
-                    "ol"                     -> {
-                        element.children()
-                            .filter { e -> e.tagName() == "li" }
-                            .forEachIndexed { i, listItem ->
-                                withParagraph {
-                                    // no break space
-                                    append("${i + 1}. ")
-                                    appendTextChildren(
-                                        listItem.childNodes(),
-                                        lazyListScope = lazyListScope,
-                                        imagePlaceholder = imagePlaceholder,
-                                        onLinkClick = onLinkClick,
-                                        baseUrl = baseUrl,
-                                    )
-                                }
-                            }
-                    }
-
-                    "table"                  -> handleTable(
-                        element,
-                        preFormatted,
-                        lazyListScope,
-                        onLinkClick,
-                        imagePlaceholder,
-                        baseUrl,
-                    )
-
-                    "iframe"                 -> handleIFrame(element, lazyListScope, onLinkClick)
-
-                    "rt"                     -> {
-                        append(" (")
-                        appendTextChildren(
-                            element.childNodes(),
-                            lazyListScope = lazyListScope,
-                            imagePlaceholder = imagePlaceholder,
-                            onLinkClick = onLinkClick,
-                            baseUrl = baseUrl,
-                        )
-                        append(")")
-                    }
-
-                    "rp"                     -> {
-                        // Typically used to provide fallback parentheses for browsers that don't support ruby
-                        // We can choose to render or ignore these depending on our needs
-                        appendTextChildren(
-                            element.childNodes(),
-                            lazyListScope = lazyListScope,
-                            imagePlaceholder = imagePlaceholder,
-                            onLinkClick = onLinkClick,
-                            baseUrl = baseUrl,
-                        )
-                    }
-
-                    "video"                  -> handleVideo(element, lazyListScope, onLinkClick)
-                    "del", "s", "strike"     -> handleStrikethrough(
-                        element,
-                        lazyListScope,
-                        imagePlaceholder,
-                        onLinkClick,
-                        baseUrl,
-                    )
-
-                    "mark"                   -> handleHighlight(
-                        element,
-                        lazyListScope,
-                        imagePlaceholder,
-                        onLinkClick,
-                        baseUrl,
-                    )
-
-                    "q"                      -> handleInlineQuote(
-                        element,
-                        lazyListScope,
-                        imagePlaceholder,
-                        onLinkClick,
-                        baseUrl,
-                    )
-
-                    "abbr"                   -> handleAbbreviation(
-                        element,
-                        lazyListScope,
-                        imagePlaceholder,
-                        onLinkClick,
-                        baseUrl,
-                    )
-
-                    "hr"                     -> lazyListScope.handleHorizontalRule()
-                    else                     -> {
-                        appendTextChildren(
-                            nodes = element.childNodes(),
-                            preFormatted = preFormatted,
-                            lazyListScope = lazyListScope,
-                            imagePlaceholder = imagePlaceholder,
-                            onLinkClick = onLinkClick,
-                            baseUrl = baseUrl,
-                        )
-                    }
+                else                 -> withComposableStyle(style = { linkTextStyle().toSpanStyle() }) {
+                    withAnnotation("URL", address) { inside() }
                 }
             }
         }
 
-        node = node.nextSibling()
+        "img"                    -> handleImage(element, blocks)
+        "ul", "ol"               -> appendList(element, blocks, preFormatted)
+        // Outside any list, as some pages leave them.
+        "li"                     -> appendListItem(element, "•", blocks, preFormatted)
+        "table"                  -> handleTable(element, blocks, preFormatted)
+        "iframe"                 -> getVideo(element.attr("abs:src"))?.let { handleVideo(it.imageUrl, it.link, blocks) }
+        "video"                  -> handleVideo(
+            picture = usableImageUrl(element.attr("abs:poster")),
+            // The article's own page when the video names no file.
+            link = videoFile(element) ?: blocks.baseUrl,
+            blocks = blocks,
+        )
+
+        "rt"                     -> {
+            append(" (")
+            inside()
+            append(")")
+        }
+
+        // The brackets for browsers that can't set ruby text; "rt" has them.
+        "rp"                     -> {}
+
+        "q"                      -> {
+            val inQuote = element.parent()?.closest("q") != null
+            append(if (inQuote) "‘" else "“")
+            inside()
+            append(if (inQuote) "’" else "”")
+        }
+
+        "abbr"                   -> withAnnotation("TOOLTIP", element.attr("title")) { inside() }
+
+        // A term and, close under it, what it means.
+        "dt"                     -> withParagraph { withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { inside() } }
+        "dd"                     -> {
+            ensureSingleNewline()
+            inside()
+            endBlock()
+        }
+
+        "hr"                     -> appendTable { blocks.add { ArticleDivider() } }
+
+        // An icon's own name, "Facebook" or "Loader", is not a word of the
+        // article, and there is nothing here to draw the icon with.
+        "svg"                    -> {}
+
+        in PLAIN_BLOCKS          -> withParagraph { inside() }
+
+        else                     -> inside()
+    }
+}
+
+/** Tags a browser starts a new line for, with no look of their own. */
+private val PLAIN_BLOCKS = setOf(
+    "address", "article", "aside", "center", "details", "dir", "dl", "fieldset", "figure", "footer", "form",
+    "header", "hgroup", "legend", "main", "menu", "nav", "section", "summary",
+)
+
+@Composable
+private fun headingStyle(tag: String): SpanStyle = when (tag) {
+    "h1"            -> MaterialTheme.typography.headlineMedium
+    "h2"            -> MaterialTheme.typography.headlineSmall
+    "h3"            -> MaterialTheme.typography.titleLarge
+    "h4", "caption" -> MaterialTheme.typography.titleMedium
+    "h5"            -> MaterialTheme.typography.titleSmall
+    "h6"            -> MaterialTheme.typography.labelLarge
+    else            -> MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+}.toSpanStyle()
+
+/** Whether [link], to [address], is a heading's link to its own place on the [page] it stands on. */
+private fun isHeadingAnchor(link: Element, address: String, page: String): Boolean =
+    '#' in address && address.substringBefore('#') == page.substringBefore('#') &&
+        link.closest("h1, h2, h3, h4, h5, h6") != null
+
+/**
+ * A list, its items numbered as the page numbers them.
+ *
+ * What else stands between the items is drawn as well: a list inside a list
+ * is often put there, next to its item instead of in it, and was left out.
+ */
+private fun TextComposer.appendList(list: Element, blocks: Blocks, preFormatted: Boolean) {
+    val numbered = list.tagName() == "ol"
+    val step = if (list.hasAttr("reversed")) -1 else 1
+    var number = list.attr("start").trim().toIntOrNull()
+        ?: if (step < 0) list.children().count { it.tagName() == "li" } else 1
+    for (node in list.childNodes()) {
+        if (node is Element && node.tagName() == "li") {
+            node.attr("value").trim().toIntOrNull()?.let { number = it }
+            appendListItem(node, if (numbered) "$number." else "•", blocks, preFormatted)
+            number += step
+        } else {
+            appendTextChildren(listOf(node), blocks, preFormatted)
+        }
+    }
+}
+
+private fun TextComposer.appendListItem(item: Element, marker: String, blocks: Blocks, preFormatted: Boolean) {
+    withParagraph {
+        // no break space
+        putBeforeWords("$marker\u00A0")
+        appendTextChildren(item.childNodes(), blocks, preFormatted)
+        dropMarker()
     }
 }
 
 private fun TextComposer.handleImage(
     element: Element,
-    lazyListScope: LazyListScope,
-    onLinkClick: (String) -> Unit,
-    imagePlaceholder: Int,
-    baseUrl: String,
+    blocks: Blocks,
 ) {
-    val imageCandidates = getImageSource(baseUrl, element)
+    val imageCandidates = getImageSource(blocks.baseUrl, element)
     val stated = statedAspectRatio(element)
     if (imageCandidates.hasImage) {
         // Some sites are silly and insert formatting in alt text
         val alt = stripHtml(element.attr("alt"))
         val link = currentLink()?.takeIf { it.isNotBlank() }
-        appendImage(onLinkClick = onLinkClick) { onClick ->
-            lazyListScope.item {
+        appendImage(onLinkClick = blocks.onLinkClick) { onClick ->
+            blocks.add {
                 val dimens = LocalDimens.current
                 // A tap enlarges the picture; its link, if it sat in one, is a
                 // button on the viewer. Without a viewer, as before.
@@ -1614,8 +1409,8 @@ private fun TextComposer.handleImage(
                             AsyncImage(
                                 model = ImageRequest.Builder(LocalContext.current)
                                     .data(kept ?: src)
-                                    .placeholder(imagePlaceholder)
-                                    .error(imagePlaceholder)
+                                    .placeholder(blocks.imagePlaceholder)
+                                    .error(blocks.imagePlaceholder)
                                     .scale(Scale.FIT)
                                     // Up to four times as tall as wide: a square limit
                                     // squeezed a tall picture (a column of Reddit
@@ -1661,158 +1456,74 @@ private fun TextComposer.handleImage(
     }
 }
 
-private fun TextComposer.handleTable(
-    element: Element,
-    preFormatted: Boolean,
-    lazyListScope: LazyListScope,
-    onLinkClick: (String) -> Unit,
-    imagePlaceholder: Int,
-    baseUrl: String,
-) {
+/**
+ * A table, or the page's layout made with one.
+ *
+ * With one cell to a row it is no table but a frame around part of the
+ * article, and is drawn as the article is: full width, pictures and all.
+ */
+private fun TextComposer.handleTable(element: Element, blocks: Blocks, preFormatted: Boolean) {
+    val rows = element.children()
+        .filter { e -> e.tagName() == "thead" || e.tagName() == "tbody" || e.tagName() == "tfoot" }
+        .flatMap { section -> section.children().filter { it.tagName() == "tr" } }
+        .map { row -> row.children().filter { it.tagName() == "td" || it.tagName() == "th" } }
+
+    element.children().filter { it.tagName() == "caption" }.forEach { appendElement(it, blocks, preFormatted) }
+
+    if (rows.all { it.size <= 1 }) {
+        rows.flatten().forEach { cell -> withParagraph { appendTextChildren(cell.childNodes(), blocks, preFormatted) } }
+        return
+    }
+
     appendTable {
-        lazyListScope.item {
-            // Create a separate TextComposer for building cell contents
-            // Its paragraphs go nowhere: each cell's text is read from its
-            // builder below.
-            val cellComposer = TextComposer { }
-
-            element.children()
-                .filter { e -> e.tagName() == "caption" }
-                .forEach {
-                    Text(
-                        text = it.text(),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    )
-                }
-
-            val rows = element.children()
-                .filter { e -> e.tagName() == "thead" || e.tagName() == "tbody" || e.tagName() == "tfoot" }
-                .flatMap { section ->
-                    section.children()
-                        .filter { child -> child.tagName() == "tr" }
-                }
-                .map { row ->
-                    row.children()
-                        .filter { cell -> cell.tagName() == "td" || cell.tagName() == "th" }
-                        .map { cell ->
-                            // Build cell content using the cell composer
-                            cellComposer.appendTextChildren(
-                                cell.childNodes(),
-                                preFormatted = preFormatted,
-                                lazyListScope = lazyListScope,
-                                imagePlaceholder = imagePlaceholder,
-                                onLinkClick = onLinkClick,
-                                baseUrl = baseUrl
-                            )
-                            // Get the built content and reset composer for next cell
-                            val content = cellComposer.builder.toComposableAnnotatedString()
-                            cellComposer.terminateCurrentText()
-
-                            TableCell(
-                                content = content,
-                                // 0 is allowed there, and no width at all
-                                // crashed the article (Szept 999). A browser
-                                // stops at 1000 too.
-                                colspan = (cell.attr("colspan").trim().toIntOrNull() ?: 1).coerceIn(1, 1000),
-                                rowspan = cell.attr("rowspan").toIntOrNull() ?: 1,
-                            )
-                        }
-                }
-            Table(rows)
-        }
+        val cells = rows.map { row -> row.map { blocks.formatCell(it, preFormatted) } }
+        blocks.add { Table(cells) }
     }
 }
 
-private fun TextComposer.handleIFrame(
-    element: Element,
-    lazyListScope: LazyListScope,
-    onLinkClick: (String) -> Unit,
-) {
-    // TODO support code and others in iframe
-    val video: Video? = getVideo(element.attr("abs:src"))
-
-    if (video != null) {
-        appendImage(onLinkClick = onLinkClick) {
-            lazyListScope.item {
-                val dimens = LocalDimens.current
-                Column(
-                    modifier = Modifier
-                        .width(dimens.maxContentWidth)
-                ) {
-                    DisableSelection {
-                        BoxWithConstraints(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            val imageWidth = maxImageWidth()
-                            // Zero until the box has been measured, and Coil refuses a zero
-                            // dimension with an IllegalArgumentException thrown from inside the
-                            // request builder - no fetch, no retry, just the error placeholder.
-                            // Skipping the frame costs nothing: BoxWithConstraints recomposes
-                            // with the real width and the picture arrives then.
-                            if (imageWidth > 0) {
-                            AsyncImage(
-                                model = ImageRequest.Builder(LocalContext.current)
-                                    // The video's own still. This request was
-                                    // built without any data at all, so every
-                                    // embedded video in every article drew the
-                                    // fallback mark and none of them ever tried
-                                    // to fetch the thumbnail they had.
-                                    .data(video.imageUrl)
-                                    .placeholder(R.drawable.ic_youtube)
-                                    .error(R.drawable.ic_youtube)
-                                    .scale(Scale.FIT)
-                                    .size(imageWidth)
-                                    .precision(Precision.INEXACT)
-                                    .tag(ImageSurface::class.java, ImageSurface.Article)
-                                    .build(),
-                                contentScale = ContentScale.FillWidth,
-                                contentDescription = stringResource(R.string.touch_to_play_video),
-                                modifier = Modifier
-                                    .clickable {
-                                        onLinkClick(video.link)
-                                    }
-                                    .fillMaxWidth()
-                            )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = stringResource(R.string.touch_to_play_video),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-            }
-        }
-    }
+private fun Blocks.formatCell(cell: Element, preFormatted: Boolean): TableCell {
+    val content = mutableListOf<@Composable () -> Unit>()
+    Blocks(baseUrl, imagePlaceholder, onLinkClick) { content += it }
+        .formatText(cell.childNodes(), preFormatted, tight = true) { MaterialTheme.typography.bodyMedium }
+    return TableCell(
+        content = content,
+        // 0 is allowed there, and no width at all crashed the article (Szept
+        // 999). A browser stops at 1000 too.
+        colspan = (cell.attr("colspan").trim().toIntOrNull() ?: 1).coerceIn(1, 1000),
+        rowspan = (cell.attr("rowspan").trim().toIntOrNull() ?: 1).coerceIn(1, 1000),
+    )
 }
 
-private fun TextComposer.handleVideo(
-    element: Element,
-    lazyListScope: LazyListScope,
-    onLinkClick: (String) -> Unit,
-) {
-    val videoSrc = element.attr("src")
-    val posterSrc = element.attr("poster")
+/** The file a video plays, its own or its first `source`'s, an mp4 before the others; null when it names none. */
+private fun videoFile(video: Element): String? {
+    val files = (listOf(video) + video.select("source"))
+        .filter { isBrowsable(it.attr("abs:src")) }
+        .sortedByDescending { "mp4" in it.attr("type") || it.attr("abs:src").substringBefore('?').endsWith(".mp4") }
+    return files.firstOrNull()?.attr("abs:src")
+}
 
-    appendImage(onLinkClick = onLinkClick) {
-        lazyListScope.item {
+/**
+ * A video: its [picture] or a plain tile, with a play button. A tap opens
+ * [link] outside Whisper, in the app or browser that plays it.
+ */
+private fun TextComposer.handleVideo(picture: String?, link: String, blocks: Blocks) {
+    appendImage(onLinkClick = blocks.onLinkClick) {
+        blocks.add {
             val dimens = LocalDimens.current
+            val play = stringResource(R.string.touch_to_play_video)
             Column(
                 modifier = Modifier
                     .width(dimens.maxContentWidth)
             ) {
                 DisableSelection {
                     BoxWithConstraints(
-                        modifier = Modifier.fillMaxWidth()
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 9f)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { blocks.onLinkClick(link) }
+                            .semantics { contentDescription = play }
                     ) {
                         val imageWidth = maxImageWidth()
                         // Zero until the box has been measured, and Coil refuses a zero
@@ -1820,49 +1531,39 @@ private fun TextComposer.handleVideo(
                         // request builder - no fetch, no retry, just the error placeholder.
                         // Skipping the frame costs nothing: BoxWithConstraints recomposes
                         // with the real width and the picture arrives then.
-                        if (imageWidth > 0) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current)
-                                .data(posterSrc.ifEmpty { R.drawable.ic_youtube })
-                                .placeholder(R.drawable.ic_youtube)
-                                .error(R.drawable.ic_youtube)
-                                .scale(Scale.FIT)
-                                .size(imageWidth)
-                                .precision(Precision.INEXACT)
-                                .tag(ImageSurface::class.java, ImageSurface.Article)
-                                .build(),
-                            contentScale = ContentScale.FillWidth,
-                            contentDescription = stringResource(R.string.touch_to_play_video),
-                            modifier = Modifier
-                                .clickable {
-                                    onLinkClick(videoSrc)
-                                }
-                                .fillMaxWidth()
-                        )
+                        if (imageWidth > 0 && picture != null) {
+                            AsyncImage(
+                                model = ImageRequest.Builder(LocalContext.current)
+                                    .data(picture)
+                                    .scale(Scale.FIT)
+                                    .size(imageWidth)
+                                    .precision(Precision.INEXACT)
+                                    .tag(ImageSurface::class.java, ImageSurface.Article)
+                                    .build(),
+                                // Cuts the black bars YouTube puts above and below.
+                                contentScale = ContentScale.Crop,
+                                contentDescription = null,
+                                modifier = Modifier.matchParentSize()
+                            )
                         }
 
                         // Play button overlay
-                        Box(
-                            modifier = Modifier.matchParentSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Phosphor.Play,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                                    .padding(8.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Phosphor.Play,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                                .padding(8.dp)
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = stringResource(R.string.touch_to_play_video),
+                    text = play,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1873,91 +1574,15 @@ private fun TextComposer.handleVideo(
     }
 }
 
-private fun TextComposer.handleStrikethrough(
-    element: Element,
-    lazyListScope: LazyListScope,
-    imagePlaceholder: Int,
-    onLinkClick: (String) -> Unit,
-    baseUrl: String,
-) {
-    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
-        appendTextChildren(
-            element.childNodes(),
-            lazyListScope = lazyListScope,
-            imagePlaceholder = imagePlaceholder,
-            onLinkClick = onLinkClick,
-            baseUrl = baseUrl,
-        )
-    }
-}
-
-private fun TextComposer.handleHighlight(
-    element: Element,
-    lazyListScope: LazyListScope,
-    imagePlaceholder: Int,
-    onLinkClick: (String) -> Unit,
-    baseUrl: String,
-) {
-    withComposableStyle(
-        style = { SpanStyle(background = MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)) }
-    ) {
-        appendTextChildren(
-            element.childNodes(),
-            lazyListScope = lazyListScope,
-            imagePlaceholder = imagePlaceholder,
-            onLinkClick = onLinkClick,
-            baseUrl = baseUrl,
-        )
-    }
-}
-
-private fun TextComposer.handleInlineQuote(
-    element: Element,
-    lazyListScope: LazyListScope,
-    imagePlaceholder: Int,
-    onLinkClick: (String) -> Unit,
-    baseUrl: String,
-) {
-    append("\"\"\"")
-    appendTextChildren(
-        element.childNodes(),
-        lazyListScope = lazyListScope,
-        imagePlaceholder = imagePlaceholder,
-        onLinkClick = onLinkClick,
-        baseUrl = baseUrl,
+@Composable
+private fun ArticleDivider() {
+    HorizontalDivider(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        thickness = 1.dp,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     )
-    append("\"\"\"")
-}
-
-private fun TextComposer.handleAbbreviation(
-    element: Element,
-    lazyListScope: LazyListScope,
-    imagePlaceholder: Int,
-    onLinkClick: (String) -> Unit,
-    baseUrl: String,
-) {
-    val title = element.attr("title")
-    withAnnotation("TOOLTIP", title) {
-        appendTextChildren(
-            element.childNodes(),
-            lazyListScope = lazyListScope,
-            imagePlaceholder = imagePlaceholder,
-            onLinkClick = onLinkClick,
-            baseUrl = baseUrl,
-        )
-    }
-}
-
-private fun LazyListScope.handleHorizontalRule() {
-    item {
-        HorizontalDivider(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-        )
-    }
 }
 
 private fun String.asFontFamily(): FontFamily? = when (this.lowercase()) {
@@ -2037,7 +1662,9 @@ private fun Modifier.articleImageWidth(decodedPx: Int, columnPx: Int): Modifier 
  * its address. The paragraph's own styling, link colour included, is kept.
  */
 internal fun withLinks(paragraph: AnnotatedString, open: (String) -> Unit): AnnotatedString {
+    // Not one without words, around a picture or nothing at all.
     val urls = paragraph.getStringAnnotations("URL", 0, paragraph.length)
+        .filter { paragraph.text.substring(it.start, it.end).isNotBlank() }
     if (urls.isEmpty()) return paragraph
     return buildAnnotatedString {
         append(paragraph)
@@ -2210,21 +1837,6 @@ fun TextNode.appendCorrectlyNormalizedWhiteSpace(
             reachedNonWhite = true
             builder.append(char)
             false
-        }
-    }
-}
-
-fun Element.appendCorrectlyNormalizedWhiteSpaceRecursively(
-    builder: TextComposer,
-    stripLeading: Boolean
-) {
-    for (child in childNodes()) {
-        when (child) {
-            is TextNode -> child.appendCorrectlyNormalizedWhiteSpace(builder, stripLeading)
-            is Element  -> child.appendCorrectlyNormalizedWhiteSpaceRecursively(
-                builder,
-                stripLeading
-            )
         }
     }
 }

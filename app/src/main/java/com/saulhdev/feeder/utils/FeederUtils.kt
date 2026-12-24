@@ -316,7 +316,7 @@ private val regexImgSrc = """img.*?src=(["'])((?!data).*?)\1""".toRegex(RegexOpt
 
 fun naiveFindImageLink(text: String?): String? =
     if (text != null) {
-        val imgLink = regexImgSrc.find(text)?.groupValues?.get(2)
+        val imgLink = regexImgSrc.findAll(text).map { it.groupValues[2] }.firstOrNull { !isEmojiAddress(it) }
         if (imgLink?.contains("twitter_icon", ignoreCase = true) == true) {
             null
         } else {

@@ -74,7 +74,7 @@ class ImageTallyTest {
         val tags = Regex("""\.tag\(ImageSurface::class\.java""").findAll(html).count()
         val builders = Regex("""ImageRequest\.Builder\(""").findAll(html).count()
         assertEquals("every request the reader builds", builders, tags)
-        assertTrue("and there are some", builders >= 3)
+        assertTrue("and there are some", builders >= 2)
         assertTrue(
             "a parameter would fragment the memory cache",
             !html.contains("setParameter(\"surface\""),
