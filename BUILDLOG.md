@@ -8,6 +8,17 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - The sweep's last small faults, before 1.0.9 after all (Szept 1023, 1012, 1011)
+- Why: 1a1e807 left out five small faults and some looks. The owner wants all of them in 1.0.9 ("fix all"), so one more test build takes them along, with two jobs planned for after the release.
+- Faults: seen counts took in what was read elsewhere; "Pinned" missing in the small rows and the lists; switches and sliders kept the value they were drawn with; an https address stored with ":80" was asked at port 80; "Sync now" kept turning on Wi-Fi without internet, since only the connection was looked at and not whether it reaches the internet.
+- Reader: an indent for a list in a list. Table columns by the width of their words, measured; one too wide for the page moves sideways. Columns without content go, and a table with at most one filled cell to a row is a frame: its content is drawn as the article.
+- Cards: share buttons are known by the names sites give them, by the rule of Firefox's reader view; an article that is named so as a whole keeps its words. The reader itself still shows such words when the feed sends them; full articles lose them already.
+- Chips (1012, the owner's choice): hidden in Read later. Hidden above one source's articles too, where a tap did nothing either.
+- Unused code deleted (1011).
+- Tested: each with a test that failed before, and pictures of the lists and tables. Two older page tests failed once the chips were gone: Robolectric starts as if with a keyboard, where a card then took the focus and the list held on to it. The page tests now run in touch mode, as a phone does.
+- Not tested: on a phone.
+- Undo: revert the commit for that part; 1023 is two commits.
+
 ## 24 December 2026 - GitHub's check failed on one test; the test was wrong
 - Why: 2,029 tests passed here, but on GitHub's slower machine "why an article is here counts what was done to it since" failed. Preview 1a1e807 is not affected: tests are not in the app.
 - Cause: the test pinned an article and opened its menu again half a second later. The pin makes the card anew, as it loses its swipe, and a menu that is open at that moment closes. On a slow machine the pin came that late. Here it failed 4 times in 20 on a slowed processor.

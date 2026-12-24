@@ -226,7 +226,22 @@ Unreleased
   all, when the article comes from your sync server. Search and your blocked
   words leave the credit out too, and in the reader its link works.
 - On a card, the words of a table and of a list of terms no longer run
-  together, and a numbered list keeps its own numbers.
+  together, a numbered list keeps its own numbers, a short quotation its
+  marks, and the words of share buttons are left out.
+- In the reader, a list within a list starts further in, and a table's
+  columns are as wide as their words need. A table wider than the page moves
+  sideways instead of breaking its words, and its empty columns are gone.
+- The category chips are hidden in Read later and above one source's
+  articles. They changed nothing there.
+- A pinned article says "Pinned" in the small rows of Cards and Magazine and
+  in both lists too. There it only moved to the top.
+- "What Whisper has learned" counts an article as seen only when it was on
+  your screen. Those read on your sync server or by "Mark all read" counted
+  too, so with "Fade sources you skip" on, a source could fade by mistake.
+- "Sync now" and a pull say that you're offline on Wi-Fi without internet too.
+- A switch or slider shows at once what a restore on the same page changed.
+- A feed address an older version stored with http's own port (:80) works
+  again by itself.
 
 1.0.8 - 15 December 2026
 ------------------------
