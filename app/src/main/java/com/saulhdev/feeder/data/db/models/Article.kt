@@ -343,7 +343,7 @@ data class Article constructor(
             feedId = feedId,
             // A count from the downloaded page wins; the feed's own text
             // only fills in where there is none yet.
-            readingMinutes = readingMinutes.takeIf { it > 0 } ?: ReadingTime.fromFeed(text),
+            readingMinutes = readingMinutes.takeIf { it > 0 } ?: ReadingTime.fromFeed(entry.content_text ?: text),
             commentsLink = entry.comments_url ?: commentsLink,
         )
     }

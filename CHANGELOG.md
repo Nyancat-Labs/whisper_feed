@@ -222,6 +222,9 @@ Unreleased
   as pinning or saving it.
 - A feed that is sent very slowly no longer holds a sync up for minutes after
   its time is up.
+- A card's summary no longer runs on into the photo's credit, link code and
+  all, when the article comes from your sync server. Search and your blocked
+  words leave the credit out too, and in the reader its link works.
 
 1.0.8 - 15 December 2026
 ------------------------

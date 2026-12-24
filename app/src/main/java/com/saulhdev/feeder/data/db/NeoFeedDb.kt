@@ -271,6 +271,13 @@ object MIGRATION_34_35 : Migration(34, 35) {
         // Articles that came without an id and a link all had the guid "null";
         // the one Item.guid gives them now, so the next sync knows them.
         db.execSQL("UPDATE Article SET guid = 'item:' || trim(title) || '|' || pubDateV2 WHERE guid = 'null'")
+        // A summary that a photo credit from the sync server ran on into, link
+        // code and all, ends where the credit starts. See ownWords.
+        val ownWords = "substr(description, 1, instr(description, '© ') - 1)"
+        db.execSQL(
+            "UPDATE Article SET description = rtrim($ownWords), plainSnippet = substr($ownWords, 1, 200) " +
+                "WHERE guid LIKE 'server:%' AND description LIKE '%© %<a %'"
+        )
         // Two ways to find an article sooner.
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_Article_bookmarked` ON `Article` (`bookmarked`)")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_Article_pinned` ON `Article` (`pinned`)")

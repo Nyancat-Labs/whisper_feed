@@ -23,8 +23,11 @@ import com.saulhdev.feeder.data.entity.Author
 import com.saulhdev.feeder.data.entity.Item
 import com.saulhdev.feeder.data.entity.JsonFeed
 import com.saulhdev.feeder.data.entity.guid
+import com.saulhdev.feeder.utils.HtmlToPlainTextConverter
 import com.saulhdev.feeder.utils.naiveFindImageLink
+import com.saulhdev.feeder.utils.withoutMarkup
 import com.squareup.moshi.JsonClass
+import org.jsoup.Jsoup
 import java.time.Instant
 
 /**
@@ -118,12 +121,32 @@ internal fun ServerArticle.asItem(): Item? {
         url = link,
         title = title,
         content_html = html,
+        content_text = html?.let(::ownWords),
         image = picture?.takeIf { !it.startsWith("data:") },
         date_published = dated,
         author = author?.takeIf { it.isNotBlank() }?.let { Author(name = it) },
         attachments = enclosure.mapNotNull { e -> e.href?.takeIf { it.isNotBlank() }?.let { Attachment(url = it, mime_type = e.type) } }
             .ifEmpty { null },
     )
+}
+
+/**
+ * The words of the article itself, for its card, for search and for the
+ * blocked words.
+ *
+ * FreshRSS puts an article's pictures and files under its text, each with its
+ * credit and description. Those are about the picture, and a credit with a
+ * link in it came out as code, "Photo by <a href=..." (Szept 1015). An article
+ * without words of its own, as a video's, has that description instead, as it
+ * does when the phone reads the feed itself. See SyndEntry.mediaDescription.
+ */
+internal fun ownWords(html: String): String {
+    if ("enclosure" !in html) return HtmlToPlainTextConverter().convert(html)
+    val body = Jsoup.parse(html).body()
+    val added = body.select(".enclosure")
+    val described = added.select(".enclosure-description").map { it.text() }.firstOrNull { it.isNotBlank() }
+    added.remove()
+    return HtmlToPlainTextConverter().convert(body.html()).ifEmpty { withoutMarkup(described.orEmpty()) }
 }
 
 /**

@@ -356,6 +356,22 @@ class ReaderContentTest : WithPages() {
         }
     }
 
+    // --- pictures from the sync server ---------------------------------------------------
+
+    @Test
+    fun `a photo credit from the sync server is text, with its link a link`() {
+        fun picture(credit: String, description: String) = "<p>Words.</p><figure class=\"enclosure\"><p class=\"enclosure-content\"><img src=\"/b.jpg\" alt=\"\"></p>" +
+            "<p class=\"enclosure-credits\">© $credit</p><figcaption class=\"enclosure-description\">$description</figcaption></figure>"
+        assertEquals(
+            listOf("Words.", "© Photo by [New Africa]/Adobe Stock.\n\nWoman looking off to the side."),
+            shown(picture("Photo by &lt;a href=&quot;https://stock.example.org/293582?a=1&amp;b=2&quot;&gt;New Africa&lt;/a&gt;/Adobe Stock.", "Woman looking off to the side."))
+                .filterNot { it.startsWith("picture") },
+        )
+        assertEquals("https://stock.example.org/293582?a=1&b=2", body!!.body.selectFirst(".enclosure-credits a")!!.attr("href"))
+        // One without code in it is left as it is.
+        assertEquals("© A <3 B C", readerBody((lead + picture("A &lt;3 B<br>C", "")).byteInputStream(), page).body.selectFirst(".enclosure-credits")!!.text())
+    }
+
     // --- accents ------------------------------------------------------------------------
 
     @Test

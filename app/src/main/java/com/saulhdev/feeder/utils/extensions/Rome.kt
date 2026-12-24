@@ -39,6 +39,7 @@ import com.saulhdev.feeder.utils.naiveFindImageLink
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsolute
 import com.saulhdev.feeder.utils.relativeLinkIntoAbsoluteOrNull
 import com.saulhdev.feeder.utils.webAddressOrNull
+import com.saulhdev.feeder.utils.withoutMarkup
 import org.jsoup.parser.Parser.unescapeEntities
 import java.net.URL
 import kotlin.time.Instant
@@ -265,13 +266,14 @@ fun SyndEntry.contentHtml(): String? {
 fun SyndEntry.mediaDescription(): String? {
     val media = this.getModule(MediaModule.URI) as MediaEntryModule?
 
-    return media?.metadata?.description
+    return (media?.metadata?.description
         ?: media?.mediaContents?.firstOrNull {
             it.metadata?.description?.isNotBlank() == true
         }?.metadata?.description
         ?: media?.mediaGroups?.firstOrNull {
             it.metadata?.description?.isNotBlank() == true
-        }?.metadata?.description
+        }?.metadata?.description)
+        ?.let(::withoutMarkup)
 }
 
 /**

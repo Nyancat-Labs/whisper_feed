@@ -21,6 +21,22 @@ import java.util.Stack
  */
 private val sharedHtmlSchema: HTMLSchema by lazy { HTMLSchema() }
 
+/**
+ * [text] without the HTML that some feeds write into what should be plain: a
+ * link in a photo credit, paragraphs in a picture's description. Only when it
+ * holds a tag that is used there, so "a <b and c> d" and "<name@example.org>"
+ * stay as they are.
+ */
+internal fun withoutMarkup(text: String): String =
+    if (holdsMarkup(text)) HtmlToPlainTextConverter().convert(text) else text
+
+internal fun holdsMarkup(text: String): Boolean = MARKUP.containsMatchIn(text)
+
+private val MARKUP = Regex(
+    """</?(a|p|br|b|i|u|em|strong|span|div|img|ul|ol|li)(\s+[\w-]+=[^<>]*)?\s*/?>""",
+    RegexOption.IGNORE_CASE,
+)
+
 class HtmlToPlainTextConverter : ContentHandler {
     private val parser: Parser = Parser()
     private var builder: StringBuilder? = null

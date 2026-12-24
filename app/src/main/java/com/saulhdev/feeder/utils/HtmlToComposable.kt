@@ -104,6 +104,8 @@ import org.jsoup.internal.StringUtil
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import org.jsoup.parser.Parser
+import org.jsoup.safety.Safelist
 import android.util.Log
 import java.io.File
 import java.io.IOException
@@ -571,6 +573,7 @@ fun readerBody(
     val body = Jsoup.parse(inputStream, STORED_AS, baseUrl).body()
     restoreLazyImages(body)
     restoreEmoji(body)
+    restoreCredits(body)
     dropRelatedBlocks(body, baseUrl)
     dropFurnitureLines(body)
     dropEmptySlots(body)
@@ -664,6 +667,16 @@ internal fun restoreEmoji(body: Element) {
     body.select("img")
         .filter { it.attr("alt").isNotBlank() && (it.hasClass("wp-smiley") || it.hasClass("emoji") || isEmojiAddress(it.attr("src"))) }
         .forEach { it.replaceWith(TextNode(it.attr("alt"))) }
+}
+
+/**
+ * A photo credit from the sync server, with its link as a link again. It
+ * arrives written out, "Photo by <a href=...>"; see ownWords.
+ */
+internal fun restoreCredits(body: Element) {
+    body.select(".enclosure-credits, .enclosure-title, .enclosure-description")
+        .filter { holdsMarkup(it.text()) }
+        .forEach { it.html(Jsoup.clean(Parser.unescapeEntities(it.html(), false), body.baseUri(), Safelist.basic())) }
 }
 
 private val LAZY_POSTER = Regex("""data-[\w-]*poster""", RegexOption.IGNORE_CASE)
