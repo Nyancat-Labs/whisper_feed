@@ -157,6 +157,7 @@ class LauncherPageTest : WithFeed() {
         wait("the source's") { rows() == ofSameSource(2) }
         assertFalse("${texts()}", "Some category" in texts())
         back()
+        wait("Saved again") { rows().size > 2 && rows().all { it % 2 == 0 } }
         back()
         wait("the feed again, and its chips") { 1 in rows() && "Some category" in texts() }
         tapSourceOf(1)
@@ -180,7 +181,8 @@ class LauncherPageTest : WithFeed() {
         wait("Saved") { s(R.string.empty_all_read) !in texts() }
         message(R.string.empty_bookmarks)
         tapIcon(R.string.title_bookmarks)
-        wait("the feed") { s(R.string.empty_bookmarks) !in texts() }
+        // With the chips back above it: they push the button down, from under a tap this quick.
+        wait("the feed") { s(R.string.empty_bookmarks) !in texts() && s(R.string.all_categories) in texts() }
         tap(s(R.string.show_read_articles))
         wait("the article") { rows() == listOf(1) }
     }

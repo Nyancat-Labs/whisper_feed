@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - GitHub's check failed again; two page tests were too quick
+- Why: 2,048 tests passed here, but on GitHub "an empty page says why" (LauncherPageTest) failed. Preview bd16b5f is not affected: tests are not in the app.
+- Cause: since 1012 the chips go in Read later and come back after it. On the launcher's page they come back a frame after the message below them, and push its button down. The test tapped that button in between, and the tap fell beside it. Proven by holding the chips back until the tap: 4 of 40 failed, with the same line and the same screen. No hand is that quick.
+- Found with it: run as GitHub does, one test after another, a second one failed the same way: two Backs with nothing between them, the second before the page had heard of the first.
+- What: both wait for the page to be at rest. GitHub's log now shows what a failed test saw, not only its line.
+- Undo: revert the commit.
+
 ## 24 December 2026 - Preview bd16b5f, the 1.0.9 candidate (Szept 1025)
 - What: 1a1e807 and the entry below. 2,048 tests, picture tests and lint pass; signed with the release key. The round starts again; 1a1e807 passed the owner's four quick steps and never went on the test phone.
 - Plan: docs/ADB_PLAN_bd16b5f.md, the jobs that were planned for 1a1e807 (1017-1022, from 25 December 05:30), with steps for what is new. The test phone's own feed has a tenth article, with a wide table.

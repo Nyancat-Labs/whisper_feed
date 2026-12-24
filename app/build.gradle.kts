@@ -280,6 +280,11 @@ android {
     // the picture tests show what the phone shows.
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // What a failed test says, not only the line it failed on: GitHub's
+        // log is all there is to read of a run there.
+        unitTests.all {
+            it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
     }
 
     packaging {
