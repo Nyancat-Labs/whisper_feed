@@ -734,8 +734,9 @@ name says otherwise. Each density folder holds a copy of the same image.
 
 ### drawable/ic_glance_weather_unknown
 - Files: `drawable-hdpi/ic_glance_weather_unknown.png`, `drawable-mdpi/ic_glance_weather_unknown.png`, `drawable-xhdpi/ic_glance_weather_unknown.png`, `drawable-xxhdpi/ic_glance_weather_unknown.png`, `drawable-xxxhdpi/ic_glance_weather_unknown.png`
-- Used in (1):
-  - `app/src/main/java/com/saulhdev/feeder/manager/glance/WeatherRepository.kt:241`
+- Used in (2):
+  - `app/src/main/java/com/saulhdev/feeder/manager/glance/WeatherRepository.kt:254`
+  - `app/src/main/java/com/saulhdev/feeder/ui/overlay/GlanceRow.kt:248`
 
 ### drawable/ic_notification
 - Files: `drawable-hdpi/ic_notification.png`, `drawable-mdpi/ic_notification.png`, `drawable-xhdpi/ic_notification.png`, `drawable-xxhdpi/ic_notification.png`, `drawable-xxxhdpi/ic_notification.png`
