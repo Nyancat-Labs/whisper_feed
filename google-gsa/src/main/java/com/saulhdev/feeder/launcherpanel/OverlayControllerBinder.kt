@@ -47,13 +47,10 @@ class OverlayControllerBinder(
         Message.obtain(this.mainThreadHandler, 4, progress).sendToTarget()
     }
 
-    override fun onPause() {
-        closeOverlay(0)
-    }
+    // Older launchers, which don't know setActivityState.
+    override fun onPause() = setActivityState(0)
 
-    override fun onResume() {
-        closeOverlay(3)
-    }
+    override fun onResume() = setActivityState(3)
 
     override fun openOverlay(options: Int) {
         checkCallerId()
@@ -68,13 +65,18 @@ class OverlayControllerBinder(
     }
 
     /**
-     * The launcher came to the front or left it: the page closes, as onPause
-     * and onResume have it for the older launchers that call those. Animated
-     * when the launcher is started, at once when it is not; the closing reads
-     * only that bit. This is what these calls have always done here, when
-     * they were taken for closeOverlay (Szept 972).
+     * The launcher came to the front or left it: 1 is started, 3 resumed as
+     * well. What the page does then is [OverlayController.onLauncherState].
+     *
+     * Not a closeOverlay, which these calls were taken for. Of those only the
+     * last one waiting is kept, and with the main thread busy starting the
+     * article that was tapped, "paused", "stopped" and "Home was pressed"
+     * took each other's place: the page stayed open after Home (Szept 1008).
      */
-    override fun setActivityState(state: Int) = closeOverlay(state)
+    override fun setActivityState(state: Int) {
+        checkCallerId()
+        Message.obtain(mainThreadHandler, 1, state).sendToTarget()
+    }
 
     /** Nothing to listen for: there is no voice search here. */
     override fun requestVoiceDetection(start: Boolean) = checkCallerId()

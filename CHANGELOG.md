@@ -197,6 +197,13 @@ Unreleased
 - Videos from Vimeo, privacy-mode YouTube and other players show in the
   article, and a video whose file is named the second way HTML allows plays.
 - Accents are right in articles whose text names an old character set.
+- The weather row shows the town you picked: its own weather and never the
+  last town's, or its name while the weather is on its way. A request that
+  fails is sent again, and the weather is looked at each time you open the
+  feed, on the launcher page too.
+- One press of Home closes the launcher page after an article you opened from
+  it. The page also fills the screen when a launcher opens it for you, and
+  "new since you last looked" counts what you saw there.
 
 1.0.8 - 15 December 2026
 ------------------------

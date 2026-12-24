@@ -100,7 +100,9 @@ abstract class OverlayControllerCallback extends BaseCallback {
 
     private boolean handleSetState(Message msg) {
         if (overlayController == null) return true;
-        overlayController.updateActivityState((Integer) msg.obj);
+        int state = (Integer) msg.obj;
+        overlayController.updateActivityState(state);
+        overlayController.onLauncherState(state);
         return true;
     }
 

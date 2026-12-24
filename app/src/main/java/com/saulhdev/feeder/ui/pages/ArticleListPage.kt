@@ -168,6 +168,7 @@ import com.saulhdev.feeder.ui.overlay.SyncFreshnessText
 import com.saulhdev.feeder.ui.overlay.firstSegmentHasHeading
 import com.saulhdev.feeder.ui.overlay.CategoryChipRow
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.ui.components.FeedSearchBar
 import com.saulhdev.feeder.ui.components.SourceFilterBar
@@ -207,7 +208,11 @@ fun ArticleListPage(
     val context = LocalContext.current
     val navController = LocalNavController.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { glanceHolder.refreshIfStale() }
+    // On the way back from another app too: the day may have changed.
+    LifecycleResumeEffect(Unit) {
+        glanceHolder.refreshIfStale()
+        onPauseOrDispose { }
+    }
     // Starts, and closes, hidden. With no peek height, Material 3 1.5 gives
     // the sheet no "partly open" position, but the default state still began
     // there and closing still asked for it: the app crashed on a back gesture

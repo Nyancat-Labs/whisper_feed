@@ -71,6 +71,7 @@ import com.saulhdev.feeder.manager.sync.clearStaleSyncNotice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -130,6 +131,9 @@ class OverlayView(val context: Context) :
      * switching off everything that depends on it.
      */
     private val panelVisible = mutableStateOf(false)
+
+    /** Whether the panel has been all the way open since it last closed. */
+    private var wasOpened = false
 
     /**
      * The feed and Saved, mirrored from the view model into Compose state.
@@ -234,20 +238,22 @@ class OverlayView(val context: Context) :
      *
      * Tapping an article showed the home screen wallpaper and then the
      * browser, and backing out of the browser landed on the home screen rather
-     * than on the feed. The cause is in the overlay protocol, not in this app's
-     * own handling: the launcher calls ILauncherOverlay.onPause() when it
-     * pauses, which OverlayControllerBinder turns into closeOverlay(0), which
-     * arrives here as closePanelIfNeeded(0) - and flag 0 means *no animation*,
-     * so the panel snaps shut and reveals the workspace while the browser is
-     * still starting. The launcher then calls onResume() on the way back,
-     * which closes it a second time.
+     * than on the feed: the launcher says when it is paused, stopped, started
+     * and resumed, and the panel closes on each; see [onLauncherState]. All
+     * four are consequences of us starting the activity, so while this is set
+     * they are ignored. It cannot be a short time window: the user is in the
+     * browser for as long as they like, and the resume arrives at the end of
+     * that.
      *
-     * Both closes are consequences of us starting the activity, so while this
-     * is set both are ignored. It cannot be a short time window: the user is
-     * in the browser for as long as they like, and the resume arrives at the
-     * end of that.
+     * Only those. A close that is asked for, by Home, by Back on the page or
+     * by the launcher itself, is one: ignoring them all left the page open
+     * after Home was pressed in an article (Szept 1008).
      */
     private var keepingPanelForOurLaunch = false
+
+    /** Whether the launcher is on the screen itself, as far as it says: not all of them do. */
+    private var launcherInFront = true
+    private var launchCheck: Job? = null
 
     /**
      * Starts an activity and leaves the panel open behind it.
@@ -259,6 +265,13 @@ class OverlayView(val context: Context) :
     private inline fun launchKeepingPanel(block: () -> Unit) {
         keepingPanelForOurLaunch = true
         block()
+        // With no app to open the link, the launcher never leaves, and there
+        // is nothing to come back from.
+        launchCheck?.cancel()
+        launchCheck = mainScope.launch {
+            delay(LAUNCH_SHOWS_MS)
+            if (launcherInFront) keepingPanelForOurLaunch = false
+        }
     }
 
     private lateinit var rootView: View
@@ -270,8 +283,8 @@ class OverlayView(val context: Context) :
         override fun onReceive(c: Context?, intent: Intent?) {
             if (intent?.action != Intent.ACTION_CLOSE_SYSTEM_DIALOGS) return
             // Something else taking the screen is worth closing for. Us taking
-            // it is not - see keepingPanelForOurLaunch.
-            if (keepingPanelForOurLaunch) return
+            // it is not - see keepingPanelForOurLaunch - until Home is pressed.
+            if (keepingPanelForOurLaunch && intent.getStringExtra("reason") != "homekey") return
             closePanelIfNeeded(1)
         }
     }
@@ -344,6 +357,7 @@ class OverlayView(val context: Context) :
         panelScope.launch {
             glanceHolder.state.collect { glanceState.value = it }
         }
+        // Ready for the first time the page is opened. After that: setState.
         glanceHolder.refreshIfStale()
         panelScope.launch {
             prefs.overlayTheme.get().collect {
@@ -370,16 +384,22 @@ class OverlayView(val context: Context) :
         }
     }
 
-    override fun closePanelIfNeeded(flags: Int) {
-        if (keepingPanelForOurLaunch) {
-            // The launcher asks twice: once without the animation flag as it
-            // pauses, once with it as it resumes. The resume one is the end of
-            // the trip, so it is what clears this - leaving the panel open and
-            // the feed exactly where the article was tapped from.
-            if (flags and 1 != 0) keepingPanelForOurLaunch = false
-            return
+    override fun onLauncherState(state: Int) {
+        launcherInFront = state and 2 != 0
+        if (debugLogging) gateLog("launcher state $state, ours in front: $keepingPanelForOurLaunch")
+        when {
+            !keepingPanelForOurLaunch -> super.closePanelIfNeeded(state and 1)
+            // The end of the trip: the panel is left open, and the feed exactly
+            // where the article was tapped from.
+            launcherInFront -> keepingPanelForOurLaunch = false
         }
-        super.closePanelIfNeeded(flags)
+    }
+
+    override fun closePanelIfNeeded(flags: Int) {
+        if (debugLogging) gateLog("asked to close: $flags")
+        // At once while what we opened is still in front: sliding out is for a
+        // page that can be seen.
+        super.closePanelIfNeeded(if (keepingPanelForOurLaunch && !launcherInFront) 0 else flags)
     }
 
     override fun onBackPressed() {
@@ -405,7 +425,8 @@ class OverlayView(val context: Context) :
         // updateActivityState(), i.e. when the launcher signals a resume, which a
         // swipe into the overlay does not necessarily do. The attach hook set up
         // in onCreate is what actually drives this; both are idempotent.
-        initFeed()
+        if (rootView.isAttachedToWindow) initFeed()
+        if (panelVisible.value) glanceHolder.refreshIfStale()
         // The launcher signalling a resume is the closest thing this surface
         // has to "the reader is back", and coming back from a browser is
         // exactly that. setState covers the case where the panel was closed
@@ -711,11 +732,18 @@ class OverlayView(val context: Context) :
         // down. See clearStaleSyncNotice.
         if (was == PanelState.CLOSED && panelVisible.value) {
             syncScope.launch { runCatching { clearStaleSyncNotice(context.applicationContext) } }
+            // The page is made once, when the launcher connects, and that was
+            // the only time the weather and the day were looked at (Szept 1007).
+            glanceHolder.refreshIfStale()
         }
-        // Closing the panel is the reader leaving the feed: what arrives from
-        // now on is "new" next time. See newSinceSeen.
-        if (was != PanelState.CLOSED && newState == PanelState.CLOSED) {
-            prefs.feedSeenAt.set(System.currentTimeMillis())
+        if (isOpen) wasOpened = true
+        if (newState == PanelState.CLOSED) {
+            keepingPanelForOurLaunch = false
+            // Closing the panel is the reader leaving the feed: what arrives
+            // from now on is "new" next time. See newSinceSeen. A swipe that
+            // only touched its edge has seen nothing.
+            if (wasOpened) prefs.feedSeenAt.set(System.currentTimeMillis())
+            wasOpened = false
         }
         // The other half of the read-on-scroll gate, under the same tag as
         // ReadOnScroll's own trace. If a launcher never calls this, that gate
@@ -807,6 +835,9 @@ class OverlayView(val context: Context) :
     }
 
 }
+
+/** By now something that was going to open is in front of the launcher. */
+private const val LAUNCH_SHOWS_MS = 3_000L
 
 /**
  * The room to leave above the feed in the launcher's panel, in pixels.

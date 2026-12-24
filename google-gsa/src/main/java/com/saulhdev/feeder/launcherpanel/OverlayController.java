@@ -78,6 +78,15 @@ public class OverlayController extends DialogOverlayController {
         }
     }
 
+    /**
+     * The launcher came to the front or left it, see setActivityState: the page
+     * closes, so that the home screen is what the reader comes back to.
+     * Animated while the launcher is started, at once when it is not.
+     */
+    public void onLauncherState(int state) {
+        closePanelIfNeeded(state & 1);
+    }
+
     public void closePanelIfNeeded(int flags) {
         if (isOpen()) {
             boolean shouldClose = (flags & 1) != 0;
@@ -101,7 +110,7 @@ public class OverlayController extends DialogOverlayController {
             }
 
             int duration = asDrawer ? 750 : 0;
-            slidingPanelLayout.startSettlingTo(duration, 0);
+            slidingPanelLayout.startSettlingTo(slidingPanelLayout.getMeasuredWidth(), duration);
         }
     }
 

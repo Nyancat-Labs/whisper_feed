@@ -12,8 +12,10 @@ import android.os.Process
 import android.view.WindowManager
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.WithFeed
+import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.manager.service.OverlayView
 import com.saulhdev.feeder.utils.READ_HIDE
+import com.saulhdev.feeder.weatherService
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,12 +37,15 @@ class LauncherPageTest : WithFeed() {
 
     private lateinit var page: OverlayView
 
+    /** The launcher's end of the line. */
+    private lateinit var binder: OverlayControllerBinder
+
     private fun open() {
         shadowOf(context.packageManager).setPackagesForUid(Process.myUid(), context.packageName)
         val launcher = Robolectric.buildActivity(Activity::class.java).setup().get()
         val panels = Panels(Robolectric.buildService(PanelService::class.java).create().get())
         val caller = Uri.parse("app://${context.packageName}:${Process.myUid()}?v=7&cv=9")
-        val binder = panels.onBind(Intent("com.android.launcher3.WINDOW_OVERLAY").setData(caller)) as OverlayControllerBinder
+        binder = panels.onBind(Intent("com.android.launcher3.WINDOW_OVERLAY").setData(caller)) as OverlayControllerBinder
         binder.windowAttached(Bundle().apply {
             putParcelable("layout_params", WindowManager.LayoutParams().apply { copyFrom(launcher.window.attributes) })
             putParcelable("configuration", Configuration(context.resources.configuration))
@@ -48,6 +53,10 @@ class LauncherPageTest : WithFeed() {
         }, null)
         shadowOf(Looper.getMainLooper()).idle()
         page = panels.page
+        openAgain()
+    }
+
+    private fun openAgain() {
         binder.openOverlay(1)
         slide()
         assertTrue("${page.panelState}", isOpen())
@@ -187,6 +196,153 @@ class LauncherPageTest : WithFeed() {
         wait("the feed") { rows().any { it % 2 == 1 } }
         for (at in listOf(8, 16, 24)) look(at)
         wait("the feed's to be marked") { read().size > before.size + 10 }
+    }
+
+    /** It was asked to open to a width of 750 pixels, or of none. */
+    @Test
+    fun `the page opens all the way, sliding or at once`() {
+        open()
+        val panel = page.slidingPanelLayout
+        assertEquals(panel.measuredWidth, panel.panelOffsetPx)
+        back()
+        assertFalse(isOpen())
+        binder.openOverlay(0)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(isOpen())
+        assertEquals(panel.measuredWidth, panel.panelOffsetPx)
+    }
+
+    @Test
+    fun `closing the page is when its articles were last seen, not opening it`() {
+        prefs.feedSeenAt.setValue(1)
+        open()
+        Thread.sleep(200)
+        assertEquals(1L, prefs.feedSeenAt.getValue())
+        back()
+        waitFor("the time") { prefs.feedSeenAt.getValue() >= now }
+    }
+
+    /** It was asked for once, when the launcher connects (Szept 1007). */
+    @Test
+    fun `the weather is asked for whenever the page opens`() {
+        weatherService().use {
+            prefs.glanceEnabled.setValue(true)
+            open()
+            wait("the row") { s(R.string.glance_set_location) in texts() }
+            back()
+            prefs.glancePlaceName.setValue("Town A")
+            prefs.glancePlaceCoords.setValue("11.0,1.0")
+            openAgain()
+            wait("the weather") { "11°" in texts() }
+        }
+    }
+
+    // What a launcher says as it leaves the screen and comes back: started is
+    // 1, resumed 2, and a hide of its own for Home.
+    private val paused: OverlayControllerBinder.() -> Unit = { setActivityState(1) }
+    private val stopped: OverlayControllerBinder.() -> Unit = { setActivityState(0) }
+    private val started: OverlayControllerBinder.() -> Unit = { setActivityState(1) }
+    private val resumed: OverlayControllerBinder.() -> Unit = { setActivityState(3) }
+    private val home: OverlayControllerBinder.() -> Unit = { closeOverlay(1) }
+
+    /** Each call heard before the next one or, on a [busy] phone, all in one go. */
+    private fun launcher(busy: Boolean, vararg calls: OverlayControllerBinder.() -> Unit) {
+        for (call in calls) {
+            binder.call()
+            if (!busy) slide()
+        }
+        slide()
+    }
+
+    private fun openArticle(busy: Boolean) {
+        tap("Headline 1 ${words[1]}")
+        launcher(busy, paused, stopped)
+        assertTrue("The page closed behind the article. Busy: $busy", isOpen())
+    }
+
+    private fun onTheFeed() {
+        sixty()
+        open()
+        launcher(busy = false)
+        wait("the feed") { 1 in rows() }
+    }
+
+    /** Home had to be pressed twice (Szept 1008). */
+    @Test
+    fun `Home closes the page behind an article opened from it`() {
+        onTheFeed()
+        for (busy in listOf(true, false)) {
+            openArticle(busy)
+            launcher(busy, started, home, resumed)
+            assertFalse("Still open. Busy: $busy", isOpen())
+            openAgain()
+        }
+    }
+
+    @Test
+    fun `Back from an article finds the page open, and Home then closes it`() {
+        onTheFeed()
+        for (busy in listOf(true, false)) {
+            openArticle(busy)
+            launcher(busy, started, resumed)
+            assertTrue("Closed on the way back. Busy: $busy", isOpen())
+            launcher(busy, paused, home, resumed)
+            assertFalse("Still open. Busy: $busy", isOpen())
+            openAgain()
+        }
+    }
+
+    /** Lawnchair asks the Google app which calls it knows, and falls back to the oldest without one. */
+    @Test
+    fun `the same with the calls of an older launcher`() {
+        onTheFeed()
+        for (busy in listOf(true, false)) {
+            tap("Headline 1 ${words[1]}")
+            launcher(busy, { onPause() }, stopped)
+            assertTrue("Closed behind the article. Busy: $busy", isOpen())
+            launcher(busy, started, { onResume() })
+            assertTrue("Closed on the way back. Busy: $busy", isOpen())
+            launcher(busy, { onPause() }, home, { onResume() })
+            assertFalse("Still open. Busy: $busy", isOpen())
+            openAgain()
+        }
+    }
+
+    @Test
+    fun `the Home button closes the page behind an article, the button for recent apps does not`() {
+        onTheFeed()
+        openArticle(busy = true)
+        system("recentapps")
+        assertTrue(isOpen())
+        system("homekey")
+        assertFalse(isOpen())
+    }
+
+    private fun system(reason: String) {
+        context.sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS).putExtra("reason", reason))
+        slide()
+    }
+
+    /** With no browser, say: the page went on waiting for the way back. */
+    @Test
+    fun `a link that nothing opens leaves the page as it was`() {
+        onTheFeed()
+        tap("Headline 1 ${words[1]}")
+        repeat(4) { slide() }
+        assertTrue(isOpen())
+        // The screen goes off.
+        launcher(busy = true, paused, stopped)
+        assertFalse(isOpen())
+    }
+
+    @Test
+    fun `time in the browser counts as soon as the reader is back on the page`() {
+        prefs.articleOpenMode.setValue(FeedPreferences.OPEN_MODE_BROWSER)
+        onTheFeed()
+        openArticle(busy = false)
+        launcher(busy = false, started, resumed)
+        assertTrue(isOpen())
+        waitFor("the time") { strings("SELECT readMs FROM Article WHERE uuid = 'a1'") != listOf("0") }
     }
 
     private fun look(at: Int) {

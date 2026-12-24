@@ -235,6 +235,19 @@ fun GlanceRow(
                     else R.drawable.ic_glance_sunrise,
                 )
             }
+        } else if (state.placeName.isNotBlank()) {
+            // Not here yet, or no network: said as that. It read "Set
+            // location", with one set (Szept 1007).
+            item {
+                GlanceChip(
+                    width = chipWidth,
+                    height = chipHeight,
+                    label = stringResource(R.string.weather_unknown),
+                    value = "-",
+                    caption = state.placeName.substringBefore(","),
+                    iconRes = R.drawable.ic_glance_weather_unknown,
+                )
+            }
         } else {
             // The row is on but has nothing to show without a place, so the chip
             // is the way to fix that rather than a dead end.

@@ -17,30 +17,40 @@
  */
 package com.saulhdev.feeder.manager.glance
 
-import java.time.ZoneId
-import java.time.Instant
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Calendar
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
 
 /** What the glance row shows. Any field may be absent. */
 data class GlanceState(
     val enabled: Boolean = false,
+    /** The place that is set, or empty for none. */
     val placeName: String = "",
+    /** That place's weather, or null while there is none to show. */
     val weather: GlanceWeather? = null,
     val readToday: Int = 0,
+    /** Which of sunset and sunrise comes next is worked out again each time the feed is opened. */
+    val openedAt: Long = 0,
 )
 
 /**
@@ -48,10 +58,10 @@ data class GlanceState(
  *
  * The two counts come from the database and update themselves. Weather does
  * not: it is a network call, so it is fetched at most once every [REFRESH_MS]
- * and held in memory, and a failure leaves the previous value on screen rather
- * than blanking the chip. Nothing is fetched at all unless the row is enabled
- * and a place has been chosen, so the default install makes no network request
- * for this feature.
+ * for one place and held in memory, and a failure leaves the previous value on
+ * screen rather than blanking the chip. Nothing is fetched at all unless the
+ * row is enabled and a place has been chosen, so the default install makes no
+ * network request for this feature.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GlanceStateHolder(
@@ -60,73 +70,91 @@ class GlanceStateHolder(
     private val weatherRepo: WeatherRepository,
 ) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val weather = MutableStateFlow<GlanceWeather?>(null)
+
+    /** The last weather that came, and the coordinates it is for: another place's is not shown. */
+    private val weather = MutableStateFlow<Pair<String, GlanceWeather>?>(null)
 
     /**
-     * Midnight, as a value that can change.
+     * When the feed was last opened, as a value that can change.
      *
-     * Held in a flow rather than captured once, because the process outlives a
-     * day: a phone left overnight would otherwise keep counting from the
-     * previous midnight and report yesterday's reading as today's. Re-evaluated
-     * whenever the feed is opened, which is the only time the count is looked
-     * at anyway.
+     * The process outlives a day: a phone left overnight would otherwise keep
+     * counting from the previous midnight and report yesterday's reading as
+     * today's. The day is taken again whenever the feed is opened, which is the
+     * only time the count is looked at anyway.
      */
-    private val dayStart = MutableStateFlow(startOfToday())
+    private val openedAt = MutableStateFlow(System.currentTimeMillis())
 
     val state: StateFlow<GlanceState> = combine(
         prefs.glanceEnabled.get(),
-        prefs.glancePlaceName.get(),
+        combine(prefs.glancePlaceName.get(), prefs.glancePlaceCoords.get(), ::Pair),
         // Read on this phone, not everything marked read since midnight: a
         // FreshRSS sync or one bulk Mark as read added hundreds (review 14).
-        dayStart.flatMapLatest {
-            articleRepo.readOnPhone(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate())
-        }.distinctUntilChanged(),
+        openedAt.map { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+            .distinctUntilChanged()
+            .flatMapLatest { articleRepo.readOnPhone(it) }
+            .distinctUntilChanged(),
         weather,
-    ) { enabled, placeName, readToday, currentWeather ->
+        openedAt,
+    ) { enabled, (placeName, coords), readToday, weather, openedAt ->
         GlanceState(
             enabled = enabled,
-            placeName = placeName,
-            weather = currentWeather,
+            // A name without coordinates is no place to ask the weather of.
+            placeName = placeName.takeIf { coords.isNotBlank() }.orEmpty(),
+            weather = weather?.takeIf { it.first == coords }?.second,
             readToday = readToday,
+            openedAt = openedAt,
         )
     }.stateIn(scope, SharingStarted.Eagerly, GlanceState())
 
+    private var tries: Job? = null
+    private val asking = Mutex()
+
     /**
      * Fetches weather if it is enabled, a place is set, and what we have is
-     * stale. Safe to call on every feed open - it is a no-op most of the time.
+     * stale or another place's. For every time the feed comes into view: it is
+     * a no-op most of the time.
+     *
+     * Asks again after a failure, for a minute and a half. The launcher
+     * connects before a phone that has just started has a network, and that
+     * one failed request was all there was until the app was opened (Szept 1007).
      */
+    @Synchronized
     fun refreshIfStale() {
-        dayStart.value = startOfToday()
-        scope.launch {
-            if (!prefs.glanceEnabled.getValue()) return@launch
-            val coords = prefs.glancePlaceCoords.getValue()
-            val name = prefs.glancePlaceName.getValue()
-            if (coords.isBlank() || name.isBlank()) return@launch
-
-            val existing = weather.value
-            if (existing != null && System.currentTimeMillis() - existing.fetchedAt < REFRESH_MS) {
-                return@launch
+        openedAt.value = System.currentTimeMillis()
+        tries?.cancel()
+        tries = scope.launch {
+            for (pause in PAUSES_MS) {
+                delay(pause)
+                if (fetchIfStale()) break
             }
-
-            val (lat, lon) = coords.split(",").let {
-                if (it.size != 2) return@launch
-                (it[0].toDoubleOrNull() ?: return@launch) to (it[1].toDoubleOrNull() ?: return@launch)
-            }
-            // A failed fetch leaves the last good reading in place; a stale
-            // temperature is more useful than a chip that vanishes.
-            weatherRepo.fetch(GlancePlace(name, lat, lon))?.let { weather.value = it }
         }
     }
 
-    private fun startOfToday(): Long = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
+    /** Whether nothing is left to ask for. */
+    private suspend fun fetchIfStale(): Boolean = asking.withLock {
+        val coords = prefs.glancePlaceCoords.getValue()
+        val name = prefs.glancePlaceName.getValue()
+        if (!prefs.glanceEnabled.getValue() || coords.isBlank() || name.isBlank()) return true
+
+        val age = weather.value?.takeIf { it.first == coords }
+            ?.let { System.currentTimeMillis() - it.second.fetchedAt }
+        if (age != null && age in 0 until REFRESH_MS) return true
+
+        val (lat, lon) = coords.split(",").mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 2 } ?: return true
+        // A failed fetch leaves the last good reading in place; a stale
+        // temperature is more useful than a chip that vanishes. One that has
+        // been sent is kept, whatever is asked for meanwhile.
+        val fetched = withContext(NonCancellable) {
+            weatherRepo.fetch(GlancePlace(name, lat, lon))?.also { weather.value = coords to it }
+        }
+        fetched != null
+    }
 
     companion object {
         /** Weather changes slowly and the chip is glanceable, not a forecast app. */
         private const val REFRESH_MS = 30 * 60 * 1000L
+
+        /** Before the first try, and between it and the next ones. */
+        private val PAUSES_MS = listOf(0L, 5_000L, 20_000L, 60_000L)
     }
 }

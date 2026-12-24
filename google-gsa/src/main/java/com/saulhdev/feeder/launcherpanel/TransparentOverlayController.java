@@ -25,24 +25,18 @@ final class TransparentOverlayController implements PanelController {
     public void openPanel() {
         this.overlayController.setFocusable(true);
         this.overlayController.setWindowAlpha(1.0f);
-        OverlayController overlayControllerVar = this.overlayController;
-        PanelState panelStateVar = PanelState.OPEN_AS_LAYER;//Todo: PanelState.uoh was default
-        if (overlayControllerVar.panelState != panelStateVar) {
-            overlayControllerVar.panelState = panelStateVar;
-            overlayControllerVar.setState(overlayControllerVar.panelState);
-        }
+        setState(PanelState.OPEN_AS_LAYER); // Todo: PanelState.uoh was default
     }
 
     @Override
     public void closePanel() {
         this.overlayController.setVisible(false);
-        OverlayController overlayControllerVar = this.overlayController;
-        PanelState panelStateVar = PanelState.CLOSED;//Todo: PanelState.uoe was default
-        if (overlayControllerVar.panelState != panelStateVar) {
-            overlayControllerVar.panelState = panelStateVar;
-            overlayControllerVar.setState(overlayControllerVar.panelState);
-        }
+        setState(PanelState.CLOSED); // Todo: PanelState.uoe was default
         this.overlayController.slidingPanelLayout.panelController = this.overlayController.panelController;
+    }
+
+    private void setState(PanelState newState) {
+        if (overlayController.panelState != newState) overlayController.setState(newState);
     }
 
     @Override

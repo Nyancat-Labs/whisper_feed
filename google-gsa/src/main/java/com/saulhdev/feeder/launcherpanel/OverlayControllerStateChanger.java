@@ -62,9 +62,7 @@ final class OverlayControllerStateChanger implements PanelController {
     }
 
     private void updatePanelState(PanelState newState) {
-        if (overlayController.panelState != newState) {
-            overlayController.panelState = newState;
-            overlayController.setState(newState);
-        }
+        // Set by setState alone, which has to see what it was before.
+        if (overlayController.panelState != newState) overlayController.setState(newState);
     }
 }
