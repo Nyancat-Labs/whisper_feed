@@ -63,41 +63,22 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (23 December, evening): 4a284ce**, card 968, plan
-  docs/ADB_PLAN_4a284ce.md. 1.0.9 held by the owner for two faults their
-  report from 202252a showed: server reads on mobile data that ran out of
-  time and started again (966), and launcher-panel windows piling up (967).
-  Both fixed; also 962 (Backup summary). Rig jobs: install + A + S (metered,
-  slow and dropped Wi-Fi) + P (panel windows), arm the night, read it. Open
-  until the owner's next report: whether downloading or saving was slow, and
-  which route left the windows (log tag LauncherPanel).
-  APK is file 161. Owner T1-T3 pass on the Pixel 10 (Lawnchair 16 Beta 1);
-  T4 (a day with some mobile data) and T5 (a new report, wanted the evening of
-  24 December, without a restart or force stop before it) are open. Rig jobs
-  969 (24 Dec 00:05), 970 (01:45, watch ends about 09:50), 971 (10:10), after
-  202252a's night (961, 23 Dec 20:10; the 6th and last run allowed that day).
-  Run folder 2026-12-24-4a284ce. Read the results after about 11:00.
-  Block P needs Lawnchair with Whisper as feed on the
-  rig's phone, else it is skipped and only the owner's report shows 967. Nothing
-  in this build changes after it was sent.
-- **Next preview (not built yet): every known bug, owner, 23 December.**
-  They want all known bugs gone before 1.0.9. On main since: 957 (Back from
-  a panel article lands on the feed), 972 (the panel's call numbers), 956
-  (full text tries again when no site answers), 786 (search asks the
-  database), 851 (the end of the feed). Build it once 4a284ce's rig results
-  and the owner's report are read, so anything they show goes in too. Its
-  rig plan needs: search timing as in A7, Block P again with "close the
-  page" (code 6), Back from a panel article with Settings left open (tab and in-app reader), and a
-  search straight after a full-text run (941, the stall seen once), and the
-  header clear of the status bar on the launcher page (974). Also on main
-  for it: the Account page's figures after background syncs (973), saving
-  server articles in fewer writes (978: compare "saving" in the history with
-  4a284ce's S1, 80 s for 394 items), and adding a feed by address (GitHub
-  #40, 981: try a feed, a site without one, and rotating mid-search). Only a phone
-  without a camera cutout seems to show 974, so the owner checks it on the
-  Xperia: when this preview is built, remind them to install it there and
-  set its Szept item (tagged 1.0.9, lawnchair) from waiting to ready. It is
-  the 1.0.9 release candidate if both sections pass.
+- **Current preview (24 December): 4d1f31f, the 1.0.9 release candidate**,
+  card 984, plan docs/ADB_PLAN_4d1f31f.md. Every known bug the owner wanted
+  gone before 1.0.9: 957, 972, 956, 786, 851, 974, 973, 978, 981 (GitHub #40).
+  Watch 978: saving a server read took 17 to 182 s on both phones. Two causes
+  were fixed by reasoning (a wrong index; commits for each feed), neither
+  timed on a phone; the history now splits the time, so read that first.
+  974 shows only on a phone without a camera cutout: the owner checks it on
+  the Xperia (979). Rig jobs: install + A + F + S; Block P once Lawnchair is
+  on the test phone (976); arm the night; read it. If both sections pass,
+  release when the owner says so. Nothing in this build changes after it was
+  sent.
+- **Previous preview (23 December): 4a284ce, round ended 24 December**, card
+  968. Rig: all run steps pass. Owner: T1-T5, no issue, and the report showed
+  a read cut off on mobile data going on at the next sync (966) and one panel
+  window (967). Not covered on the rig: a slow link (977, NetSlow isn't
+  enforced there) and Block P (no Lawnchair).
 - **Replaced: 202252a**, card 958 (APK file 152),
   plan docs/ADB_PLAN_202252a.md. Wording only since f85d4c7 (953, plain
   hyphens). Rig night on battery for the first time (`rig OnBattery`,

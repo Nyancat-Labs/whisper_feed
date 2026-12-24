@@ -1,18 +1,13 @@
-# Device test plan: the 1.0.9 release candidate (draft, ADB run)
-
-**Draft, 24 December 2026.** Written before the build exists. When it is
-built: rename this file to ADB_PLAN_<hash>.md, put the hash and the card's
-number in place of `<hash>` and `<card>`, and add anything 4a284ce's round or
-the owner's report shows.
+# Device test plan: preview 4d1f31f, the 1.0.9 release candidate (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-<hash>` folder, never inside the repo. Each step is one helper
+`run/<date>-4d1f31f` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
 Test phone only (the OnePlus 6, signed in to the test FreshRSS account).
-No quiet hours. Build card: Szept `<card>`.
+No quiet hours. Build card: Szept 984.
 
 **What's new since 4a284ce:**
 - Add a feed by address: the search always ends (GitHub #40, Szept 981).
@@ -21,8 +16,9 @@ No quiet hours. Build card: Szept `<card>`.
 - The launcher's "close the page" is obeyed (972); a panel article closes to
   the feed (957); the panel's header clears the status bar (974).
 - Full text tries again when no site answers (956).
-- Account page follows background syncs (973); saving server articles in
-  fewer writes, with the clean-up's share in the history (978).
+- Account page follows background syncs (973). Saving server articles: one
+  commit for each fifty, quicker lookups, and the history splits "saving"
+  into looking up, database, files and deleting old ones (978).
 
 Jobs, in this order, one Szept `rig-run` item each:
 1. Install, Blocks A, F and S (about 75 min).
@@ -31,14 +27,14 @@ Jobs, in this order, one Szept `rig-run` item each:
 4. Block M, read it, after the watch has ended.
 
 ## Before you start
-- 4a284ce's night (Szept 971) has been read. `rig DozeState` shows a powered
+- 4a284ce's round is over (Szept 968). `rig DozeState` shows a powered
   line true (else `rig DozeOff`, and say so).
 - `rig DeviceCheck`. `rig PhoneQuiet`. On the charger (USB).
 
 ## Install
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-`rig FetchApk <card> <hash>` in the run folder, then `rig InstallOver` the
-path it prints. `rig OpenApp`. About ends in `<hash>`, else stop. Counts
+`rig FetchApk 984 4d1f31f` in the run folder, then `rig InstallOver` the
+path it prints. `rig OpenApp`. About ends in 4d1f31f, else stop. Counts
 unchanged (articles may differ by a sync's worth).
 
 ## Block A - add a feed, Account page (about 20 min)
@@ -89,6 +85,7 @@ that says "no site answering" is followed by another within a few minutes.
 If none says it, write "didn't happen": not a fail.
 
 ## Block P - the launcher page (about 25 min)
+Not while the idle night's watch is running (`rig WatchStatus idle-4d1f31f`).
 Needs Lawnchair as home app with this preview as its feed (Szept 976).
 `rig LauncherPage`, `rig Shot p1`. If it isn't Whisper's page: "needs owner",
 and stop the block. Don't install a launcher.
@@ -111,10 +108,10 @@ so a pass here doesn't prove the fix; the owner checks a phone without one.
 P8. `rig PullDiag`: every log line with `LauncherPanel` into results.md.
 
 ## Block N - the idle night on battery (arm; 8 hours, any time of day)
-As in ADB_PLAN_4a284ce.md, with the watch named `idle-<hash>`.
+As in ADB_PLAN_4a284ce.md, with the watch named `idle-4d1f31f`.
 
 ## Block M - read the idle night (after it has ended)
-As M1-M5 in ADB_PLAN_4a284ce.md, with `idle-<hash>`, and:
+As M1-M5 in ADB_PLAN_4a284ce.md, with `idle-4d1f31f`, and:
 - Read Sync history from sync_log.xml over adb root: PullDiag only pulls an
   export that exists, it doesn't make one.
 - M6. Before anything else syncs, the Account page: "Last synced" is the

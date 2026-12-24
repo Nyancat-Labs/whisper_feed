@@ -8,6 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Preview 4d1f31f, the 1.0.9 candidate (Szept 984)
+- 4a284ce's round ended: rig steps that could run pass, the owner found no issue. Built 4d1f31f from main with every fix since. 1,805 tests, picture tests and lint pass. Rig plan docs/ADB_PLAN_4d1f31f.md.
+- Undo: install 4a284ce over it.
+
 ## 24 December 2026 - Endless spinner, Account figures, slow saving (GitHub #40, Szept 981, 973, 978)
 - 981 (GitHub #40), found by reading the code, not reproduced with the reporter's feed: "searching" was saved with the screen but the search was not, so a screen Android rebuilt spun for ever; a feed already found waited for its site's home page, fetched for an icon not shown there; and up to sixteen guessed addresses had three minutes each. Now an interrupted search starts again, the icon is left out, each address has 30 s and none is tried after a minute.
 - 973: the Account page read its figures once, when first made. It reads them on each visit and after each sync.
