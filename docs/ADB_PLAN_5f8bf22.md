@@ -1,5 +1,7 @@
 # Device test plan: preview 5f8bf22, the sweep's fixes (ADB run)
 
+**Never run.** Replaced the same night by 4ba8c4b: docs/ADB_PLAN_4ba8c4b.md.
+
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
 `run/<date>-5f8bf22` folder, never inside the repo. Each step is one helper

@@ -275,7 +275,7 @@ Szept; this is the plan and the reasons.
 
 - **Every known bug first** (owner, 24 December): a sweep of the whole app
   found 45 bugs with a test and about two dozen by reading. All are fixed
-  (Szept 992-1010, 1013, 1015, 1023), in the preview 5f8bf22. The release follows its
+  (Szept 992-1010, 1013, 1015, 1023, 1034), in the preview 4ba8c4b. The release follows its
   test round, after 3 January, when the owner says "release 1.0.9".
 - **Category chips that work in Read later** (Szept 1027, owner, 24 December):
   done, in the same preview.

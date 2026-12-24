@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 24 December 2026 - Preview 4ba8c4b, the 1.0.9 candidate (Szept 1036)
+- What: 5f8bf22 and the entry below. 2,060 tests, picture tests and lint pass; signed with the release key. It replaces 5f8bf22 within the hour; the owner's four quick steps passed on that one, so the chips in Read later are tested on a phone. It never went on the test phone.
+- Plan: docs/ADB_PLAN_4ba8c4b.md, the same jobs (1017-1022, from 25 December 05:30), with the filter sheet in F9.
+- Not tested: the filter sheet on a phone.
+- Undo: 5f8bf22 installs over it, both have database 35.
+
 ## 24 December 2026 - Play Console's three crash reports, all from 1.0.5 (Szept 1034)
 - Why: the owner opened Play Console's crash page for the first time. Three reports in 60 days, on two days in November, and none from 1.0.6 or later.
 - An EOFException in jsoup: an article whose stored file was cut off. Proven: a file cut short gives the same line. Fixed for 1.0.9 this morning (999); 1.0.8 can still crash this way.
