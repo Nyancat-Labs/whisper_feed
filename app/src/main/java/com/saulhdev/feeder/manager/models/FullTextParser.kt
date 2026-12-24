@@ -43,7 +43,7 @@ import com.saulhdev.feeder.utils.countsAgainstSource
 import com.saulhdev.feeder.utils.whisperHasNetwork
 import com.saulhdev.feeder.utils.shouldPrefetchFullText
 import kotlinx.coroutines.CancellationException
-import com.saulhdev.feeder.utils.blobFullOutputStream
+import com.saulhdev.feeder.utils.writeBlobFull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
@@ -521,9 +521,7 @@ suspend fun parseFullArticle(
 
         Log.d("FeederFullText", "Writing article ${feedItem.link}")
         withContext(Dispatchers.IO) {
-            blobFullOutputStream(feedItem.uuid, filesDir).bufferedWriter().use { writer ->
-                writer.write(article.contentWithUtf8Encoding)
-            }
+            writeBlobFull(feedItem.uuid, filesDir, article.contentWithUtf8Encoding.orEmpty())
         }
         // Counted now, while the text is in hand, so the feed never has to
         // read a file to say "4 min". A failure here costs only the label.

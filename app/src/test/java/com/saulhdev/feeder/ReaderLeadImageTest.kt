@@ -109,7 +109,7 @@ class ReaderLeadImageTest {
     @Test
     fun `the reader draws the picture first, then the headline and the card's byline`() {
         val page = File("src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt").readText()
-        val picture = page.indexOf("article?.leadImage?.let { picture ->")
+        val picture = page.indexOf("if (picture != null) {")
         val headline = page.indexOf("text = title,")
         val byline = page.indexOf("ArticleMeta(")
         assertTrue(picture in 1 until headline && headline < byline)

@@ -5,6 +5,9 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -168,9 +171,18 @@ abstract class WithPages : WithAppData() {
         }
     }
 
+    private var open by mutableStateOf(true)
+
     protected fun show(content: @Composable () -> Unit) {
-        compose.setContent { App(content) }
+        compose.setContent { App { if (open) content() } }
         compose.waitForIdle()
+    }
+
+    /** Closes the page while the database is still there: the feed saves what was seen as it closes. */
+    protected fun closePages() {
+        open = false
+        compose.waitForIdle()
+        Thread.sleep(200)
     }
 
     /** Every text on the screen, top to bottom. */

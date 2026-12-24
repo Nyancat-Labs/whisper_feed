@@ -20,7 +20,6 @@ package com.saulhdev.feeder.utils
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
@@ -67,9 +66,34 @@ fun blobFile(itemId: String, filesDir: File): File =
 fun blobInputStream(itemId: String, filesDir: File): InputStream =
     GZIPInputStream(blobFile(itemId = itemId, filesDir = filesDir).inputStream())
 
+/** Stores what the feed sent of an article; see [writeWhole]. */
 @Throws(IOException::class)
-fun blobOutputStream(itemId: String, filesDir: File): OutputStream =
-    GZIPOutputStream(blobFile(itemId = itemId, filesDir = filesDir).outputStream())
+fun writeBlob(itemId: String, filesDir: File, text: String) =
+    writeWhole(blobFile(itemId = itemId, filesDir = filesDir), text)
+
+/** Stores an article's full text; see [writeWhole]. */
+@Throws(IOException::class)
+fun writeBlobFull(itemId: String, filesDir: File, text: String) =
+    writeWhole(blobFullFile(itemId = itemId, filesDir = filesDir), text)
+
+/**
+ * Written under another name and renamed when complete, so a file is all of an
+ * article or isn't there. Written in place, one was cut off when storage ran
+ * out or the phone was switched off, and opening that article crashed Whisper
+ * every time (Szept 999).
+ */
+private fun writeWhole(file: File, text: String) {
+    val part = File.createTempFile(file.name, PART, file.parentFile)
+    try {
+        GZIPOutputStream(part.outputStream()).bufferedWriter().use { it.write(text) }
+        if (!part.renameTo(file)) throw IOException("An article's file could not be renamed")
+    } catch (e: IOException) {
+        part.delete()
+        throw e
+    }
+}
+
+private const val PART = ".part"
 
 /** Marks a full-article fetch that failed; see FullTextAttempts. */
 fun blobFullFailedFile(itemId: String, filesDir: File): File =
@@ -93,8 +117,12 @@ fun deleteArticleFiles(itemId: String, filesDir: File) {
 
 private val ARTICLE_FILE = Regex("""([A-Za-z0-9_-]+)\.(txt\.gz|full\.html\.gz|full\.failed)""")
 
+/** A file whose writing was cut short; see [writeWhole]. */
+private val PART_FILE = Regex("""[A-Za-z0-9_-]+\.(txt\.gz|full\.html\.gz)-?\d+\.part""")
+
 /**
- * Article files whose article is gone, from a directory listing.
+ * Article files whose article is gone, from a directory listing, and files
+ * that were never finished.
  *
  * Only files named the way this app names them, and only those older than
  * [minAgeMs] before [nowMs]: a sync writes an article's file around the same
@@ -107,8 +135,9 @@ fun orphanArticleFiles(
     nowMs: Long,
     minAgeMs: Long,
 ): List<String> = files.mapNotNull { (name, modifiedMs) ->
-    val id = ARTICLE_FILE.matchEntire(name)?.groupValues?.get(1) ?: return@mapNotNull null
-    name.takeIf { id !in knownIds && nowMs - modifiedMs > minAgeMs }
+    val id = ARTICLE_FILE.matchEntire(name)?.groupValues?.get(1)
+    if (id == null && !PART_FILE.matches(name)) return@mapNotNull null
+    name.takeIf { (id == null || id !in knownIds) && nowMs - modifiedMs > minAgeMs }
 }
 
 fun blobFullFile(itemId: String, filesDir: File): File =
@@ -118,6 +147,3 @@ fun blobFullFile(itemId: String, filesDir: File): File =
 fun blobFullInputStream(itemId: String, filesDir: File): InputStream =
     GZIPInputStream(blobFullFile(itemId = itemId, filesDir = filesDir).inputStream())
 
-@Throws(IOException::class)
-fun blobFullOutputStream(itemId: String, filesDir: File): OutputStream =
-    GZIPOutputStream(blobFullFile(itemId = itemId, filesDir = filesDir).outputStream())

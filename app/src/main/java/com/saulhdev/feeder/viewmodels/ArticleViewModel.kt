@@ -155,16 +155,16 @@ class ArticleViewModel(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val articleState = articleId.flatMapLatest {
-        articleRepo.getArticleById(it)
-    }.mapLatest {
-        it?.let {
-            ArticlePageState(
-                article = it,
-                source = sourcesRepo.loadFeedById(it.feedId),
-                isBookmarked = it.bookmarked
-            )
-        } ?: ArticlePageState()
+    val articleState = articleId.flatMapLatest { id ->
+        articleRepo.getArticleById(id).mapLatest {
+            it?.let {
+                ArticlePageState(
+                    article = it,
+                    source = sourcesRepo.loadFeedById(it.feedId),
+                    isBookmarked = it.bookmarked
+                )
+            } ?: ArticlePageState(missing = id)
+        }
     }
         .stateIn(
             ioScope,
@@ -190,4 +190,6 @@ data class ArticlePageState(
     val article: Article? = null,
     val source: Feed? = null,
     val isBookmarked: Boolean = false,
+    /** The article looked for, when there is none by that id. */
+    val missing: String? = null,
 )

@@ -102,7 +102,12 @@ import org.jsoup.internal.StringUtil
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import android.util.Log
+import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.io.UncheckedIOException
+import java.util.zip.GZIPInputStream
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -572,6 +577,23 @@ fun readerBody(
     if (lead != null) dropStrayCredits(body)
     return ReaderBody(lead, body)
 }
+
+/**
+ * The article [id] as stored on the phone, made ready with [ready]: its full
+ * text when [full], or else what its feed sent. Null when there is neither.
+ *
+ * One that can't be unpacked is thrown away, so that it is fetched again, and
+ * the other one read instead. See writeWhole for how a file came to be cut off.
+ */
+internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (InputStream) -> ReaderBody): ReaderBody? =
+    listOfNotNull(blobFullFile(id, filesDir).takeIf { full }, blobFile(id, filesDir))
+        .filter { it.isFile }
+        .firstNotNullOfOrNull { file ->
+            runCatching { GZIPInputStream(file.inputStream()).use(ready) }.onFailure {
+                Log.w("StoredArticle", "An article's file could not be read: ${it.javaClass.simpleName}")
+                if (it is IOException || it is UncheckedIOException) file.delete()
+            }.getOrNull()
+        }
 
 /**
  * Gives a lazily loaded picture its real address back.
@@ -1691,7 +1713,10 @@ private fun TextComposer.handleTable(
 
                             TableCell(
                                 content = content,
-                                colspan = cell.attr("colspan").toIntOrNull() ?: 1,
+                                // 0 is allowed there, and no width at all
+                                // crashed the article (Szept 999). A browser
+                                // stops at 1000 too.
+                                colspan = (cell.attr("colspan").trim().toIntOrNull() ?: 1).coerceIn(1, 1000),
                                 rowspan = cell.attr("rowspan").toIntOrNull() ?: 1,
                             )
                         }
@@ -2062,8 +2087,7 @@ internal class ImageCandidates(
      */
     fun largestUrl(): String {
         val largest = srcSetCandidates(srcSet).maxByOrNull { (_, descriptor) ->
-            descriptor?.dropLast(1)?.toFloatOrNull()
-                ?.times(if (descriptor.endsWith("x", ignoreCase = true)) 1000f else 1f) ?: 0f
+            sizeIn(descriptor)?.times(if (descriptor.orEmpty().endsWith("x", ignoreCase = true)) 1000f else 1f) ?: 0f
         }?.first
         return StringUtil.resolve(baseUrl, largest ?: absSrc).ifBlank { absSrc }
     }
@@ -2080,14 +2104,16 @@ internal class ImageCandidates(
                     1.0f / pixelDensity
                 } else {
                     val descriptor = candidate.last()
+                    // One with an odd size is passed over: "640W", "w" and "1X"
+                    // each crashed the article (Szept 999).
+                    val size = sizeIn(descriptor) ?: return@fold acc
                     when {
                         descriptor.endsWith("w", ignoreCase = true) -> {
-                            descriptor.substringBefore("w").toFloat() / maxWidth
-                                .toFloat()
+                            size / maxWidth.toFloat()
                         }
 
                         descriptor.endsWith("x", ignoreCase = true) -> {
-                            descriptor.substringBefore("x").toFloat() / pixelDensity
+                            size / pixelDensity
                         }
 
                         else                                        -> {
@@ -2113,6 +2139,14 @@ internal class ImageCandidates(
 
 private val SpaceRegex = Regex("\\s+")
 
+/** The first address a picture's `srcset` offers, or blank. */
+private fun firstSrcSetAddress(img: Element): String =
+    srcSetCandidates(img.attr("srcset")).firstOrNull()?.first.orEmpty()
+
+/** The number in a srcset's "640w" or "2x", or null when it holds none. */
+private fun sizeIn(descriptor: String?): Float? =
+    descriptor?.dropLast(1)?.toFloatOrNull()?.takeIf { it > 0f }
+
 /**
  * The candidates in a `srcset`: each address with its descriptor ("640w",
  * "2x"), or none.
@@ -2124,10 +2158,6 @@ private val SpaceRegex = Regex("\\s+")
  * second it drew a picture called "480", which is nothing: SoraNews24's
  * pictures came up as the placeholder.
  */
-/** The first address a picture's `srcset` offers, or blank. */
-private fun firstSrcSetAddress(img: Element): String =
-    srcSetCandidates(img.attr("srcset")).firstOrNull()?.first.orEmpty()
-
 internal fun srcSetCandidates(srcSet: String): List<Pair<String, String?>> {
     val candidates = mutableListOf<Pair<String, String?>>()
     var at = 0

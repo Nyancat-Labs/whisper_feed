@@ -111,6 +111,14 @@ Unreleased
   unblocking a word.
 - A saved article without a link no longer stops the sync with your server or
   the download of full articles.
+- An article whose stored text was cut off, by a full phone or one switched
+  off at the wrong moment, no longer crashes Whisper each time you open it. It
+  shows what the feed sent and fetches the full text again.
+- Odd content no longer crashes the reader or the launcher page: a table cell
+  with colspan 0, a picture list with odd sizes, a weather forecast without a
+  temperature.
+- The reader reads an article's text once and in the background, so scrolling
+  stays smooth, and turning the phone keeps your place in the article.
 
 1.0.8 - 15 December 2026
 ------------------------

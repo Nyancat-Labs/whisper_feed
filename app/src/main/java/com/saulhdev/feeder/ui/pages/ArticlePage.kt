@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,7 @@ import com.saulhdev.feeder.ui.overlay.TrackArticleReading
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.saulhdev.feeder.viewmodels.ArticlePageState
@@ -59,10 +61,9 @@ import com.saulhdev.feeder.ui.components.WithBidiDeterminedLayoutDirection
 import com.saulhdev.feeder.ui.icons.Phosphor
 import com.saulhdev.feeder.ui.icons.phosphor.ArrowSquareOut
 import com.saulhdev.feeder.ui.icons.phosphor.ShareNetwork
-import com.saulhdev.feeder.utils.blobFile
+import com.saulhdev.feeder.utils.ReaderBody
 import com.saulhdev.feeder.utils.blobFullFile
-import com.saulhdev.feeder.utils.blobFullInputStream
-import com.saulhdev.feeder.utils.blobInputStream
+import com.saulhdev.feeder.utils.storedArticle
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.content.asState
 import org.koin.compose.koinInject
@@ -87,6 +88,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import com.saulhdev.feeder.utils.unicodeWrap
 import com.saulhdev.feeder.viewmodels.ArticleViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
@@ -158,13 +164,6 @@ fun ArticlePage(
     }
     DisposableEffect(articleId) { onDispose { viewModel.resetFullText(articleId) } }
 
-    // Both halves, and the id is the half that matters. One view model serves
-    // every article the reader opens, so a Ready left behind by the article
-    // read before this one would otherwise send this page looking for a file
-    // that was never fetched for it.
-    val showFullArticle = fullText.articleId == articleId &&
-            fullText.state == ArticleViewModel.FullText.Ready
-
     val appName = stringResource(R.string.app_name)
     // Both of these fell back to the literal "Neo Feed", which is the wrong
     // app and, in the second case, not an address either - it was handed
@@ -208,6 +207,39 @@ fun ArticlePage(
 
     // Cleaned here as well as on the way in, for articles stored before.
     val author = authorName(state?.article?.author)
+    val baseUrl = state?.article?.link ?: ""
+    val cardPicture = usableImageUrl(state?.article?.imageUrl)
+
+    val commentsLink = state?.article?.commentsLink
+    val found = state != null
+    val missing by remember { derivedStateOf { loaded.value?.missing == currentId } }
+
+    // The article's text, read once and off the main thread: its opening
+    // picture is drawn above the headline, and has to come out of the body
+    // first so it is not drawn twice. See readerBody. It was unpacked while
+    // the list was drawn, and again every five seconds, whenever the reading
+    // time was saved (Szept 999).
+    var refetched by remember(articleId) { mutableStateOf(false) }
+    val stored by produceState<StoredText?>(null, articleId, found, baseUrl, title, author, cardPicture) {
+        // The id is the half that matters. One view model serves every
+        // article the reader opens, so a Ready left behind by the article read
+        // before this one says nothing of this one. Below the effect that
+        // loads the full text, so one already here is what is read first.
+        if (found) viewModel.fullText.map { it.isReadyFor(articleId) }.distinctUntilChanged().collectLatest { full ->
+            val body = withContext(Dispatchers.IO) {
+                storedArticle(articleId, context.filesDir, full) {
+                    readerBody(it, baseUrl, articleTitle = title, leadImageUrl = cardPicture, author = author)
+                }
+            }
+            value = StoredText(articleId, body)
+            // Its file was damaged, and is gone: fetched again, once.
+            if (full && !refetched && !blobFullFile(articleId, context.filesDir).isFile) {
+                refetched = true
+                viewModel.loadFullText(articleId, baseUrl, context.filesDir)
+            }
+        }
+    }
+    val text = stored?.takeIf { it.articleId == articleId }
     val authorDate = when {
         author == null && state?.article?.pubDate != null && (state?.article?.pubDate
             ?: 0L) > 0L ->
@@ -304,7 +336,18 @@ fun ArticlePage(
                     (MaterialTheme.typography.bodyLarge.fontSize * READER_MEASURE_EM).toDp()
                 }
                 val side = max(CARD_MARGIN, (maxWidth - measure) / 2)
+                // Nothing until the article is read, so that the headline
+                // doesn't jump when a picture turns out to go above it, and
+                // the list finds its place again after the phone was turned:
+                // it looks for it among the first items it is given. With a
+                // picture from the card, and no place to go back to, the
+                // headline needn't wait for the text.
+                val list = rememberLazyListState()
+                val atTop = remember { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0 }
+                val article = text?.body
+                val picture = cardPicture ?: article?.leadImage
                 LazyColumn(
+                    state = list,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(
@@ -319,30 +362,14 @@ fun ArticlePage(
                     // margins still scroll.
                     contentPadding = PaddingValues(horizontal = side),
                 ) {
-                    // Read once, before anything is drawn: the article's opening
-                    // picture is drawn above the headline, and has to come out of
-                    // the body first so it is not drawn twice. See readerBody.
-                    // Also matched on the id: a Ready left by the article read
-                    // before this one is no full text for this one.
-                    val baseUrl = state?.article?.link ?: ""
-                    val cardPicture = usableImageUrl(state?.article?.imageUrl)
-                    val article = when {
-                        showFullArticle && blobFullFile(articleId, context.filesDir).isFile ->
-                            blobFullInputStream(articleId, context.filesDir).use {
-                                readerBody(it, baseUrl, articleTitle = title, leadImageUrl = cardPicture, author = author)
-                            }
-                        !showFullArticle && blobFile(articleId, context.filesDir).isFile ->
-                            blobInputStream(articleId, context.filesDir).use {
-                                readerBody(it, baseUrl, articleTitle = title, leadImageUrl = cardPicture, author = author)
-                            }
-                        else -> null
-                    }
+                    if (missing) item { NotFoundView() }
+                    if (!found || text == null && !(atTop && cardPicture != null)) return@LazyColumn
 
                     // The picture first and edge to edge, then the headline, as a
                     // card has them, so an article opens looking like the card it
                     // was opened from. It sat between the byline and the text,
                     // inset by the margins, and the two screens read as two apps.
-                    article?.leadImage?.let { picture ->
+                    if (picture != null) {
                         item {
                             AsyncImage(
                                 // Edge to edge, so as wide as the window from a
@@ -420,9 +447,8 @@ fun ArticlePage(
 
                     // Also matched on the id: a progress bar for the article
                     // read before this one is a progress bar that never finishes.
-                    if (fullText.articleId == articleId &&
-                        fullText.state == ArticleViewModel.FullText.Loading
-                    ) {
+                    val loading = fullText.articleId == articleId && fullText.state == ArticleViewModel.FullText.Loading
+                    if (loading) {
                         item {
                             // The feed's own excerpt stays on screen while the full
                             // article is fetched, so the screen has something to
@@ -442,7 +468,7 @@ fun ArticlePage(
                         // At the end, where the reading stops and the wish to
                         // see what others made of it starts. Named by its
                         // site, so it is clear where the tap goes.
-                        state?.article?.commentsLink?.let { link ->
+                        commentsLink?.let { link ->
                             item(key = "comments") {
                                 OutlinedActionButton(
                                     text = stringResource(R.string.reader_comments, commentsSite(link)),
@@ -455,7 +481,7 @@ fun ArticlePage(
                                 )
                             }
                         }
-                    } else {
+                    } else if (text != null && !loading) {
                         item {
                             NotFoundView()
                         }
@@ -467,6 +493,12 @@ fun ArticlePage(
       }
     }
 }
+
+/** What was read of the article [articleId]; no [body] when nothing of it is stored. */
+private class StoredText(val articleId: String, val body: ReaderBody?)
+
+private fun ArticleViewModel.FullTextState.isReadyFor(id: String) =
+    articleId == id && state == ArticleViewModel.FullText.Ready
 
 /**
  * The line under the reader's headline: [link]'s host when it is on another

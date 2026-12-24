@@ -36,7 +36,6 @@ import com.saulhdev.feeder.manager.sync.greader.serverGuid
 import com.saulhdev.feeder.manager.sync.greader.notHereYet
 import com.saulhdev.feeder.manager.sync.greader.serverIdsByLink
 import com.saulhdev.feeder.manager.sync.greader.SERVER_FULL_TEXT_MIN_CHARS
-import com.saulhdev.feeder.utils.blobFullOutputStream
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.viewmodels.STATS_WINDOW_DAYS
@@ -60,7 +59,8 @@ import com.saulhdev.feeder.utils.FEED_MAX_BYTES
 import com.saulhdev.feeder.utils.bytesAtMost
 import com.saulhdev.feeder.utils.refuseMedia
 import com.saulhdev.feeder.utils.whisperHasNetwork
-import com.saulhdev.feeder.utils.blobOutputStream
+import com.saulhdev.feeder.utils.writeBlob
+import com.saulhdev.feeder.utils.writeBlobFull
 import com.saulhdev.feeder.utils.blobFile
 import com.saulhdev.feeder.utils.getSyncDays
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURL
@@ -720,9 +720,7 @@ private suspend fun syncFeed(
 
     articleRepo.updateOrInsertArticle(articles) { article, text ->
         withContext(Dispatchers.IO) {
-            blobOutputStream(article.uuid, filesDir).bufferedWriter().use {
-                it.write(text)
-            }
+            writeBlob(article.uuid, filesDir, text)
         }
     }
 
@@ -837,11 +835,11 @@ internal suspend fun writeServerArticles(
     articleRepo.updateOrInsertArticle(articles) { article, text ->
         val started = System.currentTimeMillis()
         withContext(Dispatchers.IO) {
-            blobOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
+            writeBlob(article.uuid, filesDir, text)
             // The whole article already (FreshRSS's full-content rules, GitHub
             // #23): kept as the full text, so it isn't fetched again here.
             if (article.description.length >= SERVER_FULL_TEXT_MIN_CHARS) {
-                blobFullOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
+                writeBlobFull(article.uuid, filesDir, text)
             }
         }
         filesMs += System.currentTimeMillis() - started

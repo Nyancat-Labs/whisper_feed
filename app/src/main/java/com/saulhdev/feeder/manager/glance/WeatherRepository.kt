@@ -127,7 +127,7 @@ class WeatherRepository {
                     "&count=8&format=json"
             val body = get(url, "place search") ?: return@withContext emptyList()
             val results = JSONObject(body).optJSONArray("results") ?: return@withContext emptyList()
-            (0 until results.length()).map { i ->
+            (0 until results.length()).mapNotNull { i ->
                 val o = results.getJSONObject(i)
                 val parts = listOfNotNull(
                     o.optString("name").takeIf { it.isNotBlank() },
@@ -138,7 +138,7 @@ class WeatherRepository {
                     name = parts.joinToString(", "),
                     latitude = o.optDouble("latitude"),
                     longitude = o.optDouble("longitude"),
-                )
+                ).takeUnless { it.latitude.isNaN() || it.longitude.isNaN() }
             }
         }.getOrElse {
             Log.w(TAG, "Place search failed", it)
@@ -157,9 +157,15 @@ class WeatherRepository {
                 val arr = daily?.optJSONArray(key) ?: return emptyList()
                 return (0 until arr.length()).mapNotNull { arr.optString(it).takeIf(String::isNotBlank) }
             }
+            // Without one there is no weather to show, and it crashed the row.
+            val temperature = current.optDouble("temperature_2m")
+            if (temperature.isNaN()) {
+                Log.w(TAG, "The forecast came without a temperature")
+                return@withContext null
+            }
             GlanceWeather(
                 place = place.name,
-                temperatureC = current.optDouble("temperature_2m"),
+                temperatureC = temperature,
                 weatherCode = current.optInt("weather_code", -1),
                 utcOffsetSeconds = root.optInt("utc_offset_seconds", 0),
                 sunrises = times("sunrise"),
