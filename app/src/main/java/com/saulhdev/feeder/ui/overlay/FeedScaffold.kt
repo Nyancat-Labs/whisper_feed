@@ -448,7 +448,7 @@ fun FeedScaffold(
                     // While searching too, as in the app: a search follows
                     // the chip and the filter (Szept 764). Not in Saved nor
                     // above one source, which don't (Szept 1012).
-                    if (!isShowingBookmarks && frame.focus == null) CategoryChipRow(
+                    if (!frame.saved && frame.focus == null) CategoryChipRow(
                         categories = categories,
                         selected = selectedCategories,
                         onSelectedChange = onCategoriesChange,

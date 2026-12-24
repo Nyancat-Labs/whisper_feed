@@ -682,7 +682,7 @@ fun ArticleListPage(
                                     )
                                     // Not in Saved nor above one source: neither
                                     // follows a chip (Szept 1012).
-                                    if (!showBookmarks && frame.focus == null) CategoryChipRow(
+                                    if (!saved && frame.focus == null) CategoryChipRow(
                                         modifier = Modifier.tourTarget(TourTarget.Chips),
                                         categories = categories,
                                         selected = selectedCategories,

@@ -175,6 +175,18 @@ class FeedListsTest : WithFeed() {
         wait("the chips once more") { "Some category" in texts() }
     }
 
+    /** Settings can ask for it while Saved is open behind them. */
+    @Test
+    fun `the tour is of the feed, chips and all, also when Saved was open`() {
+        sixty()
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
+        prefs.tourSeen.setValue(false)
+        wait("the feed, and the tour at its chips") { 1 in rows() && s(R.string.tour_chips_title) in texts() }
+    }
+
     @Test
     fun `a source tapped in Saved shows its articles, and Back returns to Saved`() {
         sixty()

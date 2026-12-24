@@ -101,5 +101,21 @@
         <media:credit><![CDATA[Illustration by Example. Photo by <a href="https://example.org/contributor/1?load_type=author&prev_url=detail">New Africa</a>/Example Stock.]]></media:credit>
       </media:content>
     </item>
+    <item>
+      <title>Reader test 10: a wide table</title>
+      <link>https://example.org/reader-test/10</link>
+      <guid isPermaLink="false">whisper-reader-test-10</guid>
+      <description>A table wider than the page, a list that counts down, and a share button for the card to leave out.</description>
+      <content:encoded><![CDATA[
+        <div class="share-buttons"><a href="https://share.example.com/?u=https://example.org/reader-test/10">Share this</a></div>
+        <p>Before the wide table.</p>
+        <table>
+          <tr><th>Phone</th><th></th><th>Processor</th><th>Memory</th><th>Storage</th><th>Battery</th><th>Camera</th></tr>
+          <tr><td>Alpha</td><td></td><td>Eight cores, up to 3.4 GHz</td><td>12 GB</td><td>256 GB</td><td>5,000 mAh</td><td>50 megapixels, two lenses</td></tr>
+        </table>
+        <ol reversed><li>Three</li><li>Two</li><li>One</li></ol>
+        <p>After the list.</p>
+      ]]></content:encoded>
+    </item>
   </channel>
 </rss>

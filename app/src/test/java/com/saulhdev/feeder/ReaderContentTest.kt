@@ -450,7 +450,7 @@ class ReaderContentTest : WithPages() {
         val articles = runBlocking {
             FeedParser().parseFeedResponse(URL("https://example.org/feed"), file.readBytes().toResponseBody("text/plain; charset=utf-8".toMediaType()), findIcon = false)
         }.items.orEmpty()
-        assertEquals((1..9).toList(), articles.map { it.title!!.removePrefix("Reader test ").substringBefore(':').toInt() })
+        assertEquals((1..10).toList(), articles.map { it.title!!.removePrefix("Reader test ").substringBefore(':').toInt() })
         fun shows(which: Int, card: String, vararg reader: String) {
             assertEquals("the card of $which", card, articles[which - 1].content_text)
             assertEquals("the reader on $which", reader.toList(), shown(articles[which - 1].content_html.orEmpty()))
@@ -474,6 +474,14 @@ class ReaderContentTest : WithPages() {
             "The first of two with one link.", "The second of two with one link.", "Only these words belong on the card.",
         )
         plain.forEachIndexed { at, text -> shows(at + 5, text, text) }
+        val specifications = arrayOf(
+            "Phone", "Processor", "Memory", "Storage", "Battery", "Camera",
+            "Alpha", "Eight cores, up to 3.4 GHz", "12 GB", "256 GB", "5,000 mAh", "50 megapixels, two lenses",
+        )
+        shows(
+            10, "Before the wide table. ${specifications.joinToString(" ")} \n3. Three\n2. Two\n1. One\nAfter the list.",
+            "[Share this]\n\nBefore the wide table.", *specifications, "3. Three\n\n2. Two\n\n1. One\n\nAfter the list.",
+        )
         assertNull("no link", articles[5].url)
         assertEquals("one link", articles[6].url, articles[7].url)
         assertTrue("a picture", articles[8].image.toString().endsWith("board.png"))
