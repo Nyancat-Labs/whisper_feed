@@ -431,6 +431,10 @@
     <string name="backup_restored_none">Everything in that backup is already here</string>
     <string name="backup_lost">Whisper can no longer write to that folder. Choose it again.</string>
     <string name="backup_failed">That did not work</string>
+    <string name="backup_write_failed">The backup could not be written: the storage may be full or out of reach. A backup that was already there is kept.</string>
+    <string name="backup_export_failed">The file could not be written: the storage may be full or out of reach</string>
+    <string name="backup_read_failed">The backup or file could not be read</string>
+    <string name="backup_part_unread">Could not be read: %1$s</string>
     <string name="backup_what">A backup is three files. Your sources and their categories go into an OPML file, which any other reader can open; your settings and your saved articles go into two JSON files beside it. Saved articles are kept as the feed gave them, and their full text and pictures are fetched again after a restore. Nothing records what you have read.</string>
     <string name="pref_account">Account</string>
     <string name="pref_account_summary">Optional. Keep your subscriptions and read state in step across devices.</string>
@@ -572,6 +576,8 @@
         <item quantity="other">%1$d sources were skipped: their addresses aren\'t web addresses</item>
     </plurals>
     <string name="failed_to_export_OPML">"Failed to export OPML"</string>
+    <string name="failed_to_import_bookmarks">Failed to import bookmarks</string>
+    <string name="failed_to_export_bookmarks">Failed to export bookmarks</string>
     <string name="share">Share</string>
     <string name="title_bookmarks">Read later</string>
     <string name="add_feed">Add feed</string>

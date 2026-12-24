@@ -26,6 +26,7 @@ import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.backup.BackupStore
+import com.saulhdev.feeder.manager.backup.BackupWork
 import com.saulhdev.feeder.manager.bookmarks.FeedDiscovery
 import com.saulhdev.feeder.manager.glance.GlanceStateHolder
 import com.saulhdev.feeder.manager.glance.WeatherRepository
@@ -126,6 +127,7 @@ val dataModule = module {
     single { SyncAccount(androidContext()) }
     single<SavedArticlesBackup.Store> { RoomSavedStore(get(), get()) }
     single { BackupStore(androidContext(), get(), get(), get(), get()) }
+    single { BackupWork(androidContext(), get()) }
     single { LocalRssService(androidContext(), get()) }
     single {
         RssServiceDispatcher(

@@ -25,6 +25,7 @@ import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.documentfile.provider.DocumentFile
+import com.saulhdev.feeder.data.content.openToReplace
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import kotlinx.coroutines.flow.first
@@ -37,6 +38,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.OutputStream
 
 /**
  * Keeping a copy of the subscription list somewhere that is not this phone.
@@ -101,6 +104,8 @@ class BackupStore(
             val parts: Set<Part> = Part.entries.toSet(),
             /** See [Restored]. */
             val skipped: Int = 0,
+            /** What was in the folder and could not be read. */
+            val unread: Set<Part> = emptySet(),
         ) : Result
         data class Exported(val feeds: Int) : Result
         data object NothingFound : Result
@@ -132,29 +137,44 @@ class BackupStore(
         }
     }
 
+    /**
+     * Writes [name] in the folder, with the file it replaces kept beside it;
+     * see [makeRoomFor].
+     *
+     * One that can't be written whole, on a full phone or with the connection
+     * gone, is taken away again and the old one put back. Left there, it was
+     * the copy to go back to at the next backup, which threw the good one
+     * away (Szept 1003).
+     */
+    private suspend fun writeAnew(
+        tree: DocumentFile, type: String, name: String, write: suspend (OutputStream) -> Unit,
+    ) {
+        val folder = DocumentBackupFolder(tree)
+        val kept = makeRoomFor(folder, name)
+        try {
+            val file = tree.createFile(type, name) ?: throw IOException("The folder gave no file for $name")
+            // Plain "w": the file is new, and every provider knows it.
+            val out = context.contentResolver.openOutputStream(file.uri) ?: throw IOException("Nothing to write $name to")
+            out.use { write(it) }
+        } catch (t: Throwable) {
+            putBack(folder, name, kept)
+            throw t
+        }
+    }
+
     private suspend fun writeBackup(treeUri: Uri): Result = withContext(Dispatchers.IO) {
         try {
             val tree = DocumentFile.fromTreeUri(context, treeUri)
                 ?: return@withContext Result.NoDestination
             if (!tree.canWrite()) return@withContext Result.NoDestination
 
-            // Replaced rather than appended to: DocumentFile has no truncate,
-            // so an existing shorter file would otherwise keep the tail of the
-            // longer one it replaced and produce invalid XML. The one it
-            // replaces is kept beside it; see makeRoomFor.
-            makeRoomFor(DocumentBackupFolder(tree), FILE_NAME)
-            val file = tree.createFile(MIME_TYPE, FILE_NAME)
-                ?: return@withContext Result.Failed(null)
-
             // Every subscription, switched off ones included. This asked for
             // the enabled ones only, the question a sync asks, so a source
             // switched off for a while was missing from every backup.
-            val byTag = sources.getAllSubscriptions()
-                .groupBy { it.tags.firstOrNull().orEmpty() }
-
-            context.contentResolver.openOutputStream(file.uri)?.use { out ->
-                writeOutputStream(out, byTag)
-            } ?: return@withContext Result.Failed(null)
+            val all = sources.getAllSubscriptions()
+            writeAnew(tree, MIME_TYPE, FILE_NAME) { out ->
+                writeOutputStream(out, all.groupBy { it.tags.firstOrNull().orEmpty() })
+            }
 
             // Beside it, not inside it: the OPML is an interchange format and
             // has to stay one. See SettingsBackup.
@@ -165,35 +185,19 @@ class BackupStore(
             // disk - and reporting it as one would have the reader believe
             // they have no backup at all when they have most of it.
             val settingsWritten = runCatching {
-                makeRoomFor(DocumentBackupFolder(tree), SettingsBackup.FILE_NAME)
-                val settingsFile = tree.createFile("application/json", SettingsBackup.FILE_NAME)
-                    ?: return@runCatching false
-                context.contentResolver.openOutputStream(settingsFile.uri)?.use { out ->
-                    val addresses = sources.getAllSubscriptions().associate { it.id to it.url.toString() }
-                    out.write(SettingsBackup.export(dataStore, addresses).toByteArray())
-                    true
-                } ?: false
-            }.getOrElse {
-                Log.e(TAG, "Settings backup failed", it)
-                false
-            }
+                val settings = SettingsBackup.export(dataStore, all.associate { it.id to it.url.toString() })
+                writeAnew(tree, "application/json", SettingsBackup.FILE_NAME) { it.write(settings.toByteArray()) }
+            }.onFailure { Log.e(TAG, "Settings backup failed", it) }.isSuccess
 
             // The third file, and caught on its own for the same reason.
             val savedWritten = runCatching {
-                val saved = articles.getBookmarkedFeedItems().first()
-                makeRoomFor(DocumentBackupFolder(tree), SavedArticlesBackup.FILE_NAME)
-                val savedFile = tree.createFile("application/json", SavedArticlesBackup.FILE_NAME)
-                    ?: return@runCatching false
-                context.contentResolver.openOutputStream(savedFile.uri)?.use { out ->
-                    out.write(SavedArticlesBackup.encode(saved, System.currentTimeMillis()).toByteArray())
-                    true
-                } ?: false
-            }.getOrElse {
-                Log.e(TAG, "Saved articles backup failed", it)
-                false
-            }
+                val saved = SavedArticlesBackup.encode(
+                    articles.getBookmarkedFeedItems().first(), System.currentTimeMillis(),
+                )
+                writeAnew(tree, "application/json", SavedArticlesBackup.FILE_NAME) { it.write(saved.toByteArray()) }
+            }.onFailure { Log.e(TAG, "Saved articles backup failed", it) }.isSuccess
 
-            Log.i(TAG, "Wrote backup to ${file.uri}")
+            Log.i(TAG, "Wrote backup to $treeUri")
             Result.Written(
                 name = FILE_NAME,
                 settingsName = SettingsBackup.FILE_NAME.takeIf { settingsWritten },
@@ -245,6 +249,8 @@ class BackupStore(
             val json = context.contentResolver.openInputStream(fileUri)
                 ?.bufferedReader()?.use { it.readText() }
                 ?: return@withContext Result.Failed(null)
+            // A file cut off half-way would count as one with no settings in it.
+            if (!SettingsBackup.looksLikeOurs(json)) return@withContext Result.Failed(null)
             Result.SettingsRestored(
                 SettingsBackup.import(dataStore, json) { address ->
                     sources.findSourceByUrl(sloppyLinkToStrictURLNoThrows(address))?.id
@@ -313,25 +319,31 @@ class BackupStore(
                 return@withContext Result.NothingFound
             }
 
-            val sourcesBack = opml?.let { restore(it.uri) } as? Result.Restored
-            val feeds = sourcesBack?.feeds ?: 0
+            // The sources first, so the settings and the saved articles find
+            // the ones they belong to.
+            val sourcesBack = opml?.let { restore(it.uri) }
+            val settingsBack = settings?.let { restoreSettings(it.uri) }
+            val savedBack = saved?.let { restoreSaved(it.uri) }
 
-            val restored = settings?.let {
-                when (val result = restoreSettings(it.uri)) {
-                    is Result.SettingsRestored -> result.count
-                    else -> 0
-                }
-            } ?: 0
+            // A file that was there and could not be read used to count as
+            // one with nothing in it, and the restore as done.
+            val unread = buildSet {
+                if (sourcesBack is Result.Failed) add(Part.SOURCES)
+                if (settingsBack is Result.Failed) add(Part.SETTINGS)
+                if (savedBack is Result.Failed) add(Part.SAVED)
+            }
+            if (unread.size == listOfNotNull(opml, settings, saved).size) {
+                return@withContext Result.Failed(null)
+            }
 
-            // After the sources, so each article finds the one it came from.
-            val savedCount = saved?.let {
-                when (val result = restoreSaved(it.uri)) {
-                    is Result.SavedRestored -> result.count
-                    else -> 0
-                }
-            } ?: 0
-
-            Result.FolderRestored(feeds, restored, savedCount, parts, sourcesBack?.skipped ?: 0)
+            Result.FolderRestored(
+                feeds = (sourcesBack as? Result.Restored)?.feeds ?: 0,
+                settings = (settingsBack as? Result.SettingsRestored)?.count ?: 0,
+                saved = (savedBack as? Result.SavedRestored)?.count ?: 0,
+                parts = parts,
+                skipped = (sourcesBack as? Result.Restored)?.skipped ?: 0,
+                unread = unread,
+            )
         } catch (t: Throwable) {
             Log.e(TAG, "Folder restore failed", t)
             Result.Failed(t)
@@ -346,9 +358,9 @@ class BackupStore(
     suspend fun exportSources(fileUri: Uri): Result = withContext(Dispatchers.IO) {
         try {
             val all = sources.getAllSubscriptions()
-            context.contentResolver.openOutputStream(fileUri, "wt")?.use { out ->
+            context.contentResolver.openToReplace(fileUri).use { out ->
                 writeOutputStream(out, all.groupBy { it.tags.firstOrNull().orEmpty() })
-            } ?: return@withContext Result.Failed(null)
+            }
             Result.Exported(all.size)
         } catch (t: Throwable) {
             Log.e(TAG, "Export failed", t)
@@ -425,12 +437,25 @@ internal fun previousName(name: String): String {
  * mistake - the new install's empty one over the old phone's - can still be
  * had, without a folder that fills up. A folder that cannot rename gets the
  * old behaviour, the file deleted, since the new backup has to go somewhere.
+ *
+ * Returns whether the old one was kept, for [putBack].
  */
-internal fun makeRoomFor(folder: BackupFolder, name: String) {
-    if (!folder.exists(name)) return
+internal fun makeRoomFor(folder: BackupFolder, name: String): Boolean {
+    if (!folder.exists(name)) return false
     val previous = previousName(name)
     folder.delete(previous)
-    if (!folder.rename(name, previous)) folder.delete(name)
+    if (folder.rename(name, previous)) return true
+    folder.delete(name)
+    return false
+}
+
+/**
+ * Undoes [makeRoomFor] after a write that failed: what there is of the new
+ * file goes, and the one it was to replace, if [kept], gets its name back.
+ */
+internal fun putBack(folder: BackupFolder, name: String, kept: Boolean) {
+    folder.delete(name)
+    if (kept && !folder.exists(name)) folder.rename(previousName(name), name)
 }
 
 /** Held while a backup is written; process-wide, whoever holds a BackupStore. */

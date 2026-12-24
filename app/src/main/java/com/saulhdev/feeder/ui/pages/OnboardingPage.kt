@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,17 +72,18 @@ import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.StarterSource
 import com.saulhdev.feeder.data.StarterSources
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Surface
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.backup.BackupStore
+import com.saulhdev.feeder.manager.backup.BackupWork
 import com.saulhdev.feeder.manager.backup.BackupWorker
 import kotlinx.coroutines.withContext
 import com.saulhdev.feeder.manager.sync.SyncRestClient
 import com.saulhdev.feeder.ui.components.starterSources
+import com.saulhdev.feeder.utils.ApplicationCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -98,6 +100,8 @@ fun OnboardingPage(
     sourcesRepo: SourcesRepository = koinInject(),
     syncClient: SyncRestClient = koinInject(),
     backupStore: BackupStore = koinInject(),
+    work: BackupWork = koinInject(),
+    appScope: ApplicationCoroutineScope = koinInject(),
     prefs: FeedPreferences = koinInject(),
     onDone: () -> Unit,
 ) {
@@ -115,6 +119,8 @@ fun OnboardingPage(
             sourcesRepo = sourcesRepo,
             syncClient = syncClient,
             backupStore = backupStore,
+            work = work,
+            appScope = appScope,
             prefs = prefs,
             onDone = onDone,
         )
@@ -288,11 +294,12 @@ private fun StarterSourcesStep(
     sourcesRepo: SourcesRepository,
     syncClient: SyncRestClient,
     backupStore: BackupStore,
+    work: BackupWork,
+    appScope: ApplicationCoroutineScope,
     prefs: FeedPreferences,
     onDone: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    var restoring by remember { mutableStateOf(false) }
+    val restoring by work.busy.collectAsState()
     // Seeded where the map is created rather than in a second remember whose
     // only job was the side effect. A remember that returns Unit is not
     // guaranteed to run - Compose is free to skip it - so the ticks could
@@ -304,16 +311,22 @@ private fun StarterSourcesStep(
         }
     }
     val chosen = StarterSources.ALL.filter { selected[it.url] == true }
-    val context = LocalContext.current
+    // The app's own: a restore can outlast this screen.
+    val context = LocalContext.current.applicationContext
 
     val subscribe = {
         val picked: List<StarterSource> = chosen
+        val categories = picked.map { it.categoryId }.distinct().associateWith { context.getString(it) }
         // Left before the network finishes. Subscribing is the part the reader
         // asked for; waiting for nine feeds to fetch would hold them on an
         // onboarding screen watching a spinner, and the feed fills in behind
         // them either way.
-        scope.launch(Dispatchers.IO) {
-            StarterSources.subscribe(sourcesRepo, picked) { context.getString(it) }
+        //
+        // In the app's own scope, as this screen closes at once: in its own,
+        // the sources were added and the sync was never asked for, so a new
+        // reader began with an empty feed (Szept 1003).
+        appScope.launch(Dispatchers.IO) {
+            StarterSources.subscribe(sourcesRepo, picked) { categories.getValue(it) }
             syncClient.syncAllFeeds(origin = SyncLog.ORIGIN_ONBOARDING)
         }
         onDone()
@@ -327,34 +340,30 @@ private fun StarterSourcesStep(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        restoring = true
-        scope.launch(Dispatchers.IO) {
+        work.start {
             backupStore.remember(uri)
             val result = backupStore.restoreFolder(uri)
-            withContext(Dispatchers.Main) {
-                restoring = false
-                when (result) {
-                    is BackupStore.Result.FolderRestored -> {
-                        // They have just told the app where their backups
-                        // live. Asking the same question again on the settings
-                        // screen later would be asking one already answered.
-                        scope.launch(Dispatchers.IO) {
-                            prefs.backupFolder.setValue(uri.toString())
-                        }
-                        BackupWorker.schedule(context, uri.toString())
-                        // Their own list is back; a starter list would be nine
-                        // feeds they did not ask for on top of the ones they
-                        // spent years choosing.
-                        onDone()
-                    }
-
-                    else -> Toast.makeText(
-                        context,
-                        context.getString(R.string.backup_nothing_found),
-                        Toast.LENGTH_LONG,
-                    ).show()
-                }
+            // Only when the sources are back. A restore that failed closed
+            // this screen as if it were done, on an empty feed.
+            val back = result as? BackupStore.Result.FolderRestored
+            val done = back != null && BackupStore.Part.SOURCES !in back.unread
+            if (done) {
+                // They have just told the app where their backups
+                // live. Asking the same question again on the settings
+                // screen later would be asking one already answered.
+                prefs.backupFolder.setValue(uri.toString())
+                BackupWorker.schedule(context, uri.toString())
+                // Their own list is back; a starter list would be nine
+                // feeds they did not ask for on top of the ones they
+                // spent years choosing. Written here as well as asked for:
+                // the phone may have been turned since, and this screen is
+                // then another than the one that asked.
+                prefs.onboardingSeen.setValue(true)
+                withContext(Dispatchers.Main) { onDone() }
             }
+            // The feed itself says that all of it is back.
+            if (done && back.skipped == 0 && back.unread.isEmpty()) null
+            else outcomeText(result, context, R.string.backup_read_failed)
         }
     }
 

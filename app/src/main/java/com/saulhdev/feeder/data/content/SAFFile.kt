@@ -1,6 +1,6 @@
 package com.saulhdev.feeder.data.content
 
-import android.annotation.SuppressLint
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -8,7 +8,20 @@ import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 import com.saulhdev.feeder.R
 import java.io.FileInputStream
-import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
+
+/**
+ * Opens [uri] to be written as a whole new file; throws when it can't be.
+ *
+ * "w" on its own leaves the end of an older, longer file standing on Android
+ * 10 and later: an export over last month's then had two endings, and no
+ * other app would read it (Szept 1003). A provider that doesn't know "wt"
+ * still gets "w".
+ */
+fun ContentResolver.openToReplace(uri: Uri): OutputStream =
+    runCatching { openOutputStream(uri, "wt") }.getOrElse { openOutputStream(uri, "w") }
+        ?: throw IOException("Nothing to write to at $uri")
 
 // Source: Neo Store
 class SAFFile(context: Context, val uri: Uri) {
@@ -61,25 +74,5 @@ class SAFFile(context: Context, val uri: Uri) {
         const val BOOKMARKS_EXTENSION = "bkm"
         const val BOOKMARKS_MIME_TYPE = "application/vnd.neostore.bkm"
         val BOOKMARKS_MIME_ARRAY = arrayOf(BOOKMARKS_MIME_TYPE, MAIN_MIME_TYPE)
-
-        @SuppressLint("MissingPermission")
-        fun write(context: Context, location: Uri, content: String): Boolean {
-            val pfd = context.contentResolver.openFileDescriptor(location, "w")
-            val outStream = FileOutputStream(pfd?.fileDescriptor).buffered()
-            val writer = outStream.bufferedWriter()
-
-            return try {
-                writer.write(content)
-                Log.e(TAG, "Success to create backup")
-                true
-            } catch (t: Throwable) {
-                Log.e(TAG, "Failed to create backup", t)
-                false
-            } finally {
-                writer.close()
-                outStream.close()
-                pfd?.close()
-            }
-        }
     }
 }

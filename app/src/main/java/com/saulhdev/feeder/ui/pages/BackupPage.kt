@@ -53,11 +53,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +69,7 @@ import androidx.core.net.toUri
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.manager.backup.BackupStore
+import com.saulhdev.feeder.manager.backup.BackupWork
 import com.saulhdev.feeder.manager.models.sourcesSkipped
 import com.saulhdev.feeder.manager.backup.BackupWorker
 import com.saulhdev.feeder.manager.backup.backupFolderIsOnDevice
@@ -77,9 +80,7 @@ import com.saulhdev.feeder.ui.components.OutlinedActionButton
 import com.saulhdev.feeder.ui.components.SwitchPreference
 import com.saulhdev.feeder.ui.components.ViewWithActionBar
 import com.saulhdev.feeder.ui.icons.Phosphor
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
@@ -95,9 +96,10 @@ import java.util.Date
 fun BackupPage(
     prefs: FeedPreferences = koinInject(),
     store: BackupStore = koinInject(),
+    work: BackupWork = koinInject(),
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    // The app's own: what is started here can outlast the page.
+    val context = LocalContext.current.applicationContext
 
     val folder by prefs.backupFolder.get().collectAsState(initial = "")
     val lastRun by prefs.backupLastRun.get().collectAsState(initial = "")
@@ -107,26 +109,32 @@ fun BackupPage(
     // looking and often could not see without scrolling. An action's outcome
     // belongs where the action was.
     val snackbarHostState = remember { SnackbarHostState() }
-    fun say(text: String) {
-        scope.launch { snackbarHostState.showSnackbar(text, withDismissAction = true) }
+    LaunchedEffect(work) {
+        // Each in its own turn: collecting one must not wait for the last to go.
+        work.said.collect { launch { snackbarHostState.showSnackbar(it, withDismissAction = true) } }
     }
 
     val writable = remember(folder) {
         folder.isNotEmpty() && store.canWrite(folder.toUri())
     }
 
-    // On IO: everything in here writes to a DataStore or to a document, and
-    // the launcher callback arrives on the main thread.
-    fun useFolder(uri: Uri) = scope.launch(Dispatchers.IO) {
+    // Everything here goes through BackupWork, so it finishes whatever
+    // becomes of the page; the page only shows what came of it.
+    fun backUp(uri: Uri) = work.start {
+        val outcome = store.backUp(uri)
+        stamp(outcome, prefs)
+        outcomeText(outcome, context, R.string.backup_write_failed)
+    }
+
+    fun useFolder(uri: Uri) = work.start {
         prefs.backupFolder.setValue(uri.toString())
         BackupWorker.schedule(context, uri.toString())
         // Written immediately rather than waiting for the first scheduled
         // run: somebody who has just chosen a folder wants to see a file
         // appear in it, and a day of nothing happening reads as a setting
         // that did not take.
-        val outcome = store.backUp(uri)
-        report(outcome, context) { say(it) }
-        stamp(outcome, prefs)
+        backUp(uri)
+        null
     }
 
     // A chosen folder that already holds a backup, waiting on the reader.
@@ -136,28 +144,32 @@ fun BackupPage(
     // the empty app's, because choosing a folder wrote to it at once. A
     // folder with a backup in it is now asked about first: restore from it,
     // or replace it, which keeps the old copy beside the new one.
-    var existing by remember { mutableStateOf<Uri?>(null) }
+    var existing by rememberSaveable { mutableStateOf<Uri?>(null) }
+    // The folder being looked at, asked about again if the phone is turned meanwhile.
+    var chosen by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val chooseFolder = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         store.remember(uri)
-        scope.launch {
-            if (withContext(Dispatchers.IO) { store.hasBackup(uri) }) {
-                existing = uri
-            } else {
-                useFolder(uri)
-            }
-        }
+        chosen = uri
+    }
+    LaunchedEffect(chosen) {
+        val uri = chosen ?: return@LaunchedEffect
+        if (store.hasBackup(uri)) existing = uri else useFolder(uri)
+        chosen = null
     }
 
     // Restore: what to bring back is ticked first, then the folder is
     // chosen. It was three buttons, one per file, each opening a file
     // picker; people come here with a situation (a new phone), not a file
     // type (owner, 25 October).
-    var restoring by remember { mutableStateOf(false) }
-    var restoreParts by remember {
+    var restoring by rememberSaveable { mutableStateOf(false) }
+    // Kept when the phone is turned, also with the folder picker open: all
+    // three were ticked again, so a restore without the settings replaced
+    // them after all (Szept 1003).
+    var restoreParts by rememberSaveable(stateSaver = partsSaver) {
         // All three ticked to begin with (owner, 20 November): a restore is
         // usually a new phone, or after Reset all settings, and wants the
         // whole backup. Settings still says it replaces, and can be unticked.
@@ -169,7 +181,7 @@ fun BackupPage(
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         val parts = restoreParts
-        scope.launch { report(store.restoreFolder(uri, parts), context) { say(it) } }
+        work.start { outcomeText(store.restoreFolder(uri, parts), context, R.string.backup_read_failed) }
     }
 
     // Any OPML, not only one Whisper wrote: somebody arriving from another
@@ -178,14 +190,14 @@ fun BackupPage(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch { report(store.restore(uri), context) { say(it) } }
+        work.start { outcomeText(store.restore(uri), context, R.string.backup_read_failed) }
     }
 
     val exportSources = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(BackupStore.MIME_TYPE)
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch { report(store.exportSources(uri), context) { say(it) } }
+        work.start { outcomeText(store.exportSources(uri), context, R.string.backup_export_failed) }
     }
 
     if (restoring) {
@@ -209,15 +221,18 @@ fun BackupPage(
             confirmButton = {
                 TextButton(onClick = {
                     existing = null
-                    scope.launch(Dispatchers.IO) {
+                    work.start {
                         // Restored first, then remembered as the destination,
                         // so the schedule cannot write before the restore has
                         // read. The settings restored never include the
                         // folder; see SettingsBackup.NOT_PORTABLE.
                         val outcome = store.restoreFolder(uri)
-                        report(outcome, context) { say(it) }
-                        prefs.backupFolder.setValue(uri.toString())
-                        BackupWorker.schedule(context, uri.toString())
+                        // Nor write over a backup that could not be read.
+                        if (outcome is BackupStore.Result.FolderRestored) {
+                            prefs.backupFolder.setValue(uri.toString())
+                            BackupWorker.schedule(context, uri.toString())
+                        }
+                        outcomeText(outcome, context, R.string.backup_read_failed)
                     }
                 }) { Text(stringResource(R.string.backup_exists_restore)) }
             },
@@ -364,13 +379,7 @@ fun BackupPage(
                         icon = Phosphor.Archive,
                         modifier = Modifier.fillMaxWidth(),
                         positive = true,
-                        onClick = {
-                            scope.launch(Dispatchers.IO) {
-                                val outcome = store.backUp(folder.toUri())
-                                report(outcome, context) { say(it) }
-                                stamp(outcome, prefs)
-                            }
-                        },
+                        onClick = { backUp(folder.toUri()) },
                     )
                 }
             }
@@ -385,9 +394,9 @@ fun BackupPage(
                         modifier = Modifier.fillMaxWidth(),
                         positive = false,
                         onClick = {
-                            scope.launch(Dispatchers.IO) {
+                            work.start {
                                 stopAutomaticBackup(context, prefs)
-                                say(context.getString(R.string.backup_stopped))
+                                context.getString(R.string.backup_stopped)
                             }
                         },
                     )
@@ -523,17 +532,40 @@ private fun RestoreDialog(
     )
 }
 
-/** A line of its own for the sources a restore left out, or nothing. */
-private fun skipped(context: android.content.Context, count: Int): String =
-    if (count > 0) "\n" + sourcesSkipped(context, count) else ""
+/** The parts ticked, kept by name. */
+private val partsSaver = listSaver<Set<BackupStore.Part>, String>(
+    save = { parts -> parts.map { it.name } },
+    restore = { names -> BackupStore.Part.entries.filterTo(mutableSetOf()) { it.name in names } },
+)
 
-/** Turns an outcome into the one sentence the screen shows. */
-private fun report(
+/** What a restore left out or could not read, each on a line of its own after [said]. */
+private fun withLeftOut(said: String, context: android.content.Context, skipped: Int, unread: Set<BackupStore.Part>) =
+    listOfNotNull(
+        said.takeIf { it.isNotEmpty() },
+        if (skipped > 0) sourcesSkipped(context, skipped) else null,
+        if (unread.isEmpty()) null else context.getString(
+            R.string.backup_part_unread,
+            unread.joinToString(", ") {
+                context.getString(
+                    when (it) {
+                        BackupStore.Part.SOURCES -> R.string.backup_part_sources
+                        BackupStore.Part.SAVED -> R.string.backup_part_saved
+                        BackupStore.Part.SETTINGS -> R.string.backup_part_settings
+                    }
+                )
+            },
+        ),
+    ).joinToString("\n")
+
+/**
+ * What is said about an outcome, or null for nothing. [failed] is what did
+ * not work, in words: every failure read "That did not work".
+ */
+internal fun outcomeText(
     result: BackupStore.Result,
     context: android.content.Context,
-    show: (String) -> Unit,
-) {
-    show(
+    @StringRes failed: Int,
+): String? =
         when (result) {
             // Says what was kept, not the file names: three lines of names
             // read as clutter (owner, 19 November; sheet 120). It still says
@@ -557,7 +589,7 @@ private fun report(
                 } else {
                     context.getString(R.string.backup_restored_none)
                 }
-                said + skipped(context, result.skipped)
+                withLeftOut(said, context, result.skipped, emptySet())
             }
 
             is BackupStore.Result.SavedRestored ->
@@ -572,23 +604,25 @@ private fun report(
             // it always did.
             is BackupStore.Result.FolderRestored -> {
                 val res = context.resources
+                val read = result.parts - result.unread
                 val said = buildList {
-                    if (BackupStore.Part.SOURCES in result.parts) {
+                    if (BackupStore.Part.SOURCES in read) {
                         add(res.getQuantityString(R.plurals.backup_folder_sources, result.feeds, result.feeds))
                     }
-                    if (BackupStore.Part.SETTINGS in result.parts) {
+                    if (BackupStore.Part.SETTINGS in read) {
                         add(res.getQuantityString(R.plurals.backup_folder_settings, result.settings, result.settings))
                     }
-                    if (BackupStore.Part.SAVED in result.parts && (result.saved > 0 || result.parts.size == 1)) {
+                    if (BackupStore.Part.SAVED in read && (result.saved > 0 || result.parts.size == 1)) {
                         add(res.getQuantityString(R.plurals.backup_folder_saved, result.saved, result.saved))
                     }
                 }
                 val all = when (said.size) {
+                    0 -> ""
                     1 -> context.getString(R.string.backup_folder_restored_one, said[0])
                     2 -> context.getString(R.string.backup_folder_restored, said[0], said[1])
                     else -> context.getString(R.string.backup_folder_restored_saved, said[0], said[1], said[2])
                 }
-                all + skipped(context, result.skipped)
+                withLeftOut(all, context, result.skipped, result.unread)
             }
 
             is BackupStore.Result.Exported ->
@@ -596,12 +630,10 @@ private fun report(
 
             BackupStore.Result.NothingFound -> context.getString(R.string.backup_nothing_found)
             // Only a scheduled backup is skipped; this screen writes on request.
-            BackupStore.Result.UpToDate -> return
+            BackupStore.Result.UpToDate -> null
             BackupStore.Result.NoDestination -> context.getString(R.string.backup_lost)
-            is BackupStore.Result.Failed -> context.getString(R.string.backup_failed)
+            is BackupStore.Result.Failed -> context.getString(failed)
         }
-    )
-}
 
 /**
  * Records a backup that actually happened.

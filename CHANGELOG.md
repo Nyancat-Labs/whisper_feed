@@ -130,6 +130,18 @@ Unreleased
   whole.
 - Articles from some Atom feeds open the article's page, no longer the entry's
   own file, and JSON feeds that list several authors show them.
+- After the welcome screens, the sources you picked are fetched at once. A new
+  reader started with an empty feed until the next scheduled sync.
+- A backup, restore, import or export now finishes when you leave the page or
+  turn the phone, and says how it went on whatever is open.
+- A backup or export that could not be written says so, and the backup that
+  was already there is kept. A restore says which part it could not read,
+  instead of counting it as done.
+- On the welcome screens, a restore that failed no longer counts as done, and
+  one that found nothing or could not read the files says which it was.
+- Turning the phone no longer ticks all three parts of a restore again.
+- Exporting over an existing, longer file no longer leaves old text at its
+  end.
 
 1.0.8 - 15 December 2026
 ------------------------

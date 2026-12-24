@@ -437,6 +437,10 @@
     <string name="backup_restored_none">Tudo o que está nessa cópia já está aqui</string>
     <string name="backup_lost">O Whisper já não consegue escrever nessa pasta. Escolhe-a outra vez.</string>
     <string name="backup_failed">Não resultou</string>
+    <string name="backup_write_failed">Não foi possível escrever a cópia de segurança: o armazenamento pode estar cheio ou inacessível. Uma cópia que já lá estava é mantida.</string>
+    <string name="backup_export_failed">Não foi possível escrever o ficheiro: o armazenamento pode estar cheio ou inacessível</string>
+    <string name="backup_read_failed">Não foi possível ler a cópia de segurança ou o ficheiro</string>
+    <string name="backup_part_unread">Não foi possível ler: %1$s</string>
     <string name="backup_what">Uma cópia são três ficheiros. As tuas fontes e as respetivas categorias vão para um ficheiro OPML, que qualquer outro leitor consegue abrir; as tuas definições e os teus artigos guardados vão para dois ficheiros JSON ao lado. Os artigos guardados ficam tal como o feed os deu, e o texto completo e as imagens são transferidos outra vez depois de restaurar. Nada regista o que leste.</string>
     <string name="pref_account">Conta</string>
     <string name="pref_account_summary">Opcional. Mantém as tuas subscrições e o que leste sincronizados entre dispositivos.</string>
@@ -575,6 +579,8 @@
         <item quantity="other">%1$d fontes ignoradas: os endereços delas não são endereços web</item>
     </plurals>
     <string name="failed_to_export_OPML">"Não foi possível exportar o OPML"</string>
+    <string name="failed_to_import_bookmarks">Não foi possível importar os marcadores</string>
+    <string name="failed_to_export_bookmarks">Não foi possível exportar os marcadores</string>
     <string name="share">Partilhar</string>
     <string name="title_bookmarks">Ler mais tarde</string>
     <string name="add_feed">Adicionar feed</string>

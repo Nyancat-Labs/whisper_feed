@@ -423,6 +423,10 @@
     <string name="backup_restored_none">Alles aus dieser Sicherung ist schon hier</string>
     <string name="backup_lost">Whisper kann nicht mehr in diesen Ordner schreiben. Wähle ihn erneut.</string>
     <string name="backup_failed">Das hat nicht geklappt</string>
+    <string name="backup_write_failed">Die Sicherung konnte nicht geschrieben werden: Der Speicher ist vielleicht voll oder nicht erreichbar. Eine schon vorhandene Sicherung bleibt erhalten.</string>
+    <string name="backup_export_failed">Die Datei konnte nicht geschrieben werden: Der Speicher ist vielleicht voll oder nicht erreichbar</string>
+    <string name="backup_read_failed">Die Sicherung oder Datei konnte nicht gelesen werden</string>
+    <string name="backup_part_unread">Konnte nicht gelesen werden: %1$s</string>
     <string name="backup_what">Eine Sicherung besteht aus drei Dateien. Deine Quellen und ihre Kategorien kommen in eine OPML-Datei, die jeder andere Reader öffnen kann; deine Einstellungen und gespeicherten Artikel in zwei JSON-Dateien daneben. Gespeicherte Artikel werden so aufbewahrt, wie der Feed sie geliefert hat, und ihr ganzer Text und ihre Bilder werden nach einer Wiederherstellung neu geladen. Nichts hält fest, was du gelesen hast.</string>
     <string name="pref_account">Konto</string>
     <string name="pref_account_summary">Optional. Halte deine Abos und den Lesestatus geräteübergreifend gleich.</string>
@@ -558,6 +562,8 @@
         <item quantity="other">%1$d Quellen ohne gültige Webadresse übersprungen</item>
     </plurals>
     <string name="failed_to_export_OPML">"OPML-Export fehlgeschlagen"</string>
+    <string name="failed_to_import_bookmarks">Lesezeichen-Import fehlgeschlagen</string>
+    <string name="failed_to_export_bookmarks">Lesezeichen-Export fehlgeschlagen</string>
     <string name="share">Teilen</string>
     <string name="title_bookmarks">Später lesen</string>
     <string name="add_feed">Feed hinzufügen</string>

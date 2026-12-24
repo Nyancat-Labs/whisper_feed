@@ -454,6 +454,10 @@
     <string name="backup_restored_none">Усе з цієї копії вже тут</string>
     <string name="backup_lost">Whisper більше не може писати в ту папку. Обери її ще раз.</string>
     <string name="backup_failed">Не вийшло</string>
+    <string name="backup_write_failed">Не вдалося записати копію: можливо, пам’ять заповнена або недоступна. Копія, яка там уже була, збережена.</string>
+    <string name="backup_export_failed">Не вдалося записати файл: можливо, пам’ять заповнена або недоступна</string>
+    <string name="backup_read_failed">Не вдалося прочитати копію або файл</string>
+    <string name="backup_part_unread">Не вдалося прочитати: %1$s</string>
     <string name="backup_what">Копія — це три файли. Джерела та їхні категорії йдуть у файл OPML, який відкриє будь-який інший читач; налаштування й збережені статті — у два файли JSON поруч. Збережені статті зберігаються такими, якими їх дав канал, а повний текст і фото завантажуються знову після відновлення. Прочитане ніде не записується.</string>
     <string name="pref_account">Обліковий запис</string>
     <string name="pref_account_summary">Необов’язково. Синхронізує підписки й прочитане між пристроями.</string>
@@ -595,6 +599,8 @@
         <item quantity="other">Пропущено %1$d джерела: їхні адреси не є вебадресами</item>
     </plurals>
     <string name="failed_to_export_OPML">"Не вдалося експортувати OPML"</string>
+    <string name="failed_to_import_bookmarks">Не вдалося імпортувати закладки</string>
+    <string name="failed_to_export_bookmarks">Не вдалося експортувати закладки</string>
     <string name="share">Поділитися</string>
     <string name="title_bookmarks">Прочитати пізніше</string>
     <string name="add_feed">Додати канал</string>

@@ -73,7 +73,7 @@ class BackupMessageTest {
         // them believe otherwise.
         val settings = store.indexOf("val settingsWritten")
         assertTrue("the settings write moved", settings > 0)
-        val opml = store.indexOf("val file = tree.createFile(MIME_TYPE, FILE_NAME)")
+        val opml = store.indexOf("writeAnew(tree, MIME_TYPE, FILE_NAME)")
         assertTrue("the OPML write moved", opml > 0)
         assertTrue("the settings write comes after the OPML's", settings > opml)
         assertTrue(

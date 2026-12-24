@@ -451,6 +451,10 @@
     <string name="backup_restored_none">Wszystko z tej kopii już tu jest</string>
     <string name="backup_lost">Whisper nie może już zapisywać w tym folderze. Wybierz go ponownie.</string>
     <string name="backup_failed">To się nie udało</string>
+    <string name="backup_write_failed">Nie udało się zapisać kopii zapasowej: pamięć może być pełna lub niedostępna. Kopia, która już tam była, zostaje.</string>
+    <string name="backup_export_failed">Nie udało się zapisać pliku: pamięć może być pełna lub niedostępna</string>
+    <string name="backup_read_failed">Nie udało się odczytać kopii zapasowej lub pliku</string>
+    <string name="backup_part_unread">Nie udało się odczytać: %1$s</string>
     <string name="backup_what">Kopia zapasowa to trzy pliki. Źródła i ich kategorie trafiają do pliku OPML, który otworzy każdy inny czytnik, a ustawienia i zapisane artykuły do dwóch plików JSON obok. Zapisane artykuły są przechowywane tak, jak podał je kanał, a ich pełny tekst i zdjęcia są pobierane ponownie po przywróceniu. Nic nie zapisuje tego, co przeczytano.</string>
     <string name="pref_account">Konto</string>
     <string name="pref_account_summary">Opcjonalne. Synchronizuj subskrypcje i stan przeczytania między urządzeniami.</string>
@@ -592,6 +596,8 @@
         <item quantity="other">Pominięto %1$d źródła: ich adresy nie są adresami stron</item>
     </plurals>
     <string name="failed_to_export_OPML">"Nie udało się wyeksportować OPML"</string>
+    <string name="failed_to_import_bookmarks">Nie udało się zaimportować zakładek</string>
+    <string name="failed_to_export_bookmarks">Nie udało się wyeksportować zakładek</string>
     <string name="share">Udostępnij</string>
     <string name="title_bookmarks">Do przeczytania</string>
     <string name="add_feed">Dodaj kanał</string>

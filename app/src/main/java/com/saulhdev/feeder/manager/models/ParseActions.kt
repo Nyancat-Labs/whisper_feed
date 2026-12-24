@@ -23,11 +23,11 @@ import com.saulhdev.feeder.manager.backup.SavedArticlesBackup
 import com.saulhdev.feeder.utils.SyncLog
 import android.content.ContentResolver
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.SAFFile
+import com.saulhdev.feeder.data.content.openToReplace
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
 import com.saulhdev.feeder.manager.sync.requestFeedSync
@@ -35,6 +35,7 @@ import com.saulhdev.feeder.utils.extensions.ToastMaker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.java.KoinJavaComponent.inject
+import java.io.IOException
 import kotlin.system.measureTimeMillis
 import kotlin.time.Clock
 
@@ -45,16 +46,7 @@ suspend fun ContentResolver.exportOpml(uri: Uri, tagsFeedMap: Map<String, List<F
     withContext(Dispatchers.IO) {
         try {
             val time = measureTimeMillis {
-                takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-                openOutputStream(uri)?.let {
-                    writeOutputStream(
-                        it,
-                        tagsFeedMap
-                    )
-                }
+                openToReplace(uri).use { writeOutputStream(it, tagsFeedMap) }
             }
             Log.d("OPML", "Exported OPML in $time ms")
         } catch (e: Throwable) {
@@ -111,22 +103,17 @@ suspend fun ContentResolver.exportBookmarks(
     bookmarkedItems: List<FeedItem>
 ) = withContext(Dispatchers.IO) {
     try {
-        context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        )
-
         // The same file the daily backup writes; see SavedArticlesBackup.
         val jsonString = SavedArticlesBackup.encode(
             bookmarkedItems,
             Clock.System.now().toEpochMilliseconds(),
         )
-        SAFFile.write(context, uri, jsonString)
+        openToReplace(uri).use { it.write(jsonString.toByteArray()) }
         Log.d("BOOKMARKS", "Exported Bookmarks successfully")
     } catch (e: Throwable) {
         Log.e("BOOKMARKS", "Failed to export Bookmarks", e)
         val toastMaker: ToastMaker by inject(ToastMaker::class.java)
-        toastMaker.makeToast(R.string.failed_to_import_OPML)
+        toastMaker.makeToast(R.string.failed_to_export_bookmarks)
         (e.localizedMessage ?: e.message)?.let { message ->
             toastMaker.makeToast(message)
         }
@@ -142,13 +129,8 @@ suspend fun ContentResolver.importBookmarks(
     uri: Uri,
 ): Pair<Int, Int> = withContext(Dispatchers.IO) {
     try {
-        takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-        )
-
         val jsonString = SAFFile(context, uri).read()
-            ?: return@withContext Pair(0, 0)
+            ?: throw IOException("The file could not be read")
 
         // Through the backup's own restore. This wrote each article by its
         // id, so one already on this phone under another id - every article
@@ -156,14 +138,17 @@ suspend fun ContentResolver.importBookmarks(
         // whose source was not subscribed was dropped.
         val backup: BackupStore by inject(BackupStore::class.java)
         val container = SavedArticlesBackup.decode(jsonString)
-        val restored = (backup.restoreSaved(uri) as? BackupStore.Result.SavedRestored)?.count ?: 0
+        val restored = when (val result = backup.restoreSaved(uri)) {
+            is BackupStore.Result.SavedRestored -> result.count
+            else -> throw (result as? BackupStore.Result.Failed)?.cause ?: IOException("The file could not be read")
+        }
 
         Log.d("BOOKMARKS", "Imported $restored of ${container.articles.size} Bookmarks")
         Pair(restored, container.articles.size - restored)
     } catch (e: Throwable) {
-        Log.e("BOOKMARKS", "Failed to export Bookmarks", e)
+        Log.e("BOOKMARKS", "Failed to import Bookmarks", e)
         val toastMaker: ToastMaker by inject(ToastMaker::class.java)
-        toastMaker.makeToast(R.string.failed_to_import_OPML)
+        toastMaker.makeToast(R.string.failed_to_import_bookmarks)
         (e.localizedMessage ?: e.message)?.let { message ->
             toastMaker.makeToast(message)
         }

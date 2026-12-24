@@ -103,7 +103,8 @@ class BackupOverwriteTest {
     @Test
     fun `all three backup files keep their previous copy`() {
         val store = File("src/main/java/com/saulhdev/feeder/manager/backup/BackupStore.kt").readText()
-        assertEquals(3, Regex("makeRoomFor\\(DocumentBackupFolder\\(tree\\), ").findAll(store).count())
+        assertEquals(3, Regex("writeAnew\\(tree, ").findAll(store).count())
+        assertTrue(store.substringAfter("suspend fun writeAnew(").substringBefore("suspend fun ").contains("makeRoomFor(folder, name)"))
         assertTrue(!store.contains("tree.findFile(FILE_NAME)?.delete()"))
         assertTrue(!store.contains("tree.findFile(SettingsBackup.FILE_NAME)?.delete()"))
         assertTrue(!store.contains("tree.findFile(SavedArticlesBackup.FILE_NAME)?.delete()"))

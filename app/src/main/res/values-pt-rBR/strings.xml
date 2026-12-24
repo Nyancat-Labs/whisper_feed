@@ -438,6 +438,10 @@
     <string name="backup_restored_none">Tudo desse backup já está aqui</string>
     <string name="backup_lost">O Whisper não consegue mais gravar nessa pasta. Escolha-a de novo.</string>
     <string name="backup_failed">Não deu certo</string>
+    <string name="backup_write_failed">Não foi possível gravar o backup: o armazenamento pode estar cheio ou inacessível. Um backup que já estava lá é mantido.</string>
+    <string name="backup_export_failed">Não foi possível gravar o arquivo: o armazenamento pode estar cheio ou inacessível</string>
+    <string name="backup_read_failed">Não foi possível ler o backup ou o arquivo</string>
+    <string name="backup_part_unread">Não foi possível ler: %1$s</string>
     <string name="backup_what">Um backup são três arquivos. Suas fontes e as categorias delas vão para um arquivo OPML, que qualquer outro leitor consegue abrir; suas configurações e seus artigos salvos vão para dois arquivos JSON ao lado. Os artigos salvos ficam do jeito que o feed entregou, e o texto completo e as imagens são baixados de novo depois de restaurar. Nada registra o que você leu.</string>
     <string name="pref_account">Conta</string>
     <string name="pref_account_summary">Opcional. Mantenha suas assinaturas e o que você leu em sincronia entre aparelhos.</string>
@@ -576,6 +580,8 @@
         <item quantity="other">%1$d fontes ignoradas: os endereços delas não são endereços da web</item>
     </plurals>
     <string name="failed_to_export_OPML">"Falha ao exportar o OPML"</string>
+    <string name="failed_to_import_bookmarks">Falha ao importar os favoritos</string>
+    <string name="failed_to_export_bookmarks">Falha ao exportar os favoritos</string>
     <string name="share">Compartilhar</string>
     <string name="title_bookmarks">Ler depois</string>
     <string name="add_feed">Adicionar feed</string>

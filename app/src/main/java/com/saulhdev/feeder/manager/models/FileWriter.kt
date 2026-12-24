@@ -18,30 +18,41 @@
 
 package com.saulhdev.feeder.manager.models
 
-import android.util.Log
 import com.saulhdev.feeder.data.db.models.Feed
-import java.io.IOException
 import java.io.OutputStream
 
+/**
+ * Throws when it can't be written, on a full phone for one. That was logged
+ * here and went no further, so an export or a backup that wrote nothing was
+ * reported as done (Szept 1003).
+ */
 suspend fun writeOutputStream(
     os: OutputStream,
     map: Map<String, List<Feed>>,
 ) {
-    try {
-        os.bufferedWriter().use {
-            it.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
-            it.write(
-                opml {
-                    head {
-                        // The name of the app that wrote the file, which
-                        // every other reader shows when importing it. It
-                        // said "Neo Feeder" - not this app, and not the
-                        // app it was forked from either.
-                        title { +"Whisper" }
-                    }
-                    body {
-                        map.forEach { (tag, feeds) ->
-                            if (tag.isEmpty()) {
+    os.bufferedWriter().use {
+        it.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+        it.write(
+            opml {
+                head {
+                    // The name of the app that wrote the file, which
+                    // every other reader shows when importing it. It
+                    // said "Neo Feeder" - not this app, and not the
+                    // app it was forked from either.
+                    title { +"Whisper" }
+                }
+                body {
+                    map.forEach { (tag, feeds) ->
+                        if (tag.isEmpty()) {
+                            feeds.forEach { feed ->
+                                outline(
+                                    title = escape(feed.title),
+                                    type = "rss",
+                                    xmlUrl = escape(feed.url.toString())
+                                ) { whisperSettings(feed) }
+                            }
+                        } else {
+                            outline(title = escape(tag)) {
                                 feeds.forEach { feed ->
                                     outline(
                                         title = escape(feed.title),
@@ -49,24 +60,12 @@ suspend fun writeOutputStream(
                                         xmlUrl = escape(feed.url.toString())
                                     ) { whisperSettings(feed) }
                                 }
-                            } else {
-                                outline(title = escape(tag)) {
-                                    feeds.forEach { feed ->
-                                        outline(
-                                            title = escape(feed.title),
-                                            type = "rss",
-                                            xmlUrl = escape(feed.url.toString())
-                                        ) { whisperSettings(feed) }
-                                    }
-                                }
                             }
                         }
                     }
-                }.toString()
-            )
-        }
-    } catch (e: IOException) {
-        Log.e("OmplWriter", "Failed to write stream", e)
+                }
+            }.toString()
+        )
     }
 }
 

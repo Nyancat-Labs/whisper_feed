@@ -437,6 +437,10 @@
     <string name="backup_restored_none">Todo lo de esa copia ya está aquí</string>
     <string name="backup_lost">Whisper ya no puede escribir en esa carpeta. Vuelve a elegirla.</string>
     <string name="backup_failed">No ha funcionado</string>
+    <string name="backup_write_failed">No se pudo escribir la copia de seguridad: puede que el almacenamiento esté lleno o no esté disponible. Si ya había una copia, se conserva.</string>
+    <string name="backup_export_failed">No se pudo escribir el archivo: puede que el almacenamiento esté lleno o no esté disponible</string>
+    <string name="backup_read_failed">No se pudo leer la copia de seguridad o el archivo</string>
+    <string name="backup_part_unread">No se pudo leer: %1$s</string>
     <string name="backup_what">Una copia son tres archivos. Tus fuentes y sus categorías van a un archivo OPML, que cualquier otro lector puede abrir; tus ajustes y tus artículos guardados van a dos archivos JSON al lado. Los artículos guardados se conservan tal como los dio el canal, y su texto completo y sus imágenes se vuelven a descargar tras restaurar. Nada registra lo que has leído.</string>
     <string name="pref_account">Cuenta</string>
     <string name="pref_account_summary">Opcional. Mantén tus suscripciones y lo leído sincronizados entre dispositivos.</string>
@@ -575,6 +579,8 @@
         <item quantity="other">Se omitieron %1$d fuentes: sus direcciones no son direcciones web</item>
     </plurals>
     <string name="failed_to_export_OPML">"No se pudo exportar el OPML"</string>
+    <string name="failed_to_import_bookmarks">No se pudieron importar los marcadores</string>
+    <string name="failed_to_export_bookmarks">No se pudieron exportar los marcadores</string>
     <string name="share">Compartir</string>
     <string name="title_bookmarks">Leer más tarde</string>
     <string name="add_feed">Añadir canal</string>

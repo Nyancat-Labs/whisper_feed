@@ -26,6 +26,9 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
     var skipped = 0
         private set
 
+    /** Whether the file has anything of OPML in it: this parser reads a photo without complaint, as a file with no sources. */
+    private var isOpml = false
+
     init {
         parser.contentHandler = this
     }
@@ -34,11 +37,13 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
     suspend fun parseInputStream(inputStream: InputStream) = withContext(Dispatchers.IO) {
         feeds = mutableListOf()
         skipped = 0
+        isOpml = false
         tagStack.clear()
         isFeedTag = false
         ignoring = 0
 
         parser.parse(InputSource(escapingBareAmpersands(inputStream)))
+        if (!isOpml) throw IOException("Not an OPML file")
 
         for (feed in feeds) {
             opmlToDb.saveItem(feed)
@@ -71,6 +76,7 @@ class OPMLParser(private val opmlToDb: ParserToDatabase<Feed>) : ContentHandler 
     }
 
     override fun startElement(uri: String?, localName: String?, qName: String?, atts: Attributes?) {
+        if ("outline" == localName || "opml" == localName) isOpml = true
         if ("outline" == localName) {
             when {
                 // Nesting not allowed

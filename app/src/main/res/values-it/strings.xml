@@ -438,6 +438,10 @@
     <string name="backup_restored_none">Tutto ciò che c’è in quel backup è già qui</string>
     <string name="backup_lost">Whisper non riesce più a scrivere in quella cartella. Sceglila di nuovo.</string>
     <string name="backup_failed">Non ha funzionato</string>
+    <string name="backup_write_failed">Non è stato possibile scrivere il backup: lo spazio potrebbe essere pieno o non raggiungibile. Un backup già presente viene conservato.</string>
+    <string name="backup_export_failed">Non è stato possibile scrivere il file: lo spazio potrebbe essere pieno o non raggiungibile</string>
+    <string name="backup_read_failed">Non è stato possibile leggere il backup o il file</string>
+    <string name="backup_part_unread">Impossibile leggere: %1$s</string>
     <string name="backup_what">Un backup è composto da tre file. Le tue fonti e le loro categorie vanno in un file OPML, che qualsiasi altro lettore può aprire; le impostazioni e gli articoli salvati vanno in due file JSON accanto. Gli articoli salvati vengono conservati come li ha forniti il feed, e testo completo e immagini vengono scaricati di nuovo dopo un ripristino. Niente registra cosa hai letto.</string>
     <string name="pref_account">Account</string>
     <string name="pref_account_summary">Facoltativo. Tieni allineate iscrizioni e letture tra i dispositivi.</string>
@@ -576,6 +580,8 @@
         <item quantity="other">%1$d fonti saltate: i loro indirizzi non sono indirizzi web</item>
     </plurals>
     <string name="failed_to_export_OPML">"Esportazione OPML non riuscita"</string>
+    <string name="failed_to_import_bookmarks">Importazione dei segnalibri non riuscita</string>
+    <string name="failed_to_export_bookmarks">Esportazione dei segnalibri non riuscita</string>
     <string name="share">Condividi</string>
     <string name="title_bookmarks">Leggi dopo</string>
     <string name="add_feed">Aggiungi feed</string>

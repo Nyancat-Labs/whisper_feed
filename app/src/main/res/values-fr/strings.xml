@@ -437,6 +437,10 @@
     <string name="backup_restored_none">Tout ce qui est dans cette sauvegarde est déjà ici</string>
     <string name="backup_lost">Whisper ne peut plus écrire dans ce dossier. Choisissez-le à nouveau.</string>
     <string name="backup_failed">Cela n’a pas fonctionné</string>
+    <string name="backup_write_failed">La sauvegarde n’a pas pu être écrite : le stockage est peut-être plein ou inaccessible. Une sauvegarde déjà présente est conservée.</string>
+    <string name="backup_export_failed">Le fichier n’a pas pu être écrit : le stockage est peut-être plein ou inaccessible</string>
+    <string name="backup_read_failed">La sauvegarde ou le fichier n’a pas pu être lu</string>
+    <string name="backup_part_unread">Lecture impossible : %1$s</string>
     <string name="backup_what">Une sauvegarde, ce sont trois fichiers. Vos sources et leurs catégories vont dans un fichier OPML, que tout autre lecteur peut ouvrir ; vos paramètres et vos articles enregistrés vont dans deux fichiers JSON à côté. Les articles enregistrés sont gardés tels que le flux les a donnés, et leur texte complet et leurs images sont récupérés à nouveau après une restauration. Rien n’enregistre ce que vous avez lu.</string>
     <string name="pref_account">Compte</string>
     <string name="pref_account_summary">Facultatif. Garder vos abonnements et l’état de lecture synchronisés entre appareils.</string>
@@ -576,6 +580,8 @@
         <item quantity="other">%1$d sources ignorées : leurs adresses ne sont pas des adresses web</item>
     </plurals>
     <string name="failed_to_export_OPML">Échec de l’export OPML</string>
+    <string name="failed_to_import_bookmarks">Échec de l’import des favoris</string>
+    <string name="failed_to_export_bookmarks">Échec de l’export des favoris</string>
     <string name="share">Partager</string>
     <string name="title_bookmarks">À lire plus tard</string>
     <string name="add_feed">Ajouter un flux</string>
