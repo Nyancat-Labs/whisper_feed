@@ -176,6 +176,15 @@ Unreleased
   longer move from under your finger.
 - Scrolling through Read later on the launcher page no longer marks articles
   read.
+- Turning or unfolding the phone on Edit source keeps what you have typed and
+  switched so far.
+- In the feed library, Back closes an open pack before it leaves the library,
+  a pack opens at its top, and its ticks stay when you turn the phone.
+- Undo after deleting a source that was switched off brings it back switched
+  off.
+- "Look for a new address" on a broken feed always ends with an answer.
+- The Launcher page notices at once when you have given Whisper permission to
+  show over other apps.
 
 1.0.8 - 15 December 2026
 ------------------------

@@ -19,9 +19,12 @@
 
 package com.saulhdev.feeder.data.entity
 
+import android.os.Parcelable
 import androidx.compose.runtime.Immutable
+import kotlinx.parcelize.Parcelize
 
 @Immutable
+@Parcelize
 data class SourceEditViewState(
     val title: String = "",
     val url: String = "",
@@ -33,7 +36,7 @@ data class SourceEditViewState(
     val showInAll: Boolean = true,
     /** "" follows Settings; otherwise reader or browser (sheet 113). */
     val openMode: String = "",
-)
+) : Parcelable
 
 /**
  * The source as just loaded, with the reader's changes kept (Szept 696, item 5).

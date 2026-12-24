@@ -86,28 +86,21 @@ class BrokenFeedsViewModel(
     fun look(feed: Feed) {
         ioScope.launch {
             set(feed.id, Recovery.Looking)
-            val host = publisherHost(feed) ?: run {
-                set(feed.id, Recovery.NothingFound)
-                return@launch
-            }
-            val found = discovery.discover(host.removePrefix("www."))
-            set(
-                feed.id,
-                when {
-                    found == null -> Recovery.NothingFound
-                    // The same address it already has: whatever is wrong is not
-                    // that the feed moved, so offering to "fix" it by writing
-                    // the identical URL would be theatre.
-                    isSameFeedUrl(
-                        runCatching { sloppyLinkToStrictURL(found.feedUrl) }.getOrNull()
-                            ?: return@launch,
-                        feed.url,
-                    ) -> Recovery.Unchanged
-
-                    else -> Recovery.Found(found.feedUrl, found.title, found.declared)
-                },
-            )
+            set(feed.id, lookFor(feed))
         }
+    }
+
+    private suspend fun lookFor(feed: Feed): Recovery {
+        val host = publisherHost(feed) ?: return Recovery.NothingFound
+        val found = discovery.discover(host.removePrefix("www.")) ?: return Recovery.NothingFound
+        // A site can name an address that is none. That ended the look with
+        // no answer, and the page said "Looking" for good (Szept 1005).
+        val url = runCatching { sloppyLinkToStrictURL(found.feedUrl) }.getOrNull() ?: return Recovery.NothingFound
+        // The same address it already has: whatever is wrong is not that the
+        // feed moved, so offering to "fix" it by writing the identical URL
+        // would be theatre.
+        return if (isSameFeedUrl(url, feed.url)) Recovery.Unchanged
+        else Recovery.Found(found.feedUrl, found.title, found.declared)
     }
 
     /**

@@ -38,7 +38,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.saulhdev.feeder.utils.openOverlaySettings
 import com.saulhdev.feeder.utils.canGrantOverlay
 import com.saulhdev.feeder.R
@@ -74,9 +77,17 @@ import com.saulhdev.feeder.ui.icons.phosphor.Info
 @Composable
 fun LauncherPage() {
     val context = LocalContext.current
-    val launcher = remember { LauncherLink.installedLauncher(context) }
+    var launcher by remember { mutableStateOf(LauncherLink.installedLauncher(context)) }
     val connected by LauncherLink.bound.collectAsState()
-    val canDrawOverlays = remember { Settings.canDrawOverlays(context) }
+    var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    // Asked again on the way back: from the settings screen the button below
+    // opens, and from a shop with a launcher in it. It was asked only once, and
+    // went on asking for a permission it had (Szept 1005).
+    LifecycleResumeEffect(Unit) {
+        launcher = LauncherLink.installedLauncher(context)
+        canDrawOverlays = Settings.canDrawOverlays(context)
+        onPauseOrDispose { }
+    }
 
     ViewWithActionBar(
         title = stringResource(R.string.pref_launcher),
@@ -110,7 +121,8 @@ fun LauncherPage() {
                 item { StatusCard(stringResource(R.string.launcher_connected)) }
             }
 
-            if (launcher == null) {
+            val installed = launcher
+            if (installed == null) {
                 item {
                     Text(
                         text = stringResource(R.string.launcher_none_installed),
@@ -141,7 +153,7 @@ fun LauncherPage() {
                         text = stringResource(R.string.launcher_open),
                         icon = Phosphor.GearSix,
                         onClick = {
-                            LauncherLink.settingsIntent(context, launcher)?.let {
+                            LauncherLink.settingsIntent(context, installed)?.let {
                                 runCatching { context.startActivity(it) }
                             }
                         },

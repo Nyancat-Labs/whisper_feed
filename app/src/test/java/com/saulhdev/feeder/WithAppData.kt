@@ -3,6 +3,7 @@ package com.saulhdev.feeder
 import android.app.Application
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 import org.koin.java.KoinJavaComponent
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import java.time.ZoneOffset
@@ -196,8 +198,22 @@ abstract class WithPages : WithAppData() {
 
     private var open by mutableStateOf(true)
 
+    private var shown: @Composable () -> Unit = {}
+
+    /** One and the same for [show] and [turn]: Compose finds what was saved by its place in the code. */
+    private val screen: @Composable () -> Unit = { App { if (open) shown() } }
+
     protected fun show(content: @Composable () -> Unit) {
-        compose.setContent { App { if (open) content() } }
+        shown = content
+        compose.setContent(screen)
+        compose.waitForIdle()
+    }
+
+    /** Turns or unfolds the phone: Android builds the screen anew, from what the last one saved. */
+    protected fun turn(qualifiers: String) {
+        RuntimeEnvironment.setQualifiers(qualifiers)
+        compose.activityRule.scenario.recreate()
+        compose.runOnUiThread { compose.activity.setContent(null, screen) }
         compose.waitForIdle()
     }
 

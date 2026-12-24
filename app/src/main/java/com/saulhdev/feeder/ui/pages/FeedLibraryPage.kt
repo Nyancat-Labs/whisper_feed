@@ -19,6 +19,7 @@ package com.saulhdev.feeder.ui.pages
 
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
 import androidx.compose.ui.platform.LocalResources
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -39,9 +41,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,34 +90,38 @@ fun FeedLibraryPage() {
     val snackbarHostState = remember { SnackbarHostState() }
 
     var packs by remember { mutableStateOf<List<LibraryPack>>(emptyList()) }
-    var open by remember { mutableStateOf<LibraryPack?>(null) }
     var feeds by remember { mutableStateOf<List<LibraryFeed>>(emptyList()) }
-    var chosen by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Saveable: turning the phone closed the pack and dropped its ticks.
+    var openSlug by rememberSaveable { mutableStateOf<String?>(null) }
+    var chosen by rememberSaveable { mutableStateOf<Set<String>>(emptySet()) }
+    val open = remember(packs, openSlug) { packs.firstOrNull { it.slug == openSlug } }
+    // A place for each: a pack picked far down the list opened that far down.
+    val packsAt = rememberLazyListState()
+    val feedsAt = key(openSlug) { rememberLazyListState() }
 
     LaunchedEffect(Unit) { packs = FeedLibrary.packs(context) }
+    LaunchedEffect(open) { feeds = open?.let { FeedLibrary.feeds(context, it) }.orEmpty() }
 
     // Nothing ticked on opening. It used to be everything, on the reasoning
     // that somebody who opened Photography wants photography; but a pack of
     // twenty-two is somebody else's list, and choosing from it is the point.
     // Select all is one tap away for the reader who does want the lot.
-    LaunchedEffect(open) {
-        val pack = open
-        if (pack == null) {
-            feeds = emptyList(); chosen = emptySet()
-        } else {
-            feeds = FeedLibrary.feeds(context, pack)
-            chosen = emptySet()
-        }
+    val show = { pack: LibraryPack? ->
+        openSlug = pack?.slug
+        chosen = emptySet()
     }
+    // As the arrow at the top does. It left the Library (Szept 1005).
+    BackHandler(enabled = open != null) { show(null) }
 
     ViewWithActionBar(
         title = open?.let { LibraryNames.of(context, it.slug, it.name) } ?: stringResource(R.string.pref_feed_library),
         largeTitle = true,
         showBackButton = true,
-        onBackAction = if (open != null) ({ open = null }) else null,
+        onBackAction = if (open != null) ({ show(null) }) else null,
         snackbarHost = { FeedSnackbarHost(snackbarHostState) },
     ) { padding ->
         LazyColumn(
+            state = if (open == null) packsAt else feedsAt,
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -123,8 +131,7 @@ fun FeedLibraryPage() {
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val pack = open
-            if (pack == null) {
+            if (open == null) {
                 item {
                     Text(
                         text = stringResource(R.string.library_explanation),
@@ -145,7 +152,7 @@ fun FeedLibraryPage() {
                             )
                         }
                         items(group, key = { it.slug }) { row ->
-                            PackRow(row) { open = row }
+                            PackRow(row) { show(row) }
                         }
                     }
             } else {
@@ -163,7 +170,7 @@ fun FeedLibraryPage() {
                             val picked = feeds.filter { it.url in chosen }
                             scope.launch {
                                 val added = FeedLibrary.subscribe(sources, picked)
-                                open = null
+                                show(null)
                                 snackbarHostState.showSnackbar(
                                     // English plurals never pick "zero", so it is a string of its own.
                                     if (added == 0) resources.getString(R.string.library_added_none)

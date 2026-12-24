@@ -59,6 +59,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,23 +117,23 @@ fun SourceEditPage(
     val sourcesViewModel: SourceListViewModel = koinNeoViewModel()
     val sourcesState by sourcesViewModel.state.collectAsState()
     val allTags = sourcesState.allTags
-    var newTag by remember { mutableStateOf("") }
     val prefs: FeedPreferences = koinInject()
     val fullTextForAll by prefs.fullTextForAllFeeds.asState()
     // Initialise once per feed and do not overwrite user edits when viewState re-emits.
-    val editState = remember(feedId) {
-        mutableStateOf(viewState)
-    }
-    var hasLoaded by remember { mutableStateOf(false) }
-    var hasEdited by remember { mutableStateOf(false) }
+    // Saveable, all that the reader did here: turning or unfolding the phone
+    // rebuilds the page, and what they had typed was gone (Szept 1005).
+    val editState = rememberSaveable(feedId) { mutableStateOf(viewState) }
+    var newTag by rememberSaveable(feedId) { mutableStateOf("") }
+    var hasEdited by rememberSaveable(feedId) { mutableStateOf(false) }
     // What the form held before the reader touched it, so a late load keeps
     // their changes (keepEdits); and whether this source's own row has
     // arrived, without which Save could write another source's values.
-    var started by remember(feedId) { mutableStateOf(editState.value) }
+    var started by rememberSaveable(feedId) { mutableStateOf(editState.value) }
+    var hasLoaded by remember(feedId) { mutableStateOf(false) }
     var loadedHere by remember(feedId) { mutableStateOf(false) }
-    val showDialog = remember { mutableStateOf(false) }
+    val showDialog = rememberSaveable(feedId) { mutableStateOf(false) }
     // Save was pressed on an address that isn't one; the field says so.
-    var notAnAddress by remember(feedId) { mutableStateOf(false) }
+    var notAnAddress by rememberSaveable(feedId) { mutableStateOf(false) }
 
     LaunchedEffect(feedId) {
         viewModel.setFeedId(feedId)

@@ -509,19 +509,25 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * one may have been handed out again - and refetched, so what comes back
      * is the feed's current contents. Nothing was saved from it, which is
      * why it could be deleted at all.
+     *
+     * Switched off before, it is switched off again: it came back on
+     * (Szept 1005).
      */
     fun undoDeleteSource() {
         scope.launch {
             val feed = _recentlyDeleted.value ?: return@launch
             _recentlyDeleted.value = null
-            if (feedsDao.existsById(feed.id)) {
-                feedsDao.restoreRemoved(feed.id)
-                requestFeedSync(feed.id, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
-            } else {
-                val id = feedsDao.insert(feed.copy(id = ID_UNSET))
-                requestFeedSync(id, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
-            }
+            val id = putBack(feed)
+            if (feed.isEnabled) requestFeedSync(id, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
         }
+    }
+
+    /** Returns its id, a new one when its row was deleted. */
+    private suspend fun putBack(feed: Feed): Long {
+        if (!feedsDao.existsById(feed.id)) return feedsDao.insert(feed.copy(id = ID_UNSET))
+        // Kept for its saved articles: unmarked rather than added a second time.
+        feedsDao.restoreRemoved(feed.id, feed.isEnabled)
+        return feed.id
     }
 
     fun forgetDeletedSource() {
@@ -687,13 +693,8 @@ class SourcesRepository(private val db: NeoFeedDb) {
         scope.launch {
             val feeds = _recentlyDeletedMany.value
             _recentlyDeletedMany.value = emptyList()
-            // A source kept for its saved articles still has its row: unmark
-            // it, as the single undo does, rather than adding a second copy.
-            feeds.forEach {
-                if (feedsDao.existsById(it.id)) feedsDao.restoreRemoved(it.id)
-                else feedsDao.insert(it.copy(id = ID_UNSET))
-            }
-            if (feeds.isNotEmpty()) requestFeedSync(ID_ALL, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
+            feeds.forEach { putBack(it) }
+            if (feeds.any(Feed::isEnabled)) requestFeedSync(ID_ALL, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
         }
     }
 

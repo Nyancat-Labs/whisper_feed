@@ -140,8 +140,8 @@ interface FeedSourceDao {
     suspend fun markRemoved(id: Long, at: Long)
 
     /** Puts a removed source back, which also restores what was saved from it. */
-    @Query("UPDATE Feeds SET removedAt = 0, isEnabled = 1 WHERE id = :id")
-    suspend fun restoreRemoved(id: Long)
+    @Query("UPDATE Feeds SET removedAt = 0, isEnabled = :enabled WHERE id = :id")
+    suspend fun restoreRemoved(id: Long, enabled: Boolean = true)
 
     /** Every source removed but kept for its saved articles. */
     @Query("SELECT * FROM Feeds WHERE removedAt != 0")
