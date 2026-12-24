@@ -144,14 +144,9 @@ interface FeedArticleDao {
     @Query("SELECT * FROM Article WHERE uuid IS :id")
     fun loadArticleById(id: String): Flow<Article?>
 
-    @Query(
-        """
-        SELECT Article.* FROM Article
-        JOIN Feeds ON Article.feedId = Feeds.id
-        WHERE Feeds.isEnabled = 1
-    """
-    )
-    suspend fun loadAllEnabledArticles(): List<Article>
+    /** What the reader sees of each article they haven't kept, for a newly blocked word. */
+    @Query("SELECT uuid, plainTitle, plainSnippet, author FROM Article WHERE bookmarked = 0 AND pinned = 0")
+    suspend fun unsavedHeadlines(): List<ArticleHeadline>
 
     @Query(
         """
@@ -911,6 +906,14 @@ data class StorageCounts(
 
 /** A source's title and how many articles it has stored. */
 data class SourceArticleCount(val title: String, val articles: Int)
+
+/** One row of [FeedArticleDao.unsavedHeadlines]. */
+data class ArticleHeadline(
+    val uuid: String,
+    val plainTitle: String,
+    val plainSnippet: String,
+    val author: String?,
+)
 
 /** One article's address and guid; see FeedArticleDao.guidsByLink. */
 data class LinkGuid(val link: String?, val guid: String)

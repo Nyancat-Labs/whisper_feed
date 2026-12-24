@@ -79,6 +79,9 @@ Unreleased
   fresh install.
 - A feed, article or picture that redirects to an http address is fetched
   over https there, instead of failing.
+- Changing your blocked words no longer deletes saved or pinned articles, or
+  articles that only have those letters inside a longer word or a link.
+  Taking a word off the list deletes nothing.
 
 1.0.8 - 15 December 2026
 ------------------------

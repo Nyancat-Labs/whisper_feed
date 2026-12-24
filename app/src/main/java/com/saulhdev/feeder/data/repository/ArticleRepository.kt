@@ -27,7 +27,7 @@ import com.saulhdev.feeder.data.db.models.ArticleIdWithLink
 import com.saulhdev.feeder.data.db.models.SavedArticleRef
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
-import com.saulhdev.feeder.utils.blobInputStream
+import com.saulhdev.feeder.utils.BlockedWords
 import com.saulhdev.feeder.utils.searchGlob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,7 +59,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import androidx.room.withTransaction
 import com.saulhdev.feeder.utils.FeedTrace
-import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -143,28 +142,22 @@ class ArticleRepository(db: NeoFeedDb) {
         articlesDao.deleteFeedArticle(feedId)
     }
 
-    suspend fun deleteArticlesMatchingWords(words: Set<String>, filesDir: File) = withContext(jcc) {
-        val blocked = words.map { it.lowercase() }.filter { it.isNotBlank() }
-        if (blocked.isEmpty()) return@withContext
-        val articles = articlesDao.loadAllEnabledArticles()
-        val toDelete = articles.mapNotNull { article ->
-            val haystack = buildString {
-                append(article.title)
-                append(article.plainTitle)
-                append(article.description)
-                append(article.plainSnippet)
-                article.author?.let { append(it) }
-                article.link?.let { append(it) }
-                try {
-                    blobInputStream(article.uuid, filesDir).bufferedReader().use { append(it.readText()) }
-                } catch (_: Throwable) {
-                }
-            }.lowercase()
-            if (blocked.any { haystack.contains(it) }) article.uuid else null
-        }
-        if (toDelete.isNotEmpty()) {
-            articlesDao.deleteArticles(toDelete)
-        }
+    /**
+     * Takes the stored articles that newly blocked [words] stand in, by the
+     * rule a sync uses: see [BlockedWords]. Never a saved or pinned one.
+     *
+     * Until 24 December 2026 this looked for the letters anywhere in the
+     * article, its link and page code included, and deleted saved articles
+     * too (Szept 993).
+     */
+    suspend fun deleteArticlesMatchingWords(words: Set<String>) = withContext(jcc) {
+        val blocked = BlockedWords(words)
+        if (blocked.isEmpty) return@withContext
+        deleteArticles(
+            articlesDao.unsavedHeadlines()
+                .filter { blocked.blocks(it.plainTitle, it.plainSnippet, it.author) }
+                .map { it.uuid }
+        )
     }
 
     /**

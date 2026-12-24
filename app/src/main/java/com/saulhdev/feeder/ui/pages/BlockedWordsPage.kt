@@ -43,11 +43,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -61,6 +59,7 @@ import com.saulhdev.feeder.ui.icons.Phosphor
 import com.saulhdev.feeder.ui.icons.phosphor.Plus
 import com.saulhdev.feeder.ui.icons.phosphor.TrashSimple
 import com.saulhdev.feeder.ui.navigation.LocalNavController
+import com.saulhdev.feeder.utils.ApplicationCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -69,20 +68,23 @@ import org.koin.compose.koinInject
 fun BlockedWordsPage(
     prefs: FeedPreferences = koinInject(),
     articleRepository: ArticleRepository = koinInject(),
+    scope: ApplicationCoroutineScope = koinInject(),
 ) {
     val navController = LocalNavController.current
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val words by prefs.blockedWords.get().collectAsState(initial = emptySet())
     var newWord by remember { mutableStateOf("") }
 
     fun save(updated: Set<String>) {
+        // Only what was added has anything to clean up: taking a word off the
+        // list deletes nothing.
+        val added = updated - words
         // IO: a blocking preference write followed by a pass over every
-        // article, from a tap.
+        // article, from a tap. The app's scope, so leaving the page straight
+        // after doesn't stop it halfway.
         scope.launch(Dispatchers.IO) {
             prefs.blockedWords.setValue(updated)
-            articleRepository.deleteArticlesMatchingWords(updated, context.filesDir)
+            articleRepository.deleteArticlesMatchingWords(added)
         }
     }
 
