@@ -770,10 +770,6 @@ name says otherwise. Each density folder holds a copy of the same image.
 - Used in (1):
   - `app/src/main/java/com/saulhdev/feeder/ui/pages/SplashPage.kt:166`
 
-### drawable/ic_youtube
-- Files: `drawable/ic_youtube.xml`
-- Used in: nowhere (or only by the system, e.g. the launcher icon)
-
 ### drawable/lockup_horizontal_notag_dark
 - Files: `drawable-nodpi/lockup_horizontal_notag_dark.png`
 - Used in (1):

@@ -63,15 +63,8 @@ private val VIEWABLE_SCHEMES = setOf(
 fun isViewable(url: String): Boolean = schemeOf(url) in VIEWABLE_SCHEMES
 
 /**
- * Whether the in-app browser will load an address.
- *
- * Only http and https, which is stricter than [isViewable] on purpose: those
- * open in whichever app handles them, this one opens *inside Whisper*, in a
- * WebView with JavaScript enabled. The screen is reachable by an explicit
- * intent from any app on the device - MainActivity is exported, as a launcher
- * activity must be, and `nf-navigation://androidx.navigation/webview/{url}` is
- * a registered deep link - so the address arriving there is not necessarily
- * one of ours.
+ * Whether an address is a web page's. Only http and https, which is stricter
+ * than [isViewable] on purpose: those open in whichever app handles them.
  */
 fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it == "https" }
 

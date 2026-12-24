@@ -364,13 +364,3 @@ internal fun plainHttpAllowed(isHttps: Boolean, reached: InetAddress?): Boolean 
  */
 fun okhttp3.OkHttpClient.Builder.plainHttpOnlyAtHome(): okhttp3.OkHttpClient.Builder =
     addNetworkInterceptor(PlainHttpOnlyAtHome())
-
-/**
- * The same address over https, for a page the reader's WebView is about to
- * load. Cleartext is allowed at the platform level for the sync server's
- * sake, so the WebView has to upgrade its own top-level loads, as every
- * OkHttp client does with [UpgradeToHttps]. Subresources are covered by
- * MIXED_CONTENT_NEVER_ALLOW once the page itself is https.
- */
-fun webPageOverHttps(url: String): String =
-    if (url.startsWith("http://", ignoreCase = true)) "https://" + url.substring(7) else url

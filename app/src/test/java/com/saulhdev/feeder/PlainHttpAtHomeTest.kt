@@ -1,8 +1,6 @@
 package com.saulhdev.feeder
 
 import com.saulhdev.feeder.manager.bookmarks.plainHttpAllowed
-import com.saulhdev.feeder.manager.bookmarks.webPageOverHttps
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,14 +43,6 @@ class PlainHttpAtHomeTest {
         assertFalse(plainHttpAllowed(isHttps = false, reached = null))
     }
 
-    @Test
-    fun `the WebView upgrades http pages and leaves the rest`() {
-        assertEquals("https://example.org/a?b=1", webPageOverHttps("http://example.org/a?b=1"))
-        assertEquals("https://example.org/", webPageOverHttps("HTTP://example.org/"))
-        assertEquals("https://example.org/", webPageOverHttps("https://example.org/"))
-        assertEquals("about:blank", webPageOverHttps("about:blank"))
-    }
-
     private val main = File("src/main")
 
     @Test
@@ -61,16 +51,5 @@ class PlainHttpAtHomeTest {
         assertTrue(config.contains("cleartextTrafficPermitted=\"true\""))
         val greader = File(main, "java/com/saulhdev/feeder/manager/sync/greader/GoogleReaderApi.kt").readText()
         assertTrue("the sync client must carry the home-only guard", greader.contains(".plainHttpOnlyAtHome()"))
-    }
-
-    @Test
-    fun `every page the reader's WebView loads goes through the upgrade`() {
-        val web = File(main, "java/com/saulhdev/feeder/ui/views/ComposeWebView.kt").readText()
-            .replace(Regex("""//[^\n]*"""), "")
-        val loads = Regex("""loadUrl\(([^)]*)\)""").findAll(web).map { it.groupValues[1].trim() }.toList()
-        assertTrue("no loadUrl calls found", loads.isNotEmpty())
-        val unguarded = loads.filterNot { it.startsWith("webPageOverHttps(") || it == "\"about:blank\"" }
-        assertEquals(emptyList<String>(), unguarded)
-        assertTrue(web.contains("MIXED_CONTENT_NEVER_ALLOW"))
     }
 }

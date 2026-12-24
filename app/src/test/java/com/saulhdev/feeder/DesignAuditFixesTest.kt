@@ -44,7 +44,6 @@ class DesignAuditFixesTest {
 
     @Test
     fun `back is only taken when there is something of the screen's own to go back through`() {
-        assertTrue(src("ui/views/ComposeWebView.kt").contains("BackHandler(enabled = canGoBack)"))
         assertFalse(src("ui/pages/ArticlePage.kt").contains("rememberNavController()"))
     }
 
