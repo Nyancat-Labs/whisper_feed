@@ -767,6 +767,30 @@ internal suspend fun storeServerArticles(
     /** The server's id for each article, by address ([serverIdsByLink]). */
     idAt: Map<String, String> = emptyMap(),
 ): Int {
+    val articles = prepareServerArticles(articleRepo, feedSql, feed, filesDir, maxFeedItemCount, downloadTime, idAt)
+    writeServerArticles(articleRepo, articles, filesDir)
+    agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))
+    return newAt(articles, downloadTime)
+}
+
+/** How many of [articles] this run was the first to see. */
+internal fun newAt(articles: List<Pair<Article, String>>, downloadTime: Instant): Int =
+    articles.count { (article, _) -> article.firstSyncedTime == downloadTime }
+
+/**
+ * The first half of [storeServerArticles]: which of a feed's articles there
+ * are to write, and as what. Writes nothing, so a whole server read's part
+ * can be prepared feed by feed and written at once (Szept 978).
+ */
+internal suspend fun prepareServerArticles(
+    articleRepo: ArticleRepository,
+    feedSql: Feed,
+    feed: JsonFeed,
+    filesDir: File,
+    maxFeedItemCount: Int,
+    downloadTime: Instant,
+    idAt: Map<String, String>,
+): List<Pair<Article, String>> {
     // Not the same story twice: an article already here under another guid,
     // or twice on the page, is left out before the cap (Szept 896).
     val items = feed.items.orEmpty().let { all ->
@@ -795,10 +819,23 @@ internal suspend fun storeServerArticles(
             if (unchangedHere(stored, article) { blobFile(it, filesDir).exists() }) return@mapNotNull null
             article to (item.content_html ?: item.content_text ?: "")
         }
-    val articles = built
+    return built
         .filter { (article, _) -> article.pubDate !in 1..<minKeptPubDate }
         .filterBlockedWords()
+}
+
+/**
+ * The second half: one commit for all of [articles], whichever feeds they are
+ * of, then their files. Returns how long the files took, in ms.
+ */
+internal suspend fun writeServerArticles(
+    articleRepo: ArticleRepository,
+    articles: List<Pair<Article, String>>,
+    filesDir: File,
+): Long {
+    var filesMs = 0L
     articleRepo.updateOrInsertArticle(articles) { article, text ->
+        val started = System.currentTimeMillis()
         withContext(Dispatchers.IO) {
             blobOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
             // The whole article already (FreshRSS's full-content rules, GitHub
@@ -807,9 +844,9 @@ internal suspend fun storeServerArticles(
                 blobFullOutputStream(article.uuid, filesDir).bufferedWriter().use { it.write(text) }
             }
         }
+        filesMs += System.currentTimeMillis() - started
     }
-    agedOut?.addAndGet(cleanUpFeed(articleRepo, feedSql, filesDir))
-    return articles.count { (article, _) -> article.firstSyncedTime == downloadTime }
+    return filesMs
 }
 
 /**

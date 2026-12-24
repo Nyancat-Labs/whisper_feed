@@ -98,9 +98,14 @@ data class ServerFill(
     val downloadMs: Long = 0,
     val slowestPageMs: Long = 0,
     val storeMs: Long = 0,
-    /** Of [storeMs], deleting what had aged out. */
+    /** Of [storeMs]: finding what is new, writing text files, and deleting what had aged out. The rest is the database. */
+    val lookMs: Long = 0,
+    val filesMs: Long = 0,
     val cleanMs: Long = 0,
 )
+
+/** Saving that took at least this long says where the time went (Szept 978). */
+private const val SAVING_SPLIT_FROM_MS = 2_000L
 
 /** The history's words for a [ServerFill]. */
 internal fun serverFillSummary(f: ServerFill): String = buildString {
@@ -114,7 +119,10 @@ internal fun serverFillSummary(f: ServerFill): String = buildString {
         append(", downloading ${seconds(f.downloadMs)}")
         if (f.pages > 1) append(", slowest page ${seconds(f.slowestPageMs)}")
         append(", saving ${seconds(f.storeMs)}")
-        if (f.cleanMs > 0) append(", ${seconds(f.cleanMs)} of it deleting old ones")
+        if (f.storeMs >= SAVING_SPLIT_FROM_MS) {
+            val database = (f.storeMs - f.lookMs - f.filesMs - f.cleanMs).coerceAtLeast(0)
+            append(": looking up ${seconds(f.lookMs)}, database ${seconds(database)}, files ${seconds(f.filesMs)}, deleting old ones ${seconds(f.cleanMs)}")
+        }
         append(")")
     }
 }

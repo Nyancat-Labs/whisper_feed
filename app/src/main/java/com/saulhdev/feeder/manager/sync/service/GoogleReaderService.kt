@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.manager.sync.service
 
+import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.utils.SyncResult
 import com.saulhdev.feeder.manager.sync.backgroundFeedDeadline
 import com.saulhdev.feeder.manager.sync.greader.isCatchAllFolder
@@ -63,7 +64,10 @@ import com.saulhdev.feeder.manager.sync.greader.ServerFill
 import com.saulhdev.feeder.manager.sync.greader.planServerFill
 import com.saulhdev.feeder.manager.sync.greader.serverFeed
 import com.saulhdev.feeder.manager.sync.cleanUpFeeds
+import com.saulhdev.feeder.manager.sync.newAt
+import com.saulhdev.feeder.manager.sync.prepareServerArticles
 import com.saulhdev.feeder.manager.sync.storeServerArticles
+import com.saulhdev.feeder.manager.sync.writeServerArticles
 import com.saulhdev.feeder.manager.sync.greader.serverIdsByLink
 import com.saulhdev.feeder.utils.getSyncDays
 import com.saulhdev.feeder.manager.sync.greader.serverReadFrom
@@ -607,6 +611,8 @@ class GoogleReaderService(
         var downloadMs = 0L
         var slowestMs = 0L
         var storeMs = 0L
+        var lookMs = 0L
+        var filesMs = 0L
         val receivedBefore = api.receivedBytes
         var reached = since
         var stoppedEarly = false
@@ -639,19 +645,32 @@ class GoogleReaderService(
                     // stopped partway was read again from its start, run after
                     // run (Szept 966: 3 minutes on mobile data, 0 new).
                     parts@ for (part in page.items.chunked(SERVER_READ_PART)) {
+                        // Prepared feed by feed, written once: a commit or
+                        // more for each feed of each part was hundreds a
+                        // read, minutes of it on a phone (Szept 978).
+                        val toWrite = mutableListOf<Pair<Article, String>>()
+                        val ids = mutableListOf<Pair<String, String>>()
+                        val inPart = mutableListOf<Long>()
+                        val looking = System.currentTimeMillis()
                         for ((feed, items) in shareOut(part.takenInSince(since)) { byStream[it] }) {
                             // The limit per feed, not only per part: one page stored
                             // slowly in the background ran a 2-minute read to 5 (946).
                             // The first part is always finished, so every run gets on.
+                            // Stopping here leaves the part unwritten, to be read again.
                             if (parts > 0 && System.currentTimeMillis() > stopAt) { cutShort = true; break@parts }
                             val newest = items.newestFirst()
                             val idAt = serverIdsByLink(newest)
-                            fresh += storeServerArticles(articles, feed,
+                            toWrite += prepareServerArticles(articles, feed,
                                 serverFeed(feed.title, feed.url.toString(), newest),
-                                context.filesDir, cap, downloadTime, agedOut = null, idAt = idAt)
-                            articles.attachRemoteIds(idAt.toList())
-                            gave += feed.id
+                                context.filesDir, cap, downloadTime, idAt)
+                            ids += idAt.toList()
+                            inPart += feed.id
                         }
+                        lookMs += System.currentTimeMillis() - looking
+                        filesMs += writeServerArticles(articles, toWrite, context.filesDir)
+                        articles.attachRemoteIds(ids)
+                        fresh += newAt(toWrite, downloadTime)
+                        gave += inPart
                         parts++
                         reached = readReached(reached, part)
                         GoogleReaderState.setServerReadResume(context, reached)
@@ -685,7 +704,8 @@ class GoogleReaderService(
         return ServerRead(
             ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut, whole = true,
                 pages = pages, items = seen, bytes = api.receivedBytes - receivedBefore,
-                downloadMs = downloadMs, slowestPageMs = slowestMs, storeMs = storeMs, cleanMs = cleanMs),
+                downloadMs = downloadMs, slowestPageMs = slowestMs, storeMs = storeMs,
+                lookMs = lookMs, filesMs = filesMs, cleanMs = cleanMs),
             served = carried,
         )
     }

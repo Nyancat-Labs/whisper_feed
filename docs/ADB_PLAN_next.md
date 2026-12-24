@@ -77,8 +77,8 @@ cards of one source while other sources' cards are beside it. `rig Shot f6`.
 
 ## Block S - the server read (about 20 min)
 S1. `rig PullRefresh` as the first read after the install; copy the brackets
-in full. Compare with 4a284ce's S1: saving 80 s for 394 items, 151 new. Give
-seconds of saving per 100 new articles, and the part "deleting old ones".
+in full, with the split of "saving" (looking up, database, files, deleting). Compare with 4a284ce's S1: saving 80 s for 394 items, 151 new. Give
+seconds of saving per 100 new articles.
 S2. Again after 60 min or more. The same figures. On 4a284ce saving took 24 to
 203 ms an item; expect it well under 20 ms, and steady (Szept 978).
 S3. A slow connection (966), only if Szept 977 has given the rig a way that

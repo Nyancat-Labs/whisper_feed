@@ -31,7 +31,10 @@ import com.saulhdev.feeder.manager.sync.greader.AccountTally
 import com.saulhdev.feeder.manager.sync.greader.AccountTallyStore
 import com.saulhdev.feeder.manager.sync.greader.ServerFill
 import com.saulhdev.feeder.manager.sync.greader.serverFillSummary
+import com.saulhdev.feeder.manager.sync.newAt
+import com.saulhdev.feeder.manager.sync.prepareServerArticles
 import com.saulhdev.feeder.manager.sync.storeServerArticles
+import com.saulhdev.feeder.manager.sync.writeServerArticles
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -116,6 +119,27 @@ class ServerSavingTest {
     }
 
     @Test
+    fun `articles of several feeds are written together, each with its text`() {
+        feed(1); feed(2)
+        val now = Clock.System.now()
+        val toWrite = runBlocking {
+            listOf(1L, 2L).flatMap { id ->
+                val link = "https://example.org/$id/a"
+                prepareServerArticles(
+                    articles, Feed(id = id, title = "F$id", url = URL("https://example.org/$id")),
+                    JsonFeed(title = "F$id", items = listOf(Item(id = "server:$link", url = link, title = "A$id", content_text = "Text $id", date_published = now.toString()))),
+                    temp.root, 100, now, mapOf(link to "7$id"),
+                )
+            }
+        }
+        assertEquals("nothing written while preparing", 0, strings("SELECT uuid FROM Article").size)
+        runBlocking { writeServerArticles(articles, toWrite, temp.root) }
+        assertEquals(2, newAt(toWrite, now))
+        assertEquals(listOf("1 71", "2 72"), strings("SELECT feedId || ' ' || remoteId FROM Article ORDER BY feedId"))
+        for (uuid in strings("SELECT uuid FROM Article")) assertTrue(File(temp.root, "$uuid.txt.gz").isFile)
+    }
+
+    @Test
     fun `old articles go once for all the feeds read, and only theirs`() {
         feed(1); feed(2); feed(3)
         old("a", 1); old("kept", 1, saved = true); old("b", 2); old("other", 3)
@@ -130,10 +154,13 @@ class ServerSavingTest {
     fun `the read cleans up after its last part, whatever ended it`() {
         val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
         val read = service.substringAfter("private suspend fun readFromServer(").substringBefore("private suspend fun <T> onceMore(")
-        assertTrue(read.contains("downloadTime, agedOut = null, idAt = idAt)"))
+        assertEquals("one write for all the feeds of a part", 1, Regex("writeServerArticles\\(").findAll(read).count())
+        assertTrue(read.indexOf("ids += idAt.toList()") < read.indexOf("writeServerArticles("))
+        assertTrue("noted as read only once written", read.indexOf("writeServerArticles(") < read.indexOf("setServerReadResume("))
         assertTrue(read.indexOf("catch (e: Exception)") < read.indexOf("cleanUpFeeds(articles, gave, context.filesDir)"))
-        val line = serverFillSummary(ServerFill(feeds = 2, newArticles = 3, whole = true, pages = 1, storeMs = 9_000, cleanMs = 4_000))
-        assertTrue(line, line.endsWith("of it deleting old ones)"))
+        val line = serverFillSummary(ServerFill(feeds = 2, newArticles = 3, whole = true, pages = 1, storeMs = 9_000,
+            lookMs = 1_000, filesMs = 500, cleanMs = 4_000))
+        assertTrue(line, line.endsWith("saving 9.0s: looking up 1.0s, database 3.5s, files 0.5s, deleting old ones 4.0s)"))
     }
 
     @Test
