@@ -24,14 +24,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.saulhdev.feeder.utils.whisperHasNetwork
+import com.saulhdev.feeder.utils.workHasNetwork
 
 /**
  * Says [text] when the sync just asked for has to wait for a connection. The
  * indicator came and went, and nothing told the reader why (Szept 1010).
  */
 suspend fun SnackbarHostState.sayIfOffline(context: Context, text: String) {
-    if (!whisperHasNetwork(context)) showSnackbar(text, withDismissAction = true)
+    if (!workHasNetwork(context)) showSnackbar(text, withDismissAction = true)
 }
 
 /**

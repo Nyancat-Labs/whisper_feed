@@ -432,6 +432,10 @@ fun ArticleCompactRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                if (item.pinned) {
+                    PinnedLine()
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(
                     text = item.contentTitle,
                     style = MaterialTheme.typography.titleSmall,
@@ -533,6 +537,10 @@ fun ArticleTextRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                if (item.pinned) {
+                    PinnedLine()
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(
                     text = item.contentTitle,
                     style = MaterialTheme.typography.titleSmall,

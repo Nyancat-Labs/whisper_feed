@@ -30,7 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.saulhdev.feeder.utils.whisperHasNetwork
+import com.saulhdev.feeder.utils.workHasNetwork
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
@@ -79,7 +79,7 @@ private fun rememberRefreshing(isRefreshing: Boolean): Pair<Boolean, () -> Unit>
         delay(MIN_VISIBLE_MS)
         // Not without a connection: the update waits for one, which the feed
         // says. See sayIfOffline.
-        val started = running || whisperHasNetwork(context) && withTimeoutOrNull(START_GRACE_MS) {
+        val started = running || workHasNetwork(context) && withTimeoutOrNull(START_GRACE_MS) {
             snapshotFlow { running }.first { it }
         } != null
         if (started) snapshotFlow { running }.first { !it }

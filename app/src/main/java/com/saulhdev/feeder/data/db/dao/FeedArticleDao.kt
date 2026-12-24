@@ -459,6 +459,12 @@ interface FeedArticleDao {
      *
      * Summed in SQL rather than over a list in Kotlin because the alternative
      * is loading every article of the last thirty days to add up four numbers.
+     *
+     * Only articles that reached the screen here (dwell or opened), as the
+     * "seen" tally counts them. Mark all read and reads from a sync server set
+     * readAt too: they counted 1,328 from one source against 620 seen in all
+     * (Szept 761), and faded a source as passed over for articles nobody had
+     * been shown (Szept 1023).
      */
     @Query(
         """
@@ -477,7 +483,7 @@ interface FeedArticleDao {
         WHERE readAt >= :since
             AND (:allHistory
                 OR readAt >= COALESCE((SELECT learnedResetAt FROM Feeds WHERE Feeds.id = Article.feedId), 0))
-            AND (NOT :onScreenOnly OR dwellMs > 0 OR openedAt > 0)
+            AND (dwellMs > 0 OR openedAt > 0)
         GROUP BY feedId
         """
     )
@@ -485,13 +491,6 @@ interface FeedArticleDao {
         since: Long,
         /** True for statistics, which report history; false for what is learned from it. */
         allHistory: Boolean,
-        /**
-         * True for statistics: only articles that reached the screen here
-         * (dwell or opened), as the "seen" tally counts them. Mark all read
-         * and reads from a sync server set readAt too, and counted 1,328 from
-         * one source against 620 seen in all (Szept 761).
-         */
-        onScreenOnly: Boolean,
         glancedMs: Long,
         heldMs: Long,
         readingMs: Long,

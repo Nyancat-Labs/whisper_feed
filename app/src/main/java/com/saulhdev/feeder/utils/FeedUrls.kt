@@ -67,8 +67,8 @@ private val EMAIL = Regex("^(mailto:.*|[^/]*@[^/]*)$", RegexOption.IGNORE_CASE)
  *    specification, and plenty of servers do distinguish `/Feed` from `/feed`.
  *
  * What is dropped: the scheme (an http and an https subscription to one feed
- * are one subscription), a leading `www.`, the default port for the scheme, a
- * trailing slash, and the fragment, which never reaches the server.
+ * are one subscription), a leading `www.`, the port when it is the usual one,
+ * a trailing slash, and the fragment, which never reaches the server.
  */
 fun normalizeFeedUrl(url: String): String {
     val parsed = try {
@@ -81,8 +81,7 @@ fun normalizeFeedUrl(url: String): String {
 
 fun normalizeFeedUrl(url: URL): String {
     val host = url.host.lowercase().removePrefix("www.")
-    val defaultPort = if (url.protocol.equals("https", true)) 443 else 80
-    val port = if (url.port == -1 || url.port == defaultPort) "" else ":${url.port}"
+    val port = if (url.port == -1 || url.port == 443 || url.port == 80) "" else ":${url.port}"
     val path = url.path.trimEnd('/')
     val query = url.query?.let { "?$it" }.orEmpty()
     return "$host$port$path$query"
@@ -109,10 +108,11 @@ fun normalizeFeedUrl(url: URL): String {
  *
  * A name and password in the address stay: without them the feed answered
  * "not allowed" from then on. Port 80 goes, as it is http's own, and nothing
- * answers https there.
+ * answers https there. From an https address as well: up to 1.0.8 the port
+ * was carried over with the rest (Szept 1023).
  */
 fun URL.preferringHttps(): URL =
-    if (protocol.equals("http", ignoreCase = true)) {
+    if (protocol.equals("http", ignoreCase = true) || protocol.equals("https", ignoreCase = true) && port == 80) {
         runCatching { URL("https://" + authority.orEmpty().removeSuffix(":80") + file) }.getOrDefault(this)
     } else {
         this

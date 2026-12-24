@@ -76,12 +76,14 @@ class FeedAddressTest : WithPages() {
     }
 
     @Test
-    fun `an http address moved to https keeps its sign-in and loses only http's own port`() {
+    fun `an address moved to https keeps its sign-in and loses only http's own port`() {
         fun moved(url: String) = URL(url).preferringHttps().toString()
         assertEquals("https://reader:secret@example.org/feed", moved("http://reader:secret@example.org:80/feed"))
         assertEquals("https://example.org/feed?a=1&b=2", moved("http://example.org:80/feed?a=1&b=2"))
         assertEquals("https://example.org:8080/feed", moved("http://example.org:8080/feed"))
-        assertEquals("https://example.org:80/feed", moved("https://example.org:80/feed"))
+        // As 1.0.8 stored it.
+        assertEquals("https://example.org/feed", moved("https://example.org:80/feed"))
+        assertEquals("https://example.org:443/feed", moved("https://example.org:443/feed"))
         assertEquals(normalizeFeedUrl("http://example.org:80/feed"), normalizeFeedUrl(moved("http://example.org:80/feed")))
     }
 

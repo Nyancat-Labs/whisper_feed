@@ -157,9 +157,15 @@ internal fun redirectOverHttps(response: okhttp3.Response): okhttp3.Request? {
  * ever "what address comes out", and everything else about the request has to
  * survive - path, query, port. A lost query string turns a working fetch into
  * a 404, which would be worse than the problem this repairs.
+ *
+ * The one port that goes is http's own, 80, where nothing answers https: with
+ * the scheme, and from an https address stored with it (see preferringHttps).
  */
-internal fun upgradedUrl(url: okhttp3.HttpUrl): okhttp3.HttpUrl =
-    if (url.isHttps) url else url.newBuilder().scheme("https").build()
+internal fun upgradedUrl(url: okhttp3.HttpUrl): okhttp3.HttpUrl = when {
+    !url.isHttps -> url.newBuilder().scheme("https").build()
+    url.port == 80 -> url.newBuilder().port(443).build()
+    else -> url
+}
 
 /**
  * Refuses any hop that lands on the reader's own network.

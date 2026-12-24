@@ -48,6 +48,12 @@ class UpgradeToHttpsTest {
     }
 
     @Test
+    fun `http's own port goes, from an https address too`() {
+        assertEquals("https://example.com/feed?a=b", upgraded("http://example.com:80/feed?a=b"))
+        assertEquals("https://example.com/feed?a=b", upgraded("https://example.com:80/feed?a=b"))
+    }
+
+    @Test
     fun `the path is kept, including a trailing slash`() {
         assertEquals("https://www.aftvnews.com/feed/", upgraded("http://www.aftvnews.com/feed/"))
     }

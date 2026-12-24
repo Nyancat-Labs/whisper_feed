@@ -125,11 +125,15 @@ abstract class WithAppData {
                 "VALUES ('$uuid', '$uuid', '$title', '$title', '$snippet', '', $feedId, $at, $at, '[]', $pinned, $saved, $readAt, $at, ${link?.let { "'$it'" } ?: "NULL"})"
     )
 
-    /** Gives the phone a connection, or takes it away. It has none to begin with. */
-    protected fun connected(on: Boolean) {
+    /**
+     * Gives the phone a connection, or takes it away. It has none to begin
+     * with. [online] false is Wi-Fi with no internet behind it.
+     */
+    protected fun connected(on: Boolean, online: Boolean = on) {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         val network = ShadowNetworkCapabilities.newInstance()
         if (on) shadowOf(network).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        if (online) shadowOf(network).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         shadowOf(connectivity).setNetworkCapabilities(connectivity.activeNetwork, network)
         check(whisperHasNetwork(context) == on)
     }

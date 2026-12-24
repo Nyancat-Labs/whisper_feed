@@ -3,6 +3,7 @@ package com.saulhdev.feeder
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.writeServerArticles
+import com.saulhdev.feeder.utils.normalizeFeedUrl
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -132,5 +133,22 @@ class ChangesDuringSyncTest : WithSites() {
         syncAll()
         assertTrue(web.asked.all { it.secure })
         assertEquals(listOf("https://203.0.113.1/feed"), strings("SELECT url FROM Feeds"))
+    }
+
+    /** Up to 1.0.8 an address with http's own port was kept as https on that port, where nothing answers. */
+    @Test
+    fun `a source kept on http's own port is asked where https answers, and kept so`() {
+        feed(1, url = "https://203.0.113.1:80/feed")
+        feed(2, url = "https://203.0.113.2:8080/feed")
+        val web = sites { if (it.headers["host"]!!.endsWith(":80")) Answer(400) else rss(it.source, "a${it.source}") }
+        syncAll()
+        assertEquals(setOf("203.0.113.1", "203.0.113.2:8080"), web.asked.map { it.headers["host"] }.toSet())
+        assertEquals(
+            listOf("https://203.0.113.1/feed", "https://203.0.113.2:8080/feed"),
+            strings("SELECT url FROM Feeds ORDER BY id"),
+        )
+        assertEquals(listOf("a1", "a2"), strings("SELECT title FROM Article ORDER BY feedId"))
+        // And the same address added again is the one that is there.
+        assertEquals(normalizeFeedUrl("https://example.org/feed"), normalizeFeedUrl("https://example.org:80/feed"))
     }
 }

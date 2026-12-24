@@ -35,8 +35,8 @@ private const val NOW = 1_800_000_000_000L
 /**
  * Szept 761: Statistics' per-source list counted every article with readAt
  * set, so mark all read and reads from a sync server made one source show
- * 1,328 "seen" against 620 seen in all. Statistics now count only articles
- * that reached the screen here; what is learned still counts them all.
+ * 1,328 "seen" against 620 seen in all. Only articles that reached the screen
+ * here count; for what is learned as well since Szept 1023.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -60,9 +60,9 @@ class StatisticsOnScreenTest {
         sql("UPDATE Article SET dwellMs = $dwellMs, openedAt = $openedAt WHERE uuid = '$uuid'")
     }
 
-    private fun seen(onScreenOnly: Boolean) = runBlocking {
+    private fun seen() = runBlocking {
         db.feedArticleDao().engagementPerSource(
-            since = 0, allHistory = true, onScreenOnly = onScreenOnly,
+            since = 0, allHistory = true,
             glancedMs = 1_000, heldMs = 4_000, readingMs = 15_000, finishedMs = 60_000,
             passed = 0, glanced = 1, held = 2, opened = 3, read = 4, finished = 5,
         ).first().single { it.feedId == 1L }.seen
@@ -78,7 +78,6 @@ class StatisticsOnScreenTest {
         article("opened", dwellMs = 0, openedAt = NOW)
         article("markAllRead", dwellMs = 0, openedAt = 0)
 
-        assertEquals(2, seen(onScreenOnly = true))
-        assertEquals(3, seen(onScreenOnly = false))
+        assertEquals(2, seen())
     }
 }

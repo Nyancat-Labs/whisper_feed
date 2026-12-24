@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.data.content.FloatPref
+import com.saulhdev.feeder.data.content.asState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +39,9 @@ fun SeekBarPreference(
     isEnabled: Boolean = true,
     onValueChange: ((Float) -> Unit) = {},
 ) {
-    var currentValue by remember(pref) { mutableFloatStateOf(pref.peekOrDefault()) }
+    // As SwitchPreference does: the finger first, then what is stored.
+    val stored by pref.asState()
+    var currentValue by remember(pref, stored) { mutableFloatStateOf(stored) }
 
     BasePreference(
         modifier = modifier,

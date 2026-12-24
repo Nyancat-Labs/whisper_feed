@@ -159,6 +159,19 @@ internal fun whisperHasNetwork(context: Context): Boolean = runCatching {
         ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 }.getOrDefault(true)
 
+/**
+ * Whether work that waits for a connection would start now. Android starts it
+ * only once it has found the internet behind the network, which it does not on
+ * Wi-Fi whose line is down or that asks for a sign-in first (Szept 1023). For
+ * a page fetched on the spot [whisperHasNetwork] will do: that can still try.
+ */
+internal fun workHasNetwork(context: Context): Boolean = runCatching {
+    val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    val network = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
+    network.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+}.getOrDefault(true)
+
 /** WorkManager's stop reason, in words. */
 internal fun stopReasonName(reason: Int): String = when (reason) {
     WorkInfo.STOP_REASON_CANCELLED_BY_APP -> "cancelled by the app"

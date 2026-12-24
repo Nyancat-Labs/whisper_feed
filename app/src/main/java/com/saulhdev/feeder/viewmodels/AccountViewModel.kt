@@ -43,7 +43,7 @@ import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.greader.serverCandidates
 import com.saulhdev.feeder.manager.sync.greader.signInAtAny
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
-import com.saulhdev.feeder.utils.whisperHasNetwork
+import com.saulhdev.feeder.utils.workHasNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.saulhdev.feeder.manager.sync.greader.AccountProblem
@@ -188,7 +188,7 @@ class AccountViewModel(
      * writes the history line and says what went wrong; this screen watches.
      */
     fun syncNow() {
-        syncing(waits = !whisperHasNetwork(app))
+        syncing(waits = !workHasNetwork(app))
         requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_ACCOUNT)
     }
 
@@ -222,7 +222,7 @@ class AccountViewModel(
                     if (info == null) return@collect
                     if (!info.state.isFinished) {
                         seenActive = true
-                        syncing(waits = info.state != WorkInfo.State.RUNNING && !whisperHasNetwork(app))
+                        syncing(waits = info.state != WorkInfo.State.RUNNING && !workHasNetwork(app))
                         return@collect
                     }
                     if (!seenActive) return@collect

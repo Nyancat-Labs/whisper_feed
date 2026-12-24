@@ -3,17 +3,17 @@ package com.saulhdev.feeder.ui.components
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.BooleanPref
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import com.saulhdev.feeder.data.content.asState
 
 @Composable
 fun SwitchPreference(
@@ -24,11 +24,14 @@ fun SwitchPreference(
     isEnabled: Boolean = true,
     onCheckedChange: ((Boolean) -> Unit) = {},
 ) {
-    val (checked, check) = remember(pref) { mutableStateOf(pref.peekOrDefault()) }
+    // A tap shows at once, and the stored value has the last word: a settings
+    // restore can change it while the switch is on screen (Szept 1023).
+    val stored by pref.asState()
+    var checked by remember(pref, stored) { mutableStateOf(stored) }
 
     val set: (Boolean) -> Unit = { value ->
         onCheckedChange(value)
-        check(value)
+        checked = value
         // set, not setValue: the write goes to a scope that outlives this
         // screen, so a switch flipped as the screen closes is still stored.
         pref.set(value)
