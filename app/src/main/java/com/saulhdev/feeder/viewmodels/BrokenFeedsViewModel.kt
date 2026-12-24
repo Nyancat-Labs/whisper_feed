@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 
@@ -158,6 +159,6 @@ class BrokenFeedsViewModel(
     }
 
     private fun set(id: Long, value: Recovery) {
-        _recovery.value = _recovery.value + (id to value)
+        _recovery.update { it + (id to value) }
     }
 }

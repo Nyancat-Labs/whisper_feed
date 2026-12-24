@@ -55,6 +55,9 @@ class ArticleViewModel(
         articleId.update { value }
     }
 
+    /** See [ArticleRepository.setOpen]. */
+    fun setOpen(id: String, isOpen: Boolean) = articleRepo.setOpen(id, isOpen)
+
     /**
      * Adds a measured chunk of reading time to an article.
      *

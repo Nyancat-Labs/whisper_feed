@@ -17,6 +17,8 @@
  */
 package com.saulhdev.feeder.utils
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.MediaType
 import okhttp3.ResponseBody
 import okio.Buffer
@@ -55,18 +57,36 @@ fun ResponseBody.refuseMedia(what: String) {
 }
 
 /**
+ * Throws if [bytes] are a PDF, which a story on Hacker News often links to: it
+ * was stored as the article's text, pages of signs nobody can read. By what
+ * it is and not by what it is called: some servers say only that it is a file.
+ */
+fun refusePdf(bytes: ByteArray) {
+    if (bytes.size >= PDF.size && PDF.indices.all { bytes[it] == PDF[it] }) {
+        throw DownloadRefused("a PDF", "Not a page: a PDF")
+    }
+}
+
+private val PDF = "%PDF-".encodeToByteArray()
+
+/**
  * The whole body, if it is no larger than [limit].
  *
  * A body declared larger is refused before any of it is read, and one that
  * does not say is read no further than a byte past the limit. Either way the
  * rest is never downloaded: the connection closes with the response.
+ *
+ * Reading blocks and does not hear a cancellation, so it is asked for between
+ * the pieces: a server sending a feed a little at a time held a sync for up
+ * to three minutes past the moment it had to stop (Szept 1010).
  */
-fun ResponseBody.bytesAtMost(limit: Long): ByteArray {
+suspend fun ResponseBody.bytesAtMost(limit: Long): ByteArray {
     if (contentLength() > limit) throw tooLarge(limit)
     val buffer = Buffer()
     val source = source()
     while (buffer.size <= limit) {
         if (source.read(buffer, READ_STEP) == -1L) return buffer.readByteArray()
+        currentCoroutineContext().ensureActive()
     }
     throw tooLarge(limit)
 }

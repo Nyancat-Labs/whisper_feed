@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -313,10 +314,11 @@ private fun StarterSourcesStep(
     val chosen = StarterSources.ALL.filter { selected[it.url] == true }
     // The app's own: a restore can outlast this screen.
     val context = LocalContext.current.applicationContext
+    val resources = LocalResources.current
 
     val subscribe = {
         val picked: List<StarterSource> = chosen
-        val categories = picked.map { it.categoryId }.distinct().associateWith { context.getString(it) }
+        val categories = picked.map { it.categoryId }.distinct().associateWith { resources.getString(it) }
         // Left before the network finishes. Subscribing is the part the reader
         // asked for; waiting for nine feeds to fetch would hold them on an
         // onboarding screen watching a spinner, and the feed fills in behind

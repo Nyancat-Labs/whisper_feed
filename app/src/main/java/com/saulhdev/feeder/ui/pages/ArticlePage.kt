@@ -162,7 +162,13 @@ fun ArticlePage(
             viewModel.loadFullText(articleId, link, context.filesDir)
         }
     }
-    DisposableEffect(articleId) { onDispose { viewModel.resetFullText(articleId) } }
+    DisposableEffect(articleId) {
+        viewModel.setOpen(articleId, true)
+        onDispose {
+            viewModel.setOpen(articleId, false)
+            viewModel.resetFullText(articleId)
+        }
+    }
 
     val appName = stringResource(R.string.app_name)
     // Both of these fell back to the literal "Neo Feed", which is the wrong

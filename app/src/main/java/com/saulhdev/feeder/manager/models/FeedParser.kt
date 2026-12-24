@@ -52,6 +52,7 @@ import com.saulhdev.feeder.utils.FEED_MAX_BYTES
 import com.saulhdev.feeder.utils.PAGE_MAX_BYTES
 import com.saulhdev.feeder.utils.bytesAtMost
 import com.saulhdev.feeder.utils.refuseMedia
+import com.saulhdev.feeder.utils.refusePdf
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.nio.charset.Charset
@@ -509,7 +510,9 @@ suspend fun OkHttpClient.fetchPage(url: URL): Page? {
     curlAndOnResponse(url) { response ->
         val body = response.body
         body.refuseMedia("a page")
-        page = Page(body.bytesAtMost(PAGE_MAX_BYTES), body.contentType()?.charset())
+        val bytes = body.bytesAtMost(PAGE_MAX_BYTES)
+        refusePdf(bytes)
+        page = Page(bytes, body.contentType()?.charset())
     }
     return page
 }

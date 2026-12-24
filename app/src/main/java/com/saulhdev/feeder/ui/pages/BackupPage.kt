@@ -63,6 +63,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -100,6 +101,7 @@ fun BackupPage(
 ) {
     // The app's own: what is started here can outlast the page.
     val context = LocalContext.current.applicationContext
+    val resources = LocalResources.current
 
     val folder by prefs.backupFolder.get().collectAsState(initial = "")
     val lastRun by prefs.backupLastRun.get().collectAsState(initial = "")
@@ -396,7 +398,7 @@ fun BackupPage(
                         onClick = {
                             work.start {
                                 stopAutomaticBackup(context, prefs)
-                                context.getString(R.string.backup_stopped)
+                                resources.getString(R.string.backup_stopped)
                             }
                         },
                     )

@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.saulhdev.feeder.R
@@ -103,15 +104,15 @@ fun SyncFreshnessText(modifier: Modifier = Modifier, textAlign: TextAlign? = nul
     ) ?: return
 
     val text = when (freshness) {
-        SyncFreshness.Updating -> context.getString(R.string.freshness_updating)
-        SyncFreshness.NeverUpdated -> context.getString(R.string.freshness_never)
+        SyncFreshness.Updating -> stringResource(R.string.freshness_updating)
+        SyncFreshness.NeverUpdated -> stringResource(R.string.freshness_never)
         is SyncFreshness.Updated -> when {
             freshness.overdue ->
-                context.getString(R.string.freshness_overdue, freshness.age.format(context))
+                stringResource(R.string.freshness_overdue, freshness.age.format(context))
             freshness.age.unit == AgeUnit.NOW ->
-                withNew(context.getString(R.string.freshness_just_now), newCount, context)
+                withNew(stringResource(R.string.freshness_just_now), newCount)
             else ->
-                withNew(context.getString(R.string.freshness_updated, freshness.age.format(context)), newCount, context)
+                withNew(stringResource(R.string.freshness_updated, freshness.age.format(context)), newCount)
         }
     }
     val placed = modifier
@@ -138,6 +139,7 @@ fun SyncFreshnessText(modifier: Modifier = Modifier, textAlign: TextAlign? = nul
  * on "Updating…", nor on an overdue line, whose hint to pull down is the
  * thing to read.
  */
-private fun withNew(updated: String, newCount: Int, context: android.content.Context): String =
+@Composable
+private fun withNew(updated: String, newCount: Int): String =
     if (newCount <= 0) updated
-    else context.getString(R.string.freshness_with_new, updated, newCount)
+    else stringResource(R.string.freshness_with_new, updated, newCount)

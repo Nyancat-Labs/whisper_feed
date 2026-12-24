@@ -198,6 +198,19 @@ class LauncherPageTest : WithFeed() {
         wait("the feed's to be marked") { read().size > before.size + 10 }
     }
 
+    /** It turned for five seconds and stopped, with no word of why nothing came (Szept 1010). */
+    @Test
+    fun `a pull without a connection says what it waits for`() {
+        connected(false)
+        sixty()
+        open()
+        wait("the feed") { 1 in rows() }
+        pull()
+        wait("the reason") { s(R.string.sync_waits_for_network) in texts() }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertFalse(turns())
+    }
+
     /** It was asked to open to a width of 750 pixels, or of none. */
     @Test
     fun `the page opens all the way, sliding or at once`() {

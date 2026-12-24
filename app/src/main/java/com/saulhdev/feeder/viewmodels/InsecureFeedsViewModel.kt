@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Semaphore
@@ -201,7 +202,7 @@ class InsecureFeedsViewModel(
     }
 
     private fun set(id: Long, value: Upgrade) {
-        _state.value = _state.value + (id to value)
+        _state.update { it + (id to value) }
     }
 }
 

@@ -31,7 +31,6 @@ coroutines = "1.11.0"
 security-crypto = "1.1.0"
 serialization = "1.13.0"
 simple-storage = "3.1.0"
-slf4j = "1.7.36"
 swiperefreshlayout = "1.2.0"
 tagsoup = "1.2.1"
 test = "1.7.0"
@@ -113,7 +112,6 @@ readability4j = { group = "com.github.dankito", name = "readability4j", version.
 rome = { group = "com.rometools", name = "rome", version.ref = "rome" }
 rome-modules = { group = "com.rometools", name = "rome-modules", version.ref = "rome" }
 simple-storage = { module = "com.anggrayudi:storage", version.ref = "simple-storage" }
-slf4j = { group = "org.slf4j", name = "slf4j-android", version.ref = "slf4j" }
 symbol-processing-api = { group = "com.google.devtools.ksp", name = "symbol-processing-api", version.ref = "ksp" }
 swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "swiperefreshlayout" }
 tagsoup = { group = "org.ccil.cowan.tagsoup", name = "tagsoup", version.ref = "tagsoup" }

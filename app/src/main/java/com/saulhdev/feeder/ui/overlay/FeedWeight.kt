@@ -955,9 +955,9 @@ fun weightReasons(
  * The reasons for one article, with the signals read from preferences.
  *
  * A composable so a card can ask without being handed two maps it has no
- * other use for. It is cheap - the two flows behind it are already collected
- * once per feed by [rememberFeedFrame], and the reasons themselves are a
- * dozen comparisons.
+ * other use for. Only while the answer is on screen: every card in the feed
+ * used to work it out, and kept its first answer after the article was
+ * pinned, saved or read (Szept 1010).
  */
 @Composable
 fun rememberWeightReasons(
@@ -969,7 +969,7 @@ fun rememberWeightReasons(
     val affinity = remember(raw) { parseAffinity(raw) }
     val habit = rememberReadingHabits()
     val pace = rememberSourcePace()
-    return remember(item.id, affinity, habit, clusters, pace) {
+    return remember(item.article, item.feed.id, affinity, habit, clusters, pace) {
         weightReasons(item, affinity, System.currentTimeMillis(), habit, clusters, pace)
     }
 }

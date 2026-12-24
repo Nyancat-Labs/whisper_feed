@@ -458,6 +458,8 @@
     <string name="account_problem_host_not_found">No se encontró ningún servidor en esa dirección. Revisa cómo está escrita, y que este teléfono esté en una red que pueda llegar a él.</string>
     <string name="account_problem_refused">Se llegó a esa dirección, pero nada respondió. Comprueba que el servidor esté en marcha y que el puerto sea el correcto.</string>
     <string name="account_problem_timeout">El servidor tardó demasiado en responder. Puede que esté ocupado o que no se pueda llegar a él desde esta red.</string>
+    <string name="account_problem_fetched_here">Tus canales se descargaron igualmente en este teléfono. Lo que has leído y guardado se enviará al servidor en la próxima sincronización que llegue a él.</string>
+    <string name="sync_waits_for_network">No tienes conexión. La sincronización empezará sola en cuanto la recuperes.</string>
     <string name="account_problem_cleartext">El http sin cifrar solo funciona con un servidor de tu red doméstica. Cambia la dirección para que empiece por https://</string>
     <string name="account_plain_http_warning">Este servidor usa http sin cifrar, así que tu contraseña y lo que lees viajan sin cifrar por tu red doméstica. Whisper solo lo permite para un servidor de tu propia red. Usa https si puedes.</string>
     <string name="account_plain_http_signed_in">http sin cifrar, solo en la red doméstica: no está cifrado.</string>

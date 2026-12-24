@@ -31,6 +31,7 @@ import com.saulhdev.feeder.utils.SavedImages
 import com.saulhdev.feeder.utils.usableImageUrl
 import com.saulhdev.feeder.utils.blobFullFailedFile
 import com.saulhdev.feeder.utils.FullTextAttempts
+import com.saulhdev.feeder.utils.DownloadRefused
 import com.saulhdev.feeder.utils.HttpStatusException
 import com.saulhdev.feeder.utils.SyncLog
 import com.saulhdev.feeder.utils.bytesSince
@@ -43,6 +44,7 @@ import com.saulhdev.feeder.utils.countsAgainstSource
 import com.saulhdev.feeder.utils.whisperHasNetwork
 import com.saulhdev.feeder.utils.shouldPrefetchFullText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import com.saulhdev.feeder.utils.writeBlobFull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
@@ -268,6 +270,7 @@ class FullTextWorker(
         var unreached = 0
         var noAnswer = 0
         val streak = NoAnswerStreak()
+        val minutes = mutableMapOf<String, Int>()
         val runStarted = System.currentTimeMillis()
         var outOfTime = 0
         var forSync = 0
@@ -286,7 +289,11 @@ class FullTextWorker(
                     outOfTime = toFetch.size - i
                     break
                 }
-                when (val result = prefetchFullArticle(context, item, okHttpClient, filesDir)) {
+                if (minutes.size >= MINUTES_AT_ONCE) {
+                    saveReadingMinutes(minutes.toMap())
+                    minutes.clear()
+                }
+                when (val result = prefetchFullArticle(context, item, okHttpClient, filesDir, minutes::put)) {
                     Prefetch.Fetched -> {
                         failed += streak.answered()
                         fetched++
@@ -315,6 +322,8 @@ class FullTextWorker(
         } catch (e: CancellationException) {
             SyncLog.finished(applicationContext, run, "stopped after $fetched" + if (failed > 0) ", $failed failed" else "")
             throw e
+        } finally {
+            withContext(NonCancellable) { saveReadingMinutes(minutes) }
         }
         SyncLog.finished(
             applicationContext,
@@ -395,8 +404,9 @@ private suspend fun prefetchFullArticle(
     item: ArticleIdWithLink,
     okHttpClient: OkHttpClient,
     filesDir: File,
+    onMinutes: suspend (id: String, minutes: Int) -> Unit,
 ): Prefetch {
-    val (ok, error) = parseFullArticle(item, okHttpClient, filesDir)
+    val (ok, error) = parseFullArticle(item, okHttpClient, filesDir, onMinutes)
     // parseFullArticle catches everything, the worker being stopped included;
     // that is not the page failing, and must not count against it.
     if (error is CancellationException) throw error
@@ -408,11 +418,13 @@ private suspend fun prefetchFullArticle(
     if (!countsAgainstSource(code, whisperHasNetwork(context))) {
         return Prefetch.Unreached
     }
-    val permanent = item.link.isBlank() || error is ThinExtraction ||
+    // The site answered, with something that is no article and will not become one.
+    val noArticle = error is ThinExtraction || error is DownloadRefused
+    val permanent = item.link.isBlank() || noArticle ||
         (code != null && isPermanentHttpFailure(code))
     val failedAt = System.currentTimeMillis()
     return Prefetch.Failed(
-        answered = code != null || item.link.isBlank() || error is ThinExtraction,
+        answered = code != null || item.link.isBlank() || noArticle,
         record = {
             val previous = readAttempts(item.uuid, filesDir) ?: FullTextAttempts.none
             runCatching {
@@ -483,10 +495,24 @@ suspend fun parseFullArticleIfMissing(
     ).first
 }
 
+/** How many reading times an advance download gathers before it writes them down. */
+private const val MINUTES_AT_ONCE = 10
+
+/**
+ * Writes down how long articles take to read, all in one go: every write has
+ * the whole feed loaded again, and an advance download did that fifty times
+ * (Szept 1010). A failure here costs only the label.
+ */
+private suspend fun saveReadingMinutes(minutes: Map<String, Int>) {
+    if (minutes.isEmpty()) return
+    runCatching { KoinJavaComponent.get<FeedArticleDao>(FeedArticleDao::class.java).setReadingMinutes(minutes) }
+}
+
 suspend fun parseFullArticle(
     feedItem: ArticleIdWithLink,
     okHttpClient: OkHttpClient,
-    filesDir: File
+    filesDir: File,
+    onMinutes: suspend (id: String, minutes: Int) -> Unit = { id, minutes -> saveReadingMinutes(mapOf(id to minutes)) },
 ): Pair<Boolean, Throwable?> = withContext(Dispatchers.Default) {
     return@withContext try {
         val url = feedItem.link
@@ -527,10 +553,7 @@ suspend fun parseFullArticle(
         // read a file to say "4 min". A failure here costs only the label.
         runCatching {
             val minutes = ReadingTime.fromPage(article.content.orEmpty())
-            if (minutes > 0) {
-                KoinJavaComponent.get<FeedArticleDao>(FeedArticleDao::class.java)
-                    .setReadingMinutes(feedItem.uuid, minutes)
-            }
+            if (minutes > 0) onMinutes(feedItem.uuid, minutes)
         }
         // Fetched after all, perhaps from the reader opening it: the record
         // of earlier failures no longer applies.

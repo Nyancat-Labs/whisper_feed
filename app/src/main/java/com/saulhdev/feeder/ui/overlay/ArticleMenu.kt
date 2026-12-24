@@ -88,7 +88,7 @@ fun ArticleOverflowMenu(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    reasons: List<WeightReason> = emptyList(),
+    reasons: @Composable () -> List<WeightReason> = { emptyList() },
     pinned: Boolean = false,
     onPin: (Boolean) -> Unit = {},
     /**
@@ -209,7 +209,7 @@ fun ArticleOverflowMenu(
             }
         }
 
-        if (explain) WhyThisSizeDialog(reasons = reasons) { explain = false }
+        if (explain) WhyThisSizeDialog(reasons = reasons()) { explain = false }
     }
 }
 

@@ -310,6 +310,11 @@ interface FeedArticleDao {
     @Query("UPDATE Article SET readingMinutes = :minutes WHERE uuid = :id")
     suspend fun setReadingMinutes(id: String, minutes: Int)
 
+    /** The same for several, as one change: each one has the feed loaded again. */
+    @Transaction
+    suspend fun setReadingMinutes(minutes: Map<String, Int>) =
+        minutes.forEach { (id, count) -> setReadingMinutes(id, count) }
+
     /** Retracts a breaking story's promotion. See `Article.dismissedAt`. */
     @Query("UPDATE Article SET dismissedAt = :at WHERE uuid = :id")
     suspend fun setDismissed(id: String, at: Long)
@@ -578,7 +583,8 @@ interface FeedArticleDao {
      * pages for articles that had already gone by unopened.
      *
      * Only those with a link: some feeds have items without one, and a single
-     * one saved made every run stop here (Szept 998).
+     * one saved made every run stop here (Szept 998). Of a source that is
+     * switched off, only what was saved: nothing else of it is shown.
      */
     @Query(
         """
@@ -586,7 +592,7 @@ interface FeedArticleDao {
         JOIN Feeds f ON Article.feedId = f.id
         WHERE Article.link IS NOT NULL AND Article.link != ''
           AND (Article.bookmarked = 1
-           OR (f.fullTextOff = 0 AND (:allFeeds OR f.fullTextByDefault = 1)
+           OR (f.isEnabled = 1 AND f.fullTextOff = 0 AND (:allFeeds OR f.fullTextByDefault = 1)
                AND Article.readAt = 0 AND Article.primarySortTime > :since))
         ORDER BY Article.bookmarked DESC, Article.primarySortTime DESC
         """

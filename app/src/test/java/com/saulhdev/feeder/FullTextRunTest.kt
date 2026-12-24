@@ -1,0 +1,102 @@
+package com.saulhdev.feeder
+
+import android.app.Application
+import androidx.work.ListenableWorker
+import androidx.work.testing.TestListenableWorkerBuilder
+import com.saulhdev.feeder.manager.models.FullTextWorker
+import com.saulhdev.feeder.utils.FullTextAttempts
+import com.saulhdev.feeder.utils.blobFullFailedFile
+import com.saulhdev.feeder.utils.blobFullFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** The download of whole articles ahead of reading them, from sites that answer (Szept 1010). */
+class FullTextRunTest : WithSites() {
+    private val now = System.currentTimeMillis()
+
+    @Before
+    fun allowed() {
+        connected(true)
+        prefs.fullTextForAllFeeds.setValue(true)
+        prefs.fullTextOnMobile.setValue(true)
+        blobFullFile("a1", context.filesDir).parentFile?.listFiles().orEmpty().forEach { it.delete() }
+    }
+
+    /** An article of each of [count] sites, the newest first. */
+    private fun articles(count: Int) = repeat(count) {
+        val n = it + 1
+        siteFeed(n.toLong())
+        article("a$n", feedId = n.toLong(), at = now - n * 60_000L, link = "https://203.0.113.$n/a")
+    }
+
+    private fun worker() = TestListenableWorkerBuilder<FullTextWorker>(context as Application).build().also {
+        // The app's own client was made for the life of the process, before these sites were there.
+        FullTextWorker::class.java.getDeclaredField("okHttpClient").apply { isAccessible = true }.set(it, OkHttpClient())
+    }
+
+    private val page = Answer(
+        200,
+        "<html><head><title>A story</title></head><body><article><h1>A story</h1>" +
+                (1..12).joinToString("") { "<p>${"Every word of it, one after another, until the end. ".repeat(8)}</p>" } +
+                "</article></body></html>",
+        mapOf("Content-Type" to "text/html"),
+    )
+
+    private fun counted() = strings("SELECT COUNT(*) FROM Article WHERE readingMinutes > 0").single().toInt()
+
+    /** Each one had the whole feed loaded again, fifty times in one download. */
+    @Test
+    fun `reading times are written down ten at a time`() {
+        articles(25)
+        val seen = mutableListOf<Int>()
+        sites { synchronized(seen) { seen += counted() }; page }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertEquals(25, seen.size)
+        assertEquals(listOf(0, 10, 20), seen.distinct())
+        assertEquals(25, counted())
+    }
+
+    @Test
+    fun `a download that is stopped keeps the reading times it has`() {
+        articles(12)
+        var job: Job? = null
+        var asked = 0
+        sites { if (++asked == 5) job!!.cancel(); page }
+        val worker = worker()
+        job = CoroutineScope(Dispatchers.IO).launch(start = kotlinx.coroutines.CoroutineStart.LAZY) { worker.doWork() }
+        runBlocking { job.join() }
+        assertEquals(5, asked)
+        assertTrue("${counted()}", counted() in 4..5)
+        assertEquals(counted(), (1..12).count { blobFullFile("a$it", context.filesDir).isFile })
+    }
+
+    /**
+     * Hacker News links to many. Each was stored as the article's text, in
+     * signs nobody can read, and one refused is the site's answer: five of
+     * them in a row are no sign of a phone without a connection.
+     */
+    @Test
+    fun `a PDF is not taken for an article, nor for a site that does not answer`() {
+        articles(8)
+        val pdf = "%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n" + "stream x\u0001\u0002 of signs ".repeat(400)
+        val web = sites {
+            if (it.source == 8L) page
+            else Answer(200, pdf, mapOf("Content-Type" to if (it.source % 2 == 0L) "application/pdf" else "application/octet-stream"))
+        }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertEquals(8, web.asked.size)
+        assertEquals(listOf(8), (1..8).filter { blobFullFile("a$it", context.filesDir).isFile })
+        for (n in 1..7) assertEquals(
+            "a$n is not asked for again", true,
+            FullTextAttempts.decode(blobFullFailedFile("a$n", context.filesDir).readText())?.permanent,
+        )
+    }
+}

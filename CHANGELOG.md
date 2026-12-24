@@ -204,6 +204,24 @@ Unreleased
 - One press of Home closes the launcher page after an article you opened from
   it. The page also fills the screen when a launcher opens it for you, and
   "new since you last looked" counts what you saw there.
+- "Sync now" on the Account page and a pull on the feed or the launcher page
+  say so when the phone has no connection, and that the sync starts by itself.
+  "Sync now" showed a spinner until there was one, which could be hours.
+- An article you are reading is no longer removed by a sync because it became
+  too old meanwhile. It goes at the first sync after you close it.
+- An article that is a PDF keeps what the feed says of it, with the way to
+  open it in the browser. With full articles on, its text was pages of signs
+  nobody can read.
+- Full articles are no longer downloaded ahead for sources you switched off,
+  except those you saved, and a download of many no longer has the feed loaded
+  again after each one.
+- Breaking-news alerts, three a day at most, count your own day. It was the
+  day in London, so in New York the next three could come from seven in the
+  evening.
+- "Why is this here?" knows of what you did to the article a moment ago, such
+  as pinning or saving it.
+- A feed that is sent very slowly no longer holds a sync up for minutes after
+  its time is up.
 
 1.0.8 - 15 December 2026
 ------------------------

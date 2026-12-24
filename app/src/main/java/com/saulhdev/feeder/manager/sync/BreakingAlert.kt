@@ -34,6 +34,8 @@ import com.saulhdev.feeder.data.db.models.FeedItem
 import com.saulhdev.feeder.ui.navigation.Routes
 import com.saulhdev.feeder.ui.overlay.StoryCluster
 import com.saulhdev.feeder.ui.overlay.clusterStories
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * A notification when a background sync finds a new breaking story (asked by a
@@ -98,7 +100,7 @@ object BreakingAlert {
             return
         }
         if (clusters.isEmpty()) return
-        val today = nowMs / DAY_MS
+        val today = dayOf(nowMs)
         val count = if (state.getLong(KEY_DAY, -1) == today) state.getInt(KEY_COUNT, 0) else 0
         val told = state.getStringSet(KEY_TOLD, emptySet()).orEmpty()
         // One per update, so a day's three arrive spread out rather than all
@@ -165,5 +167,10 @@ object BreakingAlert {
             PackageManager.PERMISSION_GRANTED
     }
 
-    private const val DAY_MS = 24L * 60 * 60 * 1000
+    /**
+     * The day it is for the reader, as a number. It was the day in UTC, which
+     * gave a reader in New York the next three alerts at seven in the evening.
+     */
+    internal fun dayOf(ms: Long): Long =
+        Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
 }

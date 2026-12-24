@@ -188,7 +188,7 @@ fun SourceListPage(
     LaunchedEffect(Unit) {
         editViewModel.saveFailed.collect { name ->
             snackbarHostState.showSnackbar(
-                context.getString(R.string.source_address_taken, name),
+                resources.getString(R.string.source_address_taken, name),
                 withDismissAction = true,
             )
         }
@@ -257,7 +257,7 @@ fun SourceListPage(
     LaunchedEffect(recentlyDeleted) {
         val feed = recentlyDeleted ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = context.getString(R.string.source_removed, feed.title),
+            message = resources.getString(R.string.source_removed, feed.title),
             actionLabel = undoLabel,
             withDismissAction = true,
             duration = SnackbarDuration.Long,
@@ -315,7 +315,7 @@ fun SourceListPage(
         // destroyed by the line that made nothing change.
         scope.launch {
             snackbarHostState.showSnackbar(
-                message = context.getString(empty),
+                message = resources.getString(empty),
                 withDismissAction = true,
             )
         }

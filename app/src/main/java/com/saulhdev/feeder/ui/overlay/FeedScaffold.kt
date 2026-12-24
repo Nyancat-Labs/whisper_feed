@@ -22,6 +22,7 @@ import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import com.saulhdev.feeder.data.entity.SORT_CHRONOLOGICAL
 import androidx.compose.foundation.layout.absolutePadding
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
+import com.saulhdev.feeder.ui.components.sayIfOffline
 import com.saulhdev.feeder.ui.components.NeedsSignInCard
 import androidx.compose.runtime.collectAsState
 import org.koin.compose.koinInject
@@ -78,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import com.saulhdev.feeder.ui.components.BrandTitle
 import com.saulhdev.feeder.R
@@ -294,11 +296,17 @@ fun FeedScaffold(
     // offered here rather than left to the sources screen.
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val resources = LocalResources.current
+    val waitsText = stringResource(R.string.sync_waits_for_network)
+    val syncAll: suspend () -> Unit = {
+        onRefresh()
+        snackbarHostState.sayIfOffline(context, waitsText)
+    }
     val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(hiddenSource) {
         val item = hiddenSource ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = context.getString(R.string.source_hidden, item.feedTitle),
+            message = resources.getString(R.string.source_hidden, item.feedTitle),
             actionLabel = undoLabel,
             withDismissAction = true,
             duration = SnackbarDuration.Long,
@@ -311,7 +319,7 @@ fun FeedScaffold(
     LaunchedEffect(dismissed) {
         dismissed ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = context.getString(R.string.not_interested_done),
+            message = resources.getString(R.string.not_interested_done),
             actionLabel = undoLabel,
             duration = SnackbarDuration.Short,
         )
@@ -496,7 +504,7 @@ fun FeedScaffold(
                     // After the chip's rows have loaded, with the chips above
                     // (Szept 768); see ArticleListPage.
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                    EmptyFeedPage(isRefreshing, onRefresh, padding, { header() }) {
+                    EmptyFeedPage(isRefreshing, syncAll, padding, { header() }) {
                         SearchEmptyState(
                             searchQuery,
                             onSearchAll = when {
@@ -514,18 +522,18 @@ fun FeedScaffold(
                     // Also while the rows wait for their frame (Szept 759, 760).
                     // Empty all the same, so the bar comes back as below.
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                    EmptyFeedPage(isRefreshing, onRefresh, padding, { header() })
+                    EmptyFeedPage(isRefreshing, syncAll, padding, { header() })
                 } else if (frame.articles.isEmpty()) {
                     // A bar scrolled away over the last page came back too late,
                     // or never, over an empty one (owner, 25 October).
                     LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                    EmptyFeedPage(isRefreshing, onRefresh, padding, { header() }) {
+                    EmptyFeedPage(isRefreshing, syncAll, padding, { header() }) {
                         if (emptyReason == null) BookmarksEmptyState()
                         // Adding a source is left to the app: this window
                         // cannot open that page.
                         else FeedEmptyState(
                             emptyReason,
-                            onRetry = onRefresh,
+                            onRetry = { scope.launch { syncAll() } },
                         )
                     }
                 } else if (feedLayoutIsGrid(layout)) {
@@ -536,7 +544,7 @@ fun FeedScaffold(
                     // that the other did not.
                     PullToRefreshStaggeredGrid(
                         isRefreshing = isRefreshing,
-                        onRefresh = { onRefresh() },
+                        onRefresh = syncAll,
                         gridState = gridState,
                         contentPadding = padding,
                         modifier = Modifier.padding(horizontal = 10.dp),
@@ -617,7 +625,7 @@ fun FeedScaffold(
                     }
                     PullToRefreshLazyColumn(
                         isRefreshing = isRefreshing,
-                        onRefresh = { onRefresh() },
+                        onRefresh = syncAll,
                         listState = listState,
                         contentPadding = padding,
                         content = {

@@ -50,11 +50,12 @@ class TranslationCoverageTest {
     }
 
     @Test
-    fun `every language that ships covers nearly all of the app`() {
+    fun `every language that ships covers all of the app`() {
         languages.forEach { dir ->
-            val have = File(dir, "strings.xml").takeIf { it.isFile }?.let(::names).orEmpty() intersect english
-            val share = have.size * 100 / english.size
-            assertTrue("${dir.name} covers $share% of the strings", share >= MIN_COVERAGE)
+            val have = File(dir, "strings.xml").takeIf { it.isFile }?.let(::names).orEmpty()
+            // It let nine in ten pass, and with that a sentence that was
+            // English in every other language (Szept 1010).
+            assertEquals("not in ${dir.name}", emptySet<String>(), english - have)
         }
     }
 
@@ -67,9 +68,5 @@ class TranslationCoverageTest {
         // Spelt as the folder is: aapt2 takes "pt-rPT", not "pt-PT".
         val shipped = languages.map { it.name.removePrefix("values-") }.toSet()
         assertEquals("a language in res/ must be in localeFilters, and only those", shipped + "en", filters)
-    }
-
-    private companion object {
-        const val MIN_COVERAGE = 90
     }
 }

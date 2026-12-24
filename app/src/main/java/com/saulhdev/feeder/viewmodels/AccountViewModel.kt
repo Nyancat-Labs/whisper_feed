@@ -18,6 +18,7 @@
 package com.saulhdev.feeder.viewmodels
 
 import android.app.Application
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.manager.sync.ACCOUNT_DETAIL_KEY
@@ -42,6 +43,7 @@ import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.greader.serverCandidates
 import com.saulhdev.feeder.manager.sync.greader.signInAtAny
 import com.saulhdev.feeder.utils.extensions.NeoViewModel
+import com.saulhdev.feeder.utils.whisperHasNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.saulhdev.feeder.manager.sync.greader.AccountProblem
@@ -66,6 +68,8 @@ data class AccountState(
     /** The phone's secure storage could not be read, and the account was signed out. */
     val storeReset: Boolean = false,
     val busy: Boolean = false,
+    /** A sync was asked for, and waits until the phone has a connection. */
+    val offline: Boolean = false,
     /**
      * Set when something went wrong, cleared when the reader changes anything.
      *
@@ -110,7 +114,7 @@ class AccountViewModel(
      */
     fun refresh() {
         _state.update {
-            read().copy(busy = it.busy, error = it.error, detail = it.detail, fetchedHere = it.fetchedHere)
+            read().copy(busy = it.busy, offline = it.offline, error = it.error, detail = it.detail, fetchedHere = it.fetchedHere)
         }
     }
 
@@ -126,7 +130,7 @@ class AccountViewModel(
      * credential and then sits there is asking them to guess what happens next.
      */
     fun signIn(server: String, username: String, password: String) {
-        _state.value = _state.value.copy(busy = true, error = null)
+        syncing(waits = false)
         ioScope.launch {
             val (address, result) = signInAtAny(serverCandidates(server)) {
                 GoogleReaderApi(it).signIn(username, password)
@@ -165,7 +169,7 @@ class AccountViewModel(
                 app,
                 GoogleReaderState.notOnServer(app).filterNot { it.feedId in feedIds },
             )
-            _state.value = read().copy(busy = _state.value.busy)
+            _state.update { read().copy(busy = it.busy, offline = it.offline) }
         }
     }
 
@@ -184,9 +188,16 @@ class AccountViewModel(
      * writes the history line and says what went wrong; this screen watches.
      */
     fun syncNow() {
-        _state.value = _state.value.copy(busy = true, error = null)
+        syncing(waits = !whisperHasNetwork(app))
         requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_ACCOUNT)
     }
+
+    /**
+     * A sync is on its way. One that [waits] for a connection is not shown as
+     * busy: that can take hours, and the page spun for all of them (Szept 1010).
+     */
+    private fun syncing(waits: Boolean) =
+        _state.update { it.copy(busy = !waits, offline = waits, error = null) }
 
     init {
         watchSync()
@@ -211,7 +222,7 @@ class AccountViewModel(
                     if (info == null) return@collect
                     if (!info.state.isFinished) {
                         seenActive = true
-                        _state.value = _state.value.copy(busy = true, error = null)
+                        syncing(waits = info.state != WorkInfo.State.RUNNING && !whisperHasNetwork(app))
                         return@collect
                     }
                     if (!seenActive) return@collect

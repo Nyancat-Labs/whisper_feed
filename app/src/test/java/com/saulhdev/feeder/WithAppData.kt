@@ -2,6 +2,8 @@ package com.saulhdev.feeder
 
 import android.app.Application
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.manager.sync.syncFeeds
 import com.saulhdev.feeder.ui.navigation.LocalNavController
 import com.saulhdev.feeder.ui.theme.AppTheme
+import com.saulhdev.feeder.utils.whisperHasNetwork
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -40,8 +43,10 @@ import org.koin.dsl.module
 import org.koin.java.KoinJavaComponent
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowNetworkCapabilities
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -119,6 +124,15 @@ abstract class WithAppData {
         "INSERT INTO Article (uuid, guid, title, plainTitle, plainSnippet, description, feedId, firstSyncedTime, primarySortTime, categories, pinned, bookmarked, readAt, pubDateV2, link) " +
                 "VALUES ('$uuid', '$uuid', '$title', '$title', '$snippet', '', $feedId, $at, $at, '[]', $pinned, $saved, $readAt, $at, ${link?.let { "'$it'" } ?: "NULL"})"
     )
+
+    /** Gives the phone a connection, or takes it away. It has none to begin with. */
+    protected fun connected(on: Boolean) {
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        val network = ShadowNetworkCapabilities.newInstance()
+        if (on) shadowOf(network).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        shadowOf(connectivity).setNetworkCapabilities(connectivity.activeNetwork, network)
+        check(whisperHasNetwork(context) == on)
+    }
 
     /** Waits for work on other threads, up to five seconds. */
     protected fun waitFor(what: String, done: () -> Boolean) {

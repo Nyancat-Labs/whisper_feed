@@ -171,9 +171,6 @@ fun FeedArticleItem(
         } else {
             modifier.then(panel)
         }
-    // Worked out only when the menu is opened, not for every card in the feed:
-    // this is an answer to a question almost nobody asks of almost any article.
-    val reasons = rememberWeightReasons(item, clusterOf(item, cluster))
     // Only the card that was promoted says so. Every member of a cluster
     // carries the same count, and putting it on all six would turn one story
     // into six claims that a story is happening.
@@ -185,7 +182,9 @@ fun FeedArticleItem(
             onHideSource = onHideSource,
             onShare = onShare,
             tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant,
-            reasons = reasons,
+            // Worked out only when it is asked, not for every card in the feed:
+            // almost nobody asks it of almost any article.
+            reasons = { rememberWeightReasons(item, clusterOf(item, cluster)) },
             pinned = item.pinned,
             onPin = onPin,
             // The same test that decides whether to show "Covered by N

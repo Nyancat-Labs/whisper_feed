@@ -17,12 +17,22 @@
  */
 package com.saulhdev.feeder.ui.components
 
+import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.saulhdev.feeder.utils.whisperHasNetwork
+
+/**
+ * Says [text] when the sync just asked for has to wait for a connection. The
+ * indicator came and went, and nothing told the reader why (Szept 1010).
+ */
+suspend fun SnackbarHostState.sayIfOffline(context: Context, text: String) {
+    if (!whisperHasNetwork(context)) showSnackbar(text, withDismissAction = true)
+}
 
 /**
  * The feed's Undo messages, solid and lifted off the page.

@@ -63,6 +63,7 @@ import com.saulhdev.feeder.utils.FeedTrace
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ArticleRepository(db: NeoFeedDb) {
@@ -125,6 +126,18 @@ class ArticleRepository(db: NeoFeedDb) {
         FeedTrace.dwellFlushed(batch.size)
     }
 
+    private val open = ConcurrentHashMap<String, Int>()
+
+    /**
+     * An article opened in the reader, or closed there. An open one is not
+     * tidied away by a sync: one that turned too old while it was being read
+     * was gone from under the reader (Szept 1010). The first sync after it is
+     * closed takes it. Counted, as two pages can have the same one for a moment.
+     */
+    fun setOpen(articleId: String, isOpen: Boolean) {
+        open.compute(articleId) { _, pages -> ((pages ?: 0) + if (isOpen) 1 else -1).takeIf { it > 0 } }
+    }
+
     private val articlesDao = db.feedArticleDao()
     private val tallyDao = db.readingTallyDao()
     private val feedsDao = db.feedSourceDao()
@@ -136,7 +149,7 @@ class ArticleRepository(db: NeoFeedDb) {
     }
 
     suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String> = withContext(jcc) {
-        if (feedIds.isEmpty()) emptyList() else articlesDao.unsavedIdsInFeeds(feedIds)
+        if (feedIds.isEmpty()) emptyList() else articlesDao.unsavedIdsInFeeds(feedIds) - open.keys
     }
 
     suspend fun deleteArticlesForFeed(feedId: Long) = withContext(jcc) {
@@ -784,7 +797,7 @@ class ArticleRepository(db: NeoFeedDb) {
     suspend fun getItemsToBeCleanedFromFeeds(feedIds: Collection<Long>, minKeptPubDate: Long) = withContext(jcc) {
         feedIds.chunked(SQLITE_ARG_LIMIT).flatMap {
             articlesDao.getItemsToBeCleanedFromFeeds(feedIds = it, minKeptPubDate = minKeptPubDate)
-        }
+        } - open.keys
     }
 
     /** Every stored article's id; see sweepOrphanArticleFiles. */

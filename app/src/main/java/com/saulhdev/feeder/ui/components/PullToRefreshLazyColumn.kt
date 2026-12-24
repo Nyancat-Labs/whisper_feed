@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.saulhdev.feeder.utils.whisperHasNetwork
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
@@ -64,6 +66,7 @@ private fun rememberRefreshing(isRefreshing: Boolean): Pair<Boolean, () -> Unit>
     var pulledAt by remember { mutableLongStateOf(0L) }
     var settled by remember { mutableStateOf(false) }
     val running by rememberUpdatedState(isRefreshing)
+    val context = LocalContext.current
 
     // Held from the pull until the update it started has finished, not for a
     // flat moment. Enqueued work can take longer than that to report itself
@@ -74,7 +77,9 @@ private fun rememberRefreshing(isRefreshing: Boolean): Pair<Boolean, () -> Unit>
         if (pulledAt == 0L) return@LaunchedEffect
         settled = false
         delay(MIN_VISIBLE_MS)
-        val started = running || withTimeoutOrNull(START_GRACE_MS) {
+        // Not without a connection: the update waits for one, which the feed
+        // says. See sayIfOffline.
+        val started = running || whisperHasNetwork(context) && withTimeoutOrNull(START_GRACE_MS) {
             snapshotFlow { running }.first { it }
         } != null
         if (started) snapshotFlow { running }.first { !it }

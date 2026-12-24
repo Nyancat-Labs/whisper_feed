@@ -74,6 +74,28 @@ class FullTextOptOutTest {
         assertEquals(setOf("in", "kept"), waiting)
     }
 
+    /** Whole pages of articles that are shown nowhere, on the reader's data (Szept 1010). */
+    @Test
+    fun `the prefetch leaves a switched-off source alone, but still fetches its saved articles`() = runBlocking {
+        val sql = db.openHelper.writableDatabase
+        for ((id, enabled) in listOf(1L to 1, 2L to 0)) {
+            sql.execSQL(
+                "INSERT INTO Feeds (id, title, description, url, feedImage, lastSync, alternateId, fullTextByDefault, fullTextOff, tag, currentlySyncing, isEnabled) " +
+                    "VALUES ($id, 'f$id', '', 'https://example.org/$id', '', 0, 0, 1, 0, '', 0, $enabled)"
+            )
+        }
+        for ((uuid, feedId, saved) in listOf(Triple("on", 1L, 0), Triple("off", 2L, 0), Triple("kept", 2L, 1))) {
+            sql.execSQL(
+                "INSERT INTO Article (uuid, guid, title, plainTitle, plainSnippet, description, feedId, firstSyncedTime, primarySortTime, categories, pinned, bookmarked, readAt, link) " +
+                    "VALUES ('$uuid', '$uuid', '', '', '', '', $feedId, 0, 1000, '[]', 0, $saved, 0, 'https://example.org/a/$uuid')"
+            )
+        }
+        for (all in listOf(true, false)) {
+            val waiting = db.feedArticleDao().getArticleIdLinks(allFeeds = all, since = 0).first().map { it.uuid }.toSet()
+            assertEquals(setOf("on", "kept"), waiting)
+        }
+    }
+
     @Test
     fun `a backup keeps a source's opt-out`() = runBlocking {
         val out = ByteArrayOutputStream()

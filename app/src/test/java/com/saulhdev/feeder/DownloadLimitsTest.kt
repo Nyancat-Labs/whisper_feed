@@ -24,6 +24,9 @@ import com.saulhdev.feeder.utils.bytesAtMost
 import com.saulhdev.feeder.utils.errorKind
 import com.saulhdev.feeder.utils.isMedia
 import com.saulhdev.feeder.utils.refuseMedia
+import com.saulhdev.feeder.utils.refusePdf
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody
@@ -36,6 +39,7 @@ import okio.buffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -50,12 +54,13 @@ class DownloadLimitsTest {
      * A body that never ends, counting what is taken from it: a podcast
      * episode at a feed's address, as far as the reader is concerned.
      */
-    private class Endless(private val declared: Long = -1L) : ResponseBody() {
+    private class Endless(private val declared: Long = -1L, private val pauseMs: Long = 0) : ResponseBody() {
         var read = 0L
         override fun contentType(): MediaType? = "application/rss+xml".toMediaType()
         override fun contentLength(): Long = declared
         override fun source(): BufferedSource = object : Source {
             override fun read(sink: Buffer, byteCount: Long): Long {
+                if (pauseMs > 0) Thread.sleep(pauseMs)
                 sink.write(ByteArray(byteCount.toInt()))
                 read += byteCount
                 return byteCount
@@ -66,13 +71,13 @@ class DownloadLimitsTest {
     }
 
     @Test
-    fun `a body within the limit is read whole`() {
+    fun `a body within the limit is read whole`() = runBlocking {
         val bytes = ByteArray(1000) { it.toByte() }
         assertArrayEquals(bytes, bytes.toResponseBody().bytesAtMost(1000))
     }
 
     @Test
-    fun `a body past the limit is refused having read no more than a step past it`() {
+    fun `a body past the limit is refused having read no more than a step past it`() = runBlocking {
         val body = Endless()
         try {
             body.bytesAtMost(1_000_000)
@@ -84,7 +89,7 @@ class DownloadLimitsTest {
     }
 
     @Test
-    fun `a body declared too large is refused before any of it is read`() {
+    fun `a body declared too large is refused before any of it is read`() = runBlocking {
         val body = Endless(declared = 300L * 1024 * 1024)
         try {
             body.bytesAtMost(10L * 1024 * 1024)
@@ -93,6 +98,30 @@ class DownloadLimitsTest {
             assertEquals("too large", e.kind)
         }
         assertEquals(0L, body.read)
+    }
+
+    /**
+     * Reading can't be interrupted, and nothing asked between two pieces
+     * whether it still had to: a sync whose time was up waited on (Szept 1010).
+     */
+    @Test
+    fun `a body sent a little at a time is let go when its time is up`() = runBlocking {
+        val slow = Endless(pauseMs = 20)
+        val started = System.nanoTime()
+        assertNull(withTimeoutOrNull(200) { slow.bytesAtMost(4L * 1024 * 1024) })
+        val ms = (System.nanoTime() - started) / 1_000_000
+        assertTrue("$ms ms", ms < 2_000)
+    }
+
+    @Test
+    fun `a PDF is no page, whatever the server calls it`() {
+        try {
+            refusePdf("%PDF-1.7 and so on".toByteArray())
+            fail("a PDF was taken for a page")
+        } catch (e: DownloadRefused) {
+            assertEquals("a PDF", errorKind(e))
+        }
+        for (page in listOf("", "%PD", "<html>%PDF-1.7</html>")) refusePdf(page.toByteArray())
     }
 
     @Test

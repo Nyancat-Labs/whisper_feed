@@ -25,6 +25,7 @@ import com.saulhdev.feeder.ui.components.showWhatsNew
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
+import com.saulhdev.feeder.ui.components.sayIfOffline
 import com.saulhdev.feeder.ui.components.NeedsSignInCard
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -254,12 +255,18 @@ fun ArticleListPage(
     // The same offer the overlay feed makes: hiding a source is one tap from a
     // menu, so the way back is shown where the article disappeared from.
     val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    val waitsText = stringResource(R.string.sync_waits_for_network)
+    val syncAll: suspend () -> Unit = {
+        syncClient.syncAllFeeds()
+        snackbarHostState.sayIfOffline(context, waitsText)
+    }
     val hiddenSource by viewModel.recentlyHidden.collectAsState()
     val undoLabel = stringResource(R.string.action_undo)
     LaunchedEffect(hiddenSource) {
         val item = hiddenSource ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = context.getString(R.string.source_hidden, item.feedTitle),
+            message = resources.getString(R.string.source_hidden, item.feedTitle),
             actionLabel = undoLabel,
             withDismissAction = true,
             duration = SnackbarDuration.Long,
@@ -274,7 +281,7 @@ fun ArticleListPage(
     LaunchedEffect(dismissed) {
         dismissed ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = context.getString(R.string.not_interested_done),
+            message = resources.getString(R.string.not_interested_done),
             actionLabel = undoLabel,
             duration = SnackbarDuration.Short,
         )
@@ -286,7 +293,6 @@ fun ArticleListPage(
     // past them, or by marking the lot from Settings - are offered back. An
     // article they opened is not: they know they opened it.
     val undoableReads by viewModel.undoableReads.collectAsState()
-    val resources = LocalResources.current
     // The one offer, whoever marked them. Mark as read calls it at once; a run
     // of scroll marks calls it once the run has settled.
     val offerReadsBack: suspend (Int) -> Unit = { count ->
@@ -863,7 +869,7 @@ fun ArticleListPage(
                                         // took the chip row away (owner,
                                         // 13 December, Szept 768).
                                         LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                                        EmptyFeedPage(state.isSyncing, syncClient::syncAllFeeds, FEED_PADDING, { header() }) {
+                                        EmptyFeedPage(state.isSyncing, syncAll, FEED_PADDING, { header() }) {
                                             SearchEmptyState(
                                                 searchQuery,
                                                 onSearchAll = if (selectedCategories.isNotEmpty()) {
@@ -884,7 +890,7 @@ fun ArticleListPage(
                                         // message flashed, "first fetch"
                                         // during a sync (Szept 759, 760).
                                         LaunchedEffect(Unit) { scrollBehavior.state.heightOffset = 0f }
-                                        EmptyFeedPage(state.isSyncing, syncClient::syncAllFeeds, FEED_PADDING, { header() })
+                                        EmptyFeedPage(state.isSyncing, syncAll, FEED_PADDING, { header() })
                                     } else if (frame.articles.isEmpty()) {
                                         // A bar scrolled away over the last page came back too late,
                                         // or never, over an empty one (owner, 25 October).
@@ -893,19 +899,19 @@ fun ArticleListPage(
                                         // reader should do about it, so they
                                         // are told apart rather than collapsed
                                         // into "nothing here".
-                                        EmptyFeedPage(state.isSyncing, syncClient::syncAllFeeds, FEED_PADDING, { header() }) {
+                                        EmptyFeedPage(state.isSyncing, syncAll, FEED_PADDING, { header() }) {
                                             FeedEmptyState(
                                                 state.emptyReason,
                                                 onAddSource = {
                                                     navController.navigate(NavRoute.SourceAdd())
                                                 },
-                                                onRetry = { scope.launch { syncClient.syncAllFeeds() } },
+                                                onRetry = { scope.launch { syncAll() } },
                                             )
                                         }
                                     } else if (isGridLayout) {
                                         PullToRefreshStaggeredGrid(
                                             isRefreshing = state.isSyncing,
-                                            onRefresh = { syncClient.syncAllFeeds() },
+                                            onRefresh = syncAll,
                                             gridState = gridState,
                                             columns = columns,
                                             laneSpacing = if (feedLayoutIsGrid(layout)) 0.dp else 12.dp,
@@ -987,7 +993,7 @@ fun ArticleListPage(
                                     } else {
                                         PullToRefreshLazyColumn(
                                             isRefreshing = state.isSyncing,
-                                            onRefresh = { syncClient.syncAllFeeds() },
+                                            onRefresh = syncAll,
                                             listState = listState,
                                             // Said rather than inherited. The
                                             // default is 8dp on all four

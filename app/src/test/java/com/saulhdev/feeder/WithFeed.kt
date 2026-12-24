@@ -1,17 +1,24 @@
 package com.saulhdev.feeder
 
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import com.saulhdev.feeder.ui.overlay.FeedPlace
 import com.saulhdev.feeder.utils.READ_DIM
 import com.saulhdev.feeder.utils.READ_KEEP
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 
 /** Sixty articles, and hands to use a feed page with, in the app or in the launcher. */
@@ -71,6 +78,19 @@ abstract class WithFeed : WithPages() {
         lists[tallest].performScrollToIndex(index)
         compose.waitForIdle()
     }
+
+    /** Pulls the feed down, for an update. */
+    protected fun pull() {
+        // Not from the very top, which is the header's.
+        compose.onRoot().performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.95f, durationMillis = 400) }
+        compose.waitForIdle()
+        assertTrue("nothing turns after a pull", turns())
+    }
+
+    /** Something on the screen turns, to say that it is busy. */
+    protected fun turns(): Boolean = compose.onAllNodes(
+        SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate)
+    ).fetchSemanticsNodes().isNotEmpty()
 
     protected fun tapIcon(description: Int) {
         compose.onNodeWithContentDescription(s(description)).performClick()
