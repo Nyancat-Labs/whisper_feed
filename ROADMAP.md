@@ -275,9 +275,9 @@ Szept; this is the plan and the reasons.
 
 - **Every known bug first** (owner, 24 December): a sweep of the whole app
   found 45 bugs with a test and about two dozen by reading. All are fixed
-  (Szept 992-1010, 1013, 1015, 1023, 1034), in the preview 4ba8c4b. The release follows its
-  test round, on 26 December if everything passes (owner, 25
-  December; Szept 1037).
+  (Szept 992-1010, 1013, 1015, 1023, 1034), and so are the five faults the test
+  phone found on 4ba8c4b (1006, 1040-1042), in the preview aa7cf7e. The release
+  follows its test round, if everything passes (owner, 25 December; Szept 1037).
 - **Category chips that work in Read later** (Szept 1027, owner, 24 December):
   done, in the same preview.
 - **What's new after an update** (Szept 404, 836): built 15 December for

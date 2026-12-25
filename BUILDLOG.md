@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - New preview: aa7cf7e, the 1.0.9 candidate (Szept 1043)
+- Why: the test phone's first two jobs on 4ba8c4b found faults (1006, 1040-1042). The owner wants them all in 1.0.9.
+- What: aa7cf7e, main with all of them fixed, and the message on the backup switches. 2,069 tests, the picture tests and lint pass. Plan: docs/ADB_PLAN_aa7cf7e.md, in five jobs; the new steps are Block C, and the idle night starts right after the install instead of in the evening.
+- The round starts again. The third job on 4ba8c4b was still running: if it finds something, one more build follows.
+- Undo: install 4ba8c4b over it, same database.
+
 ## 25 December 2026 - Turning on a backup switch says what leaves the phone (Szept 1040)
 - Why: the owner wants it said plainly, at the moment of turning it on, that this copy leaves the phone. The card that says so is at the top of the page, out of sight from the two switches at its end.
 - What: turning on "Include in Google cloud backup" or "Include in phone-to-phone transfer" shows a message with the card's own words, so in all ten languages. It goes when the switch goes off again. Tidying the page's texts is for 1.1.0, with the redesign.

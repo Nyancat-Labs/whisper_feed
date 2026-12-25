@@ -8,12 +8,12 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Devices and builds (24 December 2026).** Update this table with every new build.
+**Devices and builds (25 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 4ba8c4b | 1.0.9, once the owner says so (Szept 1037) |
-| Test phone (home server, ADB) | 4d1f31f, on its idle night until 04:02 on 25 December | 4ba8c4b from about 05:30, docs/ADB_PLAN_4ba8c4b.md |
+| Owner's Pixel 10 | 4ba8c4b | aa7cf7e (card 1043), then 1.0.9 once the owner says so (Szept 1037) |
+| Test phone (home server, ADB) | 4ba8c4b, until job 1019 is done | aa7cf7e, docs/ADB_PLAN_aa7cf7e.md |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -63,8 +63,15 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (24 December, midnight): 4ba8c4b, the 1.0.9
-  candidate**, card 1036, plan docs/ADB_PLAN_4ba8c4b.md. It replaces 5f8bf22 (card
+- **Current preview (25 December): aa7cf7e, the 1.0.9 candidate**, card 1043,
+  plan docs/ADB_PLAN_aa7cf7e.md. The test phone's first two jobs on 4ba8c4b
+  found five faults, all fixed in it, each with a test: Edit source and the
+  reader handed what was open before to the next one (1041), the Backup page's
+  words, and a message when one of Android's switches is turned on (1040), pictures and captions the reader took out of tables and long
+  articles (1006), and articles read here that were hidden after "Clear
+  articles" (1042). The round starts again, in five jobs instead of six: the
+  idle night follows the install at once, at any time of day.
+- **The preview before it: 4ba8c4b**, card 1036, plan docs/ADB_PLAN_4ba8c4b.md. It replaces 5f8bf22 (card
   1032), bd16b5f (card 1025) and 1a1e807 (card 1016), which all passed the
   owner's quick steps and never reached the test phone. Each time one more
   thing was wanted in 1.0.9, and the round started again: the last small faults
