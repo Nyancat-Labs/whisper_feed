@@ -40,6 +40,10 @@ import com.saulhdev.feeder.data.db.models.SourceEngagement
 import com.saulhdev.feeder.ui.overlay.ArticleWeight
 import com.saulhdev.feeder.ui.overlay.sourcePaceHours
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -98,6 +102,30 @@ class ArticleRepository(db: NeoFeedDb) {
 
     /** The same, for saving and unsaving. See [onReadChanged]. */
     var onStarredChanged: ((id: String, starred: Boolean) -> Unit)? = null
+
+    /**
+     * Read on this phone since the feed was last refreshed, by local id.
+     *
+     * "Hide read articles" took each one out as it was read, and the cards
+     * below moved up under the reader's eyes (GitHub #41, Szept 1060). They
+     * keep their place, greyed, until [letReadGo]. In memory only: after a
+     * restart the feed is built anew anyway.
+     */
+    private val _readHere = MutableStateFlow<Set<String>>(emptySet())
+    val readHere: StateFlow<Set<String>> = _readHere.asStateFlow()
+
+    /** The feed is refreshed, or "Hide" was just chosen: what was read goes now. */
+    fun letReadGo() {
+        _readHere.value = emptySet()
+    }
+
+    /** Before the write that marks [id] read, so that no reload in between drops it. */
+    private suspend fun keepPlaceOf(id: String) {
+        // One read earlier is out of the feed already, and opening it from
+        // Read later must not bring it back.
+        if (articlesDao.isUnread(id)) _readHere.update { it + id }
+    }
+
     private val cc = Dispatchers.IO
     private val jcc = Dispatchers.IO + SupervisorJob()
 
@@ -367,6 +395,8 @@ class ArticleRepository(db: NeoFeedDb) {
      *
      * The pinned articles, however old.
      *
+     * With [hideRead], those read since the last refresh; see [readHere].
+     *
      * With [once], each link shown once, also the copies of the window's
      * articles that were read or turned down. The feed shows the newest copy of
      * a link, so without these, reading one would bring up the next, the same
@@ -380,7 +410,8 @@ class ArticleRepository(db: NeoFeedDb) {
     ): List<FeedItem> {
         val links = if (once) window.mapNotNull { it.article.link?.takeIf(String::isNotBlank) }.distinct() else emptyList()
         val copies = links.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.loadPutAwayCopies(it, hideRead) }
-        val more = (copies + articlesDao.loadPinned()).filter { admits(it.feed) }
+        val inPlace = if (hideRead) readHere.value.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.loadInFeed(it) } else emptyList()
+        val more = (inPlace + copies + articlesDao.loadPinned()).filter { admits(it.feed) }
         if (more.isEmpty()) return window
         // Ahead of the window's of the same moment: two feeds of one site
         // carry a story with the same time, and the read copy counts.
@@ -407,6 +438,7 @@ class ArticleRepository(db: NeoFeedDb) {
         // carries `AND readAt = 0`, so re-reading an article is already a
         // no-op here; counting the call rather than the change would let a
         // list that redraws inflate the chart.
+        keepPlaceOf(articleId)
         if (articlesDao.markRead(articleId, System.currentTimeMillis()) == 1) {
             tally(seen = 1)
             onReadChanged?.invoke(listOf(articleId), true)
@@ -426,6 +458,7 @@ class ArticleRepository(db: NeoFeedDb) {
     suspend fun markOpened(articleId: String) = withContext(jcc) {
         // The same query sets readAt when it was still zero, so an article
         // opened without ever being scrolled past counts once as both.
+        keepPlaceOf(articleId)
         if (articlesDao.markOpened(articleId, System.currentTimeMillis()) == 1) {
             tally(seen = 1, opened = 1)
             onReadChanged?.invoke(listOf(articleId), true)
@@ -606,6 +639,9 @@ class ArticleRepository(db: NeoFeedDb) {
     suspend fun markAllRead(before: Long = Long.MAX_VALUE): List<String> = withContext(jcc) {
         val ids = articlesDao.unreadIdsBefore(before)
         val now = System.currentTimeMillis()
+        // Asked for all at once, to clear the feed: those go now, and with them
+        // the ones still in place.
+        letReadGo()
         ids.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.markReadBatch(it, now) }
         // Not tallied: clearing a backlog is not reading it. It was, and one
         // tap added hundreds to "Read today" and to the reading charts
@@ -623,6 +659,7 @@ class ArticleRepository(db: NeoFeedDb) {
     /** Puts back what [markAllRead], or a run of scroll marks, took. */
     suspend fun unmarkRead(ids: List<String>, tallied: Boolean = true) = withContext(jcc) {
         ids.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.unmarkRead(it) }
+        _readHere.update { it - ids.toSet() }
         // Out of the current hour, which is where they went in a moment ago.
         // An undo that crosses the turn of an hour takes them out of the wrong
         // bucket; the subtraction floors at zero so that is a rounding error

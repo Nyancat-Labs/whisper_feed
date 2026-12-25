@@ -1,0 +1,142 @@
+/*
+ * This file is part of Whisper
+ * Copyright (c) 2026   Whisper contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as
+ * published by the Free Software Foundation, either version 3 of the
+ * License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package com.saulhdev.feeder
+
+import androidx.compose.runtime.Composable
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.workDataOf
+import com.saulhdev.feeder.data.repository.ArticleRepository
+import com.saulhdev.feeder.manager.sync.FeedSyncer
+import com.saulhdev.feeder.manager.sync.SyncRestClient
+import com.saulhdev.feeder.ui.overlay.rememberDimRead
+import com.saulhdev.feeder.utils.READ_DIM
+import com.saulhdev.feeder.utils.READ_HIDE
+import com.saulhdev.feeder.utils.READ_KEEP
+import com.saulhdev.feeder.utils.SyncLog
+import com.saulhdev.feeder.viewmodels.ArticleListViewModel
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+/** GitHub #41, Szept 1060: with "Hide", an article read keeps its place until the feed is refreshed. */
+class ReadInPlaceTest : WithAppData() {
+    private val articles get() = get<ArticleRepository>()
+    private val list by lazy { get<ArticleListViewModel>() }
+
+    @Before
+    fun fiveUnreadOneRead() {
+        prefs.readVisibility.setValue(READ_HIDE)
+        prefs.sortingFilter.setValue("chronological")
+        prefs.categoryFilter.setValue(emptySet())
+        prefs.removeDuplicates.setValue(true)
+        feed(1)
+        for (n in 1..5) article("a$n", at = 10_000L - n, link = "https://example.org/$n")
+        article("old", at = 20_000L, readAt = 5, saved = 1, link = "https://example.org/old")
+        waitForFeed("the unread", "a1", "a2", "a3", "a4", "a5")
+    }
+
+    private fun shown() = list.articleListState.value.articles
+
+    private fun waitForFeed(what: String, vararg ids: String) = waitFor(what) { shown().map { it.id } == ids.toList() }
+
+    private fun waitForRead(vararg ids: String) =
+        waitFor("read: ${ids.toList()}") { shown().filter { it.article.readAt != 0L }.map { it.id } == ids.toList() }
+
+    @Test
+    fun `it stays, read, and goes when a refresh is asked for`() {
+        list.markReadOnScroll("a1")
+        list.markOpened("a3")
+        waitForRead("a1", "a3")
+        waitForFeed("all in their places", "a1", "a2", "a3", "a4", "a5")
+        runBlocking { SyncRestClient().syncAllFeeds() }
+        waitForFeed("the unread", "a2", "a4", "a5")
+    }
+
+    @Test
+    fun `a scheduled sync is a refresh too, one of a single source is not`() {
+        list.markOpened("a1")
+        waitForRead("a1")
+        sync("feed_id" to 1L)
+        assertEquals(setOf("a1"), articles.readHere.value)
+        sync()
+        waitForFeed("the unread", "a2", "a3", "a4", "a5")
+    }
+
+    private fun sync(vararg what: Pair<String, Any>) = runBlocking {
+        TestListenableWorkerBuilder<FeedSyncer>(context)
+            .setInputData(workDataOf(SyncLog.ORIGIN_KEY to SyncLog.ORIGIN_PULL, *what)).build().doWork()
+    }
+
+    @Test
+    fun `one read before doesn't come back when it is opened from Read later`() {
+        list.markOpened("old")
+        waitFor("opened") { strings("SELECT uuid FROM Article WHERE openedAt != 0") == listOf("old") }
+        list.markOpened("a2")
+        waitForRead("a2")
+        waitForFeed("the same five", "a1", "a2", "a3", "a4", "a5")
+    }
+
+    @Test
+    fun `Mark as read clears the feed at once, and Undo brings it back`() {
+        list.markReadOnScroll("a1")
+        waitForRead("a1")
+        list.markAllRead()
+        waitForFeed("nothing")
+        list.undoReads()
+        waitForFeed("those it had marked", "a2", "a3", "a4", "a5")
+    }
+
+    @Test
+    fun `choosing Hide hides what was read before`() {
+        prefs.readVisibility.setValue(READ_KEEP)
+        waitForFeed("all six", "old", "a1", "a2", "a3", "a4", "a5")
+        list.markOpened("a1")
+        waitForRead("old", "a1")
+        prefs.readVisibility.setValue(READ_HIDE)
+        waitForFeed("the unread", "a2", "a3", "a4", "a5")
+    }
+
+    @Test
+    fun `one turned down goes, read or not`() {
+        list.markOpened("a1")
+        waitForRead("a1")
+        runBlocking { articles.hideArticle("a1", 1) }
+        waitForFeed("the others", "a2", "a3", "a4", "a5")
+    }
+}
+
+/** Grey says that it is read, and with "Hide" that it is about to go. */
+class ReadGreyTest : WithPages() {
+    @Test
+    fun `read articles are grey with Grey out, and in the feed with Hide`() {
+        val grey = mutableMapOf<Boolean, Boolean>()
+        show { Grey(grey) }
+        for ((setting, inFeed, inSaved) in listOf(
+            Triple(READ_KEEP, false, false), Triple(READ_DIM, true, true), Triple(READ_HIDE, true, false),
+        )) {
+            prefs.readVisibility.setValue(setting)
+            compose.waitUntil(5_000) { compose.waitForIdle(); grey == mapOf(false to inFeed, true to inSaved) }
+        }
+    }
+
+    @Composable
+    private fun Grey(into: MutableMap<Boolean, Boolean>) {
+        for (saved in listOf(false, true)) into[saved] = rememberDimRead(saved)
+    }
+}

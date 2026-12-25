@@ -738,6 +738,20 @@ interface FeedArticleDao {
     )
     suspend fun loadPinned(): List<FeedItem>
 
+    /** Those of [ids] still in the feed's sources; see ArticleRepository.readHere. */
+    @Transaction
+    @Query(
+        """
+    SELECT Article.* FROM Article
+    JOIN Feeds ON Article.feedId = Feeds.id
+    WHERE Article.uuid IN (:ids) AND Feeds.isEnabled = 1 AND Article.hiddenAt = 0
+    """
+    )
+    suspend fun loadInFeed(ids: List<String>): List<FeedItem>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM Article WHERE uuid = :id AND readAt = 0)")
+    suspend fun isUnread(id: String): Boolean
+
     /**
      * The articles with one of these [links] that the feed leaves out: turned
      * down, or read ([hideRead], or on the sync server first). See

@@ -12,6 +12,9 @@ Unreleased
 - Read and skipped look different. With "Articles you have read" set to
   Grey out, a read article's headline turns grey, like a visited link, and its
   picture stays as it is; a source you skip still fades the whole card.
+- With "Articles you have read" set to Hide, an article you read stays in
+  place, greyed, until the feed is next refreshed, so the cards below no
+  longer move while you read (GitHub #41).
 - In List and List with pictures, the source line opens the source only when
   you tap the name or logo itself, so quick taps meant for the article open
   the article.

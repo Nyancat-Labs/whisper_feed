@@ -105,8 +105,10 @@ class FeedHoldsTest : WithAppData() {
             waitForFeed("one of the two") { it.size == 2 && "other" in it }
             val read = shown().first { it != "other" }
             runBlocking { articles.markRead(read) }
-            // Marked in the list, or gone from it.
-            waitFor("read") { list.articleListState.value.articles.none { it.id == read && it.article.readAt == 0L } }
+            waitFor("read") { list.articleListState.value.articles.any { it.id == read && it.article.readAt != 0L } }
+            assertEquals(listOf(read, "other"), shown())
+            articles.letReadGo()
+            if (hidden == READ_HIDE) waitForFeed("gone") { read !in it }
             assertEquals(if (hidden == READ_HIDE) listOf("other") else listOf(read, "other"), shown())
         }
     }
@@ -146,7 +148,9 @@ class FeedHoldsTest : WithAppData() {
         article("again", title = "Title e4", feedId = 2, at = 500, link = "https://example.org/show")
         waitForFeed("four episodes") { it == listOf("e4", "e3", "e2", "e1") }
         prefs.readVisibility.setValue(READ_HIDE)
+        waitForFeed("still four") { it.size == 4 }
         runBlocking { articles.markRead("e4") }
+        articles.letReadGo()
         waitForFeed("the other three") { it == listOf("e3", "e2", "e1") }
     }
 
@@ -159,6 +163,7 @@ class FeedHoldsTest : WithAppData() {
         waitForFeed("the newest") { it == listOf("s3", "other") }
         prefs.readVisibility.setValue(READ_HIDE)
         runBlocking { articles.markRead("s3") }
+        articles.letReadGo()
         waitForFeed("read") { "s3" !in it }
         assertEquals(listOf("other"), shown())
     }

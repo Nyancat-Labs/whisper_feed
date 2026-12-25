@@ -8,6 +8,15 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - Hidden read articles keep their place until the next refresh (GitHub #41, Szept 1060)
+- Why: with "Articles you have read" on Hide, each article went the moment it was read and the cards below moved up. A reader reported it as disorienting; the owner had noticed it too and wants it in 1.0.9.
+- What: an article read on this phone stays where it is, its headline grey, and goes when the feed is refreshed. A refresh is any sync of the whole feed, pulled or scheduled; one of a single source isn't. The feed and the launcher page share it.
+- Gone at once, as before: what "Mark as read" clears, what was read before Hide is chosen, and one put away. Opening an article from Read later that was read earlier doesn't bring it back to the feed. Restarting Whisper is a fresh feed too.
+- How: ArticleRepository.readHere holds the ids, in memory. The feed's queries still leave out read articles before the window is cut; these few are added to it.
+- Tests: ReadInPlaceTest, ReadGreyTest; three FeedHoldsTest tests now refresh before they expect an article gone. All 2,094 tests, the picture tests and lint pass.
+- Not tested: on a phone, in any layout. Not in aa7cf7e.
+- Undo: revert the commit.
+
 ## 25 December 2026 - Six small faults before the next preview (Szept 1038, 1047, 1048, 1057-1059)
 - Why: the owner wants every known bug fixed before one last build. Jobs 1 to 4 on aa7cf7e passed but for two steps, R11 and R13 (1057, 1058); the others were noted earlier or on the way. No build yet: job 5 runs tonight.
 - Photo credit (1057): the sync server puts a picture under the article with its credit. When that picture is the one above the headline, its whole figure went. The credit and its link stay now, at the foot of the text; the description goes, unless the article has no other words. A site's own caption still goes with its picture, as decided on 18 October.

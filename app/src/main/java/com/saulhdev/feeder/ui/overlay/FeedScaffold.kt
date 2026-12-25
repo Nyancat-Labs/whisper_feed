@@ -497,7 +497,7 @@ fun FeedScaffold(
                 // has said what they want, and the panel is no more exempt
                 // from that than the app is.
                 val animate = !reducedMotion()
-                val dimRead = rememberDimRead()
+                val dimRead = rememberDimRead(frame.saved)
                 val showSummaries = rememberShowSummaries()
                     val skipped = rememberSkippedSources()
                 val clusters = frame.clusters

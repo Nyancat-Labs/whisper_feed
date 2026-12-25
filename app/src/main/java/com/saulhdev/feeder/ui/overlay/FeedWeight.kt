@@ -28,6 +28,7 @@ import com.saulhdev.feeder.data.db.models.SourceEngagement
 import com.saulhdev.feeder.data.db.models.SourcePace
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.utils.READ_DIM
+import com.saulhdev.feeder.utils.READ_HIDE
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.data.content.asState
 
@@ -846,12 +847,15 @@ fun rememberReadingHabits(): Map<Long, Float> {
  * the list is built: fading is a rendering decision and removing is a
  * filtering one, and putting both in the same place would mean the feed had to
  * be rebuilt to change how it looks.
+ *
+ * With "Hide" too: a read article there is one waiting for the next refresh to
+ * go, and grey says so. Not among the [saved], where it isn't going anywhere.
  */
 @Composable
-fun rememberDimRead(): Boolean {
+fun rememberDimRead(saved: Boolean = false): Boolean {
     val prefs: FeedPreferences = koinInject()
     val setting by prefs.readVisibility.asState()
-    return setting == READ_DIM
+    return setting == READ_DIM || (setting == READ_HIDE && !saved)
 }
 
 /** Whether cards show the text under the headline. See `FeedPreferences.showSummaries`. */

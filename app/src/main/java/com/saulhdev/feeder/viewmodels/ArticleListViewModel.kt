@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -68,6 +69,13 @@ class ArticleListViewModel(
     val prefs: FeedPreferences,
 ) : NeoViewModel() {
     private val ioScope = viewModelScope.plus(Dispatchers.IO)
+
+    init {
+        // Choosing "Hide" hides what has been read so far, at once.
+        ioScope.launch {
+            prefs.readVisibility.get().distinctUntilChanged().drop(1).collect { articleRepo.letReadGo() }
+        }
+    }
 
     /**
      * What the user is searching for, empty when they are not.
@@ -278,8 +286,10 @@ class ArticleListViewModel(
                 //
                 // What arrives now has already survived that, so every
                 // emission counted here is a query that genuinely ran.
-                source.onEach { FeedTrace.emission(it.size) }
-                    .map { ScopedArticles(it, scope) }
+                val traced = source.onEach { FeedTrace.emission(it.size) }
+                // Hidden once read, but not before the next refresh.
+                if (scope.hideRead) combine(traced, articleRepo.readHere) { items, inPlace -> ScopedArticles(items, scope, inPlace) }
+                else traced.map { ScopedArticles(it, scope) }
             }
             .conflate()
 
@@ -320,6 +330,7 @@ class ArticleListViewModel(
             removeDuplicate = removeDuplicate,
             query = query,
             hideRead = readVisibility == READ_HIDE,
+            inPlace = scoped.inPlace,
             focusedSource = filter.focusedSource,
             isFeed = true,
         ).also { FeedTrace.processed((System.nanoTime() - started) / 1_000) }
@@ -695,6 +706,8 @@ class ArticleListViewModel(
         removeDuplicate: Boolean,
         query: String = "",
         hideRead: Boolean = false,
+        /** Read since the last refresh; see ArticleRepository.readHere. */
+        inPlace: Set<String> = emptySet(),
         focusedSource: String? = null,
         /** The feed, not Bookmarks: a saved article stays there whatever the server read. */
         isFeed: Boolean = false,
@@ -726,7 +739,7 @@ class ArticleListViewModel(
             }
             .toList()
         val filtered = (if (removeDuplicate) onceEach(chosen) else chosen).filterNot { item ->
-            hiddenAsRead(hideRead, item.article.readAt, item.pinned, isFeed && item.article.readOnServerFirst) ||
+            hiddenAsRead(hideRead && item.id !in inPlace, item.article.readAt, item.pinned, isFeed && item.article.readOnServerFirst) ||
                 // Here only as a copy of another; see withPinnedAndCopies.
                 (isFeed && item.article.hiddenAt != 0L)
         }
@@ -941,6 +954,7 @@ private data class ProcessedFeed(
 private data class ScopedArticles(
     val articles: List<FeedItem>,
     val scope: FeedScope,
+    val inPlace: Set<String> = emptySet(),
 )
 
 data class ArticleListState(

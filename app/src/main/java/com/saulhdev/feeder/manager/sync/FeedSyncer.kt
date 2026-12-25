@@ -49,6 +49,7 @@ import com.saulhdev.feeder.utils.SyncResult
 import com.saulhdev.feeder.utils.syncOutcome
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.db.ID_UNSET
+import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.repository.SourcesRepository
 import org.koin.java.KoinJavaComponent.inject
 import java.util.concurrent.TimeUnit
@@ -60,6 +61,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
     private val TAG = "FeedSyncer"
     private val dispatcher: RssServiceDispatcher by inject(RssServiceDispatcher::class.java)
     private val sources: SourcesRepository by inject(SourcesRepository::class.java)
+    private val articles: ArticleRepository by inject(ArticleRepository::class.java)
     private val prefs: FeedPreferences by inject(FeedPreferences::class.java)
     private val notificationManager: NotificationManagerCompat =
         NotificationManagerCompat.from(context)
@@ -251,6 +253,8 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                 // the feeds and never spoke to the server.
                 val wholeFeed = isWholeFeed(feedId, feedTag)
                 val service = dispatcher.current()
+                // The feed is refreshed: what was read since the last time goes.
+                if (wholeFeed) articles.letReadGo()
 
                 if (wholeFeed && service !is LocalRssService) {
                     // An account says only whether it worked, so its line has no

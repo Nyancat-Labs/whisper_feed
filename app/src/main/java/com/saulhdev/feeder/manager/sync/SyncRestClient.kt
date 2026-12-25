@@ -20,16 +20,23 @@ package com.saulhdev.feeder.manager.sync
 
 import com.saulhdev.feeder.utils.SyncLog
 import com.saulhdev.feeder.data.db.ID_ALL
+import com.saulhdev.feeder.data.repository.ArticleRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.java.KoinJavaComponent.inject
 
 class SyncRestClient() {
+    private val articles: ArticleRepository by inject(ArticleRepository::class.java)
+
     /**
      * A sync somebody asked for - pull to refresh. It ignores the sync switches,
      * and a second pull leaves the first to finish. Not so on the welcome
      * screens, which have just added the sources to fetch.
      */
     suspend fun syncAllFeeds(origin: String = SyncLog.ORIGIN_PULL) = withContext(Dispatchers.IO) {
+        // Here as well as in the sync, which may join one that is running or
+        // wait for a connection.
+        articles.letReadGo()
         requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = origin, joinRunning = origin != SyncLog.ORIGIN_ONBOARDING)
     }
 
