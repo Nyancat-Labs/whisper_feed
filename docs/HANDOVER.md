@@ -13,7 +13,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 | Device | Build | Next |
 |---|---|---|
 | Owner's Pixel 10 | aa7cf7e since 25 December | The next preview (Szept 1054), then 1.0.9 once the owner says so (1037) |
-| Test phone (home server, ADB) | aa7cf7e since 25 December | Jobs 2 to 5 of docs/ADB_PLAN_aa7cf7e.md, the evening of 25 December; then the next preview (Szept 1054) |
+| Test phone (home server, ADB) | aa7cf7e since 25 December | Job 5 (1022), 22:30 on 25 December; then the next preview (Szept 1054) |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -72,17 +72,18 @@ release day (215). The What's new card waits for 1.0.9 (404).
   and articles read here that were hidden after "Clear articles" (1042).
   **Done:** the owner's T1 to T4 (T2 and T3 on the test phone), and the test
   phone's job 1 (1020): install, Block C, Block A; 1040-1042 closed.
-  **Running:** the idle night until 18:30 on 25 December, then jobs 2 to 5:
-  1021 (18:35), 1045 and 1046 straight after it, 1022 (22:30, wipes the test
-  phone's preview), all in by about midnight. They report on 1043, which stays open for them. The owner's
+  Jobs 2 to 4 too: all passed but R11 and R13, both fixed on main.
+  **Left:** job 5 (1022, 22:30 on 25 December, wipes the test phone's
+  preview), in by about midnight. It reports on 1043, which stays open for it. The owner's
   diagnostics report after a day of use is 1028.
 - **On main since, not in aa7cf7e** (25 December): sources that stopped working
   are reported with a sync server too (1051), and what the history says when
   the server fails partway (1052), and the number of sources on Data sources
-  (1055), and six small fixes: 1038, 1047, 1048, 1057, 1058, 1059 (see
-  BUILDLOG). The owner wants them in 1.0.9, so **a new
-  build and a new round follow for certain**, once jobs 2 to 5 have ended (they
-  test aa7cf7e; leave them be). A source is listed about 12
+  (1055), six small fixes: 1038, 1047, 1048, 1057, 1058, 1059, and read
+  articles that keep their place, greyed, until the next refresh with "Hide"
+  on (GitHub #41, 1060; see BUILDLOG). None has been on a phone yet. The owner wants them in 1.0.9, so **a new
+  build and a new round follow for certain**, once job 5 has ended (it
+  tests aa7cf7e; leave it be) and the owner sends "build 1054". A source is listed about 12
   hours after the first check, so a test on a phone needs a night, or three
   checks with the phone's clock moved on by six hours. The owner leaves the dead
   sources on their server, and "Articles from your sync server" on, until that
