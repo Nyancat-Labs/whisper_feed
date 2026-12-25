@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -84,6 +85,48 @@ class SourcePagesTest : WithPages() {
         turn("w1200dp-h900dp-land")
         waitForField("New name")
         // Beside the list now. Another source is not given what was typed for this one.
+        compose.onNodeWithText("Source 2").performClick()
+        waitForField("Source 2")
+        assertTrue(compose.onAllNodes(hasSetTextAction() and hasText("New name")).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** What was typed and left with Back is gone, and no other source is given it (Szept 1041). */
+    @Test
+    fun `a source left without saving opens as it is saved`() {
+        feed(1); feed(2)
+        show { SourceListPage() }
+        for (next in listOf("Source 2", "Source 1")) {
+            waitForText("Source 1")
+            compose.onNodeWithText("Source 1").performClick()
+            waitForField("Source 1")
+            field("Source 1").performTextReplacement("New name")
+            back()
+            waitForText(next)
+            compose.onNodeWithText(next).performClick()
+            waitForField(next)
+            assertTrue(compose.onAllNodes(hasSetTextAction() and hasText("New name")).fetchSemanticsNodes().isEmpty())
+            back()
+        }
+    }
+
+    /** Every source opened after one was renamed showed the new name as its own, and Save would have stored it. */
+    @Test
+    fun `renaming a source leaves the next one opened as it is`() {
+        feed(1); feed(2)
+        show { SourceListPage() }
+        waitForText("Source 1")
+        compose.onNodeWithText("Source 1").performClick()
+        waitForField("Source 1")
+        field("Source 1").performTextReplacement("New name")
+        compose.waitUntil(5_000) {
+            // Off until the source is read.
+            compose.onAllNodesWithText(s(R.string.action_save)).fetchSemanticsNodes().isEmpty().also { closed ->
+                if (!closed) compose.onNodeWithText(s(R.string.action_save)).performClick()
+                compose.waitForIdle()
+            }
+        }
+        waitFor("the new name") { strings("SELECT title FROM Feeds WHERE id = 1") == listOf("New name") }
+        waitForText("Source 2")
         compose.onNodeWithText("Source 2").performClick()
         waitForField("Source 2")
         assertTrue(compose.onAllNodes(hasSetTextAction() and hasText("New name")).fetchSemanticsNodes().isEmpty())

@@ -8,6 +8,15 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - The first round on 4ba8c4b: what was open before showed in the next one (Szept 1040, 1041)
+- Why: the test phone's first job on 4ba8c4b passed, but noted that Edit source, left without saving, opened again with what had been typed. Tests written for it showed worse: the next source opened got the name, address or category typed for the one before, also after a normal Save, and its own Save would have stored it. In the reader, an article opened as far down as the one before it had been read.
+- Cause: the scaffold with the list and the detail pane keeps one saved state for the pane, whatever is in it. Edit source keeps its form through a turn of the phone since 1005, and the reader finds its place again since 999, both of 24 December. Before that there was nothing to hand on, so 1.0.8 and older are not affected.
+- What: ui/components/DetailVisit.kt. What the pane keeps belongs to the id that is open, and goes when that closes or another one opens; both pages use it. Turning or unfolding the phone still keeps everything. The three new tests failed before.
+- Also: Backup and Restore said "Everything here is off. Nothing is leaving this phone." with Android's own backup switched on, because only the folder was looked at (1040). It names everything that is on now, in all ten languages, and "it is on this phone, so nothing leaves it" only shows when nothing else is on. Not in 1.0.8 either: there the two switches did nothing.
+- The two switches were on on the test phone, and nobody knows since when. They are off by default. Checked: only a tap on them, or restoring settings in which they were on, turns them on.
+- 4ba8c4b is not the release any more: a new preview follows once the test phone has done today's jobs, so that anything else they find goes in with it. That restarts the round.
+- Undo: revert the commit.
+
 ## 25 December 2026 - A page test that failed once: the test tool, not the app
 - Why: with the 1.0.9 release prepared, 1 of 2,060 tests failed: a tap on an empty category in Read later, and the old list still there eight seconds later. It passed in the runs before. The owner wants every bug fixed first, so it had to be known whether a reader can meet this.
 - Cause: the test tool handed the page its updates on a background thread. One that arrived while the list was being laid out was never drawn. It showed 1 time in 300, with a release build running beside it; the app's own state was right each time. Measured: the app without the tool gets every update on the main thread, the one that draws, so it cannot happen there.

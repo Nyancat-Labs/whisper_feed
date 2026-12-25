@@ -402,6 +402,8 @@
     <string name="backup_stopped_title">Os backups pararam</string>
     <string name="backup_stopped_body">O Whisper não conseguiu acessar a pasta que você escolheu, então o backup diário parou em %1$s. Escolha uma pasta de novo para retomá-lo.</string>
     <string name="backup_off">Está tudo desativado. Nada está saindo deste celular.</string>
+    <string name="backup_platform_on_device">O Android vai copiar suas fontes, suas configurações e seus artigos salvos para um celular novo que você configurar ao lado deste. Sem servidor.</string>
+    <string name="backup_platform_on_cloud">O Android guarda uma cópia das suas fontes, das suas configurações e dos seus artigos salvos na sua Conta do Google. Essa cópia sai deste celular.</string>
     <string name="backup_on_device">Suas assinaturas, configurações e artigos salvos são copiados para a pasta abaixo uma vez por dia, a não ser que a bateria esteja baixa. Ela está neste celular, então nada sai dele.</string>
     <string name="backup_on_cloud">Suas assinaturas, configurações e artigos salvos são copiados para a pasta abaixo uma vez por dia, a não ser que a bateria esteja baixa. Os três arquivos são pequenos: só texto, sem imagens.</string>
     <string name="pref_platform_device">Incluir na transferência entre celulares</string>

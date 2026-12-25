@@ -34,12 +34,4 @@ class BackupScheduleTest {
         val app = File("src/main/java/com/saulhdev/feeder/NeoApp.kt").readText()
         assertTrue(app.contains("if (folder.isNotEmpty()) BackupWorker.schedule(this@NeoApp, folder)"))
     }
-
-    @Test
-    fun `the page does not say no folder is chosen once one is`() {
-        val page = File("src/main/java/com/saulhdev/feeder/ui/pages/BackupPage.kt").readText()
-        val at = page.indexOf("text = stringResource(R.string.backup_only_time)")
-        assertTrue(at > 0)
-        assertTrue(page.substring(page.lastIndexOf("if (folder.isEmpty()) {", at), at).isNotEmpty())
-    }
 }

@@ -401,6 +401,8 @@
     <string name="backup_stopped_title">Las copias de seguridad se han detenido</string>
     <string name="backup_stopped_body">Whisper no pudo acceder a la carpeta que elegiste, así que la copia diaria se detuvo el %1$s. Vuelve a elegir una carpeta para reanudarla.</string>
     <string name="backup_off">Todo está desactivado. Nada sale de este teléfono.</string>
+    <string name="backup_platform_on_device">Android copiará tus fuentes, tus ajustes y tus artículos guardados a un teléfono nuevo que configures junto a este. Sin servidores.</string>
+    <string name="backup_platform_on_cloud">Android guarda una copia de tus fuentes, tus ajustes y tus artículos guardados en tu cuenta de Google. Esa copia sale de este teléfono.</string>
     <string name="backup_on_device">Tus suscripciones, ajustes y artículos guardados se copian una vez al día en la carpeta de abajo, salvo con poca batería. Está en este teléfono, así que nada sale de él.</string>
     <string name="backup_on_cloud">Tus suscripciones, ajustes y artículos guardados se copian una vez al día en la carpeta de abajo, salvo con poca batería. Los tres archivos son pequeños: solo texto, sin imágenes.</string>
     <string name="pref_platform_device">Incluir en la transferencia entre teléfonos</string>

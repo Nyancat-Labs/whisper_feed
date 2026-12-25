@@ -401,6 +401,8 @@
     <string name="backup_stopped_title">As cópias de segurança pararam</string>
     <string name="backup_stopped_body">O Whisper não conseguiu aceder à pasta que escolheste, por isso a cópia diária parou a %1$s. Escolhe uma pasta outra vez para a retomar.</string>
     <string name="backup_off">Está tudo desativado. Nada sai deste telemóvel.</string>
+    <string name="backup_platform_on_device">O Android vai copiar as tuas fontes, as tuas definições e os teus artigos guardados para um telemóvel novo que configures ao lado deste. Sem servidores.</string>
+    <string name="backup_platform_on_cloud">O Android guarda uma cópia das tuas fontes, das tuas definições e dos teus artigos guardados na tua conta Google. Essa cópia sai deste telemóvel.</string>
     <string name="backup_on_device">As tuas subscrições, definições e artigos guardados são copiados uma vez por dia para a pasta abaixo, exceto com pouca bateria. Está neste telemóvel, por isso nada sai dele.</string>
     <string name="backup_on_cloud">As tuas subscrições, definições e artigos guardados são copiados uma vez por dia para a pasta abaixo, exceto com pouca bateria. Os três ficheiros são pequenos: só texto, sem imagens.</string>
     <string name="pref_platform_device">Incluir na transferência entre telemóveis</string>

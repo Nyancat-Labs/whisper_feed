@@ -19,6 +19,7 @@
 package com.saulhdev.feeder.ui.pages
 
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
+import com.saulhdev.feeder.ui.components.rememberDetailVisit
 import com.saulhdev.feeder.ui.components.GroupedMenu
 import com.saulhdev.feeder.ui.components.GroupedMenuEntry
 import com.saulhdev.feeder.ui.components.GroupedMenuSection
@@ -175,6 +176,7 @@ fun SourceListPage(
     val coroutineScope: ApplicationCoroutineScope by inject(ApplicationCoroutineScope::class.java)
     val state by viewModel.state.collectAsState()
     val paneNavigator = rememberListDetailPaneScaffoldNavigator<Any>()
+    val detailVisit = rememberDetailVisit(paneNavigator)
     val sourceId = remember { mutableLongStateOf(-1L) }
 
     // Removing a source is confirmed on the editor screen, which then closes -
@@ -830,9 +832,11 @@ fun SourceListPage(
 
             sourceId.longValue.takeIf { it != -1L }?.let { id ->
                 AnimatedPane {
-                    SourceEditPage(id) {
-                        scope.launch {
-                            paneNavigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
+                    detailVisit.SaveableStateProvider(id.toString()) {
+                        SourceEditPage(id) {
+                            scope.launch {
+                                paneNavigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
+                            }
                         }
                     }
                 }

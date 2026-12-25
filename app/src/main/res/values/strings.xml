@@ -398,6 +398,8 @@
     <string name="backup_stopped_title">Backups have stopped</string>
     <string name="backup_stopped_body">Whisper could not reach the folder you chose, so the daily backup stopped on %1$s. Choose a folder again to start it.</string>
     <string name="backup_off">Everything here is off. Nothing is leaving this phone.</string>
+    <string name="backup_platform_on_device">Android will copy your sources, settings and saved articles to a new phone you set up beside this one. No server is involved.</string>
+    <string name="backup_platform_on_cloud">Android keeps a copy of your sources, settings and saved articles in your Google account. That copy leaves this phone.</string>
     <string name="backup_on_device">Your subscriptions, settings and saved articles are copied to the folder below once a day, unless the battery is low. It is on this phone, so nothing leaves it.</string>
     <string name="backup_on_cloud">Your subscriptions, settings and saved articles are copied to the folder below once a day, unless the battery is low. The three files are small: text only, no pictures.</string>
     <string name="pref_platform_device">Include in phone-to-phone transfer</string>

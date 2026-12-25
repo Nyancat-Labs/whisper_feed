@@ -63,6 +63,35 @@ class FeedPageTest : WithPages() {
         assertTrue("b 1." in texts())
     }
 
+    /** One pane, as on a phone: the list is between the two articles. */
+    @Test
+    fun `an article opened after another one was scrolled and closed opens at its top`() {
+        web = FakeWeb { Answer(404) }
+        feed(1)
+        sql("UPDATE Feeds SET lastSync = $now")
+        val titles = mapOf("a" to "Rain floods the harbour", "b" to "New museum opens doors")
+        titles.forEach { (id, title) ->
+            article(id, title = title, at = now, link = "https://203.0.113.1/$id")
+            writeBlob(id, context.filesDir, (1..200).joinToString("") { "<pre>$id $it.</pre>" })
+        }
+        show { ArticleListPage() }
+        waitForText(titles.getValue("a"))
+        tap(titles.getValue("a"))
+        waitForText("a 1.")
+        compose.onNode(hasScrollToIndexAction() and hasAnyDescendant(hasText("a 1."))).performScrollToIndex(150)
+        compose.waitForIdle()
+        assertFalse("a 1." in texts())
+        // Turned, it is still where the reader was.
+        turn("+land")
+        compose.waitUntil(5_000) { compose.waitForIdle(); texts().any { it.startsWith("a ") } }
+        assertTrue("${texts()}", "a 151." in texts())
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText(titles.getValue("b"))
+        tap(titles.getValue("b"))
+        compose.waitUntil(5_000) { compose.waitForIdle(); texts().any { it.startsWith("b ") } }
+        assertTrue("${texts()}", "b 1." in texts())
+    }
+
     /** There is no page to hand to a browser, and the tap did nothing (Szept 1001). */
     @Test
     @Config(qualifiers = "w1200dp-h2000dp-mdpi")

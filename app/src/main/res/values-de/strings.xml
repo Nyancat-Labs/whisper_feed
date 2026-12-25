@@ -390,6 +390,8 @@
     <string name="backup_stopped_title">Sicherungen wurden angehalten</string>
     <string name="backup_stopped_body">Whisper konnte den gewählten Ordner nicht erreichen, daher wurde die tägliche Sicherung am %1$s angehalten. Wähle erneut einen Ordner, um sie zu starten.</string>
     <string name="backup_off">Alles hier ist aus. Nichts verlässt dieses Smartphone.</string>
+    <string name="backup_platform_on_device">Android kopiert deine Quellen, Einstellungen und gespeicherten Artikel auf ein neues Smartphone, das du neben diesem einrichtest. Ohne Server.</string>
+    <string name="backup_platform_on_cloud">Android bewahrt eine Kopie deiner Quellen, Einstellungen und gespeicherten Artikel in deinem Google-Konto auf. Diese Kopie verlässt das Smartphone.</string>
     <string name="backup_on_device">Deine Abos, Einstellungen und gespeicherten Artikel werden einmal am Tag in den Ordner unten kopiert, außer bei schwachem Akku. Er liegt auf diesem Smartphone, also verlässt nichts das Gerät.</string>
     <string name="backup_on_cloud">Deine Abos, Einstellungen und gespeicherten Artikel werden einmal am Tag in den Ordner unten kopiert, außer bei schwachem Akku. Die drei Dateien sind klein: nur Text, keine Bilder.</string>
     <string name="pref_platform_device">In die Übertragung zwischen Smartphones einbeziehen</string>

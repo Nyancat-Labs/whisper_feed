@@ -401,6 +401,8 @@
     <string name="backup_stopped_title">Les sauvegardes se sont arrêtées</string>
     <string name="backup_stopped_body">Whisper n’a pas pu accéder au dossier choisi, la sauvegarde quotidienne s’est donc arrêtée le %1$s. Choisissez à nouveau un dossier pour la relancer.</string>
     <string name="backup_off">Tout est désactivé ici. Rien ne quitte ce téléphone.</string>
+    <string name="backup_platform_on_device">Android copiera vos sources, vos paramètres et vos articles enregistrés sur un nouveau téléphone configuré à côté de celui-ci. Sans serveur.</string>
+    <string name="backup_platform_on_cloud">Android garde une copie de vos sources, de vos paramètres et de vos articles enregistrés dans votre compte Google. Cette copie quitte ce téléphone.</string>
     <string name="backup_on_device">Vos abonnements, paramètres et articles enregistrés sont copiés une fois par jour dans le dossier ci-dessous, sauf si la batterie est faible. Il est sur ce téléphone, donc rien n’en sort.</string>
     <string name="backup_on_cloud">Vos abonnements, paramètres et articles enregistrés sont copiés une fois par jour dans le dossier ci-dessous, sauf si la batterie est faible. Les trois fichiers sont petits : du texte seulement, sans images.</string>
     <string name="pref_platform_device">Inclure dans le transfert d’un téléphone à l’autre</string>

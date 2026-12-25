@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.data.content.FeedPreferences
+import com.saulhdev.feeder.data.content.asState
 import com.saulhdev.feeder.manager.backup.BackupStore
 import com.saulhdev.feeder.manager.backup.BackupWork
 import com.saulhdev.feeder.manager.models.sourcesSkipped
@@ -105,6 +106,8 @@ fun BackupPage(
 
     val folder by prefs.backupFolder.get().collectAsState(initial = "")
     val lastRun by prefs.backupLastRun.get().collectAsState(initial = "")
+    val toNewPhone by prefs.platformBackupDevice.asState()
+    val toGoogle by prefs.platformBackupCloud.asState()
     // A snackbar, not a row in the list. The result used to render at a fixed
     // position below the restore buttons, so backing up - a button near the
     // top of the screen - put its confirmation somewhere the reader was not
@@ -296,6 +299,7 @@ fun BackupPage(
             // is the one thing that sends a reader's data off their phone,
             // the screen where they turn it on is where they should read it.
             item {
+                val on = backupsOn(folder, toNewPhone = toNewPhone, toGoogle = toGoogle)
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.secondaryContainer,
@@ -316,19 +320,17 @@ fun BackupPage(
                                 // as a status while the title was a sentence
                                 // about subscriptions; as a section name it
                                 // would say nothing about what is happening.
-                                text = stringResource(
-                                    when {
-                                        folder.isEmpty() -> R.string.backup_off
-                                        backupFolderIsOnDevice(folder) -> R.string.backup_on_device
-                                        else -> R.string.backup_on_cloud
-                                    }
-                                ),
+                                text = stringResource(on.firstOrNull() ?: R.string.backup_off),
                                 style = MaterialTheme.typography.titleSmall,
                             )
                         }
+                        on.drop(1).forEach {
+                            Spacer(Modifier.height(8.dp))
+                            Text(text = stringResource(it), style = MaterialTheme.typography.titleSmall)
+                        }
                         // Only while nothing is on: it says no folder is chosen,
                         // which stopped being true the moment one was.
-                        if (folder.isEmpty()) {
+                        if (on.isEmpty()) {
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.backup_only_time),
@@ -455,6 +457,23 @@ fun BackupPage(
 
         }
     }
+}
+
+/**
+ * What is on, in the page's own words; empty while nothing is.
+ *
+ * Android's own two switches count as well: only the folder was looked at,
+ * and with both of them on the page said that nothing was leaving the phone
+ * (Szept 1040). For the same reason a folder on the phone says so only on its
+ * own: "nothing leaves it" isn't true beside a copy that does.
+ */
+internal fun backupsOn(folder: String, toNewPhone: Boolean, toGoogle: Boolean): List<Int> = buildList {
+    if (folder.isNotEmpty()) {
+        val here = backupFolderIsOnDevice(folder) && !toNewPhone && !toGoogle
+        add(if (here) R.string.backup_on_device else R.string.backup_on_cloud)
+    }
+    if (toNewPhone) add(R.string.backup_platform_on_device)
+    if (toGoogle) add(R.string.backup_platform_on_cloud)
 }
 
 @Composable

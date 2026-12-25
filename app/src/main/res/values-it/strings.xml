@@ -402,6 +402,8 @@
     <string name="backup_stopped_title">I backup si sono fermati</string>
     <string name="backup_stopped_body">Whisper non ha potuto raggiungere la cartella che hai scelto, quindi il backup giornaliero si è fermato il %1$s. Scegli di nuovo una cartella per farlo ripartire.</string>
     <string name="backup_off">Qui è tutto disattivato. Niente lascia questo telefono.</string>
+    <string name="backup_platform_on_device">Android copierà le tue fonti, le impostazioni e gli articoli salvati su un nuovo telefono che configuri accanto a questo. Senza server.</string>
+    <string name="backup_platform_on_cloud">Android conserva una copia delle tue fonti, delle impostazioni e degli articoli salvati nel tuo account Google. Quella copia lascia questo telefono.</string>
     <string name="backup_on_device">Le tue iscrizioni, impostazioni e articoli salvati vengono copiati nella cartella qui sotto una volta al giorno, a meno che la batteria non sia scarica. È su questo telefono, quindi niente ne esce.</string>
     <string name="backup_on_cloud">Le tue iscrizioni, impostazioni e articoli salvati vengono copiati nella cartella qui sotto una volta al giorno, a meno che la batteria non sia scarica. I tre file sono piccoli: solo testo, niente immagini.</string>
     <string name="pref_platform_device">Includi nel trasferimento da telefono a telefono</string>

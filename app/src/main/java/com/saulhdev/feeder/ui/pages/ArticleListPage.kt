@@ -25,6 +25,7 @@ import com.saulhdev.feeder.ui.components.showWhatsNew
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
+import com.saulhdev.feeder.ui.components.rememberDetailVisit
 import com.saulhdev.feeder.ui.components.sayIfOffline
 import com.saulhdev.feeder.ui.components.NeedsSignInCard
 import androidx.activity.compose.BackHandler
@@ -225,6 +226,7 @@ fun ArticleListPage(
         )
     )
     val paneNavigator = rememberListDetailPaneScaffoldNavigator<Any>()
+    val detailVisit = rememberDetailVisit(paneNavigator)
     val articleId = remember { mutableStateOf("") }
 
     val state by viewModel.articleListState.collectAsState()
@@ -1080,9 +1082,11 @@ fun ArticleListPage(
 
             articleId.value.takeIf { it.isNotEmpty() }?.let { id ->
                 AnimatedPane {
-                    ArticlePage(id) {
-                        scope.launch {
-                            paneNavigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
+                    detailVisit.SaveableStateProvider(id) {
+                        ArticlePage(id) {
+                            scope.launch {
+                                paneNavigator.navigateBack(BackNavigationBehavior.PopUntilContentChange)
+                            }
                         }
                     }
                 }

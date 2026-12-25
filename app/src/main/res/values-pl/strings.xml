@@ -412,6 +412,8 @@
     <string name="backup_stopped_title">Kopie zapasowe zatrzymały się</string>
     <string name="backup_stopped_body">Whisper nie mógł dostać się do wybranego folderu, więc codzienna kopia zatrzymała się %1$s. Wybierz folder ponownie, aby ją wznowić.</string>
     <string name="backup_off">Wszystko tutaj jest wyłączone. Nic nie opuszcza tego telefonu.</string>
+    <string name="backup_platform_on_device">Android skopiuje twoje źródła, ustawienia i zapisane artykuły na nowy telefon, który skonfigurujesz obok tego. Bez żadnego serwera.</string>
+    <string name="backup_platform_on_cloud">Android przechowuje kopię twoich źródeł, ustawień i zapisanych artykułów na koncie Google. Ta kopia opuszcza ten telefon.</string>
     <string name="backup_on_device">Twoje subskrypcje, ustawienia i zapisane artykuły są kopiowane do folderu poniżej raz dziennie, chyba że bateria jest słaba. Folder jest na tym telefonie, więc nic go nie opuszcza.</string>
     <string name="backup_on_cloud">Twoje subskrypcje, ustawienia i zapisane artykuły są kopiowane do folderu poniżej raz dziennie, chyba że bateria jest słaba. Te trzy pliki są małe: sam tekst, bez zdjęć.</string>
     <string name="pref_platform_device">Uwzględnij w przenoszeniu z telefonu na telefon</string>
