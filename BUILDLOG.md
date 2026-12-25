@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - Commits are no longer signed (Szept 907)
+- Why: commits carry the owner's GitHub noreply identity since 14 December, but cloud sessions signed them with a key of their own. The two don't match, so GitHub showed "Unverified".
+- What: signing is off for this repo, for commits and tags, and CLAUDE.md tells later sessions to do the same. New commits show no label; older ones keep theirs. The app's own signature is another key and doesn't change.
+- Undo: take the sentence out of CLAUDE.md and run `git config --unset` on both settings.
+
 ## 25 December 2026 - New preview: aa7cf7e, the 1.0.9 candidate (Szept 1043)
 - Why: the test phone's first two jobs on 4ba8c4b found faults (1006, 1040-1042). The owner wants them all in 1.0.9.
 - What: aa7cf7e, main with all of them fixed, and the message on the backup switches. 2,069 tests, the picture tests and lint pass. Plan: docs/ADB_PLAN_aa7cf7e.md, in five jobs; the new steps are Block C, and the idle night starts right after the install instead of in the evening.
