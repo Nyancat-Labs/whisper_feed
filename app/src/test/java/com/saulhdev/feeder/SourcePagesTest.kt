@@ -90,6 +90,20 @@ class SourcePagesTest : WithPages() {
         assertTrue(compose.onAllNodes(hasSetTextAction() and hasText("New name")).fetchSemanticsNodes().isEmpty())
     }
 
+    /** The page had no total: two phones could only be compared by exporting both (Szept 1055). */
+    @Test
+    fun `the page says how many sources there are, whatever the list shows`() {
+        feed(1); feed(2); feed(3, enabled = 0)
+        show { SourceListPage() }
+        waitForText("3 sources")
+        field(s(R.string.sources_search)).performTextInput("Source 2")
+        compose.waitUntil(5_000) { compose.waitForIdle(); "Source 1" !in texts() }
+        assertTrue("${texts()}", "3 sources" in texts())
+        sql("DELETE FROM Feeds WHERE id > 1")
+        db.invalidationTracker.refreshAsync()
+        waitForText("1 source")
+    }
+
     /** What was typed and left with Back is gone, and no other source is given it (Szept 1041). */
     @Test
     fun `a source left without saving opens as it is saved`() {

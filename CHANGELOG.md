@@ -110,6 +110,7 @@ Unreleased
   than it usually is, the phone asks its site: three failures and it is under
   "Feeds that stopped working", as without an account. New articles it finds
   there are kept.
+- Data sources says how many sources you have, under its title.
 - When the sync server fails partway through a sync, the account page and the
   sync history say whether its articles had already come or your phone fetched
   the feeds itself.

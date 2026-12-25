@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - Data sources says how many there are (Szept 1055)
+- Why: comparing two phones needed the number of sources, and the page didn't give it. It took selecting them all, an export or a diagnostics report.
+- What: "128 sources" under the title. All of them, switched off ones too, also while the list is searched, filtered or being selected from. The words were there already, from the category page, in every language.
+- Tests: SourcePagesTest; all 2,080 tests, the picture tests and lint pass. Not seen on a phone yet; not in aa7cf7e.
+- Undo: revert the commit.
+
 ## 25 December 2026 - A dead source is reported with a sync server too (Szept 1051, 1052)
 - Why: the Play version told the owner that five sources had stopped working, and the preview, signed in to a sync server, said that all was well. Since articles come from the server (837), every source it carries counted as fetched after each read, whether or not it had sent anything: failures went back to 0 and the phone never asked the site. A server doesn't say that a feed fails, it only goes quiet. Seen first in a test: 0 failures after three syncs with a site answering 403.
 - What: only sources that something came from count as fetched. For the others, the server is asked once when it took in the last 200 articles (a light list of ids), which gives the source's rhythm. One that is quiet for half as long again as its longest usual silence (at least a day, at most 60 days, 14 days when there is too little to go by) is late, and the phone asks its site: once a day while it answers, every six hours while it fails, ten sources a sync at most. Three failures and it is listed, as without an account.

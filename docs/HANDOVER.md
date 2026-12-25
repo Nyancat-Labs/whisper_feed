@@ -78,7 +78,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   diagnostics report after a day of use is 1028.
 - **On main since, not in aa7cf7e** (25 December): sources that stopped working
   are reported with a sync server too (1051), and what the history says when
-  the server fails partway (1052). The owner wants both in 1.0.9, so **a new
+  the server fails partway (1052), and the number of sources on Data sources
+  (1055). The owner wants them in 1.0.9, so **a new
   build and a new round follow for certain**, once jobs 2 to 5 have ended (they
   test aa7cf7e; leave them be). 1047 goes with it. A source is listed about 12
   hours after the first check, so a test on a phone needs a night, or three
@@ -518,6 +519,13 @@ and slow). Don't propose moving it again unless the owner asks.
   not over the Play build, which Google signs.
 - Tests: `./gradlew :app:testDebugUnitTest`. 1439 tests passing on 25 November 2026 (with lint and the
   Roborazzi picture tests: `:app:verifyRoborazziDebug :app:lintDebug`).
+  Faster, in about four minutes: lint and two halves of the tests side by side,
+  each in its own copy of the tree, with `:app:testDebugUnitTest
+  -Proborazzi.test.verify=true` and `--tests` filters by first letter
+  (`com.saulhdev.feeder.A*` and so on). Those miss the sub-packages
+  (`launcherpanel`, `data.content`) and two classes with no package
+  (`BreakingAlertsPermissionTest`, `SwitchRowAccessibilityTest`), so name them
+  too, and check that the halves add up: 2,080 on 25 December 2026.
 
 ## README with every release (owner, 29 November 2026)
 

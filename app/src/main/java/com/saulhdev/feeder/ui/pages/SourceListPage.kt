@@ -426,6 +426,12 @@ fun SourceListPage(
                     } else {
                         stringResource(id = R.string.title_sources)
                     },
+                    // How many there are, switched off ones too, whatever the
+                    // list is narrowed to (Szept 1055). While selecting as
+                    // well: "3 selected" of how many, and the bar keeps its
+                    // height. Nothing until they are read, rather than "0".
+                    subTitle = state.allSources.size.takeIf { it > 0 }
+                        ?.let { pluralStringResource(R.plurals.category_in_use, it, it) }.orEmpty(),
                     largeTitle = true,
                     // Always a way back. The arrow showed only during a
                     // selection, from when this was a tab of its own; reached
