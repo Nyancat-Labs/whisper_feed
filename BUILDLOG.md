@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - aa7cf7e: the owner's steps and the test phone's first job pass (Szept 1043)
+- The owner's T1 and T4 pass; T2 and T3 passed on the test phone, as asked. Its first job (1020) passed the install, all of Block C (1040, 1041 and 1042 are closed with it) and Block A; A4 can't be tested there, as no source is failing. No crash.
+- Noted, not a fault: a second "Sync now" stops the running sync and starts again, as it always has (filed for later).
+- Running: the eight hours on battery, until 18:30. Then four more jobs, the last early on 26 December.
+- Decided: the MobSF scan runs on the final 1.0.9 file, before it is published (1049).
+
 ## 25 December 2026 - Commits are no longer signed (Szept 907)
 - Why: commits carry the owner's GitHub noreply identity since 14 December, but cloud sessions signed them with a key of their own. The two don't match, so GitHub showed "Unverified".
 - What: signing is off for this repo, for commits and tags, and CLAUDE.md tells later sessions to do the same. New commits show no label; older ones keep theirs. The app's own signature is another key and doesn't change.
