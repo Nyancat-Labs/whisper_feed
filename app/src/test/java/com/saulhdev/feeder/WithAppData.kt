@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
@@ -27,6 +27,7 @@ import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.content.FeedPreferences.Companion.prefsModule
 import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.data.db.NeoFeedDb
+import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.manager.sync.syncFeeds
 import com.saulhdev.feeder.ui.navigation.LocalNavController
 import com.saulhdev.feeder.ui.theme.AppTheme
@@ -38,6 +39,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -82,6 +84,9 @@ abstract class WithAppData {
     @After
     fun stopApp() {
         clear(models)
+        // Written up to five seconds later otherwise, into a closed database,
+        // which fails whichever test is running by then.
+        runBlocking { GlobalContext.getOrNull()?.get<ArticleRepository>()?.flushDwell() }
         db.close()
         stopKoin()
     }
@@ -205,6 +210,11 @@ abstract class WithSites : WithAppData() {
 
 /** The same, with the app's pages on a screen. */
 abstract class WithPages : WithAppData() {
+    /**
+     * Version 2, which hands the page its updates on the main thread, as a
+     * phone does. The first version did so on the thread they came from: one
+     * that arrived while the page was being drawn was at times never drawn.
+     */
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 

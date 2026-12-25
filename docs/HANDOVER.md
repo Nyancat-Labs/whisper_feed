@@ -81,9 +81,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   from 25 December 05:30), which report on 1036 although it is ticked done.
   Known and not in it, each waiting for its reporter: GitHub #2 (blank areas,
   not reproduced) and which feed it was in #40 (the endless spinner itself is
-  fixed). The release comes after 3 January, when the owner says "release
-  1.0.9" or yes to Szept 1037, which has what a yes covers and the draft store
-  notes. Checked ahead of it on 24 December, on be2e66e2: Play's bundle, the
+  fixed). The final build is for 26 December if everything passes (owner,
+  25 December). Szept 1037 has what a yes covers and the draft store notes. Checked ahead of it on 24 December, on be2e66e2: Play's bundle, the
   signed APK and the APK without our key all build; no new permission, no new
   way in for other apps, no library F-Droid refuses. Left for that day:
   F-Droid's own tool, the MobSF scan, and the library's dead feeds (3 so far,
