@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 4ba8c4b | aa7cf7e (card 1043), then 1.0.9 once the owner says so (Szept 1037) |
-| Test phone (home server, ADB) | 4ba8c4b, until job 1019 is done | aa7cf7e, docs/ADB_PLAN_aa7cf7e.md |
+| Owner's Pixel 10 | aa7cf7e since 25 December | 1.0.9 once the owner says so (Szept 1037) |
+| Test phone (home server, ADB) | aa7cf7e since 25 December | Jobs 2 to 5 of docs/ADB_PLAN_aa7cf7e.md, until early on 26 December |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -64,13 +64,36 @@ release day (215). The What's new card waits for 1.0.9 (404).
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
 - **Current preview (25 December): aa7cf7e, the 1.0.9 candidate**, card 1043,
-  plan docs/ADB_PLAN_aa7cf7e.md. The test phone's first two jobs on 4ba8c4b
-  found five faults, all fixed in it, each with a test: Edit source and the
+  plan docs/ADB_PLAN_aa7cf7e.md. Frozen; main has only papers since. It is
+  4ba8c4b plus fixes for what the test phone found on that: Edit source and the
   reader handed what was open before to the next one (1041), the Backup page's
-  words, and a message when one of Android's switches is turned on (1040), pictures and captions the reader took out of tables and long
-  articles (1006), and articles read here that were hidden after "Clear
-  articles" (1042). The round starts again, in five jobs instead of six: the
-  idle night follows the install at once, at any time of day.
+  words, and a message when one of Android's switches is turned on (1040),
+  pictures and captions the reader took out of tables and long articles (1006),
+  and articles read here that were hidden after "Clear articles" (1042).
+  **Done:** the owner's T1 to T4 (T2 and T3 on the test phone), and the test
+  phone's job 1 (1020): install, Block C, Block A; 1040-1042 closed.
+  **Running:** the idle night until 18:30 on 25 December, then jobs 2 to 5:
+  1021 (20:15), 1045 (00:15), 1046 (02:15), 1022 (04:15, wipes the test phone's
+  preview). They report on 1043, which stays open for them. The owner's
+  diagnostics report after a day of use is 1028.
+- **Next, in this order:** read the reports on 1043; if a job shows a fault that
+  has to be fixed, fix it, and 1047 with it, then a new build and a new round.
+  If all is clean: the owner's yes on 1037, then the release commit on the
+  newest main (prepared as the local branch release-1.0.9; its texts are also in
+  a comment on 1037), one more run of the library check, all tests, the signed
+  bundle and APK, F-Droid's tool, and the MobSF scan by the home server (1049,
+  the owner said yes). The owner publishes on Play and GitHub and creates the
+  tag there; tag pushes from a cloud session are refused.
+- **F-Droid's tool** (25 December): fdroidserver 2.4.6 from PyPI, in a virtual
+  environment outside the repo. On aa7cf7e `fdroid scanner` finds nothing in the
+  APK or the source, and `fdroid lint` passes on the 1.0.9 file. Lint needs
+  config/categories.yml from fdroiddata beside it, without its icon lines.
+- **Commits and tags are not signed** since 25 December (907, CLAUDE.md): set
+  both settings with the identity at the start of a cloud session. Older
+  commits keep "Unverified".
+- **Known, not in aa7cf7e, none holds the release up:** one Back too many from a
+  source to a search (1047), a second "Sync now" restarts the sync (1048), the
+  launcher page after a force-stop (1044).
 - **The preview before it: 4ba8c4b**, card 1036, plan docs/ADB_PLAN_4ba8c4b.md. It replaces 5f8bf22 (card
   1032), bd16b5f (card 1025) and 1a1e807 (card 1016), which all passed the
   owner's quick steps and never reached the test phone. Each time one more
@@ -83,17 +106,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   4d1f31f (1013: a constructor parameter with a default, which Koin's singleOf
   looks up all the same; EveryPageOpensTest catches it now); link code in a
   card's summary (1015); unused code gone (1011). Database 35. The
-  owner's T1 and T2 passed on 24 December. Open: a day of use with a
-  diagnostics report after it (1028), and the test phone's jobs (1017-1022,
-  from 25 December 05:30), which report on 1036 although it is ticked done.
+  owner's T1 and T2 passed on 24 December. The test phone's three jobs (1017 to
+  1019) reported on 1036; the faults they found are fixed in aa7cf7e.
   Known and not in it, each waiting for its reporter: GitHub #2 (blank areas,
   not reproduced) and which feed it was in #40 (the endless spinner itself is
-  fixed). The final build is for 26 December if everything passes (owner,
-  25 December). Szept 1037 has what a yes covers and the draft store notes. Checked ahead of it on 24 December, on be2e66e2: Play's bundle, the
+  fixed). Szept 1037 has what a yes covers and the draft store notes. Checked ahead of it on 24 December, on be2e66e2: Play's bundle, the
   signed APK and the APK without our key all build; no new permission, no new
-  way in for other apps, no library F-Droid refuses. Left for that day:
-  F-Droid's own tool, the MobSF scan, and the library's dead feeds (3 so far,
-  docs/FEED_LIBRARY.md).
+  way in for other apps, no library F-Droid refuses. The library had three dead
+  feeds then (docs/FEED_LIBRARY.md).
 - **Play Store reviews** (first read and answered 24 December, 1029): Play
   Console emails the owner about new ones, and the weekly check (418) covers
   them. The session can't sign in there: the owner sends a screenshot or the
