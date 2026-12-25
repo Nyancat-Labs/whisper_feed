@@ -11,7 +11,8 @@ and Google Play builds on two other devices.
 ## 25 December 2026 - New preview: aa7cf7e, the 1.0.9 candidate (Szept 1043)
 - Why: the test phone's first two jobs on 4ba8c4b found faults (1006, 1040-1042). The owner wants them all in 1.0.9.
 - What: aa7cf7e, main with all of them fixed, and the message on the backup switches. 2,069 tests, the picture tests and lint pass. Plan: docs/ADB_PLAN_aa7cf7e.md, in five jobs; the new steps are Block C, and the idle night starts right after the install instead of in the evening.
-- The round starts again. The third job on 4ba8c4b was still running: if it finds something, one more build follows.
+- The round starts again. The third job on 4ba8c4b (the launcher page, search, Back and places) passed. Its two notes don't stop this build: after a force-stop the launcher shows Whisper's page again only once it resumes (1044), and Back from a source inside a search took one press more than expected. The plan's P3, P6, P8, P9 and F5 are worded to match.
+- The app is attached to card 1043.
 - Undo: install 4ba8c4b over it, same database.
 
 ## 25 December 2026 - Turning on a backup switch says what leaves the phone (Szept 1040)

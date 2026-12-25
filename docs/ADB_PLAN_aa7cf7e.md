@@ -158,8 +158,9 @@ P2. Home after an article (1008), five times: `rig LauncherPage`, open an
 article, `rig Home` once, `rig PanelWindows`. Expect: no "(in front)", and a
 screenshot shows the home screen. On 4d1f31f the page stayed open.
 
-P3. The same with Back out of the article: the page is open where it was.
-Then one `rig Home` closes it.
+P3. The same with Back out of the article. Expect: Whisper's own feed, as
+meant (957); a second Back gives the page, open where it was. Then one
+`rig Home` closes it.
 
 P4. With the page open, `adb shell input keyevent KEYCODE_SLEEP`, 5 s,
 `adb shell input keyevent KEYCODE_WAKEUP`, `adb shell wm dismiss-keyguard`.
@@ -171,7 +172,9 @@ edge, nothing of the home screen beside it.
 P6. Weather (1007). Settings › Your feed › "Location": note the place, choose
 another town far away. Expect: the feed's row shows that town's name or its
 weather, never the old figures; the same on the launcher page. Then
-`adb shell am force-stop com.nyancatlabs.whisper.dev` and `rig LauncherPage`.
+`adb shell am force-stop com.nyancatlabs.whisper.dev`, the screen off and on
+as in P4 (after a force-stop the launcher connects again only then, 1044), and
+`rig LauncherPage`.
 Expect: that town's weather within 15 s. Then "Reset" on the Location page.
 Expect: "Set location" in both rows. Put the first place back.
 
@@ -182,11 +185,11 @@ Then F8 on this page, before it is done in the app (1027); leave its four
 saves for that.
 
 P8. `rig PanelWindows` after all of the above. Expect: 1 at most. Then
-`rig PullDiag` after an export: every log line with "LauncherPanel" into
-results.md.
+`rig PullDiag` after an export: the log lines with "ReadGate" and "panel" into
+results.md (a preview writes none with "LauncherPanel").
 
 P9. After a restart (1007; on 4d1f31f the page said "Set location" until the
-app was opened). `adb reboot`, `adb wait-for-device`, then
+app was opened). `adb shell reboot`, `adb wait-for-device`, then
 `adb shell getprop sys.boot_completed` until it says 1, `adb shell wm dismiss-keyguard`.
 Don't open Whisper. `rig LauncherPage`. Expect: the town's name straight away,
 its weather within 90 s. `rig Shot p9`. (`adb root` is gone after a restart:
@@ -316,7 +319,9 @@ F4. Search in Read later (1002) finds only saved articles; "Search all
 articles" goes on in all of them.
 
 F5. Tap a source's name in a search result. Expect: all of its articles, not
-only the matches.
+only the matches. Then Back until the feed is there, with a `rig Shot` and
+`adb shell dumpsys input_method | grep mInputShown` after each press: write
+down how many it took and whether the keyboard was open.
 
 F6. `rig PullRefresh` with the feed at its top. Expect: "Updated ..." is there
 as soon as the list shows; the first card doesn't jump down.
