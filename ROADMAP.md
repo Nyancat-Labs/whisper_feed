@@ -282,6 +282,8 @@ Szept; this is the plan and the reasons.
   owner, 25 December): done on main, after aa7cf7e, so it needs one more
   preview and test round before the release. The phone asks a source's own
   site once the server has been quiet about it for longer than usual.
+- **The number of sources on Data sources** (Szept 1055; owner, 25 December):
+  done on main, in the same next preview.
 - **Category chips that work in Read later** (Szept 1027, owner, 24 December):
   done, in the same preview.
 - **What's new after an update** (Szept 404, 836): built 15 December for

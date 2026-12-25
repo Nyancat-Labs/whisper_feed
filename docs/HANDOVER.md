@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | aa7cf7e since 25 December | 1.0.9 once the owner says so (Szept 1037) |
-| Test phone (home server, ADB) | aa7cf7e since 25 December | Jobs 2 to 5 of docs/ADB_PLAN_aa7cf7e.md, until early on 26 December |
+| Owner's Pixel 10 | aa7cf7e since 25 December | The next preview (Szept 1054), then 1.0.9 once the owner says so (1037) |
+| Test phone (home server, ADB) | aa7cf7e since 25 December | Jobs 2 to 5 of docs/ADB_PLAN_aa7cf7e.md, the evening of 25 December; then the next preview (Szept 1054) |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -73,8 +73,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   **Done:** the owner's T1 to T4 (T2 and T3 on the test phone), and the test
   phone's job 1 (1020): install, Block C, Block A; 1040-1042 closed.
   **Running:** the idle night until 18:30 on 25 December, then jobs 2 to 5:
-  1021 (20:15), 1045 (00:15), 1046 (02:15), 1022 (04:15, wipes the test phone's
-  preview). They report on 1043, which stays open for them. The owner's
+  1021 (18:35), 1045 and 1046 straight after it, 1022 (22:30, wipes the test
+  phone's preview), all in by about midnight. They report on 1043, which stays open for them. The owner's
   diagnostics report after a day of use is 1028.
 - **On main since, not in aa7cf7e** (25 December): sources that stopped working
   are reported with a sync server too (1051), and what the history says when
@@ -83,11 +83,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   build and a new round follow for certain**, once jobs 2 to 5 have ended (they
   test aa7cf7e; leave them be). 1047 goes with it. A source is listed about 12
   hours after the first check, so a test on a phone needs a night, or three
-  checks with the phone's clock moved on by six hours. The code is in
+  checks with the phone's clock moved on by six hours. The owner leaves the dead
+  sources on their server, and "Articles from your sync server" on, until that
+  round has passed: they are the real test. The code is in
   `manager/sync/greader/QuietFeeds.kt` and `findQuiet` in GoogleReaderService.
 - **Next, in this order:** read the reports on 1043; if a job shows a fault that
   has to be fixed, fix it, and 1047 with it, then a new build and a new round.
-  If all is clean: the owner's yes on 1037, then the release commit on the
+  If all is clean: 1054 all the same (the new build and its round), then the
+  owner's yes on 1037, then the release commit on the
   newest main (prepared as the local branch release-1.0.9; its texts are also in
   a comment on 1037), one more run of the library check, all tests, the signed
   bundle and APK, F-Droid's tool, and the MobSF scan by the home server (1049,
