@@ -500,11 +500,13 @@ internal fun liftLeadImage(body: Element): String? {
  * nothing (18 October 2026). So a caption or credit right after it goes too,
  * and the wrapper once nothing is left in it. Only once nothing is: a short
  * line beside a picture can be the article's own.
+ *
+ * The sync server's own figure is the exception; see [keepServerCredit].
  */
 internal fun removePicture(img: Element) {
     val figure = img.closest("figure")
     if (figure != null) {
-        figure.remove()
+        if (!keepServerCredit(figure)) figure.remove()
         return
     }
     val picture = img.closest("picture") ?: img
@@ -524,6 +526,28 @@ internal fun removePicture(img: Element) {
 }
 
 /**
+ * Leaves the photographer's credit of a picture the sync server put under the
+ * article, and says whether there was one.
+ *
+ * It stands at the foot of the text, not at its head, so it reads as a credit
+ * there also with the picture gone above the headline; it went with the
+ * picture, and its link too (Szept 1057). The description goes, being about a
+ * picture no longer beside it, unless the article has no other words.
+ */
+private fun keepServerCredit(figure: Element): Boolean {
+    if (!figure.hasClass("enclosure")) return false
+    val body = figure.parents().lastOrNull { it.tagName() == "body" } ?: return false
+    val words = body.text().length > figure.text().length
+    val kept = figure.select(if (words) ".enclosure-credits" else ".enclosure-credits, .enclosure-description")
+        .filter { it.text().isNotBlank() }
+    if (kept.isEmpty()) return false
+    kept.forEach { it.remove() }
+    figure.empty()
+    figure.appendChildren(kept)
+    return true
+}
+
+/**
  * Leaves a blank in its place: the words on its two sides, which it kept
  * apart, are not one word. A picture may be out already, with its copy.
  */
@@ -535,6 +559,8 @@ private fun takeOut(element: Element) {
 private fun isCaptionOrCredit(e: Element): Boolean =
     e.tagName() == "figcaption" ||
         e.className().contains(CAPTION_CLASS) ||
+        // Where FreshRSS keeps the page's own name for it.
+        e.attr("data-sanitized-class").contains(CAPTION_CLASS) ||
         e.text().trim().length <= LEFTOVER_CAPTION_CHARS && e.select("img").isEmpty() &&
         e.className().isEmpty() && e.tagName() in setOf("small", "cite")
 
@@ -713,6 +739,8 @@ internal fun dropStrayCredits(body: Element) {
         if (line.selectFirst("img, picture, figure, video") != null) continue
         // Under a picture that is still there, it is that picture's.
         if (line.closest("figure")?.selectFirst(MEDIA) != null) continue
+        // Kept on purpose; see keepServerCredit.
+        if (line.closest(".enclosure-credits") != null) continue
         if (text.length <= LEFTOVER_CAPTION_CHARS && STRAY_CREDIT.containsMatchIn(text)) line.remove()
     }
 }

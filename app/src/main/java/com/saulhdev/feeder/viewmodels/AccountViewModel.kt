@@ -146,7 +146,8 @@ class AccountViewModel(
                     if (!account.isAgain(address, username)) account.signOut()
                     withoutAccountSync { account.signIn(address, username, result.token) }
                     _state.value = read().copy(busy = true)
-                    syncNow()
+                    // Not left to one still running, which has the token before.
+                    requestSync(joinRunning = false)
                 }
 
                 is GoogleReaderApi.AuthResult.Failed ->
@@ -192,8 +193,12 @@ class AccountViewModel(
      * writes the history line and says what went wrong; this screen watches.
      */
     fun syncNow() {
+        ioScope.launch { requestSync(joinRunning = true) }
+    }
+
+    private fun requestSync(joinRunning: Boolean) {
         syncing(waits = !workHasNetwork(app))
-        requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_ACCOUNT)
+        requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_ACCOUNT, joinRunning = joinRunning)
     }
 
     /**

@@ -45,6 +45,7 @@ private val BLOCKS = setOf(
 )
 
 private val SHARE = Regex("""(\b|_)(share|sharing|sharedaddy)(\b|_)""", RegexOption.IGNORE_CASE)
+private val SHARE_NAMES = listOf("class", "id", "data-sanitized-class", "data-sanitized-id")
 private const val LONGEST_SHARE_BUTTONS = 500
 
 class HtmlToPlainTextConverter : ContentHandler {
@@ -150,10 +151,11 @@ class HtmlToPlainTextConverter : ContentHandler {
     /**
      * Whether an element is named as a site's own share buttons are, as
      * Firefox's reader view decides it. "Share on Facebook, Tweet, Pin it"
-     * was the summary on some cards (Szept 1023).
+     * was the summary on some cards (Szept 1023). FreshRSS keeps the names under
+     * another attribute (Szept 1058).
      */
     private fun holdsShareButtons(attributes: Attributes): Boolean =
-        listOf("class", "id").any { name -> attributes.getValue("", name)?.let(SHARE::containsMatchIn) == true }
+        SHARE_NAMES.any { name -> attributes.getValue("", name)?.let(SHARE::containsMatchIn) == true }
 
     private fun handleStartTag(tag: String, attributes: Attributes) {
         when {

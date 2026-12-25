@@ -5,7 +5,11 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyChild
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -61,6 +65,48 @@ class FeedListsTest : WithFeed() {
         wait("the feed again") { 1 in rows() }
         tapIcon(R.string.action_search)
         assertEquals("", compose.onNode(hasSetTextAction()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text)
+    }
+
+    /** Szept 1047: the keyboard came back too, over the results, and took one more Back. */
+    @Test
+    fun `Back to a search leaves the keyboard down, and a new search has it`() {
+        sixty()
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.action_search)
+        assertTrue(typing())
+        type(words[40].substringBefore(' '))
+        wait("the one") { rows() == listOf(40) }
+        tapSourceOf(40)
+        wait("the source's") { rows() == ofSameSource(40) }
+        back()
+        wait("the search again") { rows() == listOf(40) && searchOpen() }
+        assertFalse(typing())
+        back()
+        wait("the feed again") { 1 in rows() }
+        tapIcon(R.string.action_search)
+        assertTrue(typing())
+    }
+
+    /** Szept 1059: All was on, out of sight. */
+    @Test
+    fun `Show all in Saved brings the All chip into sight`() {
+        sixty()
+        sql("UPDATE Feeds SET tag = 'Category ' || printf('%02d', id)")
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.title_bookmarks)
+        wait("Saved") { rows().isNotEmpty() && rows().all { it % 2 == 0 } }
+        val chips = compose.onNode(hasScrollToNodeAction() and hasAnyChild(hasText("Category", substring = true)))
+        chips.performScrollToNode(hasText("Category 30"))
+        assertFalse(all in texts())
+        // Scrolled by hand with All on, the row stays where it is.
+        compose.waitForIdle()
+        assertFalse(all in texts())
+        tap("Category 30")
+        wait("nothing saved") { rows().isEmpty() && s(R.string.sources_show_all) in texts() }
+        tap(s(R.string.sources_show_all))
+        wait("all of Saved, and its chip") { allSaved() }
     }
 
     @Test

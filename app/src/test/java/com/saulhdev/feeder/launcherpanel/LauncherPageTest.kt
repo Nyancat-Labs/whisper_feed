@@ -95,6 +95,7 @@ class LauncherPageTest : WithFeed() {
         wait("the source's, all of them") { rows() == ofSameSource(40) }
         back()
         wait("the search again") { rows() == listOf(40) && searchOpen() }
+        assertFalse("the keyboard is back (Szept 1047)", typing())
         back()
         assertFalse(searchOpen())
         wait("Saved again") { rows().size > 2 && rows().all { it % 2 == 0 } }

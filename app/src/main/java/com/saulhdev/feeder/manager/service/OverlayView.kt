@@ -94,8 +94,11 @@ class OverlayView(val context: Context) :
      * restyle it. Ended with the panel, unlike [syncScope], whose syncs are left
      * to finish. These used to run in syncScope and so outlived every panel,
      * each still holding its view model (Szept 671).
+     *
+     * On the main thread, the one that draws: a value that comes in on another
+     * while a list is being laid out can stay undrawn (Szept 1038).
      */
-    private val panelScope = CoroutineScope(Dispatchers.IO) + CoroutineName("NeoFeedPanel")
+    private val panelScope = CoroutineScope(Dispatchers.Main) + CoroutineName("NeoFeedPanel")
     private var frameWatch: Job? = null
     // Kept in the panel's own store and cleared with it; see ownedViewModel.
     private val viewModel: ArticleListViewModel by lazy { composeHost.ownedViewModel() }
@@ -352,7 +355,7 @@ class OverlayView(val context: Context) :
             prefs.overlayTransparency.get().collect { overlayAlpha = it }
         }
         panelScope.launch {
-            prefs.pureBlack.get().drop(1).collect { mainScope.launch { updateTheme() } }
+            prefs.pureBlack.get().drop(1).collect { updateTheme() }
         }
         panelScope.launch {
             glanceHolder.state.collect { glanceState.value = it }
@@ -360,18 +363,12 @@ class OverlayView(val context: Context) :
         // Ready for the first time the page is opened. After that: setState.
         glanceHolder.refreshIfStale()
         panelScope.launch {
-            prefs.overlayTheme.get().collect {
-                mainScope.launch {
-                    applyNewTheme(it)
-                }
-            }
+            prefs.overlayTheme.get().collect { applyNewTheme(it) }
         }
         // Dynamic colour now feeds the overlay's scheme too, so a change to it
         // has to rebuild the theme exactly as a theme-mode change does.
         panelScope.launch {
-            prefs.dynamicColor.get().drop(1).collect {
-                mainScope.launch { updateTheme() }
-            }
+            prefs.dynamicColor.get().drop(1).collect { updateTheme() }
         }
         NeoApp.bridge.setCallback(this)
 

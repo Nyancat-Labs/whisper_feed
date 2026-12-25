@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - Six small faults before the next preview (Szept 1038, 1047, 1048, 1057-1059)
+- Why: the owner wants every known bug fixed before one last build. Jobs 1 to 4 on aa7cf7e passed but for two steps, R11 and R13 (1057, 1058); the others were noted earlier or on the way. No build yet: job 5 runs tonight.
+- Photo credit (1057): the sync server puts a picture under the article with its credit. When that picture is the one above the headline, its whole figure went. The credit and its link stay now, at the foot of the text; the description goes, unless the article has no other words. A site's own caption still goes with its picture, as decided on 18 October.
+- "Share this" (1058): FreshRSS moves a page's class names to data-sanitized-class, where the rule for share buttons didn't look. It does now, for ids too, and the reader's rule for captions as well. Summaries already stored keep the words until the article is fetched anew.
+- Keyboard (1047): the search field took the keyboard each time it was drawn, so also on the way back from a source. Once for each search now, in the app and on the launcher page.
+- Chips (1059): the row brought a chosen category into sight, but not All. It does when All has just been chosen; with All on, the row stays where the reader scrolls it.
+- Second "Sync now" (1048): a full sync that is running is left to finish, for a pull and for "Sync now". Started again as before: one only waiting (for Wi-Fi, say), after signing in, after a change of sources, and "Sync now" during a pull, as it also asks again for what the server refused. A sync that hangs ends itself after eight minutes awake; until then a second tap no longer restarts it.
+- Launcher page (1038): takes its updates in on the main thread, the one that draws. A precaution, no fault was seen.
+- Tests: new ones for all but 1038, each failing without its fix; the launcher page's own tests cover that one. All 2,087 tests, the picture tests and lint pass.
+- Not tested: on a phone. Not in aa7cf7e.
+- Left as they are: 1044 (up to the launcher), 1039 (full articles at night wait until the phone wakes; by design, a fix costs battery), 1035 (the filter sheet, with the 1.1.0 redesign), 977 (the test phone's slow network, not the app).
+- Undo: revert the commit.
+
 ## 25 December 2026 - Data sources says how many there are (Szept 1055)
 - Why: comparing two phones needed the number of sources, and the page didn't give it. It took selecting them all, an export or a diagnostics report.
 - What: "128 sources" under the title. All of them, switched off ones too, also while the list is searched, filtered or being selected from. The words were there already, from the category page, in every language.

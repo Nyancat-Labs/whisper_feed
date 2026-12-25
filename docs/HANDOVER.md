@@ -79,16 +79,19 @@ release day (215). The What's new card waits for 1.0.9 (404).
 - **On main since, not in aa7cf7e** (25 December): sources that stopped working
   are reported with a sync server too (1051), and what the history says when
   the server fails partway (1052), and the number of sources on Data sources
-  (1055). The owner wants them in 1.0.9, so **a new
+  (1055), and six small fixes: 1038, 1047, 1048, 1057, 1058, 1059 (see
+  BUILDLOG). The owner wants them in 1.0.9, so **a new
   build and a new round follow for certain**, once jobs 2 to 5 have ended (they
-  test aa7cf7e; leave them be). 1047 goes with it. A source is listed about 12
+  test aa7cf7e; leave them be). A source is listed about 12
   hours after the first check, so a test on a phone needs a night, or three
   checks with the phone's clock moved on by six hours. The owner leaves the dead
   sources on their server, and "Articles from your sync server" on, until that
   round has passed: they are the real test. The code is in
   `manager/sync/greader/QuietFeeds.kt` and `findQuiet` in GoogleReaderService.
 - **Next, in this order:** read the reports on 1043; if a job shows a fault that
-  has to be fixed, fix it, and 1047 with it, then a new build and a new round.
+  has to be fixed, fix it, then a new build and a new round. Jobs 1 to 4 are in
+  (R11 and R13 failed, both fixed on main); job 5 is 1022. No build before the
+  owner says so: they want every bug found and fixed first (25 December).
   If all is clean: 1054 all the same (the new build and its round), then the
   owner's yes on 1037, then the release commit on the
   newest main (prepared as the local branch release-1.0.9; its texts are also in
@@ -103,9 +106,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
 - **Commits and tags are not signed** since 25 December (907, CLAUDE.md): set
   both settings with the identity at the start of a cloud session. Older
   commits keep "Unverified".
-- **Known, not in aa7cf7e, none holds the release up:** one Back too many from a
-  source to a search (1047), a second "Sync now" restarts the sync (1048), the
-  launcher page after a force-stop (1044).
+- **Known, not in aa7cf7e, none holds the release up:** the launcher page
+  after a force-stop (1044). 1047 and 1048 are fixed on main.
 - **The preview before it: 4ba8c4b**, card 1036, plan docs/ADB_PLAN_4ba8c4b.md. It replaces 5f8bf22 (card
   1032), bd16b5f (card 1025) and 1a1e807 (card 1016), which all passed the
   owner's quick steps and never reached the test phone. Each time one more

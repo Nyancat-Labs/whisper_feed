@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
@@ -83,15 +85,21 @@ fun CategoryChipRow(
     val current = oneCategory(selected)
     val rowState = rememberLazyListState()
     // A chosen chip is always on screen, so it is never on without the
-    // reader seeing that it is.
+    // reader seeing that it is. All only when it has just been chosen, by "Show
+    // all" too (Szept 1059): with it on, the row is the reader's to scroll.
+    val last = remember { mutableStateOf(current) }
     LaunchedEffect(current, named) {
-        val index = named.indexOf(current.singleOrNull() ?: return@LaunchedEffect) + 1
-        if (index < 1) return@LaunchedEffect
+        val chosen = last.value != current
+        last.value = current
+        val category = current.singleOrNull()
+        if (category == null && !chosen) return@LaunchedEffect
+        val index = if (category == null) 0 else named.indexOf(category) + 1
+        if (category != null && index < 1) return@LaunchedEffect
         val info = rowState.layoutInfo
         val chip = info.visibleItemsInfo.firstOrNull { it.index == index }
         val whole = chip != null && chip.offset >= info.viewportStartOffset &&
                 chip.offset + chip.size <= info.viewportEndOffset
-        if (!whole) rowState.animateScrollToItem(index - 1)
+        if (!whole) rowState.animateScrollToItem((index - 1).coerceAtLeast(0))
     }
 
     LazyRow(

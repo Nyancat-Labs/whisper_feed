@@ -30,6 +30,13 @@ class CardTextTest {
         assertEquals("[It]", text("<img src=a.png alt=It><div class=share><img src=b.png alt=Facebook></div>"))
     }
 
+    /** As FreshRSS sends them on: Szept 1058. */
+    @Test
+    fun `nor are they in an article from the sync server`() {
+        assertEquals("Before the table.", text("<div data-sanitized-class=\"share-buttons\"><a>Share this</a></div><p>Before the table.</p>"))
+        assertEquals("Before the table.", text("<div data-sanitized-id=\"share\"><a>Share this</a></div><p>Before the table.</p>"))
+    }
+
     @Test
     fun `an icon's own name is not a word of the article`() {
         assertEquals("One two", text("<p>One <svg viewBox=\"0 0 1 1\"><title>Loader</title><path d=\"M0 0\"/></svg>two</p>"))

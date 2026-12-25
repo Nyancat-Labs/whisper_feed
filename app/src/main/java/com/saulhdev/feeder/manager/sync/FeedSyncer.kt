@@ -488,10 +488,16 @@ fun requestFeedSync(
     forceNetwork: Boolean = false,
     /** What asked for it, for the sync record. See SyncLog. */
     origin: String,
+    /**
+     * Leaves a sync that is already running to finish, if it does all this one
+     * would; see [runningDoesAsMuch]. Asks WorkManager and waits for the answer,
+     * so not on the main thread.
+     */
+    joinRunning: Boolean = false,
 ) {
     val workManager: WorkManager by inject(WorkManager::class.java)
     val prefs: FeedPreferences by inject(FeedPreferences::class.java)
-    
+
     val data = workDataOf(
         "feed_id" to feedId,
         "feed_tag" to feedTag,
@@ -508,17 +514,43 @@ fun requestFeedSync(
 
     val workRequest = OneTimeWorkRequestBuilder<FeedSyncer>()
         .addTag("FeedSyncer")
+        .apply { if (forceNetwork && isWholeFeed(feedId, feedTag)) addTag(askedSyncTag(origin)) }
         .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
         .keepResultsForAtLeast(1, TimeUnit.MINUTES)
         .setConstraints(constraints.build())
         .setInputData(data)
         .build()
 
+    val name = oneTimeSyncName(feedId)
+    val join = joinRunning && runningDoesAsMuch(workManager.getWorkInfosForUniqueWork(name).get(), origin)
     workManager.enqueueUniqueWork(
-        oneTimeSyncName(feedId),
-        ExistingWorkPolicy.REPLACE,
+        name,
+        // KEEP also starts it if the running one has ended since it was asked.
+        if (join) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE,
         workRequest
     )
+}
+
+private const val ASKED_SYNC_TAG = "asked sync: "
+
+/** On a forced sync of every feed, so that a later request can tell what is running. */
+internal fun askedSyncTag(origin: String) = ASKED_SYNC_TAG + origin
+
+/**
+ * Whether one of [works] is a sync under way that does all that a full sync
+ * asked for by [origin] would.
+ *
+ * A second "Sync now" stopped the first and began again, and on a slow server
+ * that threw away the longest part (Szept 1048). Only one that is running
+ * counts: one waiting, for Wi-Fi or for its next try, is replaced as before,
+ * so the reader can still force it. One that hangs ends by itself at
+ * [SYNC_TIME_BUDGET_MS]. "Sync now" on the Account page also asks again for
+ * what the server refused, which a pull doesn't, so it joins only its own.
+ */
+internal fun runningDoesAsMuch(works: List<WorkInfo>, origin: String): Boolean = works.any { work ->
+    work.state == WorkInfo.State.RUNNING && work.tags.any {
+        if (origin == SyncLog.ORIGIN_ACCOUNT) it == askedSyncTag(origin) else it.startsWith(ASKED_SYNC_TAG)
+    }
 }
 
 /**

@@ -173,6 +173,7 @@ import kotlinx.coroutines.Dispatchers
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.ui.components.FeedSearchBar
+import com.saulhdev.feeder.ui.components.rememberSearchFocus
 import com.saulhdev.feeder.ui.components.SourceFilterBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider
@@ -253,6 +254,7 @@ fun ArticleListPage(
     // back closed while the query, kept in the view model, still filtered
     // the feed, with no search field to say so or to clear it.
     var searching by rememberSaveable { mutableStateOf(false) }
+    val searchFocus = rememberSearchFocus(searching)
 
     // The same offer the overlay feed makes: hiding a source is one tap from a
     // menu, so the way back is shown where the article disappeared from.
@@ -543,6 +545,7 @@ fun ArticleListPage(
                                 query = searchQuery,
                                 onQueryChange = viewModel::setSearchQuery,
                                 onClose = closeSearch,
+                                focus = searchFocus,
                             ) else TopAppBar(
                                 colors = TopAppBarDefaults.topAppBarColors(
                                     containerColor = MaterialTheme.colorScheme.background,

@@ -106,6 +106,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
 import com.saulhdev.feeder.ui.pages.SortFilterSheet
 import com.saulhdev.feeder.ui.components.FeedSearchBar
+import com.saulhdev.feeder.ui.components.rememberSearchFocus
 import com.saulhdev.feeder.ui.components.SourceFilterBar
 import com.saulhdev.feeder.ui.icons.phosphor.GearSix
 import com.saulhdev.feeder.ui.icons.phosphor.SlidersHorizontalFill
@@ -222,6 +223,7 @@ fun FeedScaffold(
     onBringBack: ((FeedItem) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val searchFocus = rememberSearchFocus(isSearching)
     val appBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(appBarState)
 
@@ -364,6 +366,7 @@ fun FeedScaffold(
                     query = searchQuery,
                     onQueryChange = onSearchQueryChange,
                     onClose = { onSearchingChange(false) },
+                    focus = searchFocus,
                     // This window's own insets are not to be trusted; topInset
                     // is measured by the overlay's listener. Same reasoning as
                     // the app bar below.

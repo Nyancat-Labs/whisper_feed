@@ -111,6 +111,11 @@ Unreleased
   "Feeds that stopped working", as without an account. New articles it finds
   there are kept.
 - Data sources says how many sources you have, under its title.
+- "Sync now" or a pull while a full sync is already running lets that one
+  finish, instead of stopping it and starting again.
+- Going back from a source or an article to a search no longer opens the
+  keyboard again.
+- "Show all" in Read later brings the chosen "All" button back into view.
 - When the sync server fails partway through a sync, the account page and the
   sync history say whether its articles had already come or your phone fetched
   the feeds itself.

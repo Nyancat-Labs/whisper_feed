@@ -74,7 +74,7 @@ class AccountHistoryTest {
         // apps and said no server could be found.
         val vm = source("viewmodels/AccountViewModel.kt")
         val sync = vm.substring(vm.indexOf("fun syncNow()"), vm.indexOf("init {"))
-        assertTrue(sync.contains("requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_ACCOUNT)"))
+        assertTrue(sync.contains("requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_ACCOUNT, joinRunning = joinRunning)"))
         assertFalse(vm.contains("dispatcher"))
         assertTrue(SyncLog.ORIGIN_ACCOUNT in SyncLog.ASKED_ORIGINS)
         assertFalse("Battery Saver does not hold it", SyncLog.ORIGIN_ACCOUNT in SyncLog.AUTOMATIC_ORIGINS)
@@ -94,7 +94,7 @@ class AccountHistoryTest {
         assertTrue(vm.contains("getWorkInfosForUniqueWorkFlow(oneTimeSyncName(ID_ALL))"))
         assertTrue(vm.contains("info.outputData.getString(ACCOUNT_PROBLEM_KEY)"))
         assertTrue("an old result stays quiet", vm.contains("if (!seenActive) return@collect"))
-        assertTrue(worker.contains("oneTimeSyncName(feedId),"))
+        assertTrue(worker.contains("val name = oneTimeSyncName(feedId)"))
     }
 
     @Test

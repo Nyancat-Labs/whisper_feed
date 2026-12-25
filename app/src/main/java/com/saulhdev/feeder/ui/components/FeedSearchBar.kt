@@ -51,6 +51,25 @@ import com.saulhdev.feeder.ui.icons.phosphor.ArrowLeft
 import com.saulhdev.feeder.ui.icons.phosphor.X
 
 /**
+ * Whether the search field takes the keyboard when it is next drawn: once for
+ * each search.
+ *
+ * It is drawn anew on the way back from a source or an article found with it,
+ * and took the keyboard again, over the results and with one more Back to
+ * press (Szept 1047). Kept by the page, which stays while the field goes.
+ */
+class SearchFocus {
+    internal var wanted = true
+}
+
+@Composable
+fun rememberSearchFocus(searching: Boolean): SearchFocus {
+    val focus = remember { SearchFocus() }
+    LaunchedEffect(searching) { if (!searching) focus.wanted = true }
+    return focus
+}
+
+/**
  * The search field, in place of the header while a search is running.
  *
  * It replaces the title row rather than sitting beside it. A fourth control
@@ -68,12 +87,16 @@ fun FeedSearchBar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets.statusBars,
+    /** See [SearchFocus]. */
+    focus: SearchFocus = remember { SearchFocus() },
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
 
     // Opening a search field and then having to tap it is a wasted step.
     LaunchedEffect(Unit) {
+        if (!focus.wanted) return@LaunchedEffect
+        focus.wanted = false
         focusRequester.requestFocus()
         keyboard?.show()
     }

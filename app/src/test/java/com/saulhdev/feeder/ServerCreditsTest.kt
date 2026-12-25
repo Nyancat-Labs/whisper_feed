@@ -10,8 +10,10 @@ import com.saulhdev.feeder.manager.sync.greader.StreamLink
 import com.saulhdev.feeder.manager.sync.greader.ownWords
 import com.saulhdev.feeder.manager.sync.greader.serverFeed
 import com.saulhdev.feeder.utils.extensions.asItem
+import com.saulhdev.feeder.utils.readerBody
 import com.saulhdev.feeder.utils.withoutMarkup
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.StringReader
@@ -51,6 +53,32 @@ class ServerCreditsTest : WithAppData() {
         assertEquals("one", ownWords("<p>one</p><div class=\"enclosure\"><p class=\"enclosure-title\">two</p></div>"))
         assertEquals("one two", ownWords("<p>one</p><p>two</p>"))
         assertEquals("about an enclosure of trees", ownWords("<p>about an enclosure of trees</p>"))
+    }
+
+    /** Szept 1057: the credit and its link went with the picture. */
+    @Test
+    fun `the reader keeps the credit of a picture it shows above the headline`() {
+        val url = "https://example.org/1"
+        fun reader(html: String, card: String? = "https://example.org/photo.gif") = readerBody(html.byteInputStream(), url, leadImageUrl = card)
+        val long = "<p>" + "He's going about this all wrong. ".repeat(60) + "</p>"
+        for (words in listOf("<p>He's going about this all wrong.</p>", long)) {
+            for (card in listOf("https://example.org/photo.gif", null)) {
+                val read = reader(words + picture(slate), card)
+                if (card != null || words != long) {
+                    assertEquals("https://example.org/photo.gif", read.leadImage)
+                    assertTrue(read.body.select("img").isEmpty())
+                    assertFalse(read.body.text(), "Woman looking" in read.body.text())
+                }
+                assertTrue(read.body.text(), "New Africa/Adobe Stock." in read.body.text())
+                assertEquals("New Africa", read.body.select(".enclosure-credits a").text())
+            }
+        }
+        // It looks like a stray credit, near the top of a short article.
+        assertTrue("Getty Images" in reader("<p>Short.</p>" + picture("Jane Doe/Getty Images")).body.text())
+        // With nothing else to read, the description stays.
+        assertTrue("A walk" in reader(picture("", "A walk through the old town.")).body.text())
+        // No credit, nothing left behind.
+        assertEquals("Short.", reader("<p>Short.</p><figure class=\"enclosure\"><img src=\"https://example.org/photo.gif\"></figure>").body.text())
     }
 
     @Test

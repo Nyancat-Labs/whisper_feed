@@ -24,9 +24,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class SyncRestClient() {
-    /** A sync somebody asked for - pull to refresh. It ignores the sync switches. */
+    /**
+     * A sync somebody asked for - pull to refresh. It ignores the sync switches,
+     * and a second pull leaves the first to finish. Not so on the welcome
+     * screens, which have just added the sources to fetch.
+     */
     suspend fun syncAllFeeds(origin: String = SyncLog.ORIGIN_PULL) = withContext(Dispatchers.IO) {
-        requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = origin)
+        requestFeedSync(feedId = ID_ALL, forceNetwork = true, origin = origin, joinRunning = origin != SyncLog.ORIGIN_ONBOARDING)
     }
 
     /**
