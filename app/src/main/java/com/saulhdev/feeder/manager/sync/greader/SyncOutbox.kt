@@ -122,6 +122,10 @@ fun planSubscriptions(
  * When several feeds share a title - a paper's sections are often all called
  * "The Guardian" - the one whose address ends the most alike is taken.
  *
+ * One left over that was paired with a feed since [removed] here goes by that
+ * feed's address still, or its removal would never reach the server and the
+ * next sync would bring it back under the server's address (Szept 1063).
+ *
  * What is left is new on its side. A feed is never left out for having the
  * same title as one already matched: that held back a second Guardian feed
  * from the server as a supposed copy, when it was a different section. Real
@@ -130,6 +134,7 @@ fun planSubscriptions(
  *
  * @param local Whisper's feeds, key to title.
  * @param server the server's feeds, key to title.
+ * @param removed the feeds Whisper had at the last sync and has no longer.
  */
 data class FeedMatch(
     /** Each server feed's key, as the key it is here: its own when it is new. */
@@ -141,6 +146,7 @@ fun matchFeeds(
     local: Map<String, String>,
     server: Map<String, String>,
     aliases: Map<String, String>,
+    removed: Set<String> = emptySet(),
     sameSite: (local: String, server: String) -> Boolean = { _, _ -> true },
 ): FeedMatch {
     val serverAs = LinkedHashMap<String, String>()
@@ -169,7 +175,10 @@ fun matchFeeds(
         claimed += pick
         newAliases[s] = pick
     }
-    server.keys.sorted().filter { it !in serverAs }.forEach { serverAs[it] = it }
+    server.keys.sorted().filter { it !in serverAs }.forEach { s ->
+        val k = aliases[s]
+        serverAs[s] = if (k != null && k in removed && k !in server && claimed.add(k)) k else s
+    }
     return FeedMatch(serverAs, newAliases)
 }
 
@@ -305,7 +314,7 @@ fun readThere(missing: List<MappedArticle>, listed: Set<String>?, nothingUnread:
  * memories and when articles were last matched to the server's.
  *
  * Cleared on signing in and out, so one account's memory never decides what
- * happens to another's feeds.
+ * happens to another's feeds. All but the pairs of addresses, see [clear].
  */
 object GoogleReaderState {
     private const val FILE = "greader_state"
@@ -633,8 +642,19 @@ object GoogleReaderState {
         prefs(context).edit { putLong(MAPPED_AT, at) }
     }
 
+    /**
+     * Forgets the account's state, but not [aliases]: that two addresses are
+     * one feed is as true for the next account. Forgotten, signing out and in
+     * again subscribed a feed twice when its addresses are of different sites
+     * (Szept 1063).
+     */
     fun clear(context: Context) {
-        runCatching { synchronized(lock) { prefs(context).edit { clear() } } }
+        runCatching {
+            synchronized(lock) {
+                val same = prefs(context).getStringSet(ALIASES, null)?.toSet()
+                prefs(context).edit { clear(); if (same != null) putStringSet(ALIASES, same) }
+            }
+        }
         idsPrefs(context).edit { remove(GONE).remove(READ_HERE) }
     }
 

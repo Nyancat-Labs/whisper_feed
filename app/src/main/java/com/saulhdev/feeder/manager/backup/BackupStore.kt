@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import com.saulhdev.feeder.manager.models.OPMLParser
 import com.saulhdev.feeder.manager.models.SourceToRoom
 import com.saulhdev.feeder.manager.models.writeOutputStream
+import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import com.saulhdev.feeder.manager.sync.requestFeedSync
 import com.saulhdev.feeder.utils.sloppyLinkToStrictURLNoThrows
 import kotlinx.coroutines.Dispatchers
@@ -186,7 +187,9 @@ class BackupStore(
             // disk - and reporting it as one would have the reader believe
             // they have no backup at all when they have most of it.
             val settingsWritten = runCatching {
-                val settings = SettingsBackup.export(dataStore, all.associate { it.id to it.url.toString() })
+                val settings = SettingsBackup.export(
+                    dataStore, all.associate { it.id to it.url.toString() }, GoogleReaderState.aliases(context),
+                )
                 writeAnew(tree, "application/json", SettingsBackup.FILE_NAME) { it.write(settings.toByteArray()) }
             }.onFailure { Log.e(TAG, "Settings backup failed", it) }.isSuccess
 
@@ -316,7 +319,10 @@ class BackupStore(
             val settings = if (Part.SETTINGS !in parts) null else tree.findFile(SettingsBackup.FILE_NAME)
             val saved = if (Part.SAVED !in parts) null else tree.findFile(SavedArticlesBackup.FILE_NAME)
 
-            restoreAll(opml?.uri, settings?.uri, saved?.uri, parts)
+            // Kept in the settings file, but about the sources.
+            val pairs = if (Part.SOURCES !in parts) null else tree.findFile(SettingsBackup.FILE_NAME)
+
+            restoreAll(opml?.uri, settings?.uri, saved?.uri, parts, pairs?.uri)
         } catch (t: Throwable) {
             Log.e(TAG, "Folder restore failed", t)
             Result.Failed(t)
@@ -328,11 +334,28 @@ class BackupStore(
         fun uri(name: String) = File(dir, name).takeIf { it.isFile }?.let { Uri.fromFile(it) }
         return restoreAll(
             uri(FILE_NAME), uri(SettingsBackup.FILE_NAME), uri(SavedArticlesBackup.FILE_NAME), Part.entries.toSet(),
+            pairs = uri(SettingsBackup.FILE_NAME),
         )
     }
 
-    private suspend fun restoreAll(opml: Uri?, settings: Uri?, saved: Uri?, parts: Set<Part>): Result {
+    /**
+     * Which sources a sync server has under another address, from the settings
+     * file at [uri]. What this phone knows itself comes first. One that can't
+     * be read is left: the restore of the settings says so, if it was asked for.
+     */
+    private fun restorePairs(uri: Uri) {
+        runCatching {
+            val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val known = SettingsBackup.sameFeeds(text)
+            if (known.isNotEmpty()) GoogleReaderState.setAliases(context, known + GoogleReaderState.aliases(context))
+        }.onFailure { Log.w(TAG, "No pairs of addresses read", it) }
+    }
+
+    private suspend fun restoreAll(opml: Uri?, settings: Uri?, saved: Uri?, parts: Set<Part>, pairs: Uri?): Result {
         if (opml == null && settings == null && saved == null) return Result.NothingFound
+
+        // Before the sources, whose restore starts a sync.
+        pairs?.let { restorePairs(it) }
 
         // The sources first, so the settings and the saved articles find
         // the ones they belong to.

@@ -64,6 +64,7 @@ object SettingsBackup {
     const val FILE_NAME = "whisper-settings.json"
 
     private const val VERSION = 1
+    private const val SAME_FEEDS = "sameFeeds"
 
     /**
      * Preferences that must not travel to another device.
@@ -124,8 +125,14 @@ object SettingsBackup {
      * Everything currently set, as JSON.
      *
      * @param addresses each source's address by its number here; see [BY_SOURCE].
+     * @param sameFeeds the address a sync server has for a source, with the one
+     *   it has here, where they differ; see [sameFeeds].
      */
-    suspend fun export(dataStore: DataStore<Preferences>, addresses: Map<Long, String>): String {
+    suspend fun export(
+        dataStore: DataStore<Preferences>,
+        addresses: Map<Long, String>,
+        sameFeeds: Map<String, String> = emptyMap(),
+    ): String {
         val prefs = dataStore.data.first()
         val named = prefs.asMap().filterKeys { it.name in BY_SOURCE }.values
             .flatMap { value -> (value as? Set<*>).orEmpty().map { it.toString().substringBefore(':') } }
@@ -171,6 +178,7 @@ object SettingsBackup {
                         addresses[number.toLongOrNull()]?.let { put(number, it) }
                     }
                 })
+                put(SAME_FEEDS, buildJsonObject { sameFeeds.forEach { (there, here) -> put(there, here) } })
             },
         )
     }
@@ -254,6 +262,23 @@ object SettingsBackup {
         val number = entry.substringBefore(':')
         return numberHere[number]?.let { it + entry.removePrefix(number) }
     }
+
+    /**
+     * The sources a sync server keeps under another address, as the file has
+     * them: the server's address to the one here. None in a file from before
+     * 1.0.9.
+     *
+     * Without them, signing in on the new phone took a source whose two
+     * addresses are of different sites for two sources, and subscribed it
+     * twice on both sides (Szept 1063).
+     */
+    fun sameFeeds(text: String): Map<String, String> =
+        runCatching { json.parseToJsonElement(text).jsonObject[SAME_FEEDS]?.jsonObject }.getOrNull().orEmpty()
+            .mapNotNull { (there, here) ->
+                (here as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { there to it }
+            }
+            .filter { (there, here) -> there.isNotEmpty() && here.isNotEmpty() && '\t' !in there }
+            .toMap()
 
     /** Whether a file looks like one of ours, before anything is written. */
     fun looksLikeOurs(text: String): Boolean =

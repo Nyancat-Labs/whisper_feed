@@ -160,7 +160,7 @@ class AccountRecoveryTest {
     fun `feeds are compared in Whisper's keys, with the pairings kept`() {
         assertTrue(service.contains("val plan = planSubscriptions(localKeys, remoteAs.keys, lastLocal, everOnServer)"))
         assertTrue(service.contains("val localKeys = localByKey.keys\n"))
-        assertTrue(service.contains("(oldAliases + match.newAliases).filterKeys { it in remoteByKey }"))
+        assertTrue(service.contains("(oldAliases + match.newAliases).filter { (there, here) -> there in remoteByKey || here in localKeys }"))
     }
 
     @Test

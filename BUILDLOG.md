@@ -8,6 +8,16 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - A source with another address on the server stays one source (Szept 1063)
+- Why: on the test phone, a restore after a wipe and then signing in left Huffington Post there twice, on the phone and on the server. The server keeps it under an address of another site.
+- Cause, shown by tests that fail without the fix: which addresses belong together is remembered from earlier syncs, and that memory wasn't in the backup. A plain sign-out and sign-in lost it too. The title alone doesn't pair two sites (997), and that stays so.
+- What: the pairs go into the settings file of the backup ("sameFeeds") and into Google's backup, and come back with the sources, before the restore's own sync. They stay through a sign-out, and through a server that doesn't have the feed. What the phone knows comes before what a backup says.
+- Found on the way: a source with another address on the server, deleted on the phone, wasn't deleted on the server, and the next sync brought it back under the server's address. It is taken off the server now, as any other.
+- Not covered: a backup written before this build has no pairs, so restoring one can still give a second copy; back up again after updating. A pair made wrongly by title before 997 is no longer forgotten by signing out.
+- Tests: SameFeedRememberedTest (7); AccountRecoveryTest's check of the kept pairs follows the new line. The full run is under the preview built from this commit.
+- Not tested: on a phone.
+- Undo: revert the commit.
+
 ## 25 December 2026 - Hidden read articles keep their place until the next refresh (GitHub #41, Szept 1060)
 - Why: with "Articles you have read" on Hide, each article went the moment it was read and the cards below moved up. A reader reported it as disorienting; the owner had noticed it too and wants it in 1.0.9.
 - What: an article read on this phone stays where it is, its headline grey, and goes when the feed is refreshed. A refresh is any sync of the whole feed, pulled or scheduled; one of a single source isn't. The feed and the launcher page share it.

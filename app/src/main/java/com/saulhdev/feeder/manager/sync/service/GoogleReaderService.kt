@@ -367,6 +367,7 @@ class GoogleReaderService(
 
         // Which server feed is which of ours, addresses aside; see matchFeeds.
         val oldAliases = GoogleReaderState.aliases(context)
+        val lastLocal = GoogleReaderState.lastLocal(context)
         // Only the title could pair these up, so their sites are looked at too.
         val titles = remoteByKey.filterKeys { it !in localByKey && oldAliases[it] !in localByKey }
             .values.mapTo(HashSet()) { titleKey(it.title) }
@@ -376,6 +377,7 @@ class GoogleReaderService(
             local = localByKey.mapValues { it.value.title },
             server = remoteByKey.mapValues { it.value.title },
             aliases = oldAliases,
+            removed = lastLocal - localByKey.keys,
             sameSite = { here, there ->
                 val sub = remoteByKey.getValue(there)
                 sameFeedByTitle(sub.title, sites[here].orEmpty(), sitesOfFeed(sub.feedUrl, listOfNotNull(sub.htmlUrl)))
@@ -390,10 +392,10 @@ class GoogleReaderService(
         val localKeys = localByKey.keys
         GoogleReaderState.setAliases(
             context,
-            (oldAliases + match.newAliases).filterKeys { it in remoteByKey },
+            // Kept while either side has the feed: another server may not.
+            (oldAliases + match.newAliases).filter { (there, here) -> there in remoteByKey || here in localKeys },
         )
 
-        val lastLocal = GoogleReaderState.lastLocal(context)
         val everOnServer = GoogleReaderState.everOnServer(context)
         val plan = planSubscriptions(localKeys, remoteAs.keys, lastLocal, everOnServer)
 

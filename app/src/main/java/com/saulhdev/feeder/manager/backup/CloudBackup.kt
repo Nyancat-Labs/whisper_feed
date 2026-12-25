@@ -23,6 +23,7 @@ import androidx.datastore.preferences.core.Preferences
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.data.db.NeoFeedDb
 import com.saulhdev.feeder.manager.models.writeOutputStream
+import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import java.io.File
 
 /**
@@ -55,7 +56,11 @@ object CloudBackup {
                 give(file)
             }
             File(dir, SettingsBackup.FILE_NAME).let { file ->
-                file.writeText(SettingsBackup.export(settings, all.associate { it.id to it.url.toString() }))
+                file.writeText(
+                    SettingsBackup.export(
+                        settings, all.associate { it.id to it.url.toString() }, GoogleReaderState.aliases(context),
+                    )
+                )
                 give(file)
             }
             File(dir, SavedArticlesBackup.FILE_NAME).let { file ->
