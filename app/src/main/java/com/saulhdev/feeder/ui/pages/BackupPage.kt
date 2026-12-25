@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -59,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -117,6 +119,16 @@ fun BackupPage(
     LaunchedEffect(work) {
         // Each in its own turn: collecting one must not wait for the last to go.
         work.said.collect { launch { snackbarHostState.showSnackbar(it, withDismissAction = true) } }
+    }
+
+    // Said where the switch is: the card that says it is at the top of the
+    // page, out of sight from there (owner, 25 December, Szept 1040).
+    val scope = rememberCoroutineScope()
+    fun switched(on: Boolean, @StringRes says: Int) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+        if (on) scope.launch {
+            snackbarHostState.showSnackbar(resources.getString(says), withDismissAction = true, duration = SnackbarDuration.Long)
+        }
     }
 
     val writable = remember(folder) {
@@ -449,10 +461,14 @@ fun BackupPage(
             item { SectionHeading(R.string.backup_platform_heading) }
             item { SectionText(R.string.backup_platform_body) }
             item {
-                SwitchPreference(pref = prefs.platformBackupDevice, index = 1, groupSize = 2)
+                SwitchPreference(pref = prefs.platformBackupDevice, index = 1, groupSize = 2) {
+                    switched(it, R.string.backup_platform_on_device)
+                }
             }
             item {
-                SwitchPreference(pref = prefs.platformBackupCloud, index = 2, groupSize = 2)
+                SwitchPreference(pref = prefs.platformBackupCloud, index = 2, groupSize = 2) {
+                    switched(it, R.string.backup_platform_on_cloud)
+                }
             }
 
         }

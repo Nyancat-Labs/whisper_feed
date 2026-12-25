@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - Turning on a backup switch says what leaves the phone (Szept 1040)
+- Why: the owner wants it said plainly, at the moment of turning it on, that this copy leaves the phone. The card that says so is at the top of the page, out of sight from the two switches at its end.
+- What: turning on "Include in Google cloud backup" or "Include in phone-to-phone transfer" shows a message with the card's own words, so in all ten languages. It goes when the switch goes off again. Tidying the page's texts is for 1.1.0, with the redesign.
+- Tested: one new test with taps on both switches. In the next preview.
+- Undo: revert the commit.
+
 ## 25 December 2026 - The test phone's second job on 4ba8c4b: pictures that belong where they stand, and read articles after "Clear articles" (Szept 1006, 1042)
 - Why: the sync server's block passed. In the reader with its own test feed, a picture in a table was missing from its cell and a figure from the article, caption and all, because the card had the same picture. And articles read on the phone were gone from the feed and search after "Clear articles" and a sync.
 - Pictures: the reader draws the card's picture on top and takes its copies out of the article. That is right for a photograph near the top, wrong for a picture in a table and for a diagram the text explains further down. Now a picture beside other cells of a table stays, and so does one with a caption after about a screen of text. The same small picture in every row of a table, a tick for instance, is no longer cut to the first. In 1.0.8 too.

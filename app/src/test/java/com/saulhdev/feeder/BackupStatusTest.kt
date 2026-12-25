@@ -5,10 +5,11 @@ import com.saulhdev.feeder.ui.pages.BackupPage
 import com.saulhdev.feeder.ui.pages.backupsOn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What the Backup page says is on (Szept 1040). */
-class BackupStatusTest : WithPages() {
+class BackupStatusTest : WithFeed() {
 
     private val nothing get() = listOf(s(R.string.backup_off), s(R.string.backup_only_time))
 
@@ -28,6 +29,26 @@ class BackupStatusTest : WithPages() {
             nothing.forEach(::waitForText)
             assertFalse(s(words) in texts())
         }
+    }
+
+    /** On a phone the card is out of sight from the switches; here the whole page shows, so each is counted. */
+    @Test
+    fun `a switch says what leaves the phone when it is turned on`() {
+        val device = s(R.string.backup_platform_on_device)
+        val cloud = s(R.string.backup_platform_on_cloud)
+        fun shown() = texts().let { all -> all.count { it == device } to all.count { it == cloud } }
+        show { BackupPage() }
+        waitForText(s(R.string.backup_off))
+        assertEquals(0 to 0, shown())
+        tap(s(R.string.pref_platform_cloud))
+        wait("the card and the message") { shown() == 0 to 2 }
+        tap(s(R.string.pref_platform_device))
+        wait("the other message in its place") { shown() == 2 to 1 }
+        tap(s(R.string.pref_platform_device))
+        wait("the message to go with the switch") { shown() == 0 to 1 }
+        val prefs = get<FeedPreferences>()
+        assertTrue(prefs.platformBackupCloud.getValue())
+        assertFalse(prefs.platformBackupDevice.getValue())
     }
 
     @Test

@@ -145,7 +145,8 @@ Unreleased
 - Exporting over an existing, longer file no longer leaves old text at its
   end.
 - Android's own backup now works when you switch it on; until now neither
-  switch did anything. Google's backup gets your sources, settings and saved
+  switch did anything. Turning one on tells you what it copies and whether
+  that leaves the phone. Google's backup gets your sources, settings and saved
   articles, and Whisper starts from them on a new phone. A direct transfer to
   a new phone takes everything but your sync sign-in.
 - The About page draws letters for Neo Feed's authors, where it used to load
