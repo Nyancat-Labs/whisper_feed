@@ -466,8 +466,8 @@ class ReaderContentTest : WithPages() {
             "Before the table.", "Heading", "Picture", "Cell one", "picture The icon in a cell", "Across both", "After the table.",
         )
         shows(
-            3, "A heading on two lines Words after the heading. Words after the line. They said “just this” and left. A quotation in a block. A caption with a link and a second line",
-            "A heading\non two lines\n\nWords after the heading.", "Words after the line. They said “just this” and left.\n\nA quotation in a block.",
+            3, "A heading on two lines Words after the heading, enough of them to be the first paragraph. Words after the line, enough of them for a second one. They said “just this” and left. A quotation in a block. A caption with a link and a second line",
+            "A heading\non two lines\n\nWords after the heading, enough of them to be the first paragraph.", "Words after the line, enough of them for a second one. They said “just this” and left.\n\nA quotation in a block.",
             "picture The dark icon", "A caption with a [link]\nand a second line",
         )
         shows(4, "Before the videos. Between the videos. After the videos.", "Before the videos.", "video", "Between the videos.", "video", "After the videos.")
@@ -487,6 +487,12 @@ class ReaderContentTest : WithPages() {
         assertNull("no link", articles[5].url)
         assertEquals("one link", articles[6].url, articles[7].url)
         assertTrue("a picture", articles[8].image.toString().endsWith("board.png"))
+        // With the picture their cards show, as on the phone.
+        fun left(which: Int) = articles[which - 1].let { readerBody(it.content_html!!.byteInputStream(), page, leadImageUrl = it.image.toString()).body }
+        assertTrue("the table's own picture is the card's", articles[1].image.toString().endsWith("01_app_icon_default.png"))
+        assertEquals("and stays in its cell", 1, left(2).select("td img").size)
+        assertTrue("another one on the card", articles[2].image.toString().endsWith("board.png"))
+        assertEquals("and the figure stays, caption and all", 1 to 1, left(3).let { it.select("figure img").size to it.select("figcaption").size })
     }
 
     // --- accents ------------------------------------------------------------------------

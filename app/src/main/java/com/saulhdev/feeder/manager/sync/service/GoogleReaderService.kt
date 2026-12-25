@@ -1217,7 +1217,10 @@ class GoogleReaderService(
         // When the feed was last left: what arrived after it hasn't been seen.
         val seenAt = runCatching { KoinJavaComponent.get<FeedPreferences>(FeedPreferences::class.java).feedSeenAt.getValue() }
             .getOrDefault(Long.MAX_VALUE)
-        articles.applyServerRead(read = toRead, unread = toUnread, seenAt = seenAt)
+        val cleared = GoogleReaderState.readHere(context)
+        val back = if (cleared.isEmpty()) emptyList() else readThere.filter { it.remoteId in cleared && it.uuid !in waiting }
+        articles.applyServerRead(read = toRead, unread = toUnread, seenAt = seenAt, readHere = back.mapTo(HashSet()) { it.uuid })
+        if (back.isNotEmpty()) GoogleReaderState.removeReadHere(context, back.mapTo(HashSet()) { it.remoteId })
         Log.i(
             TAG,
             "Read state applied: ${toRead.size} read, ${toUnread.size} unread, " +

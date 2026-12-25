@@ -111,6 +111,8 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.UncheckedIOException
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.zip.GZIPInputStream
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -444,7 +446,9 @@ internal fun ensureLeadImage(body: Element, leadImageUrl: String?) {
  *
  * An image that says it is small - both dimensions under [SMALL_IMAGE_PX], an
  * avatar or an icon - is not a lead image however early it comes; How-To
- * Geek's byline avatar is 90 by 90 and sits right at the top.
+ * Geek's byline avatar is 90 by 90 and sits right at the top. Nor is one in a
+ * table, beside other cells: Observador's icon of a kick-off, in its match
+ * reports, is the table's (Szept 1006).
  */
 internal fun opensWithImage(body: Element): Boolean = openingImage(body) != null
 
@@ -455,6 +459,7 @@ internal fun openingImage(body: Element): Element? {
         if (e.tagName() == "img") {
             if (srcOf(e).isBlank() && e.attr("srcset").isBlank()) continue
             if (isDeclaredSmall(e)) continue
+            if (isBesideOthers(e)) continue
             return e
         }
         if (e.text().trim().length >= OPENING_PARAGRAPH_CHARS) {
@@ -859,11 +864,24 @@ private val FURNITURE = Regex(
         """subscribe to [\p{L}'’ ]{1,40} updates)""",
 )
 
-/** Takes out every picture in [body] that is [picture] at some other address or size. */
+/**
+ * Takes out every picture in [body] that is [picture] at some other address or size.
+ *
+ * Not one that belongs where it stands: in a table, whose cell would be left
+ * empty, or with a caption of its own far down the text. That is the diagram
+ * the words around it explain, "Figure 1", and it went, caption and all,
+ * because the card had shown it (Szept 1006).
+ */
 internal fun dropCopiesOf(body: Element, picture: String) {
     val wanted = imageIdentity(picture)
     if (wanted.isEmpty()) return
+    val farDown = Collections.newSetFromMap(IdentityHashMap<Element, Boolean>())
+    var chars = 0
+    body.select("img, p, li, blockquote, h2, h3, pre").forEach { e ->
+        if (e.tagName() != "img") chars += e.ownText().length else if (chars >= FAR_DOWN_CHARS) farDown.add(e)
+    }
     body.select("img").forEach { img ->
+        if (isBesideOthers(img) || img in farDown && !img.closest("figure")?.text().isNullOrBlank()) return@forEach
         val src = srcOf(img).ifBlank { firstSrcSetAddress(img) }
         val identity = imageIdentity(src)
         if (identity.isNotEmpty() && (identity == wanted || sameAsset(identity, wanted))) {
@@ -871,6 +889,19 @@ internal fun dropCopiesOf(body: Element, picture: String) {
         }
     }
 }
+
+/** About a screen of text: a picture above that is still in sight at the top. */
+private const val FAR_DOWN_CHARS = 1_000
+
+/**
+ * Whether [img] is in a table with something beside it in its row. A table
+ * with one filled cell to a row is a frame around the article; see handleTable.
+ */
+private fun isBesideOthers(img: Element): Boolean =
+    img.parents().any { cell ->
+        (cell.tagName() == "td" || cell.tagName() == "th") &&
+            cell.siblingElements().any { (it.tagName() == "td" || it.tagName() == "th") && hasContent(it) }
+    }
 
 /** The text of a [readerBody], below the headline. */
 fun LazyListScope.readerBodyText(
@@ -909,7 +940,8 @@ private const val SMALL_IMAGE_PX = 150
  * sizing query dropped, so two sizes of one file count as one.
  *
  * Every later copy goes, not only an adjacent one: a photograph repeated
- * further down is still a photograph already shown.
+ * further down is still a photograph already shown. But not in a table, where
+ * the same tick in every row is what the table says (Szept 1006).
  */
 internal fun dropRepeatedImages(body: Element) {
     val seen = HashSet<String>()
@@ -923,7 +955,7 @@ internal fun dropRepeatedImages(body: Element) {
         if (src.isBlank()) return@forEach
         val identity = imageIdentity(src)
         if (identity.isEmpty()) return@forEach
-        if (!seen.add(identity)) takeOut(img)
+        if (!seen.add(identity) && !isBesideOthers(img)) takeOut(img)
     }
 }
 

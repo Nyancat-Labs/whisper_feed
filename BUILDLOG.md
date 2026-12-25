@@ -8,6 +8,15 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - The test phone's second job on 4ba8c4b: pictures that belong where they stand, and read articles after "Clear articles" (Szept 1006, 1042)
+- Why: the sync server's block passed. In the reader with its own test feed, a picture in a table was missing from its cell and a figure from the article, caption and all, because the card had the same picture. And articles read on the phone were gone from the feed and search after "Clear articles" and a sync.
+- Pictures: the reader draws the card's picture on top and takes its copies out of the article. That is right for a photograph near the top, wrong for a picture in a table and for a diagram the text explains further down. Now a picture beside other cells of a table stays, and so does one with a caption after about a screen of text. The same small picture in every row of a table, a tick for instance, is no longer cut to the first. In 1.0.8 too.
+- Checked on the 3,538 stored real articles, before and after: 29 differ, each has one or more pictures or its caption back, none lost anything.
+- Read articles: what the server says is read before this phone showed it is hidden (GitHub #33). After clearing, what had been read here looked the same. The ids of articles read here are now noted when they are thrown away and used once when they come back. Same for a source switched off for a day, and one removed and brought back. What a filter on the server marked read stays hidden. Only in previews: the hiding is new in 1.0.9.
+- The test feed's third article has a card picture of its own and longer paragraphs now, as a real one has.
+- Not on a phone yet: in the next preview.
+- Undo: revert the commit.
+
 ## 25 December 2026 - The first round on 4ba8c4b: what was open before showed in the next one (Szept 1040, 1041)
 - Why: the test phone's first job on 4ba8c4b passed, but noted that Edit source, left without saving, opened again with what had been typed. Tests written for it showed worse: the next source opened got the name, address or category typed for the one before, also after a normal Save, and its own Save would have stored it. In the reader, an article opened as far down as the one before it had been read.
 - Cause: the scaffold with the list and the detail pane keeps one saved state for the pane, whatever is in it. Edit source keeps its form through a turn of the phone since 1005, and the reader finds its place again since 999, both of 24 December. Before that there was nothing to hand on, so 1.0.8 and older are not affected.

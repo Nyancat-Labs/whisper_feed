@@ -234,6 +234,8 @@ Unreleased
   columns are as wide as their words need, in large text too. A table wider
   than the page moves sideways instead of breaking its words, with a shade at
   the side where there is more, and its empty columns are gone.
+- A picture in a table, or with a caption further down the article, stays there
+  when the card shows the same one: a diagram went, and its caption with it.
 - The category chips work in Read later: tap one to see only what you saved
   from that category. Read later opens on All each time, whatever the feed
   shows. Above one source's articles, where the chips changed nothing, they

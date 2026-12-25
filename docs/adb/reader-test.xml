@@ -46,11 +46,12 @@
       <link>https://example.org/reader-test/3</link>
       <guid isPermaLink="false">whisper-reader-test-3</guid>
       <description>Words that once ran together.</description>
+      <media:content url="https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/brand/00_whisper_brand_toolkit_board.png" type="image/png" medium="image"/>
       <content:encoded><![CDATA[
         <h2>A heading<br>on two lines</h2>
-        <p>Words after the heading.</p>
+        <p>Words after the heading, enough of them to be the first paragraph.</p>
         <hr>
-        <p>Words after the line. They said <q>just this</q> and left.</p>
+        <p>Words after the line, enough of them for a second one. They said <q>just this</q> and left.</p>
         <blockquote><p>A quotation in a block.</p></blockquote>
         <figure><img src="https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/brand/02_app_icons/03_app_icon_dark.png" alt="The dark icon" width="112" height="114"><figcaption>A caption with a <a href="https://example.org/link">link</a><br>and a second line</figcaption></figure>
       ]]></content:encoded>

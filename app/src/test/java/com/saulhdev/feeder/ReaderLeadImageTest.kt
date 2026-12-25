@@ -101,6 +101,47 @@ class ReaderLeadImageTest {
         assertEquals(1, article.body.select("img").size)
     }
 
+    private val card = "https://cdn.example.org/card.jpg"
+    private val copy = """<img src="$card?w=1200">"""
+
+    @Test
+    fun `the card's picture stays in a table, beside its words`() {
+        val table = "<table><tr><th>Model</th><th>Picture</th></tr><tr><td>One</td><td>$copy</td></tr></table>"
+        val article = read("<p>Short.</p>$table<p>After.</p>", card = card)
+        assertEquals(card, article.leadImage)
+        assertEquals("the cell isn't left empty", 1, article.body.select("td img").size)
+        val alone = read("<p>Short.</p>$table<p>After.</p>")
+        assertNull("nor is it the article's own picture", alone.leadImage)
+        assertEquals(1, alone.body.select("td img").size)
+        // One cell to a row is a frame around the article.
+        val framed = read("<table><tr><td>$copy</td></tr><tr><td><p>Text.</p></td></tr></table>", card = card)
+        assertTrue(framed.body.select("img").isEmpty())
+    }
+
+    @Test
+    fun `the same tick in every row of a table stays, a photograph shown twice does not`() {
+        val tick = """<img src="https://cdn.example.org/tick.png">"""
+        val rows = listOf("Water", "Dust", "Heat").joinToString("") { "<tr><td>$it</td><td>$tick</td></tr>" }
+        val photo = """<p><img src="https://cdn.example.org/photo.jpg"></p>"""
+        val long = "<p>${"This paragraph is the article's own text. ".repeat(3)}</p>"
+        for (picture in listOf(card, null)) {
+            val article = read("$long$long<table>$rows</table>$photo$long$photo", card = picture)
+            assertEquals(3, article.body.select("td img").size)
+            assertEquals(1, article.body.select("p img").size)
+        }
+    }
+
+    @Test
+    fun `the card's picture stays far down the text with its caption, and goes near the top or without one`() {
+        val screen = "<p>${"This paragraph is the article's own text. ".repeat(30)}</p>"
+        val captioned = "<figure>$copy<figcaption>Figure 1. How it works.</figcaption></figure>"
+        fun left(html: String) = read(html, card = card).body.let { it.select("img").size to it.text().contains("Figure 1") }
+        assertEquals("far down", 1 to true, left("$screen$screen$captioned$screen"))
+        assertEquals("at the top", 0 to false, left("$captioned$screen"))
+        assertEquals("near it", 0 to false, left("<p>${"Two of these make an opening. ".repeat(3)}</p>".repeat(3) + captioned + screen))
+        assertEquals("no caption", 0 to false, left("$screen$screen$copy$screen"))
+    }
+
     @Test
     fun `no picture anywhere, none on top`() {
         assertNull(read("<p>Only text.</p>").leadImage)

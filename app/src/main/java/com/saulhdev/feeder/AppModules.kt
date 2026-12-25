@@ -113,6 +113,7 @@ val dataModule = module {
                 FeedDigest.forget(androidContext(), ids)
                 GoogleReaderState.emptied(androidContext(), ids)
             }
+            onReadCleared = { ids -> GoogleReaderState.addReadHere(androidContext(), ids) }
         }
     }
     singleOf(::SyncRestClient)

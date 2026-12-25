@@ -339,6 +339,10 @@ object GoogleReaderState {
      */
     private const val IDS_FILE = "greader_ids"
     private const val GONE = "gone"
+    private const val READ_HERE = "read_here"
+
+    /** More than this were not read here since the last sync. */
+    private const val READ_HERE_KEPT = 5_000
     private const val IDS_OF = "ids_of"
 
     private val lock = Any()
@@ -503,6 +507,25 @@ object GoogleReaderState {
     }
 
     /**
+     * Articles read here and then thrown away, by the server's id: when they
+     * come back as read on the server, they weren't read there first, and are
+     * not hidden for it. See Article.readOnServerFirst (Szept 1042).
+     */
+    fun readHere(context: Context): Set<String> = idsPrefs(context).getStringSet(READ_HERE, null).orEmpty().toSet()
+
+    /** These are about to be thrown away. The newest are kept; the server's ids go up with time. */
+    fun addReadHere(context: Context, ids: Collection<String>) = synchronized(lock) {
+        val all = (readHere(context) + ids).sortedWith(compareBy({ it.length }, { it })).takeLast(READ_HERE_KEPT)
+        idsPrefs(context).edit { putStringSet(READ_HERE, all.toSet()) }
+    }
+
+    /** These are back. */
+    fun removeReadHere(context: Context, ids: Set<String>) = synchronized(lock) {
+        val left = readHere(context) - ids
+        idsPrefs(context).edit { if (left.isEmpty()) remove(READ_HERE) else putStringSet(READ_HERE, left) }
+    }
+
+    /**
      * Whose ids the articles here carry, by SyncAccount.mark, or null when
      * that was never noted. Kept when signing out: signed in to the same
      * account again, they are still the right ones.
@@ -598,7 +621,7 @@ object GoogleReaderState {
 
     fun clear(context: Context) {
         runCatching { synchronized(lock) { prefs(context).edit { clear() } } }
-        idsPrefs(context).edit { remove(GONE) }
+        idsPrefs(context).edit { remove(GONE).remove(READ_HERE) }
     }
 
     private fun prefs(context: Context) =

@@ -939,6 +939,7 @@ internal suspend fun purgeSwitchedOff(
             }
         }
     }
+    feedsRepo.noteReadHere(feeds)
     // In batches: a source can hold well over a thousand, and SQLite caps
     // how many values one statement can take.
     ids.chunked(500).forEach { articleRepo.deleteArticles(it) }

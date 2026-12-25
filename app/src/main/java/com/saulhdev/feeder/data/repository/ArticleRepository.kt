@@ -890,14 +890,22 @@ class ArticleRepository(db: NeoFeedDb) {
      * on the time-of-day chart rather than the reader's. And not passed to
      * [onReadChanged]: it came from the server, and sending it back would be
      * an echo.
+     *
+     * [readHere] are those of [read] that were read on this phone and then
+     * thrown away here: back now, and not read there first.
      */
-    suspend fun applyServerRead(read: List<String>, unread: List<String>, seenAt: Long) = withContext(cc) {
+    suspend fun applyServerRead(
+        read: List<String>,
+        unread: List<String>,
+        seenAt: Long,
+        readHere: Set<String> = emptySet(),
+    ) = withContext(cc) {
         val now = System.currentTimeMillis()
         // First, while readAt still says which were unread here: what the
         // server read before the reader saw it stays out of the feed (GitHub
         // #33). The rest follow "Articles you have read" as before.
         read.chunked(SQLITE_ARG_LIMIT).forEach {
-            articlesDao.markReadOnServerFirst(it, seenAt)
+            articlesDao.markReadOnServerFirst(it - readHere, seenAt)
             articlesDao.markReadBatch(it, now)
         }
         unread.chunked(SQLITE_ARG_LIMIT).forEach { articlesDao.unmarkRead(it) }

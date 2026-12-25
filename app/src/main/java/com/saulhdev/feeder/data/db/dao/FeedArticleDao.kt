@@ -133,6 +133,19 @@ interface FeedArticleDao {
     )
     suspend fun clearArticlesForFeeds(feedIds: List<Long>): Int
 
+    /**
+     * The server's ids of what [clearArticlesForFeeds] takes away and was read
+     * here; see SourcesRepository.onReadCleared.
+     */
+    @Query(
+        """
+        SELECT remoteId FROM Article
+        WHERE feedId IN (:feedIds) AND +bookmarked = 0 AND +pinned = 0
+            AND remoteId IS NOT NULL AND readAt != 0 AND readOnServerFirst = 0
+        """
+    )
+    suspend fun readHereIn(feedIds: List<Long>): List<String>
+
     /** How many articles of a source the reader has asked to keep. */
     @Query("SELECT COUNT(*) FROM Article WHERE feedId = :feedId")
     suspend fun countInFeed(feedId: Long): Int

@@ -119,7 +119,7 @@ class ReadOnServerFirstTest {
     fun `the sync passes when the feed was last left`() {
         val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
         assertTrue(service.contains("feedSeenAt.getValue()"))
-        assertTrue(service.contains("seenAt = seenAt)"))
+        assertTrue(service.contains("seenAt = seenAt, "))
     }
 
     // Szept 722's query, against a real database.

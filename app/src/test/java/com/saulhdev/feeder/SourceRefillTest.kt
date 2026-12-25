@@ -110,6 +110,34 @@ class SourceRefillTest : WithServer() {
         assertEquals("once", 1, askedFor(1))
     }
 
+    /** Szept 1042. Those the server's filter had read (GitHub #33) stay hidden. */
+    @Test
+    fun `what was read here is not hidden when a cleared source fills again`() {
+        siteFeed(1)
+        sites { Answer(404) }
+        set({ it.feedSeenAt }, 1L)
+        val server = fromServer(1).apply {
+            items = listOf(ServerItem(1, "readhere", 1, 1), ServerItem(1, "filtered", 2, 1), ServerItem(1, "unread", 3, 1)); unread = setOf(1, 3)
+        }
+        val account = signedIn(server)
+        fun hidden() = strings("SELECT title FROM Article WHERE readAt != 0 AND readOnServerFirst = 1")
+        fun read() = strings("SELECT title FROM Article WHERE readAt != 0 ORDER BY title")
+        synced(account)
+        assertEquals(listOf("filtered"), hidden())
+        runBlocking { get<ArticleRepository>().markRead(strings("SELECT uuid FROM Article WHERE title = 'readhere'").single()) }
+        // As the sync sends it.
+        server.unread = setOf(3)
+        // Twice: the second time from what came back.
+        repeat(2) {
+            clear(1)
+            assertEquals(emptyList<String>(), here)
+            synced(account)
+            assertEquals(listOf("filtered", "readhere"), read())
+            assertEquals(listOf("filtered"), hidden())
+            assertEquals("asked once", emptySet<String>(), GoogleReaderState.readHere(context))
+        }
+    }
+
     @Test
     fun `a source switched on again catches up with what came in meanwhile`() {
         siteFeed(1)

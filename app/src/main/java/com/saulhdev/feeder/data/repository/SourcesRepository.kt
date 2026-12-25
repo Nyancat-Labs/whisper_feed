@@ -79,6 +79,20 @@ class SourcesRepository(private val db: NeoFeedDb) {
     var onEmptied: ((ids: Collection<Long>) -> Unit)? = null
 
     /**
+     * Told which articles the reader had read here are about to be thrown
+     * away, by the server's id. They come back as read there, and without
+     * this as read there before this phone showed them, which hides them
+     * (Szept 1042).
+     */
+    var onReadCleared: ((remoteIds: List<String>) -> Unit)? = null
+
+    /** To be called before the articles of these sources are thrown away. */
+    internal suspend fun noteReadHere(feedIds: Collection<Long>) {
+        val read = feedIds.chunked(500).flatMap { articlesDao.readHereIn(it) }
+        if (read.isNotEmpty()) onReadCleared?.invoke(read)
+    }
+
+    /**
      * Adds a source, resurrecting a removed one at the same address.
      *
      * Without this, re-adding a site somebody had removed would insert a
@@ -478,6 +492,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
     internal suspend fun removeSource(feedId: Long, now: Long = System.currentTimeMillis()) {
         if (articlesDao.countSavedInFeed(feedId) > 0) {
             feedsDao.markRemoved(feedId, now)
+            noteReadHere(listOf(feedId))
             articlesDao.clearArticlesForFeeds(listOf(feedId))
             // It can come back: undone, or added again.
             onEmptied?.invoke(listOf(feedId))
@@ -715,6 +730,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
      */
     suspend fun clearArticles(ids: Collection<Long>): Int = withContext(jcc) {
         if (ids.isEmpty()) return@withContext 0
+        noteReadHere(ids)
         ids.chunked(500).sumOf { articlesDao.clearArticlesForFeeds(it) }.also { onEmptied?.invoke(ids) }
     }
 
