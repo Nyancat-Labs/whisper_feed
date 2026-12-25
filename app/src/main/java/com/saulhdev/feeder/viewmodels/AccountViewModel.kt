@@ -23,6 +23,7 @@ import androidx.work.WorkManager
 import com.saulhdev.feeder.data.db.ID_ALL
 import com.saulhdev.feeder.manager.sync.ACCOUNT_DETAIL_KEY
 import com.saulhdev.feeder.manager.sync.ACCOUNT_FETCHED_HERE_KEY
+import com.saulhdev.feeder.manager.sync.ACCOUNT_SERVED_FIRST_KEY
 import com.saulhdev.feeder.manager.sync.ACCOUNT_PROBLEM_KEY
 import com.saulhdev.feeder.manager.sync.oneTimeSyncName
 import com.saulhdev.feeder.manager.sync.requestFeedSync
@@ -81,6 +82,8 @@ data class AccountState(
     val detail: String? = null,
     /** With [error]: the feeds were still fetched on the phone (Szept 916). */
     val fetchedHere: Boolean = false,
+    /** With [error]: the server's articles came before it failed (Szept 1052). */
+    val servedFirst: Boolean = false,
 )
 
 class AccountViewModel(
@@ -114,7 +117,8 @@ class AccountViewModel(
      */
     fun refresh() {
         _state.update {
-            read().copy(busy = it.busy, offline = it.offline, error = it.error, detail = it.detail, fetchedHere = it.fetchedHere)
+            read().copy(busy = it.busy, offline = it.offline, error = it.error, detail = it.detail, fetchedHere = it.fetchedHere,
+                servedFirst = it.servedFirst)
         }
     }
 
@@ -233,6 +237,7 @@ class AccountViewModel(
                         error = problem,
                         detail = info.outputData.getString(ACCOUNT_DETAIL_KEY),
                         fetchedHere = info.outputData.getBoolean(ACCOUNT_FETCHED_HERE_KEY, false),
+                        servedFirst = info.outputData.getBoolean(ACCOUNT_SERVED_FIRST_KEY, false),
                     )
                 }
         }

@@ -102,7 +102,7 @@ class ResumeSyncTest {
     fun `only the syncs nobody forced pick up, and the setting is read`() {
         val sync = File("src/main/java/com/saulhdev/feeder/manager/sync/RssLocalSync.kt").readText()
         assertTrue(sync.contains("val resume = if (paced) {\n                    resumeFrom(SyncLog.entries(context), nowMs, syncIntervalMs(prefs.syncFrequency.getValue()))"))
-        assertTrue(sync.contains("byPace.filter { it.lastSync.toEpochMilliseconds() < resume }"))
+        assertTrue(sync.contains("byPace.filter { it.id in lateFeeds || it.lastSync.toEpochMilliseconds() < resume }"))
         assertTrue(sync.contains("val paced = !forceNetwork && feedId <= 0 && feedTag.isEmpty()"))
     }
 }

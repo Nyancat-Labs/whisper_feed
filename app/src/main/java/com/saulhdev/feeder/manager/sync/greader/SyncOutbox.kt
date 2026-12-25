@@ -324,6 +324,7 @@ object GoogleReaderState {
     private const val STARS_UNPLACED = "stars_unplaced"
     private const val FOLDERS = "folders_v1"
     private const val RECENT_ASKS = "recent_asks"
+    private const val LATE_FROM = "late_from"
     private const val SERVER_FILLED = "server_filled"
     private const val SERVER_READ_SINCE = "server_read_since"
     private const val SERVER_READ_RESUME = "server_read_resume"
@@ -407,6 +408,19 @@ object GoogleReaderState {
 
     fun setRecentAsks(context: Context, asks: Map<String, Long>) {
         prefs(context).edit { putStringSet(RECENT_ASKS, asks.mapTo(HashSet()) { (stream, at) -> "$stream\t$at" }) }
+    }
+
+    /** From when each stream that has gone quiet is late, in milliseconds; see [lateFrom]. */
+    fun lateFrom(context: Context): Map<String, Long> =
+        prefs(context).getStringSet(LATE_FROM, null).orEmpty().mapNotNull { entry ->
+            val at = entry.substringAfterLast('\t').toLongOrNull() ?: return@mapNotNull null
+            entry.substringBeforeLast('\t') to at
+        }.toMap()
+
+    fun setLateFrom(context: Context, late: Map<String, Long>) {
+        if (late != lateFrom(context)) prefs(context).edit {
+            putStringSet(LATE_FROM, late.mapTo(HashSet()) { (stream, at) -> "$stream\t$at" })
+        }
     }
 
     /** Saved items the server has that were looked up and not found here; see [starsToLookUp]. */

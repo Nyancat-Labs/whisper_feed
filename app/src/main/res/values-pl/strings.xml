@@ -475,6 +475,7 @@
     <string name="account_problem_refused">Adres jest osiągalny, ale nic na nim nie odpowiada. Sprawdź, czy serwer działa i czy port jest właściwy.</string>
     <string name="account_problem_timeout">Serwer odpowiadał zbyt długo. Może być zajęty albo nieosiągalny z tej sieci.</string>
     <string name="account_problem_fetched_here">Kanały i tak zostały pobrane na tym telefonie. To, co przeczytane i zapisane, trafi na serwer przy następnej synchronizacji, która się z nim połączy.</string>
+    <string name="account_problem_served_first">Nowe artykuły z twojego serwera dotarły już wcześniej. To, co przeczytane i zapisane, trafi na serwer przy następnej synchronizacji, która się z nim połączy.</string>
     <string name="sync_waits_for_network">Jesteś offline. Synchronizacja zacznie się sama, gdy tylko wróci połączenie.</string>
     <string name="account_problem_cleartext">Zwykłe http działa tylko z serwerem w twojej sieci domowej. Zmień adres tak, by zaczynał się od https://</string>
     <string name="account_plain_http_warning">Ten serwer używa zwykłego http, więc twoje hasło i to, co czytasz, przechodzą przez sieć domową bez szyfrowania. Whisper pozwala na to tylko dla serwera w twojej własnej sieci. Jeśli możesz, użyj https.</string>

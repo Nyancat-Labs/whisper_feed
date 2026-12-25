@@ -77,7 +77,15 @@ data class SyncResult(
      * their news, so the line reads "partial", not "failed" (Szept 916).
      */
     val serverDown: String? = null,
+    /**
+     * With [serverDown]: the server gave its articles before it failed, so
+     * they are here, and not because the phone fetched them (Szept 1052).
+     */
+    val servedFirst: Boolean = false,
 ) {
+    /** Whether the phone itself got any feed: not when none was due, or all it tried failed. */
+    val fetchedHere: Boolean get() = !servedFirst && due > failed + offline
+
     /** Not broken. Nothing due is fine; some feeds failing is still a sync. */
     val ok: Boolean get() = error == null
 
@@ -138,7 +146,11 @@ fun syncOutcome(result: SyncResult, notes: List<String> = emptyList()): String {
             it == SIGNED_OUT -> "signed out by the server"
             it.startsWith("HTTP ") -> "server answered $it"
             else -> "server not reached: $it"
-        } + ", feeds fetched here"
+        } + when {
+            result.servedFirst -> ", after its articles came"
+            result.fetchedHere -> ", feeds fetched here"
+            else -> ""
+        }
     }
     val (head, counts) = when {
         result.error != null -> "failed: ${result.error}" to emptyList()

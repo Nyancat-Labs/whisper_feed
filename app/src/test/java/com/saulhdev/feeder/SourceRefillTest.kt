@@ -215,7 +215,7 @@ class SourceRefillTest : WithServer() {
         val account = signedIn(server)
         synced(account)
         assertEquals(listOf("https://203.0.113.1/logo.png", "", "https://203.0.113.3/mark.png"), strings("SELECT feedImage FROM Feeds ORDER BY id").map { if (it == "https:") "" else it })
-        assertEquals("source 2 has none, source 3 had one", setOf(1L, 2L), web.asked.map { it.source }.toSet())
+        assertEquals("source 2 has none, source 3 had one", setOf(1L, 2L), web.asked.filter { it.path != "/feed" }.map { it.source }.toSet())
         val asked = web.asked.size
         synced(account)
         assertEquals("not asked again", asked, web.asked.size)

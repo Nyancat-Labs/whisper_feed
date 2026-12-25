@@ -458,9 +458,12 @@ fun AccountPage(
                     )
                     // The server failing is not the reader losing their news
                     // (Szept 837): say the feeds came anyway (Szept 916).
-                    if (state.fetchedHere) {
+                    if (state.fetchedHere || state.servedFirst) {
                         Text(
-                            text = stringResource(R.string.account_problem_fetched_here),
+                            text = stringResource(
+                                if (state.servedFirst) R.string.account_problem_served_first
+                                else R.string.account_problem_fetched_here
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = 4.dp),
                         )

@@ -268,7 +268,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                             // back off and retry a thing that needs the reader.
                             Log.w(TAG, "The server no longer takes the sign-in; feeds fetched here")
                             output = accountProblemData(
-                                AccountProblem.SIGNED_OUT, null, fetchedHere = outcome.feeds != null,
+                                AccountProblem.SIGNED_OUT, null, outcome.feeds,
                             )
                             outcome.toSyncResult()
                         }
@@ -278,7 +278,7 @@ class FeedSyncer(val context: Context, workerParams: WorkerParameters) :
                             output = accountProblemData(
                                 problemFrom(outcome.cause),
                                 outcome.cause?.message,
-                                fetchedHere = outcome.feeds != null,
+                                outcome.feeds,
                             )
                             outcome.toSyncResult()
                         }
@@ -468,11 +468,15 @@ const val ACCOUNT_DETAIL_KEY = "account_detail"
 /** The server failed but the feeds were fetched on the phone (Szept 916). */
 const val ACCOUNT_FETCHED_HERE_KEY = "account_fetched_here"
 
-private fun accountProblemData(problem: AccountProblem, detail: String?, fetchedHere: Boolean = false): Data =
+/** The server failed after it had given its articles (Szept 1052). */
+const val ACCOUNT_SERVED_FIRST_KEY = "account_served_first"
+
+private fun accountProblemData(problem: AccountProblem, detail: String?, feeds: SyncResult? = null): Data =
     workDataOf(
         ACCOUNT_PROBLEM_KEY to problem.name,
         ACCOUNT_DETAIL_KEY to detail,
-        ACCOUNT_FETCHED_HERE_KEY to fetchedHere,
+        ACCOUNT_FETCHED_HERE_KEY to (feeds?.fetchedHere == true),
+        ACCOUNT_SERVED_FIRST_KEY to (feeds?.servedFirst == true),
     )
 
 /** The unique name one-time syncs of [feedId] are queued under. */

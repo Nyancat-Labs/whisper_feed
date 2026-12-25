@@ -235,10 +235,19 @@ interface FeedSourceDao {
     /**
      * Fetched by the sync server for this phone (Szept 716/837): as fresh as a
      * fetch here, so not "Not updating" and not among the feeds that stopped
-     * working while the server serves it.
+     * working while the server serves it. Not for one that has gone quiet on
+     * the server; see [quietOnServer].
      */
     @Query("UPDATE Feeds SET lastSync = :now, consecutiveFailures = 0, failingSince = 0 WHERE id IN (:feedIds)")
     suspend fun fetchedByServer(feedIds: List<Long>, now: Instant)
+
+    /**
+     * Carried by the sync server, which had nothing from it when it should
+     * have (Szept 1051): asked today, so not "Not updating", but nothing that
+     * clears its failures. One that stopped working keeps its last sync.
+     */
+    @Query("UPDATE Feeds SET lastSync = :now WHERE id IN (:feedIds) AND consecutiveFailures < :stopped")
+    suspend fun quietOnServer(feedIds: List<Long>, now: Instant, stopped: Int)
 
     /** A success wipes the record: one bad afternoon is not a dead feed. */
     @Query("UPDATE Feeds SET consecutiveFailures = 0, failingSince = 0 WHERE id = :feedId")

@@ -278,6 +278,10 @@ Szept; this is the plan and the reasons.
   (Szept 992-1010, 1013, 1015, 1023, 1034), and so are the five faults the test
   phone found on 4ba8c4b (1006, 1040-1042), in the preview aa7cf7e. The release
   follows its test round, if everything passes (owner, 25 December; Szept 1037).
+- **Dead sources reported with a sync server too** (Szept 1051, with 1052;
+  owner, 25 December): done on main, after aa7cf7e, so it needs one more
+  preview and test round before the release. The phone asks a source's own
+  site once the server has been quiet about it for longer than usual.
 - **Category chips that work in Read later** (Szept 1027, owner, 24 December):
   done, in the same preview.
 - **What's new after an update** (Szept 404, 836): built 15 December for

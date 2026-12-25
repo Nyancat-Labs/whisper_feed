@@ -178,6 +178,8 @@ suspend fun syncFeeds(
     feedDeadlineMs: Long? = null,
     /** See the internal syncFeeds. */
     skipFeeds: Set<Long> = emptySet(),
+    /** See the internal syncFeeds. */
+    lateFeeds: Set<Long> = emptySet(),
 ): SyncResult {
     // When this was asked for, before any wait for the lock. A forced sync
     // that had to queue behind another only needs what that one did not
@@ -196,6 +198,7 @@ suspend fun syncFeeds(
                 freshSince = if (forceNetwork && waited) requestedAt else null,
                 feedDeadlineMs = feedDeadlineMs,
                 skipFeeds = skipFeeds,
+                lateFeeds = lateFeeds,
             )
         }
     }
@@ -249,6 +252,11 @@ internal suspend fun syncFeeds(
     feedDeadlineMs: Long? = null,
     /** Feeds the sync server has just served (Szept 837): not fetched here as well. */
     skipFeeds: Set<Long> = emptySet(),
+    /**
+     * Feeds the server has had nothing from for too long (Szept 1051): asked
+     * now, however slow their pace, as when to ask them is already decided.
+     */
+    lateFeeds: Set<Long> = emptySet(),
 ): SyncResult {
     var result = SyncResult(due = 0)
     // Feeds not started because the deadline came first.
@@ -336,7 +344,7 @@ internal suspend fun syncFeeds(
                 val pace: Map<Long, Float> = if (paced) articlesRepo.sourcePace().first() else emptyMap()
                 val nowMs = Clock.System.now().toEpochMilliseconds()
                 val byPace = if (paced) {
-                    candidates.filter { dueByPace(nowMs, it.lastSync.toEpochMilliseconds(), pace[it.id]) }
+                    candidates.filter { it.id in lateFeeds || dueByPace(nowMs, it.lastSync.toEpochMilliseconds(), pace[it.id]) }
                 } else {
                     candidates
                 }
@@ -350,7 +358,7 @@ internal suspend fun syncFeeds(
                     null
                 }
                 val feedsToFetch = (if (resume != null) {
-                    byPace.filter { it.lastSync.toEpochMilliseconds() < resume }
+                    byPace.filter { it.id in lateFeeds || it.lastSync.toEpochMilliseconds() < resume }
                 } else {
                     byPace
                 }).let { feeds ->

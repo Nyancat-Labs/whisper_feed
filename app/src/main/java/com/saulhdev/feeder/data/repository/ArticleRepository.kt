@@ -926,6 +926,10 @@ class ArticleRepository(db: NeoFeedDb) {
     }
 
     /** Where a source's newest articles lead, for telling which site it is of. */
+    /** When each source last brought an article, by its id. */
+    suspend fun lastArrivals(): Map<Long, Long> =
+        withContext(cc) { articlesDao.lastArrivals().associate { it.feedId to it.at } }
+
     suspend fun newestLinks(feedId: Long, limit: Int): List<String> =
         withContext(cc) { articlesDao.newestLinks(feedId, limit) }
 

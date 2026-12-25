@@ -76,6 +76,14 @@ release day (215). The What's new card waits for 1.0.9 (404).
   1021 (20:15), 1045 (00:15), 1046 (02:15), 1022 (04:15, wipes the test phone's
   preview). They report on 1043, which stays open for them. The owner's
   diagnostics report after a day of use is 1028.
+- **On main since, not in aa7cf7e** (25 December): sources that stopped working
+  are reported with a sync server too (1051), and what the history says when
+  the server fails partway (1052). The owner wants both in 1.0.9, so **a new
+  build and a new round follow for certain**, once jobs 2 to 5 have ended (they
+  test aa7cf7e; leave them be). 1047 goes with it. A source is listed about 12
+  hours after the first check, so a test on a phone needs a night, or three
+  checks with the phone's clock moved on by six hours. The code is in
+  `manager/sync/greader/QuietFeeds.kt` and `findQuiet` in GoogleReaderService.
 - **Next, in this order:** read the reports on 1043; if a job shows a fault that
   has to be fixed, fix it, and 1047 with it, then a new build and a new round.
   If all is clean: the owner's yes on 1037, then the release commit on the

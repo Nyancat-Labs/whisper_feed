@@ -43,7 +43,14 @@ import com.saulhdev.feeder.manager.sync.greader.fullMatchNeeded
 import com.saulhdev.feeder.manager.sync.greader.planRecentMatch
 import com.saulhdev.feeder.utils.formatBytes
 import com.saulhdev.feeder.manager.models.FeedParser
+import com.saulhdev.feeder.utils.FeedHistory
 import com.saulhdev.feeder.utils.IconLookup
+import com.saulhdev.feeder.manager.sync.greader.QUIET_AFTER_MS
+import com.saulhdev.feeder.manager.sync.greader.QUIET_ASKS_A_SYNC
+import com.saulhdev.feeder.manager.sync.greader.QUIET_CHECKS_A_SYNC
+import com.saulhdev.feeder.manager.sync.greader.isHomeNetworkHost
+import com.saulhdev.feeder.manager.sync.greader.lateFrom
+import com.saulhdev.feeder.manager.sync.greader.quietCheckDue
 import com.saulhdev.feeder.utils.StepTrace
 import com.saulhdev.feeder.manager.sync.greader.AccountTallyStore
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
@@ -250,7 +257,8 @@ class GoogleReaderService(
 
             // The feeds the server didn't serve are fetched here: all of them
             // when articles come from the phone or the read failed; otherwise
-            // only those the server doesn't carry. ID_ALL rather than the
+            // only those the server doesn't carry, or has had nothing from for
+            // too long (Szept 1051). ID_ALL rather than the
             // default, so a feed fetched in the last few minutes is left alone
             // unless the reader forced it, as it is without an account.
             val feeds = step("feeds") {
@@ -260,10 +268,11 @@ class GoogleReaderService(
                     forceNetwork = forceNetwork,
                     feedDeadlineMs = backgroundFeedDeadline(background),
                     skipFeeds = read?.served.orEmpty(),
+                    lateFeeds = read?.late.orEmpty(),
                 )
             }
-            fetchedHere = feeds
-            if (read != null) step("logos") { findLogos(read.served) }
+            fetchedHere = feeds.copy(servedFirst = read != null)
+            if (read != null) step("logos") { findLogos(read.served + read.late) }
 
             // Fetching here: a feed the phone couldn't fetch is read from the
             // server instead (Szept 716), before the matching so its articles
@@ -674,7 +683,12 @@ class GoogleReaderService(
     private val prefs: FeedPreferences by lazy { KoinJavaComponent.get(FeedPreferences::class.java) }
 
     /** What a read of the reading list gave: the history's counts, and the feeds it served. */
-    private class ServerRead(val fill: ServerFill, val served: Set<Long>)
+    private class ServerRead(
+        val fill: ServerFill,
+        val served: Set<Long>,
+        /** Carried, but quiet for too long: the phone asks these itself. Not in [served]. */
+        val late: Set<Long> = emptySet(),
+    )
 
     /**
      * Articles from the server (Szept 837): the reading list since the last
@@ -701,6 +715,9 @@ class GoogleReaderService(
         val pageSize = serverReadPage(isUnmetered(context))
         val downloadTime = kotlin.time.Clock.System.now()
         val gave = mutableSetOf<Long>()
+        // Those of them that something came from. A source read whole again
+        // is in the ones above even when the server had nothing.
+        val came = mutableSetOf<Long>()
         var fresh = 0
         var pages = 0
         var parts = 0
@@ -770,6 +787,7 @@ class GoogleReaderService(
                         queueNewlyMatched(articles.attachRemoteIds(ids))
                         fresh += newAt(toWrite, downloadTime)
                         gave += inPart
+                        came += inPart
                         parts++
                         reached = readReached(reached, part)
                         GoogleReaderState.setServerReadResume(context, reached)
@@ -795,8 +813,10 @@ class GoogleReaderService(
         val behind = byStream.filterValues { it.id in carried && caughtUp != null && it.id !in caughtUp }.toMutableMap()
         if (!stoppedEarly) for ((stream, feed) in behind.toList()) {
             if (System.currentTimeMillis() > stopAt) break
-            fresh += readFeed(auth, feed, stream, cap, downloadTime) ?: continue
+            val new = readFeed(auth, feed, stream, cap, downloadTime) ?: continue
+            fresh += new
             gave += feed.id
+            if (new > 0) came += feed.id
             behind -= stream
         }
         val late = behind.values.mapTo(HashSet()) { it.id }
@@ -813,15 +833,61 @@ class GoogleReaderService(
         // A read that finished means every carried feed is as fresh as the
         // server; a partial one, only those it reached. Either way served.
         if (!stoppedEarly) GoogleReaderState.setServerReadDone(context, now)
-        sources.fetchedByServer(served, downloadTime)
-        Log.i(TAG, "From server: $pages pages, ${gave.size} feeds with articles, $fresh new")
+        val quiet = if (stoppedEarly) Quiet() else findQuiet(auth, byStream.filterValues { it.id in carried }, came, now, stopAt)
+        sources.fetchedByServer(served - quiet.unsure - quiet.late, downloadTime)
+        sources.quietOnServer(quiet.unsure, downloadTime)
+        Log.i(TAG, "From server: $pages pages, ${gave.size} feeds with articles, $fresh new, ${quiet.late.size} quiet ones to ask here")
         return ServerRead(
             ServerFill(feeds = gave.size, newArticles = fresh, stoppedEarly = stoppedEarly, agedOut = agedOut, whole = true,
                 pages = pages, items = seen, bytes = api.receivedBytes - receivedBefore,
                 downloadMs = downloadMs, slowestPageMs = slowestMs, storeMs = storeMs,
                 lookMs = lookMs, filesMs = filesMs, cleanMs = cleanMs),
-            served = carried,
+            served = carried - quiet.late,
+            late = quiet.late,
         )
+    }
+
+    /**
+     * Carried feeds the server had nothing new from that nobody can vouch for:
+     * [late] are asked by the phone in this sync, [unsure] are late too but
+     * asked a while ago, or not looked into yet.
+     */
+    private class Quiet(val late: Set<Long> = emptySet(), val unsure: Set<Long> = emptySet())
+
+    /**
+     * Which carried feeds have been quiet for longer than they usually are;
+     * see [lateFrom]. The server is asked about each once, and what it said
+     * stands until something comes from it again.
+     */
+    private suspend fun findQuiet(auth: String, carried: Map<String, Feed>, came: Set<Long>, now: Long, stopAt: Long): Quiet {
+        val arrivals = articles.lastArrivals()
+        // The phone can't reach a feed at home, so its failing says nothing.
+        val silent = carried.filterValues {
+            it.id !in came && now - (arrivals[it.id] ?: 0L) >= QUIET_AFTER_MS && !isHomeNetworkHost(it.url.host)
+        }
+        val lateFrom = GoogleReaderState.lateFrom(context).filterKeys { it in silent }.toMutableMap()
+        // In any order, so that some the server can't answer for don't hold
+        // up the rest at every sync.
+        for (stream in (silent.keys - lateFrom.keys).shuffled().take(QUIET_ASKS_A_SYNC)) {
+            if (System.currentTimeMillis() > stopAt) break
+            try {
+                lateFrom[stream] = lateFrom(api.takenIn(auth, stream, now) ?: continue)
+            } catch (e: Exception) {
+                if (e is CancellationException || e is AccountLeft || signInRefused(e)) throw e
+                Log.w(TAG, "Quiet feeds: one not told: ${e.javaClass.simpleName}")
+                // An answer, only not a useful one: the next may be. No answer
+                // at all, and the rest wait for the next sync.
+                if (e is IOException && e !is ServerAnswered) break
+            }
+        }
+        GoogleReaderState.setLateFrom(context, lateFrom)
+        val unsure = silent.filterKeys { (lateFrom[it] ?: 0L) <= now }.values
+        val late = unsure.filter { lateFrom[serverStreamFor(it.url.toString())] != null }
+            .map { it to FeedHistory.read(context, it.id) }
+            .filter { (feed, fetches) -> quietCheckDue(now, fetches, feed.consecutiveFailures) }
+            .sortedBy { (_, fetches) -> fetches.firstOrNull()?.at ?: 0L }
+            .take(QUIET_CHECKS_A_SYNC).mapTo(HashSet()) { (feed, _) -> feed.id }
+        return Quiet(late, unsure.mapTo(HashSet()) { it.id } - late)
     }
 
     /**

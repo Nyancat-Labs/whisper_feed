@@ -202,6 +202,30 @@ class GoogleReaderApi(
         since: Long? = null,
     ): List<String> = itemIdPage(auth, stream, excludeTag, limit, since, null).first
 
+    /**
+     * When the server took in a feed's newest articles, in milliseconds
+     * (Szept 1051): from their ids, which is light, or from the articles
+     * themselves where the ids don't tell. Empty when it has none, null when
+     * it has some and says of none when they came.
+     */
+    suspend fun takenIn(auth: String, stream: String, now: Long): List<Long>? {
+        val refs = try {
+            withContext(Dispatchers.IO) {
+                itemRefsAdapter.fromJson(getString(auth, "reader/api/0/stream/items/ids",
+                    "s" to stream, "n" to QUIET_RHYTHM_ITEMS.toString(), "output" to "json"))?.itemRefs
+            }
+        } catch (e: ServerAnswered) {
+            if (e.status == 401) throw e
+            null
+        }
+        if (refs != null) {
+            val times = refs.mapNotNull { it.takenInAt(now) }
+            if (times.size == refs.size) return times
+        }
+        val items = contentsPage(auth, stream, limit = 30, since = null, continuation = null).first
+        return items.mapNotNull { it.crawledAt() }.takeIf { items.isEmpty() || it.isNotEmpty() }
+    }
+
     /** One page of [itemIds], and where the next one starts, if there is one. */
     private suspend fun itemIdPage(
         auth: String,
@@ -515,7 +539,24 @@ data class SubscriptionCategory(val id: String = "", val label: String? = null)
 data class ItemRefList(val itemRefs: List<ItemRef> = emptyList(), val continuation: String? = null)
 
 @JsonClass(generateAdapter = true)
-data class ItemRef(val id: String = "")
+data class ItemRef(
+    val id: String = "",
+    /** When the server took the item in, in microseconds; FreshRSS leaves it out. */
+    val timestampUsec: String? = null,
+) {
+    /**
+     * When the server took the item in, in milliseconds, or null if there is
+     * no telling. FreshRSS's ids are that moment, in microseconds.
+     */
+    fun takenInAt(now: Long): Long? =
+        (timestampUsec ?: GoogleReaderIds.itemId(id))?.toLongOrNull()?.div(1000)
+            ?.takeIf { it in EARLIEST_TAKEN_IN..now + 24 * 60 * 60_000L }
+
+    private companion object {
+        /** 2005, the year of Google Reader: a lower number is an id and no more. */
+        const val EARLIEST_TAKEN_IN = 1_104_537_600_000L
+    }
+}
 
 @JsonClass(generateAdapter = true)
 data class StreamContents(val items: List<StreamItem> = emptyList(), val continuation: String? = null)

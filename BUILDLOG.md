@@ -8,6 +8,16 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - A dead source is reported with a sync server too (Szept 1051, 1052)
+- Why: the Play version told the owner that five sources had stopped working, and the preview, signed in to a sync server, said that all was well. Since articles come from the server (837), every source it carries counted as fetched after each read, whether or not it had sent anything: failures went back to 0 and the phone never asked the site. A server doesn't say that a feed fails, it only goes quiet. Seen first in a test: 0 failures after three syncs with a site answering 403.
+- What: only sources that something came from count as fetched. For the others, the server is asked once when it took in the last 200 articles (a light list of ids), which gives the source's rhythm. One that is quiet for half as long again as its longest usual silence (at least a day, at most 60 days, 14 days when there is too little to go by) is late, and the phone asks its site: once a day while it answers, every six hours while it fails, ten sources a sync at most. Three failures and it is listed, as without an account.
+- Why not simply ask every quiet source: one that only the server can read (a login kept there, a scraped page) fails here, and would be listed for a quiet weekend. Such a source can still be listed when it is quiet for much longer than usual. Sources at a home address are never asked.
+- Also: "feeds fetched here" in the history and on the account page appears only when the phone fetched some. When the server's articles came before it failed, that is said instead (one new sentence, ten languages).
+- Tests: QuietFeedsTest runs real syncs against a stand-in server and sites. All 2,079 tests, the picture tests and lint pass.
+- Not tested: against a real FreshRSS, or on a phone. Reading the time from FreshRSS's ids is the part to look at there; if it fails, the times come from the articles, which costs more data.
+- Not in aa7cf7e, whose round goes on. The next preview has it.
+- Undo: revert the commit. Nothing in the database changes.
+
 ## 25 December 2026 - aa7cf7e: the owner's steps and the test phone's first job pass (Szept 1043)
 - The owner's T1 and T4 pass; T2 and T3 passed on the test phone, as asked. Its first job (1020) passed the install, all of Block C (1040, 1041 and 1042 are closed with it) and Block A; A4 can't be tested there, as no source is failing. No crash.
 - Noted, not a fault: a second "Sync now" stops the running sync and starts again, as it always has (filed for later).

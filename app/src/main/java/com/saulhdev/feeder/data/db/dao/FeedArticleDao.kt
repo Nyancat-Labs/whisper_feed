@@ -37,6 +37,7 @@ import com.saulhdev.feeder.data.db.models.DayCount
 import com.saulhdev.feeder.data.db.models.HourCount
 import com.saulhdev.feeder.data.db.models.ReadingTime
 import com.saulhdev.feeder.data.db.models.SourceEngagement
+import com.saulhdev.feeder.data.db.models.LastArrival
 import com.saulhdev.feeder.data.db.models.SourcePace
 import com.saulhdev.feeder.data.db.models.SourceReadCount
 import com.saulhdev.feeder.data.db.models.FeedLink
@@ -391,6 +392,10 @@ interface FeedArticleDao {
         """
     )
     fun sourcePace(): Flow<List<SourcePace>>
+
+    /** When each source last brought an article. */
+    @Query("SELECT feedId AS feedId, MAX(firstSyncedTime) AS at FROM Article GROUP BY feedId")
+    suspend fun lastArrivals(): List<LastArrival>
 
     /** Every article a sync server has claimed; see GoogleReaderService. */
     @Query("SELECT uuid, remoteId, readAt, bookmarked FROM Article WHERE remoteId IS NOT NULL")

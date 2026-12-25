@@ -527,6 +527,9 @@ data class SourcePace(
     val oldest: Long,
 )
 
+/** When a source last brought an article, in milliseconds. */
+data class LastArrival(val feedId: Long, val at: Long)
+
 /**
  * Time spent reading over a window.
  *

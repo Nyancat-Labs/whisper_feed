@@ -307,6 +307,11 @@ class SourcesRepository(private val db: NeoFeedDb) {
         feedIds.chunked(500).forEach { feedsDao.fetchedByServer(it, now) }
     }
 
+    /** See FeedSourceDao.quietOnServer. */
+    suspend fun quietOnServer(feedIds: Collection<Long>, now: kotlin.time.Instant) = withContext(jcc) {
+        feedIds.chunked(500).forEach { feedsDao.quietOnServer(it, now, FAILURES_BEFORE_BROKEN) }
+    }
+
     /** A success wipes the record. */
     suspend fun clearFailures(feedId: Long) = withContext(jcc) {
         feedsDao.clearFailures(feedId)

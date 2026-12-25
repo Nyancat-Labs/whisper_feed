@@ -461,6 +461,7 @@
     <string name="account_problem_refused">Esse endereço foi alcançado, mas nada respondeu. Verifica se o servidor está a correr e se a porta está certa.</string>
     <string name="account_problem_timeout">O servidor demorou demasiado a responder. Pode estar ocupado, ou não estar acessível a partir desta rede.</string>
     <string name="account_problem_fetched_here">Mesmo assim, os teus feeds foram transferidos neste telemóvel. O que leste e guardaste segue para o servidor na próxima sincronização que o alcançar.</string>
+    <string name="account_problem_served_first">Os novos artigos do teu servidor já tinham chegado. O que leste e guardaste segue para o servidor na próxima sincronização que o alcançar.</string>
     <string name="sync_waits_for_network">Estás sem ligação. A sincronização começa sozinha assim que a ligação voltar.</string>
     <string name="account_problem_cleartext">O http simples só funciona com um servidor na tua rede doméstica. Muda o endereço para começar por https://</string>
     <string name="account_plain_http_warning">Este servidor usa http simples, por isso a tua palavra-passe e o que lês passam pela tua rede doméstica sem encriptação. O Whisper só o permite para um servidor na tua própria rede. Usa https se puderes.</string>

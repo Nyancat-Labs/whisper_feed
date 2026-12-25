@@ -447,6 +447,7 @@
     <string name="account_problem_refused">Die Adresse wurde erreicht, aber dort hat nichts geantwortet. Prüfe, ob der Server läuft und ob der Port stimmt.</string>
     <string name="account_problem_timeout">Der Server hat zu lange für eine Antwort gebraucht. Er ist vielleicht ausgelastet oder aus diesem Netz nicht erreichbar.</string>
     <string name="account_problem_fetched_here">Deine Feeds wurden trotzdem auf diesem Telefon abgerufen. Was du gelesen und gespeichert hast, geht bei der nächsten Synchronisierung an den Server, die ihn erreicht.</string>
+    <string name="account_problem_served_first">Die neuen Artikel von deinem Server waren schon angekommen. Was du gelesen und gespeichert hast, geht bei der nächsten Synchronisierung an den Server, die ihn erreicht.</string>
     <string name="sync_waits_for_network">Du bist offline. Die Synchronisierung beginnt von selbst, sobald du wieder verbunden bist.</string>
     <string name="account_problem_cleartext">Reines http funktioniert nur mit einem Server in deinem Heimnetz. Ändere die Adresse so, dass sie mit https:// beginnt</string>
     <string name="account_plain_http_warning">Dieser Server nutzt reines http, daher gehen dein Passwort und was du liest unverschlüsselt durch dein Heimnetz. Whisper erlaubt das nur für einen Server in deinem eigenen Netz. Nutze https, wenn du kannst.</string>

@@ -105,6 +105,14 @@ Unreleased
 - Sources whose articles come from your sync server now get their logo, and
   lose articles older than your sync range once they go quiet, like those the
   phone fetches itself.
+- A source that has stopped working is reported with a sync server too. The
+  server only goes quiet about it, so once a source has been silent for longer
+  than it usually is, the phone asks its site: three failures and it is under
+  "Feeds that stopped working", as without an account. New articles it finds
+  there are kept.
+- When the sync server fails partway through a sync, the account page and the
+  sync history say whether its articles had already come or your phone fetched
+  the feeds itself.
 - A source you cleared fills again at the next sync, also when you saved one
   of its articles or its articles come from your sync server. The same goes
   for a source you switch on again, and after choosing a longer sync range or

@@ -220,6 +220,6 @@ class FeedHistoryTest {
     fun `only the whole-list syncs nobody asked for are paced`() {
         val sync = source("manager/sync/RssLocalSync.kt")
         assertTrue(sync.contains("val paced = !forceNetwork && feedId <= 0 && feedTag.isEmpty()"))
-        assertTrue(sync.contains("candidates.filter { dueByPace(nowMs, it.lastSync.toEpochMilliseconds(), pace[it.id]) }"))
+        assertTrue(sync.contains("candidates.filter { it.id in lateFeeds || dueByPace(nowMs, it.lastSync.toEpochMilliseconds(), pace[it.id]) }"))
     }
 }

@@ -42,6 +42,8 @@ class ReaderServer : Closeable {
     @Volatile var starred = setOf<Long>()
     /** Whether it can say which articles are read; otherwise that list is empty. */
     @Volatile var listsRead = true
+    /** Whether it says when it took an article in. */
+    @Volatile var tellsWhen = true
     /** The status every request gets instead of an answer, or 0. */
     @Volatile var refuse = 0
     /** Called with each request's path before it is answered. */
@@ -119,7 +121,7 @@ class ReaderServer : Closeable {
     }
 
     private fun contents(some: List<ServerItem>) = """{"items":[${some.joinToString(",") {
-        """{"id":"tag:google.com,2005:reader/item/${"%016x".format(it.id)}","crawlTimeMsec":"${takenIn(it)}",""" +
+        """{"id":"tag:google.com,2005:reader/item/${"%016x".format(it.id)}",${if (tellsWhen) """"crawlTimeMsec":"${takenIn(it)}",""" else ""}""" +
                 """"published":${takenIn(it) / 1000},"title":"${it.name}","alternate":[{"href":"${it.link}"}],""" +
                 """"canonical":[{"href":"${it.link}"}],"summary":{"content":"Words ${it.name}"},"origin":{"streamId":"feed/${it.feed}"}}"""
     }}]}"""

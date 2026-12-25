@@ -177,6 +177,21 @@ class SyncResultTest {
         assertEquals("partial (server answered HTTP 502, feeds fetched here, 40 feeds)", syncOutcome(result))
     }
 
+    // Szept 1052: "feeds fetched here" after a run in which the server had
+    // served every feed and the phone fetched none.
+    @Test
+    fun `the phone gets the credit only for what it fetched`() {
+        fun line(feeds: SyncResult) = syncOutcome(SyncOutcome.Failed(ServerAnswered(502, "tag"), feeds).toSyncResult())
+        assertEquals("partial (server answered HTTP 502, after its articles came)", line(SyncResult(due = 0, servedFirst = true)))
+        assertEquals("partial (server answered HTTP 502, after its articles came, 2 feeds, 1 failed)",
+            line(SyncResult(due = 2, failed = 1, servedFirst = true)))
+        assertEquals("partial (server answered HTTP 502)", line(SyncResult(due = 0)))
+        assertEquals("partial (server answered HTTP 502, 40 feeds, 40 without network)", line(SyncResult(due = 40, offline = 40)))
+        assertFalse(SyncResult(due = 3, servedFirst = true).fetchedHere)
+        assertFalse(SyncResult(due = 3, failed = 2, offline = 1).fetchedHere)
+        assertTrue(SyncResult(due = 3, failed = 2).fetchedHere)
+    }
+
     @Test
     fun `a server that failed with nothing fetched still reads failed`() {
         val result = SyncOutcome.Failed(java.io.IOException("HTTP 401")).toSyncResult()
@@ -189,7 +204,7 @@ class SyncResultTest {
         val service = File("src/main/java/com/saulhdev/feeder/manager/sync/service/GoogleReaderService.kt").readText()
         assertTrue(service.contains("SyncOutcome.Failed(t, feeds = fetchedHere)"))
         val syncer = File("src/main/java/com/saulhdev/feeder/manager/sync/FeedSyncer.kt").readText()
-        assertTrue(syncer.contains("fetchedHere = outcome.feeds != null"))
+        assertTrue(syncer.contains("ACCOUNT_FETCHED_HERE_KEY to (feeds?.fetchedHere == true)"))
         val page = File("src/main/java/com/saulhdev/feeder/ui/pages/AccountPage.kt").readText()
         assertTrue(page.contains("R.string.account_problem_fetched_here"))
     }
