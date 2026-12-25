@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 25 December 2026 - Preview 247a8ce, the 1.0.9 candidate (Szept 1054, card 1064)
+- What: main with everything since aa7cf7e: 1038, 1047, 1048, 1051, 1052, 1055, 1057 to 1060 and 1063.
+- Tests: all 2,101, the picture tests and lint pass on this commit; signed with the release key.
+- Test round: docs/ADB_PLAN_247a8ce.md, five jobs, the active ones first and the idle night after them. New: Block C, and Block Q for sources that stopped working, which moves the phone's clock.
+- Not tested: on a phone.
+- Undo: install aa7cf7e over it; the database is the same.
+
 ## 25 December 2026 - A source with another address on the server stays one source (Szept 1063)
 - Why: on the test phone, a restore after a wipe and then signing in left Huffington Post there twice, on the phone and on the server. The server keeps it under an address of another site.
 - Cause, shown by tests that fail without the fix: which addresses belong together is remembered from earlier syncs, and that memory wasn't in the backup. A plain sign-out and sign-in lost it too. The title alone doesn't pair two sites (997), and that stays so.

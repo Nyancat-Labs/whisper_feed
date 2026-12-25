@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | aa7cf7e since 25 December | The next preview (Szept 1054), then 1.0.9 once the owner says so (1037) |
-| Test phone (home server, ADB) | aa7cf7e since 25 December | Job 5 (1022), 22:30 on 25 December; then the next preview (Szept 1054) |
+| Owner's Pixel 10 | aa7cf7e since 25 December | 247a8ce (Szept 1064), then 1.0.9 once the owner says so (1037) |
+| Test phone (home server, ADB) | aa7cf7e since 25 December | 247a8ce, five jobs from the night of 26 December (1064) |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -63,38 +63,24 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (25 December): aa7cf7e, the 1.0.9 candidate**, card 1043,
-  plan docs/ADB_PLAN_aa7cf7e.md. Frozen; main has only papers since. It is
-  4ba8c4b plus fixes for what the test phone found on that: Edit source and the
-  reader handed what was open before to the next one (1041), the Backup page's
-  words, and a message when one of Android's switches is turned on (1040),
-  pictures and captions the reader took out of tables and long articles (1006),
-  and articles read here that were hidden after "Clear articles" (1042).
-  **Done:** the owner's T1 to T4 (T2 and T3 on the test phone), and the test
-  phone's job 1 (1020): install, Block C, Block A; 1040-1042 closed.
-  Jobs 2 to 4 too: all passed but R11 and R13, both fixed on main.
-  **Left:** job 5 (1022, 22:30 on 25 December, wipes the test phone's
-  preview), in by about midnight. It reports on 1043, which stays open for it. The owner's
-  diagnostics report after a day of use is 1028.
-- **On main since, not in aa7cf7e** (25 December): sources that stopped working
-  are reported with a sync server too (1051), and what the history says when
-  the server fails partway (1052), and the number of sources on Data sources
-  (1055), six small fixes: 1038, 1047, 1048, 1057, 1058, 1059, and read
-  articles that keep their place, greyed, until the next refresh with "Hide"
-  on (GitHub #41, 1060; see BUILDLOG). None has been on a phone yet. The owner wants them in 1.0.9, so **a new
-  build and a new round follow for certain**, once job 5 has ended (it
-  tests aa7cf7e; leave it be) and the owner sends "build 1054". A source is listed about 12
-  hours after the first check, so a test on a phone needs a night, or three
-  checks with the phone's clock moved on by six hours. The owner leaves the dead
-  sources on their server, and "Articles from your sync server" on, until that
-  round has passed: they are the real test. The code is in
-  `manager/sync/greader/QuietFeeds.kt` and `findQuiet` in GoogleReaderService.
-- **Next, in this order:** read the reports on 1043; if a job shows a fault that
-  has to be fixed, fix it, then a new build and a new round. Jobs 1 to 4 are in
-  (R11 and R13 failed, both fixed on main); job 5 is 1022. No build before the
-  owner says so: they want every bug found and fixed first (25 December).
-  If all is clean: 1054 all the same (the new build and its round), then the
-  owner's yes on 1037, then the release commit on the
+- **Current preview (26 December): 247a8ce, the 1.0.9 candidate**, card 1064,
+  plan docs/ADB_PLAN_247a8ce.md. Frozen; main has only papers since. It is
+  aa7cf7e plus: dead sources reported with a sync server too (1051, 1052), the
+  number of sources (1055), read articles that keep their place with "Hide"
+  (1060, GitHub #41), sources with another address on the server (1063), and
+  1038, 1047, 1048, 1057, 1058, 1059; see BUILDLOG. None had been on a phone
+  before. A source is listed about 12 hours after the first check. The owner
+  leaves the dead sources on their server, and "Articles from your sync
+  server" on, until the round has passed: they are the real test.
+  The test phone's jobs run the active blocks first, then the idle night.
+  Block W (the wipe) is by hand, with the owner's yes: the rig refuses it.
+  The owner's report after a day of use is 1028.
+- **The preview before it: aa7cf7e**, card 1043, round over on 25 December:
+  all passed but R11 and R13 (1057, 1058) and the double source of 1063, all
+  fixed in 247a8ce.
+- **Next, in this order:** read the reports on 1064; if a job shows a fault that
+  has to be fixed, fix it, then a new build and a new round. If all is clean:
+  the owner's report (1028) and yes on 1037, then the release commit on the
   newest main (prepared as the local branch release-1.0.9; its texts are also in
   a comment on 1037), one more run of the library check, all tests, the signed
   bundle and APK, F-Droid's tool, and the MobSF scan by the home server (1049,
