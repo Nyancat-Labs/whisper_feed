@@ -412,10 +412,36 @@ class ArticleRepository(db: NeoFeedDb) {
         val copies = links.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.loadPutAwayCopies(it, hideRead) }
         val inPlace = if (hideRead) readHere.value.chunked(SQLITE_ARG_LIMIT).flatMap { articlesDao.loadInFeed(it) } else emptyList()
         val more = (inPlace + copies + articlesDao.loadPinned()).filter { admits(it.feed) }
-        if (more.isEmpty()) return window
-        // Ahead of the window's of the same moment: two feeds of one site
-        // carry a story with the same time, and the read copy counts.
-        return (more + window).distinctBy { it.id }.sortedByDescending { it.article.primarySortTime }
+        return inFeedOrder((more + window).distinctBy { it.id }, more.mapTo(HashSet()) { it.id })
+    }
+
+    /**
+     * [items] newest first, and those of one moment by when they were stored,
+     * the latest first, as the feed's own query has them.
+     *
+     * Many a source stamps all it has with one time. Left to the order the
+     * rows came in, an article read with "Hide" went above the others of its
+     * moment, as it no longer comes with the window (Szept 1071).
+     *
+     * Of one link, though, those in [first] go before the others of the same
+     * moment, in the place of the first of them: two feeds of one site carry a
+     * story with the same time, and the read copy counts.
+     */
+    private suspend fun inFeedOrder(items: List<FeedItem>, first: Set<String>): List<FeedItem> {
+        val tied = items.groupBy { it.article.primarySortTime }.values.filter { it.size > 1 }.flatten()
+        if (tied.isEmpty()) return items.sortedByDescending { it.article.primarySortTime }
+        val stored = tied.map { it.id }.chunked(SQLITE_ARG_LIMIT)
+            .flatMap { articlesDao.loadStoredOrder(it) }.associate { it.uuid to it.number }
+        fun number(item: FeedItem) = stored[item.id] ?: 0L
+        fun story(item: FeedItem) = item.article.primarySortTime to (item.article.link?.takeIf(String::isNotBlank) ?: item.id)
+        val place = HashMap<Any, Long>()
+        tied.forEach { place.merge(story(it), number(it), ::maxOf) }
+        return items.sortedWith(
+            compareByDescending<FeedItem> { it.article.primarySortTime }
+                .thenByDescending { place[story(it)] ?: 0L }
+                .thenByDescending { it.id in first }
+                .thenByDescending { number(it) }
+        )
     }
 
     /**

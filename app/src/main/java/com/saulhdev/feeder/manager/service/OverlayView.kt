@@ -646,7 +646,15 @@ class OverlayView(val context: Context) :
                         isFilterSheetOpen = filterSheetOpen.value,
                         onFilterSheetOpenChange = { filterSheetOpen.value = it },
                         searchQuery = searchQuery.value,
-                        onSearchQueryChange = { viewModel.setSearchQuery(it) },
+                        onSearchQueryChange = {
+                            // Here at once: the view model's comes back a moment
+                            // later, and a field drawn in between with the old
+                            // text puts the cursor back to where that ends, so
+                            // letters from a keyboard with keys changed places
+                            // (Szept 1072).
+                            searchQuery.value = it
+                            viewModel.setSearchQuery(it)
+                        },
                         isSearching = searching.value,
                         focusedSource = focusedSource.value,
                         focusedCard = remember(focusedSource.value, feed.articles, bookmarked.bookmarkedArticles) {

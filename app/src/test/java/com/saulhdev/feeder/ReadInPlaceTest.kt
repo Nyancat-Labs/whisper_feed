@@ -112,6 +112,43 @@ class ReadInPlaceTest : WithAppData() {
         waitForFeed("the unread", "a2", "a3", "a4", "a5")
     }
 
+    /** A source that stamps all it has with one time (Szept 1071). */
+    private fun allAtOnce(): List<String> {
+        sql("UPDATE Article SET primarySortTime = 9000, pubDateV2 = 9000 WHERE uuid != 'old'")
+        db.invalidationTracker.refreshAsync()
+        waitFor("one moment") { shown().size == 5 && shown().all { it.timeMillis == 9000L } }
+        return shown().map { it.id }
+    }
+
+    @Test
+    fun `those of one moment keep their order as they are read`() {
+        val order = allAtOnce()
+        for (id in listOf(order[3], order[1], order[4])) {
+            list.markReadOnScroll(id)
+            waitFor("$id read") { shown().any { it.id == id && it.article.readAt != 0L } }
+            assertEquals(order, shown().map { it.id })
+        }
+    }
+
+    @Test
+    fun `and when one is pinned, as the others keep theirs`() {
+        val order = allAtOnce()
+        sql("UPDATE Article SET pinned = 1 WHERE uuid = '${order[2]}'")
+        db.invalidationTracker.refreshAsync()
+        waitFor("pinned first") { shown().firstOrNull()?.id == order[2] }
+        assertEquals(order - order[2], shown().drop(1).map { it.id })
+    }
+
+    @Test
+    fun `a read copy of the same moment still counts for the other`() {
+        val order = allAtOnce()
+        feed(2)
+        article("twin1", at = 9000, feedId = 2, link = "https://example.org/1", readAt = 5)
+        article("twin3", at = 9000, feedId = 2, link = "https://example.org/3", readAt = 5)
+        db.invalidationTracker.refreshAsync()
+        waitForFeed("without the two read elsewhere", *(order - "a1" - "a3").toTypedArray())
+    }
+
     @Test
     fun `one turned down goes, read or not`() {
         list.markOpened("a1")

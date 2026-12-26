@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - Two small faults from the test phone (Szept 1071, 1072)
+- Same time, other place (1071): with Hide, an article read is fetched apart from the rest and put in by its time. Of several with one time, as sources that stamp a whole batch have, it went above the others. Articles of one moment now go by when they were stored, as the feed's own query has them. A read copy of the same link still goes first, as it has to count for the others.
+- Letters in the wrong order (1072): typed on a keyboard with keys in the launcher page's search, "harry" became "arryh". The field got its text back from the view model a moment late, and was drawn with the old text in between, which put the cursor back. The page keeps what is typed at once now. The app's own page never had this.
+- Tests: three in ReadInPlaceTest, one in LauncherPageTest. One of each fails without the fix, with the same "arryh" the test phone showed; the other two guard what already worked.
+- Not tested: on a phone. Not in 247a8ce, which stays as it is; in the next preview.
+- Undo: revert the commit.
+
 ## 25 December 2026 - Preview 247a8ce, the 1.0.9 candidate (Szept 1054, card 1064)
 - What: main with everything since aa7cf7e: 1038, 1047, 1048, 1051, 1052, 1055, 1057 to 1060 and 1063.
 - Tests: all 2,101, the picture tests and lint pass on this commit; signed with the release key.

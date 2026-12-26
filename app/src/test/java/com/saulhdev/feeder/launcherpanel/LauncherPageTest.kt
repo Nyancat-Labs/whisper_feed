@@ -10,6 +10,12 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.view.WindowManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.WithFeed
 import com.saulhdev.feeder.data.content.FeedPreferences
@@ -26,6 +32,7 @@ import org.robolectric.Shadows.shadowOf
 import java.time.Duration
 
 /** The feed as the launcher's own page, opened the way a launcher opens it. */
+@OptIn(ExperimentalTestApi::class)
 class LauncherPageTest : WithFeed() {
     class PanelService : Service() { override fun onBind(intent: Intent?): IBinder? = null }
 
@@ -104,6 +111,23 @@ class LauncherPageTest : WithFeed() {
         assertTrue("Back left the page too early", isOpen())
         back()
         assertFalse("Back no longer closes the page", isOpen())
+    }
+
+    @Test
+    fun `a word typed on a keyboard with keys stays in its order`() {
+        sixty()
+        open()
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.action_search)
+        val field = compose.onNode(hasSetTextAction())
+        for (key in listOf(Key.H, Key.A, Key.R, Key.R, Key.Y)) field.performKeyInput { pressKey(key) }
+        slide()
+        assertEquals("harry", field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        // Cleared with its own button, and typed in anew.
+        tapIcon(R.string.action_clear)
+        for (key in listOf(Key.O, Key.N, Key.E)) field.performKeyInput { pressKey(key) }
+        slide()
+        assertEquals("one", field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
     }
 
     @Test

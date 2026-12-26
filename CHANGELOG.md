@@ -15,6 +15,8 @@ Unreleased
 - With "Articles you have read" set to Hide, an article you read stays in
   place, greyed, until the feed is next refreshed, so the cards below no
   longer move while you read (GitHub #41).
+- On the launcher page, a search typed on a keyboard with keys keeps its
+  letters in order.
 - With a sync server: a source the server keeps under another address is no
   longer subscribed twice after a restore on a new phone, or after signing out
   and in again; and one you delete here is deleted there too, instead of

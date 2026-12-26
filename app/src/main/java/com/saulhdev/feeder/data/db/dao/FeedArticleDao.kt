@@ -749,6 +749,10 @@ interface FeedArticleDao {
     )
     suspend fun loadInFeed(ids: List<String>): List<FeedItem>
 
+    /** In which order [ids] were stored, the later the higher; see ArticleRepository.inFeedOrder. */
+    @Query("SELECT uuid, rowid AS number FROM Article WHERE uuid IN (:ids)")
+    suspend fun loadStoredOrder(ids: List<String>): List<StoredOrder>
+
     @Query("SELECT EXISTS(SELECT 1 FROM Article WHERE uuid = :id AND readAt = 0)")
     suspend fun isUnread(id: String): Boolean
 
@@ -1069,6 +1073,9 @@ data class ArticleHeadline(
     val plainSnippet: String,
     val author: String?,
 )
+
+/** An article's place in the table; see FeedArticleDao.loadStoredOrder. */
+data class StoredOrder(val uuid: String, val number: Long)
 
 /** One article's address and guid; see FeedArticleDao.guidsByLink. */
 data class LinkGuid(val link: String?, val guid: String)
