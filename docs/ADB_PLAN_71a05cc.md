@@ -1,14 +1,14 @@
-# Device test plan: preview NEXTHASH, the 1.0.9 candidate (ADB run)
+# Device test plan: preview 71a05cc, the 1.0.9 candidate (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-NEXTHASH` folder, never inside the repo. Each step is one helper
+`run/<date>-71a05cc` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
 Test phone only (the OnePlus 6, signed in to the test FreshRSS account, with
 Lawnchair as its home app and this preview as Lawnchair's feed). No quiet
-hours. Build card: Szept NEXTCARD.
+hours. Build card: Szept 1085.
 
 **What's new since 247a8ce**: with "Hide" on, read articles go when the reader
 leaves Whisper, and the page keeps its place by the article (GitHub #41, Szept
@@ -40,16 +40,16 @@ rest as "not run" and end: a job cut off by the clock reports nothing.
 ## Before you start
 - 247a8ce's jobs are done, and no watch is running.
 - `rig DozeState` shows a powered line true (else `rig OnCharger`, and say so).
-- `rig DeviceCheck`: from job 2 on the version ends in NEXTHASH, else stop and
+- `rig DeviceCheck`: from job 2 on the version ends in 71a05cc, else stop and
   say so. `rig PhoneQuiet`. On the charger (USB).
 
 ## Install
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-Then `rig FetchApk NEXTCARD NEXTHASH` in the run folder, `rig InstallOver` the path it
-prints, `rig OpenApp`. About ends in NEXTHASH, else stop. Saved, pinned and sources
+Then `rig FetchApk 1085 71a05cc` in the run folder, `rig InstallOver` the path it
+prints, `rig OpenApp`. About ends in 71a05cc, else stop. Saved, pinned and sources
 are unchanged.
 
-## Block C - what is new in NEXTHASH (about 45 min)
+## Block C - what is new in 71a05cc (about 45 min)
 For C1 to C6: Settings › Reading, "Articles you have read" on "Hide", sorted by
 date, "Feed layout" on Cards. Note both settings first and put them back after
 C6. "Read" is what the feed greys out as you scroll past it. Write down the
@@ -261,7 +261,7 @@ Expect: they stay read, and the Account page counts them as sent.
 docs/adb/reader-test.xml holds ten articles, "Reader test 1" to "10"; what each
 must show comes from ReaderContentTest. On the Add source page put in this
 address, press "Search" and add what it finds:
-`https://cdn.jsdelivr.net/gh/nyancat-labs/whisper_feed@NEXTHASH/docs/adb/reader-test.xml`
+`https://cdn.jsdelivr.net/gh/nyancat-labs/whisper_feed@71a05cc/docs/adb/reader-test.xml`
 If the phone or the server can't get it there, use this one and say so (a sync
 server may refuse it, since it is served as plain text):
 `https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/adb/reader-test.xml`
@@ -408,13 +408,13 @@ B4. The switch off again, and the transport back to the one you noted.
 ## Block N - the idle night on battery (arm; 8 hours, any time of day)
 `rig NetNormal` and `rig MeteredOff` first. Phone on USB, Whisper not on
 screen. Then `rig OnBattery` (AC and USB powered false),
-`rig ArmWatch idle-NEXTHASH <now + 8 h, as HH:MM> 30` and
-`rig WatchStatus idle-NEXTHASH`: active, and the log's first line names
-NEXTHASH. Leave the phone still.
+`rig ArmWatch idle-71a05cc <now + 8 h, as HH:MM> 30` and
+`rig WatchStatus idle-71a05cc`: active, and the log's first line names
+71a05cc. Leave the phone still.
 
 ## Block M - read the idle night (after it has ended)
-`rig WatchStatus idle-NEXTHASH`: inactive with a stop line (if still running:
-`rig StopWatch idle-NEXTHASH`). Then `rig OnCharger`, `rig OpenApp`, wait
+`rig WatchStatus idle-71a05cc`: inactive with a stop line (if still running:
+`rig StopWatch idle-71a05cc`). Then `rig OnCharger`, `rig OpenApp`, wait
 10 s, `rig PullDiag`. Sync history is in sync_log.xml (docs/ADB_TESTING.md).
 M1. Did deep Doze happen (deep IDLE for most readings after the first hour)?
 M2. The night's automatic syncs: start, length, "from server" and its
@@ -433,22 +433,25 @@ failures, at least six hours apart, put it on the list.
 Q1. Note the date, and that the list is what it is now: "Feeds that stopped
 working" (the menu of Data sources), and
 `SELECT id, title, consecutiveFailures FROM Feeds WHERE consecutiveFailures > 0`
-Then `adb logcat -c`, "Sync now", and when it is over
-`adb logcat -d -s GoogleReaderSync`. Expect: a line "From server: ... quiet ones
-to ask here". Note the number.
+On 247a8ce it ended with Huffington Post at 4 (listed), Coolsmartphone and IT
+Security Guru at 2. "Sync now", and the query again. (The sync's log line about
+quiet sources isn't in a preview: go by the counts and by Sync history.)
 
 Q2. `adb shell settings put global auto_time 0`, then set the clock seven hours
 on: `adb shell date <MMDDhhmm>` (needs `adb root`). "Sync now", wait until it
-is over, the query and the log line again. Expect: the failing ones have one
-more.
+is over, the query again. At most ten quiet sources are asked in a sync, those
+not asked longest first. Expect: the failing ones that were asked have one
+more, counted once.
 
-Q3. Another seven hours on, the same.
+Q3. "Sync now" up to three times more at the same clock, until Coolsmartphone
+and IT Security Guru have been asked. Don't move the clock further: at 14 hours
+ahead living sites fail on their certificates, which is the clock's doing.
 
-Q4. Another seven hours on if none has 3 yet. Then open "Feeds that stopped
-working". Expect: each source with 3 or more is there; `rig Shot q4`. Open two
-of them: the reason fits what `adb shell curl -sI <address>` or a browser says.
-Say of each whether its site really fails; one whose site answers with a feed
-must not be listed. If nothing fails at all, write "nothing to find".
+Q4. Open "Feeds that stopped working". Expect: each source with 3 or more is
+there; `rig Shot q4`. Open two of them, if there are two: the reason fits what
+`adb shell curl -sI <address>` or a browser says. Say of each whether its site
+really fails; one whose site answers with a feed that has articles must not be
+listed. Coolsmartphone's site answers only now and then: either is right.
 
 Q5. `adb shell settings put global auto_time 1`, 30 s, `adb shell date`: the
 right time again. "Sync now": ok.
@@ -466,7 +469,7 @@ theme, a pinned source): set them first if none is.
 W2. `adb shell pm clear com.nyancatlabs.whisper.dev`, `rig OpenApp`. Expect:
 the welcome screens. `rig Shot w2`.
 
-W3. `adb shell mkdir -p /sdcard/Download/empty-NEXTHASH`, then "Restore from a
+W3. `adb shell mkdir -p /sdcard/Download/empty-71a05cc`, then "Restore from a
 backup" on the welcome screens (the page after "Get started"), with that empty folder first. Expect: "No
 backup was found in that folder", and the welcome doesn't go on as if it were
 done (1003). Then the right folder. Expect: the sources, saved articles and

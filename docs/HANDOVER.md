@@ -8,15 +8,15 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Right now (26 December, morning).** Waiting for the test phone's jobs 4
-(11:45) and 5 (13:20) on 247a8ce; the owner then sends "check 1064". Next is
-Szept 1075, which has the steps: read both reports, fix any real fault, build
-with scripts/preview.sh, new card and jobs. Main has everything for that build.
-At most 6 test-phone jobs run in a day, and only one of the new build's fits
-before midnight. The release is 1037, Sunday evening at the earliest. The reply
-on GitHub #41 is written (1076) and waits until the owner has tried the build;
-#42 is answered, and its reporter was asked about an empty space where an
-article has no picture (1081, waits for their screenshot; not for this build).
+**Right now (26 December, afternoon).** 247a8ce passed all five test-phone jobs
+(1064). Its successor 71a05cc is built and out for testing: card 1085, plan
+docs/ADB_PLAN_71a05cc.md, five test-phone jobs (one this afternoon, the rest
+after midnight, as at most 6 run in a day). Next: read R1 to R5 on 1085, the
+owner's T1 to T5 there, and the report after a day of use (1028). The release is
+1037, Sunday evening at the earliest. The reply on GitHub #41 is written (1076)
+and waits until the owner has tried the build; #42 is answered, and its reporter
+was asked about an empty space where an article has no picture (1081, waits for
+their screenshot; not for this build).
 For 1.1.0, all after the release: concept pictures are drawn, on a private
 canvas linked in Szept 1077; the widget is decided (1031 and ROADMAP); the test
 phone and the owner's tablet photograph every page before and after (1078).
@@ -29,8 +29,8 @@ on 1037 lists all that is in it, to make it again.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 247a8ce since 26 December | T5 this evening (Szept 1064), then the next build (1075) and a day of use on that (1028) |
-| Test phone (home server, ADB) | 247a8ce since 26 December | Jobs 4 and 5 on 26 December (1064); Block W by hand, on the next build (1070) |
+| Owner's Pixel 10 | 247a8ce since 26 December | 71a05cc (Szept 1085: T1 to T5), then a day of use on it (1028) |
+| Test phone (home server, ADB) | 247a8ce since 26 December | 71a05cc, by its job 1 (1085); Block W by hand after its last job (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -80,30 +80,21 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (26 December): 247a8ce, the 1.0.9 candidate**, card 1064,
-  plan docs/ADB_PLAN_247a8ce.md. Frozen; main has only papers since. It is
-  aa7cf7e plus: dead sources reported with a sync server too (1051, 1052), the
-  number of sources (1055), read articles that keep their place with "Hide"
-  (1060, GitHub #41), sources with another address on the server (1063), and
-  1038, 1047, 1048, 1057, 1058, 1059; see BUILDLOG. None had been on a phone
-  before. A source is listed about 12 hours after the first check. The owner
-  leaves the dead sources on their server, and "Articles from your sync
-  server" on, until the round has passed: they are the real test.
-  The test phone's jobs run the active blocks first, then the idle night.
-  Block W (the wipe) is by hand, with the owner's yes: the rig refuses it.
-  The owner's report after a day of use is 1028.
-  **Done:** the owner's T1 to T4, and the test phone's jobs 1 to 3: all passed
-  but two small new faults, 1071 (two articles of the same time swap places)
-  and 1072 (a hardware keyboard in the launcher page's search). Both are
-  fixed on main since 26 December, for the next preview, and so is Hide
-  tidying the feed when the reader leaves (GitHub #41, 1073).
-  The next build's plan is ready as docs/ADB_PLAN_next.md: after the build,
-  fill in NEXTHASH and NEXTCARD and rename it (1075). Nothing else goes into
-  1.0.9 after that build unless a test finds a real fault (owner, 26 December).
+- **Current preview (26 December): 71a05cc, the 1.0.9 candidate**, card 1085,
+  plan docs/ADB_PLAN_71a05cc.md. Frozen. It is 247a8ce plus Hide tidying the
+  feed when the reader leaves (GitHub #41, 1073), the order of articles of one
+  moment (1071) and a hardware keyboard in the launcher page's search (1072).
+  Nothing else goes into 1.0.9 after it unless a test finds a real fault (owner,
+  26 December). The owner leaves the dead sources on their server, and "Articles
+  from your sync server" on, until the round has passed. Block W (the wipe) is by
+  hand, with the owner's yes: the rig refuses it.
+- **The preview before it: 247a8ce**, card 1064, round over on 26 December: the
+  owner's T1 to T4 and the test phone's five jobs passed, but for the two small
+  faults 1071 and 1072. T5 (sources that stopped working) moved to 1085.
 - **The preview before it: aa7cf7e**, card 1043, round over on 25 December:
   all passed but R11 and R13 (1057, 1058) and the double source of 1063, all
   fixed in 247a8ce.
-- **Next, in this order:** read the reports on 1064; if a job shows a fault that
+- **Next, in this order:** read the reports on 1085; if a job shows a fault that
   has to be fixed, fix it, then a new build and a new round. If all is clean:
   the owner's report (1028) and yes on 1037, then the release commit on the
   newest main (prepared as the local branch release-1.0.9; its texts are also in

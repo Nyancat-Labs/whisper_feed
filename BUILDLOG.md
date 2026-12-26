@@ -8,6 +8,15 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - Preview 71a05cc, the last 1.0.9 candidate (Szept 1075, card 1085)
+- 247a8ce's round is over: the test phone's five jobs pass (1064). The idle night had two automatic syncs of about 9 seconds and no crash; Android's own backup restores over an existing Whisper. Not shown by it: a restore onto an empty phone, and phone-to-phone transfer.
+- What: main with 1071, 1072 and 1073 since 247a8ce. No change was needed from jobs 4 and 5.
+- Tests: 2,113 run, none failed, 1 skipped; picture tests and lint pass on this commit; signed with the release key.
+- Test plan: docs/ADB_PLAN_71a05cc.md. Block Q is changed after job 4: it goes by the failure counts, as a preview has no info lines in the log, and moves the clock 7 hours at most, since at 14 hours living sites failed on their certificates.
+- How: the signed build ran in a worktree of its own beside the tests, with the same checks as scripts/preview.sh; about 9 minutes together.
+- Not tested: on a phone.
+- Undo: install 247a8ce over it; the database is the same.
+
 ## 26 December 2026 - First pictures of the 1.1.0 redesign, the tablet, and a question about empty space (Szept 1077-1081)
 - Concept pictures of 19 screens, Calm and Expressive, light and dark: the feed, card menu, filter sheet, reader, first sync, look choice, Appearance, a shorter Backup page and the widgets. Pictures only, nothing built. Every one has a number or letter to refer to.
 - Checked against Google's list guidelines and Material source: settings groups follow them (4dp inside, 2dp gaps); the 20dp outer corners, 16dp at Google, are kept to match the cards.
