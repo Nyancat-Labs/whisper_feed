@@ -80,6 +80,9 @@ release day (215). The What's new card waits for 1.0.9 (404).
   and 1072 (a hardware keyboard in the launcher page's search). Both are
   fixed on main since 26 December, for the next preview, and so is Hide
   tidying the feed when the reader leaves (GitHub #41, 1073).
+  The next build's plan is ready as docs/ADB_PLAN_next.md: after the build,
+  fill in NEXTHASH and NEXTCARD and rename it (1075). Nothing else goes into
+  1.0.9 after that build unless a test finds a real fault (owner, 26 December).
 - **The preview before it: aa7cf7e**, card 1043, round over on 25 December:
   all passed but R11 and R13 (1057, 1058) and the double source of 1063, all
   fixed in 247a8ce.
