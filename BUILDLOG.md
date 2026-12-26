@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - A short rig plan: is the tablet connected? (Szept 1078)
+- What: `docs/ADB_PLAN_tablet-check.md`, read-only apart from waking the tablet, opening Settings and going home. It also checks that the test phone is still the rig's default device.
+- Why: the tablet is wanted for the before and after pictures of the 1.1.0 redesign.
+- Undo: revert the commit.
+
 ## 26 December 2026 - Translating articles: both ways kept in the roadmap (GitHub #42, Szept 1061)
 - What: ROADMAP's AI summaries plan now holds both ideas: a source set once to translate, and Translate and Summarise buttons in the reader. The #42 reporter asked for the first; the owner wants both kept.
 - Not decided: the version, and the order (buttons first is a suggestion).
