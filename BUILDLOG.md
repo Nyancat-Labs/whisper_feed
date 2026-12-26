@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - The widget gets all three designs, as a layout choice (Szept 1077, 1031)
+- What: the owner wants reading options in the widget like the app's own. ROADMAP's widget section now has the three layouts, and suggestions on keeping its settings few.
+- Not tested: nothing is built; what pictures cost in a widget is still to be measured.
+- Undo: revert the commit.
+
 ## 26 December 2026 - A short rig plan: is the tablet connected? (Szept 1078)
 - What: `docs/ADB_PLAN_tablet-check.md`, read-only apart from waking the tablet, opening Settings and going home. It also checks that the test phone is still the rig's default device.
 - Why: the tablet is wanted for the before and after pictures of the 1.1.0 redesign.

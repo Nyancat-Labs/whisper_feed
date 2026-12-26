@@ -3758,6 +3758,22 @@ Lawnchair, which is nearly everybody. Medium-sized: about two to four days.
 - **Pictures later.** A widget's images are bitmaps passed across processes,
   with a size limit; a lead image on the first row is the most worth having.
 
+**Decided 26 December 2026 (owner, Szept 1077): all three drawn designs, as a
+layout choice, like the app's own.** Pictures come with the first version, so
+the last point above no longer holds; their cost is still to be measured.
+
+- **Three layouts, with the app's own names:** List with pictures (drawing A),
+  Cards (B: one lead story with a large picture, shorter rows under it) and
+  List (C: headlines only). In both looks, Calm and Expressive.
+- **Suggested, not decided:**
+  - One widget in Android's picker, not three. List with pictures to start.
+  - The choice sits on the widget's own setup page, opened when it is added
+    or by holding it, and is kept per widget, so two widgets can differ. No
+    new page in Whisper's Settings.
+  - Two choices only: the layout, and which articles (all, a category or a
+    source). Look and light or dark follow the app.
+  - No Mosaic or Magazine: two columns are too narrow at usual widget sizes.
+
 ### Reading time
 
 **Built 19 October 2026**, as below: `ReadingTime`, `Article.readingMinutes`,
