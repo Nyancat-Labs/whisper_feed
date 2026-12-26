@@ -12,8 +12,8 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | aa7cf7e since 25 December | 247a8ce (Szept 1064), then 1.0.9 once the owner says so (1037) |
-| Test phone (home server, ADB) | aa7cf7e since 25 December | 247a8ce, five jobs from the night of 26 December (1064) |
+| Owner's Pixel 10 | 247a8ce since 26 December | T5 and a day of use (Szept 1064, 1028), then 1.0.9 once the owner says so (1037) |
+| Test phone (home server, ADB) | 247a8ce since 26 December | Jobs 4 and 5 on 26 December (1064), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -75,6 +75,9 @@ release day (215). The What's new card waits for 1.0.9 (404).
   The test phone's jobs run the active blocks first, then the idle night.
   Block W (the wipe) is by hand, with the owner's yes: the rig refuses it.
   The owner's report after a day of use is 1028.
+  **Done:** the owner's T1 to T4, and the test phone's jobs 1 to 3: all passed
+  but two small new faults, 1071 (two articles of the same time swap places)
+  and 1072 (a hardware keyboard in the launcher page's search).
 - **The preview before it: aa7cf7e**, card 1043, round over on 25 December:
   all passed but R11 and R13 (1057, 1058) and the double source of 1063, all
   fixed in 247a8ce.
