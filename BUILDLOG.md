@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - First pictures of the 1.1.0 redesign, the tablet, and a question about empty space (Szept 1077-1081)
+- Concept pictures of 19 screens, Calm and Expressive, light and dark: the feed, card menu, filter sheet, reader, first sync, look choice, Appearance, a shorter Backup page and the widgets. Pictures only, nothing built. Every one has a number or letter to refer to.
+- Checked against Google's list guidelines and Material source: settings groups follow them (4dp inside, 2dp gaps); the 20dp outer corners, 16dp at Google, are kept to match the cards.
+- Short texts in 1.1.0 (964): one short line per setting, the longer explanation behind an information button. Whether every setting gets the button is open.
+- The tablet: the rig's first try failed as its USB link kept dropping; the second passed, connected and under control. The test phone stays the rig's default device.
+- GitHub #42: an empty space where an article has no picture, with Drudge Report as the example. Drawn with today's code, such an article has no gap in the reader. From the code, not tried: 1.0.8 probably leaves blank lines there, and a picture that fails to load keeps its space in every layout but Mosaic (1081).
+- Undo: nothing to undo.
+
 ## 26 December 2026 - The widget gets all three designs, as a layout choice (Szept 1077, 1031)
 - What: the owner wants reading options in the widget like the app's own. ROADMAP's widget section now has the three layouts, and how its settings stay few: layout and which articles, on the widget's own setup page (agreed by the owner).
 - Not tested: nothing is built; what pictures cost in a widget is still to be measured.

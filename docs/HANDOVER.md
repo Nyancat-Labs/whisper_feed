@@ -15,7 +15,13 @@ with scripts/preview.sh, new card and jobs. Main has everything for that build.
 At most 6 test-phone jobs run in a day, and only one of the new build's fits
 before midnight. The release is 1037, Sunday evening at the earliest. The reply
 on GitHub #41 is written (1076) and waits until the owner has tried the build;
-#42 is answered. The release commit exists only in this container (local branch
+#42 is answered, and its reporter was asked about an empty space where an
+article has no picture (1081, waits for their screenshot; not for this build).
+For 1.1.0, all after the release: concept pictures are drawn, on a private
+canvas linked in Szept 1077; the widget is decided (1031 and ROADMAP); the test
+phone and the owner's tablet photograph every page before and after (1078).
+A test in FeedListsTest (the header after a search) failed once on 26 December
+and passed on every run since: probably the test itself, a Szept item has it. The release commit exists only in this container (local branch
 release-1.0.9, a worktree in the scratchpad) and is well behind main: a comment
 on 1037 lists all that is in it, to make it again.
 
@@ -25,7 +31,7 @@ on 1037 lists all that is in it, to make it again.
 |---|---|---|
 | Owner's Pixel 10 | 247a8ce since 26 December | T5 this evening (Szept 1064), then the next build (1075) and a day of use on that (1028) |
 | Test phone (home server, ADB) | 247a8ce since 26 December | Jobs 4 and 5 on 26 December (1064); Block W by hand, on the next build (1070) |
-| Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
+| Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
 test phone. Main is on database 35 since 24 December (1a1e807): an older build
