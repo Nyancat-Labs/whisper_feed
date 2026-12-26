@@ -8,12 +8,23 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Devices and builds (25 December 2026).** Update this table with every new build.
+**Right now (26 December, morning).** Waiting for the test phone's jobs 4
+(11:45) and 5 (13:20) on 247a8ce; the owner then sends "check 1064". Next is
+Szept 1075, which has the steps: read both reports, fix any real fault, build
+with scripts/preview.sh, new card and jobs. Main has everything for that build.
+At most 6 test-phone jobs run in a day, and only one of the new build's fits
+before midnight. The release is 1037, Sunday evening at the earliest. The reply
+on GitHub #41 is written (1076) and waits until the owner has tried the build;
+#42 is answered. The release commit exists only in this container (local branch
+release-1.0.9, a worktree in the scratchpad) and is well behind main: a comment
+on 1037 lists all that is in it, to make it again.
+
+**Devices and builds (26 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 247a8ce since 26 December | T5 and a day of use (Szept 1064, 1028), then 1.0.9 once the owner says so (1037) |
-| Test phone (home server, ADB) | 247a8ce since 26 December | Jobs 4 and 5 on 26 December (1064), then Block W by hand (1070) |
+| Owner's Pixel 10 | 247a8ce since 26 December | T5 this evening (Szept 1064), then the next build (1075) and a day of use on that (1028) |
+| Test phone (home server, ADB) | 247a8ce since 26 December | Jobs 4 and 5 on 26 December (1064); Block W by hand, on the next build (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | Nothing (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

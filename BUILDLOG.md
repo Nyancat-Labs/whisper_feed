@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - The next preview prepared, and AI features put off (Szept 1075, 1061)
+- Test plan: docs/ADB_PLAN_next.md, with steps for 1071 to 1073, ready for the build's hash and card. Checked with plancheck.py only, not run.
+- Decision (owner): the next build is the last with new things for 1.0.9. AI in the reader, translating (GitHub #42) and summarising, comes after the 1.1.0 redesign if at all: first point to the browser's own translation, then a "Send text to..." option, then the reader's own key. Order and reasons are on 1061.
+- The test phone's last two jobs on 247a8ce moved an hour forward, to 11:45 and 13:20: its idle night ends at 11:35.
+
 ## 26 December 2026 - Hide tidies the feed when the reader leaves (GitHub #41, Szept 1073)
 - Why: the reader who reported #41 likes Hide because the feed starts with unread articles when they come back, and since 1060 the read ones waited for the next refresh. The owner wants one behaviour for everyone, without another setting.
 - What: the page never moves while it is read, and is tidied while it isn't. Read articles go when the reader leaves Whisper, closes the launcher page, or pulls down to refresh. Coming back from an article, a link or a share finds the page as it was; after more than an hour that counts as leaving too. A scheduled sync no longer takes them, as the feed may be on the screen.

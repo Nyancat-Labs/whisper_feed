@@ -286,6 +286,9 @@ Szept; this is the plan and the reasons.
   done, in the same preview.
 - **Category chips that work in Read later** (Szept 1027, owner, 24 December):
   done, in the same preview.
+- **Hide tidies the feed when the reader leaves** (Szept 1073, GitHub #41;
+  owner, 26 December): done, for the next preview. The last new thing in 1.0.9:
+  after that build only real faults go in, ideas wait for later versions.
 - **What's new after an update** (Szept 404, 836): built 15 December for
   1.0.9, as the feed's first story in every layout (owner's design). The
   lines are translated strings, not the store notes, so every language gets
