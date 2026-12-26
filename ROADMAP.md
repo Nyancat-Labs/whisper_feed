@@ -4009,6 +4009,23 @@ To hold to when built:
 - **F-Droid**: check whether an optional, user-configured cloud service
   draws the NonFreeNet anti-feature before release.
 
+### Translating articles, both ways (owner, 26 December 2026; Szept 1061)
+
+An idea to keep, asked for on GitHub #42 (feeds in Malay, read in English,
+whole articles). It joins the plan above: the same service, the same key and
+the same rules. After the 1.1.0 redesign; which version is not decided.
+
+1. **Set once and forget**: a source can be set to translate, and its articles
+   then open in the reader's language. What the #42 reporter asked for.
+2. **Translate and Summarise buttons** in the reader, one article at a time,
+   for everyone else. Shown only once a key is entered.
+
+Suggested, not decided: the buttons first, as the setting is then the Translate
+button pressed for you. The setting is off by default and translates an article
+when it is opened, not at each sync, so nobody pays for, or sends out, articles
+they never read. Still to try before either: "Send text to…" in the reader,
+which passes the article to a translation app already on the phone, with no key.
+
 ## Checking the reader against real feeds - first pass, 18 October 2026
 
 The owner's 129 feeds, newest four articles each, run through the app's own

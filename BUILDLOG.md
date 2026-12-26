@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - Translating articles: both ways kept in the roadmap (GitHub #42, Szept 1061)
+- What: ROADMAP's AI summaries plan now holds both ideas: a source set once to translate, and Translate and Summarise buttons in the reader. The #42 reporter asked for the first; the owner wants both kept.
+- Not decided: the version, and the order (buttons first is a suggestion).
+- Nothing built. Undo: revert the commit.
+
 ## 26 December 2026 - The next preview prepared, and AI features put off (Szept 1075, 1061)
 - Test plan: docs/ADB_PLAN_next.md, with steps for 1071 to 1073, ready for the build's hash and card. Checked with plancheck.py only, not run.
 - Decision (owner): the next build is the last with new things for 1.0.9. AI in the reader, translating (GitHub #42) and summarising, comes after the 1.1.0 redesign if at all: first point to the browser's own translation, then a "Send text to..." option, then the reader's own key. Order and reasons are on 1061.
