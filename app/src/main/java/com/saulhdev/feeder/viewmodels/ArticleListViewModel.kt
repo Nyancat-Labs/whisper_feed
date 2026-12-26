@@ -287,7 +287,7 @@ class ArticleListViewModel(
                 // What arrives now has already survived that, so every
                 // emission counted here is a query that genuinely ran.
                 val traced = source.onEach { FeedTrace.emission(it.size) }
-                // Hidden once read, but not before the next refresh.
+                // Hidden once read, but not under the reader's eyes.
                 if (scope.hideRead) combine(traced, articleRepo.readHere) { items, inPlace -> ScopedArticles(items, scope, inPlace) }
                 else traced.map { ScopedArticles(it, scope) }
             }
@@ -706,7 +706,7 @@ class ArticleListViewModel(
         removeDuplicate: Boolean,
         query: String = "",
         hideRead: Boolean = false,
-        /** Read since the last refresh; see ArticleRepository.readHere. */
+        /** Just read; see ArticleRepository.readHere. */
         inPlace: Set<String> = emptySet(),
         focusedSource: String? = null,
         /** The feed, not Bookmarks: a saved article stays there whatever the server read. */

@@ -451,6 +451,35 @@ class LauncherPageTest : WithFeed() {
         slide()
     }
 
+    /** GitHub #41, Szept 1073. */
+    @Test
+    fun `with Hide, what was read goes as the page closes, not for an article`() {
+        prefs.readVisibility.setValue(READ_HIDE)
+        onTheFeed()
+        openArticle(busy = false)
+        launcher(busy = false, started, resumed)
+        assertTrue(isOpen())
+        waitFor("read") { read() == listOf("a1") }
+        slide()
+        assertTrue("${rows()}", 1 in rows())
+        back()
+        assertFalse(isOpen())
+        openAgain()
+        wait("the unread") { 2 in rows() && 1 !in rows() }
+    }
+
+    @Test
+    fun `and after Home was pressed in the article, once the page is opened again`() {
+        prefs.readVisibility.setValue(READ_HIDE)
+        onTheFeed()
+        openArticle(busy = false)
+        waitFor("read") { read() == listOf("a1") }
+        launcher(busy = false, started, home, resumed)
+        assertFalse(isOpen())
+        openAgain()
+        wait("the unread") { 2 in rows() && 1 !in rows() }
+    }
+
     /** With no browser, say: the page went on waiting for the way back. */
     @Test
     fun `a link that nothing opens leaves the page as it was`() {

@@ -22,6 +22,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
 import com.saulhdev.feeder.launcherpanel.OverlayController
 import com.saulhdev.feeder.launcherpanel.PanelState
+import com.saulhdev.feeder.data.repository.ArticleRepository
+import com.saulhdev.feeder.utils.TripOut
 import com.saulhdev.feeder.MainActivity
 import com.saulhdev.feeder.NeoApp
 import com.saulhdev.feeder.R
@@ -105,6 +107,7 @@ class OverlayView(val context: Context) :
     private val articles: SyncRestClient by inject(SyncRestClient::class.java)
     val prefs: FeedPreferences by inject()
     private val sourcesRepo: SourcesRepository by inject()
+    private val articleRepo: ArticleRepository by inject()
     private val composeHost = OverlayComposeHost()
 
     /**
@@ -258,6 +261,12 @@ class OverlayView(val context: Context) :
     private var launcherInFront = true
     private var launchCheck: Job? = null
 
+    /** See [TripOut]. */
+    private val trip = TripOut()
+
+    /** Closed behind something the page opened: what was read goes when the page opens again. */
+    private var tidyWhenOpened = false
+
     /**
      * Starts an activity and leaves the panel open behind it.
      *
@@ -267,6 +276,7 @@ class OverlayView(val context: Context) :
      */
     private inline fun launchKeepingPanel(block: () -> Unit) {
         keepingPanelForOurLaunch = true
+        trip.begins()
         block()
         // With no app to open the link, the launcher never leaves, and there
         // is nothing to come back from.
@@ -388,7 +398,10 @@ class OverlayView(val context: Context) :
             !keepingPanelForOurLaunch -> super.closePanelIfNeeded(state and 1)
             // The end of the trip: the panel is left open, and the feed exactly
             // where the article was tapped from.
-            launcherInFront -> keepingPanelForOurLaunch = false
+            launcherInFront -> {
+                keepingPanelForOurLaunch = false
+                if (trip.ends()) articleRepo.letReadGo()
+            }
         }
     }
 
@@ -727,6 +740,7 @@ class OverlayView(val context: Context) :
 
     override fun onDestroy() {
         frameWatch?.cancel()
+        isPageOpen = false
         try {
             context.unregisterReceiver(closeSystemDialogsReceiver)
         } catch (_: Exception) {
@@ -749,7 +763,10 @@ class OverlayView(val context: Context) :
         // Opening the panel is "the reader is back" on this surface, as the
         // app's resume is in MainActivity: a left-over "Syncing" notice comes
         // down. See clearStaleSyncNotice.
+        isPageOpen = panelVisible.value
         if (was == PanelState.CLOSED && panelVisible.value) {
+            if (tidyWhenOpened) articleRepo.letReadGo()
+            tidyWhenOpened = false
             syncScope.launch { runCatching { clearStaleSyncNotice(context.applicationContext) } }
             // The page is made once, when the launcher connects, and that was
             // the only time the weather and the day were looked at (Szept 1007).
@@ -757,6 +774,12 @@ class OverlayView(val context: Context) :
         }
         if (isOpen) wasOpened = true
         if (newState == PanelState.CLOSED) {
+            // With "Hide", what was read goes as the reader leaves (GitHub #41).
+            // Not behind an article: Whisper's own feed may be the way back.
+            if (wasOpened) {
+                if (keepingPanelForOurLaunch) tidyWhenOpened = true else articleRepo.letReadGo()
+            }
+            trip.ends()
             keepingPanelForOurLaunch = false
             // Closing the panel is the reader leaving the feed: what arrives
             // from now on is "new" next time. See newSinceSeen. A swipe that
@@ -853,6 +876,12 @@ class OverlayView(val context: Context) :
         }
     }
 
+    companion object {
+        /** The launcher page is open, perhaps behind something it opened. */
+        @Volatile
+        var isPageOpen = false
+            private set
+    }
 }
 
 /** By now something that was going to open is in front of the launcher. */

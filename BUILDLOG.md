@@ -8,6 +8,16 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 26 December 2026 - Hide tidies the feed when the reader leaves (GitHub #41, Szept 1073)
+- Why: the reader who reported #41 likes Hide because the feed starts with unread articles when they come back, and since 1060 the read ones waited for the next refresh. The owner wants one behaviour for everyone, without another setting.
+- What: the page never moves while it is read, and is tidied while it isn't. Read articles go when the reader leaves Whisper, closes the launcher page, or pulls down to refresh. Coming back from an article, a link or a share finds the page as it was; after more than an hour that counts as leaving too. A scheduled sync no longer takes them, as the feed may be on the screen.
+- The place: the page stands on the article that was at its top or, if that one was read, on the first unread one after it. With a whole screen read, the list by itself landed as many articles too far down as had gone above. The same after Android closes Whisper in the background, which was so before this too: it saved only a number, and the articles are saved now as well.
+- Known: with Home pressed in an article opened from the launcher page, the read ones go when that page is opened again. If Whisper itself is opened first, they are still there, grey, until it is left.
+- How: TripOut tells a trip from leaving; ArticleRepository.letReadGo; KeepPlaceAsReadGo.
+- Tests: two in ReadInPlaceTest and one changed, two in LauncherPageTest, three in FeedListsTest, one in FeedPlaceTest. The last four fail without the place-keeping, by 36 articles.
+- Not tested: on a phone. In the next preview.
+- Undo: revert the commit; the read ones then go at the next refresh again.
+
 ## 26 December 2026 - Two small faults from the test phone (Szept 1071, 1072)
 - Same time, other place (1071): with Hide, an article read is fetched apart from the rest and put in by its time. Of several with one time, as sources that stamp a whole batch have, it went above the others. Articles of one moment now go by when they were stored, as the feed's own query has them. A read copy of the same link still goes first, as it has to count for the others.
 - Letters in the wrong order (1072): typed on a keyboard with keys in the launcher page's search, "harry" became "arryh". The field got its text back from the view model a moment late, and was drawn with the old text in between, which put the cursor back. The page keeps what is typed at once now. The app's own page never had this.

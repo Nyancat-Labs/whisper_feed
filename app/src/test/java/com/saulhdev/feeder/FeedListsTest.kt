@@ -20,6 +20,9 @@ import com.saulhdev.feeder.utils.READ_HIDE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import com.saulhdev.feeder.data.repository.ArticleRepository
+import kotlinx.coroutines.runBlocking
+import androidx.compose.ui.test.onAllNodesWithText
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -51,6 +54,61 @@ class FeedListsTest : WithFeed() {
         back()
         wait("the feed again") { 1 in rows() }
         assertFalse(compose.runOnIdle { compose.activity.onBackPressedDispatcher.hasEnabledCallbacks() })
+    }
+
+    /** The headlines that can be seen: the list keeps a card ready past each edge. */
+    private fun onScreen(): List<Int> = compose.onAllNodesWithText("Headline ", substring = true).fetchSemanticsNodes()
+        .filter { !it.boundsInRoot.isEmpty }
+        .map { it.config[SemanticsProperties.Text].first { t -> t.text.startsWith("Headline ") }.text.split(' ')[1].toInt() }.sorted()
+
+    /**
+     * GitHub #41, Szept 1073: read ones go while the reader is away. Those
+     * skipped stay, above. Gives the first one on screen that wasn't read.
+     */
+    private fun readGoes(layout: String, wholeScreen: Boolean): Int {
+        prefs.readVisibility.setValue(READ_HIDE)
+        prefs.feedLayout.setValue(layout)
+        val articles = get<ArticleRepository>()
+        sixty()
+        // Enough below, or the end of the list holds the page in place.
+        for (n in 61..200) article(
+            "a$n", title = "Headline $n ${words[n % 60].reversed()} $n", feedId = 1L + (n * 7) % 30,
+            at = now - n * 60_000L, link = "https://example.org/a/$n",
+        )
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        scrollTo(40)
+        val seen = onScreen()
+        val skipped = listOf(seen[0] - 2, seen[0] - 1)
+        val unread = if (wholeScreen) seen.last() + 1 else seen[1]
+        val read = (1 until unread).toList() - skipped
+        runBlocking { read.forEach { articles.markRead("a$it") } }
+        waitFor("read") { articles.readHere.value.size == read.size }
+        compose.waitForIdle()
+        assertEquals("they stay", seen, onScreen())
+        articles.letReadGo()
+        wait("those read gone") { rows().isNotEmpty() && rows().none { it in read } }
+        return unread
+    }
+
+    @Test
+    fun `with Hide, the page stands on the first unread one once the read ones went`() {
+        val unread = readGoes("cards", wholeScreen = false)
+        assertEquals(unread, onScreen().first())
+        scrollTo(0)
+        wait("the skipped ones above") { rows().take(3).last() == unread }
+    }
+
+    @Test
+    fun `also with all on the screen read`() {
+        val unread = readGoes("cards", wholeScreen = true)
+        assertEquals(unread, onScreen().first())
+    }
+
+    @Test
+    fun `and so in Mosaic`() {
+        val unread = readGoes("mosaic", wholeScreen = true)
+        assertEquals(unread, onScreen().first())
     }
 
     @Test

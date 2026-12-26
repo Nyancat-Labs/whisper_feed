@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.ui.pages
 
+import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.BuildConfig
 import com.saulhdev.feeder.ui.components.WHATS_NEW_FOR
 import com.saulhdev.feeder.ui.components.WhatsNewItem
@@ -159,6 +160,7 @@ import com.saulhdev.feeder.ui.overlay.ActiveFilterBar
 import com.saulhdev.feeder.ui.overlay.AnchorFeedOnFocusChange
 import com.saulhdev.feeder.ui.overlay.FeedSurface
 import com.saulhdev.feeder.ui.overlay.SyncFeedPlace
+import com.saulhdev.feeder.ui.overlay.KeepPlaceAsReadGo
 import com.saulhdev.feeder.ui.overlay.FEED_HEADER_KEY
 import com.saulhdev.feeder.ui.overlay.rememberFeedEndSpace
 import com.saulhdev.feeder.ui.overlay.feedEnd
@@ -442,6 +444,8 @@ fun ArticleListPage(
     )
     // In step with the launcher panel: opens where the reader last was
     // there, and tells it where the reader stops here. See FeedPlace.
+    val articleRepo: ArticleRepository = koinInject()
+    KeepPlaceAsReadGo(frame.articles, isGridLayout, scrolls.feed, dayBreaks, enabled = place === scrolls.feed) { articleRepo.lastLetGo }
     val findingPlace = SyncFeedPlace(
         surface = FeedSurface.APP,
         articles = frame.articles,

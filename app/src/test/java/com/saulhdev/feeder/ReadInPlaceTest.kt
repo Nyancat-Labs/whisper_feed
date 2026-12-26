@@ -17,6 +17,8 @@
  */
 package com.saulhdev.feeder
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
@@ -28,13 +30,18 @@ import com.saulhdev.feeder.utils.READ_DIM
 import com.saulhdev.feeder.utils.READ_HIDE
 import com.saulhdev.feeder.utils.READ_KEEP
 import com.saulhdev.feeder.utils.SyncLog
+import com.saulhdev.feeder.utils.TRIP_MAX_MS
+import com.saulhdev.feeder.utils.TripOut
 import com.saulhdev.feeder.viewmodels.ArticleListViewModel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.robolectric.Robolectric
 
-/** GitHub #41, Szept 1060: with "Hide", an article read keeps its place until the feed is refreshed. */
+/** GitHub #41, Szept 1060: with "Hide", an article read keeps its place until the reader leaves the feed or pulls it down. */
 class ReadInPlaceTest : WithAppData() {
     private val articles get() = get<ArticleRepository>()
     private val list by lazy { get<ArticleListViewModel>() }
@@ -69,13 +76,42 @@ class ReadInPlaceTest : WithAppData() {
     }
 
     @Test
-    fun `a scheduled sync is a refresh too, one of a single source is not`() {
+    fun `a sync nobody asked for leaves it, as the feed may be on the screen`() {
         list.markOpened("a1")
         waitForRead("a1")
         sync("feed_id" to 1L)
-        assertEquals(setOf("a1"), articles.readHere.value)
         sync()
+        assertEquals(setOf("a1"), articles.readHere.value)
+        waitForFeed("all in their places", "a1", "a2", "a3", "a4", "a5")
+    }
+
+    /** Szept 1073. */
+    @Test
+    fun `it goes when the reader leaves Whisper, not for an article in the browser`() {
+        prefs.onboardingSeen.setValue(true)
+        val app = Robolectric.buildActivity(MainActivity::class.java).setup()
+        list.markOpened("a1")
+        waitForRead("a1")
+        app.get().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org/1")))
+        app.pause().stop()
+        assertEquals("away for an article", setOf("a1"), articles.readHere.value)
+        app.restart().start().resume()
+        assertEquals("back from it", setOf("a1"), articles.readHere.value)
+        app.pause().stop()
         waitForFeed("the unread", "a2", "a3", "a4", "a5")
+        app.destroy()
+    }
+
+    @Test
+    fun `an article in the browser that takes a night is leaving too`() {
+        val trip = TripOut()
+        assertFalse(trip.ends(now = 5))
+        trip.begins(now = 1_000)
+        assertTrue(trip.isOut)
+        assertFalse(trip.ends(now = 1_000 + TRIP_MAX_MS))
+        assertFalse(trip.isOut)
+        trip.begins(now = 1_000)
+        assertTrue(trip.ends(now = 1_001 + TRIP_MAX_MS))
     }
 
     private fun sync(vararg what: Pair<String, Any>) = runBlocking {

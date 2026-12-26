@@ -16,6 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import com.saulhdev.feeder.ui.overlay.rememberFeedScrolls
+import com.saulhdev.feeder.ui.overlay.KeepPlaceAsReadGo
+import com.saulhdev.feeder.ui.overlay.FeedScrolls
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.Feed
 import com.saulhdev.feeder.data.db.models.FeedItem
@@ -106,6 +112,42 @@ class FeedPlaceTest {
         compose.setContent { Surface(FeedSurface.APP, all, rememberLazyListState()) }
         compose.waitForIdle()
         assertFalse(placing)
+    }
+
+    /** Android closed Whisper in the background: with "Hide", what was read is gone when it is back (Szept 1073). */
+    @Test
+    fun `restored, the feed stands on the same article, or the first unread one after it`() {
+        val restoring = StateRestorationTester(compose)
+        var items = all
+        lateinit var scrolls: FeedScrolls
+        restoring.setContent {
+            scrolls = rememberFeedScrolls(false)
+            // Loaded a moment later, as from the database.
+            var loaded by remember { mutableStateOf(emptyList<FeedItem>()) }
+            LaunchedEffect(Unit) { loaded = items }
+            KeepPlaceAsReadGo(loaded, isGrid = false, scrolls.feed)
+            LazyColumn(state = scrolls.feed.list, modifier = Modifier.height(220.dp)) {
+                item(key = FEED_HEADER_KEY) { Text("header", Modifier.height(100.dp)) }
+                item(key = "glance") { Text("glance", Modifier.height(60.dp)) }
+                items(loaded, key = { it.id }) { Text(it.article.title, Modifier.height(100.dp)) }
+            }
+        }
+        compose.waitForIdle()
+        runBlocking { scrolls.feed.list.scroll { scrollBy(2030f) } }
+        compose.waitForIdle()
+        val (first, offset) = spot(scrolls.feed.list)
+        val at = first.toString().drop(1).toInt()
+        assertTrue("$first", at in 5..30)
+
+        items = all.filterIndexed { i, _ -> i >= at || i == 2 }
+        restoring.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals("the same one, in the same spot", first to offset, spot(scrolls.feed.list))
+
+        items = all.filterIndexed { i, _ -> i >= at + 3 || i == 2 }
+        restoring.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals("the next one", "a${at + 3}" to 0, spot(scrolls.feed.list))
     }
 
     @Test

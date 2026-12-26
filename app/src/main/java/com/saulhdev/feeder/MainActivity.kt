@@ -75,6 +75,9 @@ import com.saulhdev.feeder.utils.VolumeScroll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import com.saulhdev.feeder.utils.BrowserReadTimer
+import com.saulhdev.feeder.utils.TripOut
+import com.saulhdev.feeder.manager.service.OverlayView
+import com.saulhdev.feeder.data.repository.ArticleRepository
 import org.koin.java.KoinJavaComponent.inject
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -86,6 +89,10 @@ class MainActivity : ComponentActivity() {
     // The activity's own store, shared with the feed screen; see ownedViewModel.
     private val viewModel: ArticleListViewModel by lazy { ownedViewModel() }
     private val sources: SourcesRepository by inject(SourcesRepository::class.java)
+    private val articles: ArticleRepository by inject(ArticleRepository::class.java)
+
+    /** See [TripOut]. */
+    private val trip = TripOut()
 
     /**
      * Cached rather than read per press: reading the preference goes through
@@ -238,10 +245,21 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         prefs.feedSeenAt.set(System.currentTimeMillis())
+        // Behind an article opened from the launcher page, that page is what
+        // the reader goes back to; it does this itself when it closes.
+        if (!isChangingConfigurations && !trip.isOut && !OverlayView.isPageOpen) articles.letReadGo()
+    }
+
+    /** Every start of another app or page from here goes through this one. */
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        super.startActivityForResult(intent, requestCode, options)
+        trip.begins()
     }
 
     override fun onResume() {
         super.onResume()
+        if (trip.ends()) articles.letReadGo()
         BrowserReadTimer.settle()?.let { (id, millis) -> viewModel.addReading(id, millis) }
         syncIfStale()
         lifecycleScope.launch(Dispatchers.IO) { runCatching { clearStaleSyncNotice(applicationContext) } }

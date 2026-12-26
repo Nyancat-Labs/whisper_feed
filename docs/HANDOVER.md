@@ -78,7 +78,8 @@ release day (215). The What's new card waits for 1.0.9 (404).
   **Done:** the owner's T1 to T4, and the test phone's jobs 1 to 3: all passed
   but two small new faults, 1071 (two articles of the same time swap places)
   and 1072 (a hardware keyboard in the launcher page's search). Both are
-  fixed on main since 26 December, for the next preview.
+  fixed on main since 26 December, for the next preview, and so is Hide
+  tidying the feed when the reader leaves (GitHub #41, 1073).
 - **The preview before it: aa7cf7e**, card 1043, round over on 25 December:
   all passed but R11 and R13 (1057, 1058) and the double source of 1063, all
   fixed in 247a8ce.

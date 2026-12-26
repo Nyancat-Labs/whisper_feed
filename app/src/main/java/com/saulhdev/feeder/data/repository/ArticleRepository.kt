@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -104,20 +105,33 @@ class ArticleRepository(db: NeoFeedDb) {
     var onStarredChanged: ((id: String, starred: Boolean) -> Unit)? = null
 
     /**
-     * Read on this phone since the feed was last refreshed, by local id.
+     * Read on this phone since the reader came to the feed or pulled it down
+     * for a refresh, by local id.
      *
      * "Hide read articles" took each one out as it was read, and the cards
      * below moved up under the reader's eyes (GitHub #41, Szept 1060). They
      * keep their place, greyed, until [letReadGo]. In memory only: after a
      * restart the feed is built anew anyway.
+     *
+     * The page doesn't move while it is read, and is tidied while it isn't: a
+     * scheduled sync leaves them, and leaving the feed takes them (Szept 1073).
      */
     private val _readHere = MutableStateFlow<Set<String>>(emptySet())
     val readHere: StateFlow<Set<String>> = _readHere.asStateFlow()
 
-    /** The feed is refreshed, or "Hide" was just chosen: what was read goes now. */
+    /**
+     * The reader left the feed or pulled it down, or "Hide" was just chosen:
+     * what was read goes now.
+     */
     fun letReadGo() {
-        _readHere.value = emptySet()
+        val going = _readHere.getAndUpdate { emptySet() }
+        if (going.isNotEmpty()) lastLetGo = going
     }
+
+    /** What went the last time, for the page to know its list again; see KeepPlaceAsReadGo. */
+    @Volatile
+    var lastLetGo: Set<String> = emptySet()
+        private set
 
     /** Before the write that marks [id] read, so that no reload in between drops it. */
     private suspend fun keepPlaceOf(id: String) {
@@ -395,7 +409,7 @@ class ArticleRepository(db: NeoFeedDb) {
      *
      * The pinned articles, however old.
      *
-     * With [hideRead], those read since the last refresh; see [readHere].
+     * With [hideRead], those just read; see [readHere].
      *
      * With [once], each link shown once, also the copies of the window's
      * articles that were read or turned down. The feed shows the newest copy of

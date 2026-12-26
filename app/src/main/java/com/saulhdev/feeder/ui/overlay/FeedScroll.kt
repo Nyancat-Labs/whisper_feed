@@ -22,13 +22,17 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.saulhdev.feeder.data.db.models.FeedItem
 
 /** Where one list stands: in the column, and in the grid that Mosaic and wide screens use instead. */
 @Stable
@@ -129,4 +133,111 @@ private fun StartAtTop(place: FeedScroll, shown: String?) {
         place.list.requestScrollToItem(0)
         place.grid.requestScrollToItem(0)
     }
+}
+
+/**
+ * With "Hide", the articles read go all at once, while the reader is away.
+ * Then the page stands on the article that was at its top or, if that one has
+ * gone, on the first after it that is still there (Szept 1073).
+ *
+ * The list by itself holds on to a card that was on screen, if one is left.
+ * With all of them read it keeps the number of the first instead, which is as
+ * many articles further on as went above it. It does so too after Android has
+ * closed Whisper in the background, when all it has saved is that number, so
+ * the articles are saved here as well.
+ */
+@Composable
+fun KeepPlaceAsReadGo(
+    articles: List<FeedItem>,
+    isGrid: Boolean,
+    place: FeedScroll,
+    breaks: List<DayBreak> = emptyList(),
+    /** Off while another list is on screen. */
+    enabled: Boolean = true,
+    /** See ArticleRepository.lastLetGo. */
+    letGo: () -> Set<String> = { emptySet() },
+) {
+    val drawn = remember { DrawnFeed(articles, breaks) }
+    val grid by rememberUpdatedState(isGrid)
+    val saved = LocalSaveableStateRegistry.current
+    val restored = remember {
+        @Suppress("UNCHECKED_CAST")
+        arrayOf(saved?.consumeRestored(PLACE_KEY) as? ArrayList<String>)
+    }
+    DisposableEffect(saved) {
+        val entry = saved?.registerProvider(PLACE_KEY) {
+            // Not back in place yet: what was to be restored still is.
+            restored[0] ?: place.top(grid, drawn)?.let { top ->
+                val from = drawn.articles.subList(top.position, minOf(top.position + PLACE_SAVED, drawn.articles.size))
+                ArrayList(listOf("${top.above} ${top.offset}") + from.map { it.id })
+            }
+        }
+        onDispose { entry?.unregister() }
+    }
+    SideEffect {
+        val old = drawn.articles
+        // As it was drawn last, with the old articles.
+        val top = if (enabled && old !== articles) place.top(isGrid, drawn) else null
+        drawn.articles = articles
+        drawn.breaks = breaks
+        if (!enabled || articles.isEmpty()) return@SideEffect
+        val back = restored[0]
+        if (back != null) {
+            restored[0] = null
+            val ids = back.drop(1)
+            val id = ids.firstOrNull { id -> articles.any { it.id == id } } ?: return@SideEffect
+            val (above, offset) = back[0].split(' ').map(String::toInt)
+            place.standOn(isGrid, feedListIndex(articles.indexOfFirst { it.id == id }, breaks) + above, if (id == ids[0]) offset else 0)
+        } else if (top != null) {
+            val next = placeOnceReadGone(old, articles, top.position, letGo()) ?: return@SideEffect
+            val same = articles[next].id == old[top.position].id
+            place.standOn(isGrid, feedListIndex(next, breaks) + top.above, if (same) top.offset else 0)
+        }
+    }
+}
+
+/** What the list on screen was made from. */
+private class DrawnFeed(var articles: List<FeedItem>, var breaks: List<DayBreak>)
+
+/**
+ * The first article on screen: its [position] among the articles, how many
+ * items the page has [above] them besides the header, and the scroll offset
+ * that puts it where it is.
+ */
+private class TopArticle(val position: Int, val above: Int, val offset: Int)
+
+/** Null at the header, where the page stays by itself. */
+private fun FeedScroll.top(isGrid: Boolean, drawn: DrawnFeed): TopArticle? {
+    if ((if (isGrid) grid.firstVisibleItemIndex else list.firstVisibleItemIndex) == 0) return null
+    val seen = if (isGrid) grid.layoutInfo.visibleItemsInfo.map { Triple(it.index, it.key, it.offset.y) }
+    else list.layoutInfo.visibleItemsInfo.map { Triple(it.index, it.key, it.offset) }
+    val positions = HashMap<Any, Int>(drawn.articles.size * 2)
+    drawn.articles.forEachIndexed { i, item -> positions[item.id] = i }
+    val (index, key, top) = seen.firstOrNull { it.second in positions } ?: return null
+    val position = positions.getValue(key)
+    return TopArticle(position, index - feedListIndex(position, drawn.breaks), -top)
+}
+
+private fun FeedScroll.standOn(isGrid: Boolean, index: Int, offset: Int) =
+    if (isGrid) grid.requestScrollToItem(index, offset) else list.requestScrollToItem(index, offset)
+
+private const val PLACE_KEY = "feed place"
+
+/** How many articles from the top of the screen on are saved: enough for one to be unread. */
+private const val PLACE_SAVED = 60
+
+/**
+ * Where in [now] the list belongs that stood at [stood] in [before], or null
+ * for leaving it alone: nothing went up to there, or something that wasn't
+ * read did, and then this is another list and not the same one tidied.
+ * [letGo]: those that went as read, which the list may not have drawn as such.
+ */
+internal fun placeOnceReadGone(before: List<FeedItem>, now: List<FeedItem>, stood: Int, letGo: Set<String>): Int? {
+    if (now.isEmpty() || stood !in before.indices) return null
+    val places = HashMap<String, Int>(now.size * 2)
+    now.forEachIndexed { i, item -> places[item.id] = i }
+    val gone = before.subList(0, stood + 1).filter { it.id !in places }
+    if (gone.isEmpty() || gone.any { it.article.readAt == 0L && it.id !in letGo }) return null
+    for (i in stood until before.size) places[before[i].id]?.let { return it }
+    return now.lastIndex
 }

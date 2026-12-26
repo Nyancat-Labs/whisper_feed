@@ -12,9 +12,10 @@ Unreleased
 - Read and skipped look different. With "Articles you have read" set to
   Grey out, a read article's headline turns grey, like a visited link, and its
   picture stays as it is; a source you skip still fades the whole card.
-- With "Articles you have read" set to Hide, an article you read stays in
-  place, greyed, until the feed is next refreshed, so the cards below no
-  longer move while you read (GitHub #41).
+- With "Articles you have read" set to Hide, the page no longer moves while
+  you read: an article you have read stays in place, greyed. The read ones go
+  when you leave Whisper or pull down to refresh, and you come back to the
+  article you were at, or the next unread one (GitHub #41).
 - On the launcher page, a search typed on a keyboard with keys keeps its
   letters in order.
 - With a sync server: a source the server keeps under another address is no

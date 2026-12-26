@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.overlay
 
+import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.data.content.asState
 import com.saulhdev.feeder.ui.components.rememberScrollingUp
 import com.saulhdev.feeder.data.entity.SORT_CHRONOLOGICAL
@@ -289,6 +290,8 @@ fun FeedScaffold(
         listState = scrolls.source.list,
         gridState = scrolls.source.grid,
     )
+    val articleRepo: ArticleRepository = koinInject()
+    KeepPlaceAsReadGo(frame.articles, isGrid, scrolls.feed, enabled = place === scrolls.feed) { articleRepo.lastLetGo }
     // In step with the app's feed. See FeedPlace.
     SyncFeedPlace(
         surface = FeedSurface.PANEL,
