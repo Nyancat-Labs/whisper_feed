@@ -9,7 +9,7 @@ release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
 ## 26 December 2026 - The widget gets all three designs, as a layout choice (Szept 1077, 1031)
-- What: the owner wants reading options in the widget like the app's own. ROADMAP's widget section now has the three layouts, and suggestions on keeping its settings few.
+- What: the owner wants reading options in the widget like the app's own. ROADMAP's widget section now has the three layouts, and how its settings stay few: layout and which articles, on the widget's own setup page (agreed by the owner).
 - Not tested: nothing is built; what pictures cost in a widget is still to be measured.
 - Undo: revert the commit.
 

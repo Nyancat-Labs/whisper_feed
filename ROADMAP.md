@@ -3765,7 +3765,7 @@ the last point above no longer holds; their cost is still to be measured.
 - **Three layouts, with the app's own names:** List with pictures (drawing A),
   Cards (B: one lead story with a large picture, shorter rows under it) and
   List (C: headlines only). In both looks, Calm and Expressive.
-- **Suggested, not decided:**
+- **How it is set (agreed by the owner the same day):**
   - One widget in Android's picker, not three. List with pictures to start.
   - The choice sits on the widget's own setup page, opened when it is added
     or by holding it, and is kept per widget, so two widgets can differ. No
