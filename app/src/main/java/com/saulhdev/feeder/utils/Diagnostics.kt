@@ -664,7 +664,7 @@ object Diagnostics : KoinComponent {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
 
-        val chooser = Intent.createChooser(send, context.getString(R.string.report_problem))
+        val chooser = context.chooserForOthers(send, context.getString(R.string.report_problem))
         // Settings is an activity, but this is called from a preference's
         // onClick with the application context in scope for other call sites.
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

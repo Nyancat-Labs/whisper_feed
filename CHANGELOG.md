@@ -9,6 +9,9 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+- Whisper is in Android's Share menu: share a site's or a feed's address from
+  your browser, pick Whisper, and Add source opens with it and looks for the
+  feeds. Nothing is added until you tap one (GitHub #40).
 - Read and skipped look different. With "Articles you have read" set to
   Grey out, a read article's headline turns grey, like a visited link, and its
   picture stays as it is; a source you skip still fades the whole card.

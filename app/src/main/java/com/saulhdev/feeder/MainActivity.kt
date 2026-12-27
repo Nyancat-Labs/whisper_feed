@@ -32,6 +32,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
@@ -43,6 +44,7 @@ import com.saulhdev.feeder.utils.FrameWatch
 import com.saulhdev.feeder.manager.sync.SyncWatchdog
 import com.saulhdev.feeder.manager.update.UpdateCheckWorker
 import com.saulhdev.feeder.ui.navigation.NAV_BASE
+import com.saulhdev.feeder.ui.navigation.NavRoute
 import com.saulhdev.feeder.ui.navigation.NavigationManager
 import com.saulhdev.feeder.ui.navigation.backToFeed
 import com.saulhdev.feeder.ui.navigation.onlyOwnLinks
@@ -60,15 +62,19 @@ import com.saulhdev.feeder.ui.theme.AppTheme
 import com.saulhdev.feeder.utils.THEME_DARK
 import com.saulhdev.feeder.utils.THEME_LIGHT
 import android.view.KeyEvent
+import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.saulhdev.feeder.utils.VolumeScroll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import com.saulhdev.feeder.utils.BrowserReadTimer
 import com.saulhdev.feeder.utils.TripOut
+import com.saulhdev.feeder.utils.sharedAddress
 import com.saulhdev.feeder.manager.service.OverlayView
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import org.koin.java.KoinJavaComponent.inject
@@ -82,6 +88,9 @@ class MainActivity : ComponentActivity() {
     private val viewModel: ArticleListViewModel by lazy { ownedViewModel() }
     private val sources: SourcesRepository by inject(SourcesRepository::class.java)
     private val articles: ArticleRepository by inject(ArticleRepository::class.java)
+
+    /** An address shared from another app, until Add source has it. See [sharedAddress]. */
+    private val shared = MutableStateFlow<String?>(null)
 
     /** See [TripOut]. */
     private val trip = TripOut()
@@ -112,7 +121,13 @@ class MainActivity : ComponentActivity() {
         // data; a tap on the app icon does not. Read here rather than in
         // composition, where a later onNewIntent could change the answer
         // mid-session.
-        val launchedDirectly = intent?.data == null && !intent.hasExtra(EXTRA_UNDER_TAB)
+        val launchedDirectly = intent?.data == null && !intent.hasExtra(EXTRA_UNDER_TAB) &&
+            intent?.action != Intent.ACTION_SEND
+        // Once: a rebuilt screen, or one opened again from the recent apps,
+        // gets the same intent and would search for it all over again.
+        val again = savedInstanceState != null ||
+            (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!again) takeShared(intent)
         setContent {
             navController = rememberNavController()
             // Collected rather than read once, so changing the theme or the
@@ -172,6 +187,13 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.imePadding(),
                                 navController = navController,
                             )
+                            // After the screens above, so there is one to go from.
+                            LaunchedEffect(Unit) {
+                                shared.filterNotNull().collect {
+                                    shared.value = null
+                                    navController.navigate(NavRoute.SourceAdd(it))
+                                }
+                            }
                         }
                     }
                 }
@@ -281,7 +303,18 @@ class MainActivity : ComponentActivity() {
         // This is the one activity, so whatever was left open in it, Settings
         // say, was what closing the page landed on (Szept 957).
         if (intent.hasExtra(EXTRA_UNDER_TAB) && ::navController.isInitialized) navController.backToFeed()
+        takeShared(intent)
         handleDeepLink(intent)
+    }
+
+    /** Something shared to Whisper: Add source opens with its address, or a line says there was none. */
+    private fun takeShared(intent: Intent?) {
+        val address = intent?.sharedAddress() ?: return
+        if (address.isEmpty()) {
+            Toast.makeText(this, R.string.source_address_invalid, Toast.LENGTH_LONG).show()
+        } else {
+            shared.value = address
+        }
     }
 
     /**

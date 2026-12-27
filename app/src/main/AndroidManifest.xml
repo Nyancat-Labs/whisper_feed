@@ -139,6 +139,19 @@
             </intent-filter>
 
             <!--
+                A feed's or a site's address shared from a browser opens Add
+                source with it (GitHub #40). Nothing is added until the reader
+                taps a result. See SharedAddress.kt.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <!--
                 An autoVerify filter for neofeed.saulhdev.com used to sit here:
                 Whisper offered itself as a handler for links to a domain this
                 project does not own and cannot publish an assetlinks.json for,

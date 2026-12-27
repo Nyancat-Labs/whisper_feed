@@ -46,6 +46,10 @@ import java.io.File
  * it receives goes to navigation. So each deep link is something any installed
  * app can call. Opening a fixed screen, or an article by its id, is harmless;
  * an address of the caller's choosing would not be.
+ *
+ * One way in takes an address on purpose: the Share menu (ShareToWhisperTest).
+ * It only opens Add source and looks for feeds there, web addresses only, in
+ * plain sight; nothing is added until the reader taps a result.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)

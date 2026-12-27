@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - Share an address to Whisper (Szept 983, GitHub #40)
+- Why: the reporter of #40 tried Share first and Whisper wasn't offered; Neo Feed's issue 26 asks the same. The owner wants it in 1.0.9, even with a delay.
+- What: a share target for text on the main screen. The first web address in the text opens Add source, filled in and searching; with none, a line says so. An intent is used once: not again after the screen is rebuilt or opened from the recent apps. The splash is skipped, as for the other ways in. Whisper leaves itself out of its own Share menu.
+- Weighed: any app can send such an intent, so any app can make Whisper look at a web address. It happens in plain sight, web addresses only, and adds nothing by itself; a browser does the same.
+- Tested: ShareToWhisperTest, on the real main screen, closed, open and rebuilt. Not tested: on a phone, from real browsers.
+- Undo: revert the commit.
+
 ## 27 December 2026 - Preview 9eca2db, the last 1.0.9 candidate (Szept 1104)
 - What: main at 9eca2db, with the four small faults mended and the crash on long reads. 2,132 tests, pictures and lint pass; signed with the release key; attached to its card.
 - The round starts again: docs/ADB_PLAN_9eca2db.md, five jobs for the test phone from this evening, five steps for the owner. New in the plan: Block D, Q6 (the schedule after the clock was ahead) and a look for a service left in the foreground (1098). The clock test now comes before the idle night.

@@ -20,6 +20,7 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
 import com.google.android.material.color.DynamicColors
 import com.saulhdev.feeder.R
+import com.saulhdev.feeder.utils.chooserForOthers
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.utils.isViewable
 import com.saulhdev.feeder.utils.schemeOf
@@ -163,7 +164,7 @@ fun Context.safeShareIntent(url: String, title: String) {
             putExtra(Intent.EXTRA_SUBJECT, title)
             putExtra(Intent.EXTRA_TEXT, url)
         }
-        val chooserIntent = Intent.createChooser(shareIntent, getString(R.string.share))
+        val chooserIntent = chooserForOthers(shareIntent, getString(R.string.share))
 
         val canStartDirectly = this is Activity
 
@@ -260,7 +261,7 @@ fun Context.shareIntent(url: String, title: String) {
     shareIntent.putExtra(Intent.EXTRA_SUBJECT, title)
     shareIntent.putExtra(Intent.EXTRA_TEXT, url)
 
-    startActivity(Intent.createChooser(shareIntent, getString(R.string.share)))
+    startActivity(chooserForOthers(shareIntent, getString(R.string.share)))
 }
 
 
