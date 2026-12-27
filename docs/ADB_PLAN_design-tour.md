@@ -26,7 +26,8 @@ nothing and say so. Note `adb shell cmd uimode night` and
 `adb shell wm density`. `rig PhoneQuiet`, `rig Portrait`,
 `adb shell cmd uimode night no`.
 
-H2. `rig FetchApk CARD Harmonic-3.2.13` with this job's own number for CARD: the
+H2. If `adb shell pm path com.simon.harmonichackernews` prints a path, the app is
+installed already: go to its start below. Else `rig FetchApk CARD Harmonic-3.2.13` with this job's own number for CARD: the
 file is in the phone's Download folder, as it is too large for the card. If it
 finds none, do Block K only and say so. Then `rig InstallOver` with the path it
 prints. Start it with

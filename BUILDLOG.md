@@ -11,6 +11,7 @@ and Google Play builds on two other devices.
 ## 27 December 2026 - Whisper and Harmonic, page by page (Szept 1033, 1114)
 - For 1.1.0's design (owner): every page of 1.0.9 drawn on the computer from the app's own code, with made-up articles: phone light and dark, landscape, unfolded and tablet, with the menus and dialogs. No change to the app.
 - Harmonic 3.2.13 is compared from the pictures in its own repository. Its welcome and settings pages come from the test phone: docs/ADB_PLAN_design-tour.md, after the round's last job.
+- Pictures drawn of the settings pages and a licences page in 1.1.0's style (docs/EXPRESSIVE.md, "Settings pages").
 
 ## 27 December 2026 - The plan until 1.0.9 is out (Szept 1033, 1037)
 - 1.0.9 goes out on the weekend of 2 January. Until then it takes only fixes, for a fault found in testing or reported on GitHub; each one means a new build and a new round.

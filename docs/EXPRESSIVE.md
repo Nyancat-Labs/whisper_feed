@@ -40,6 +40,23 @@ One scale, Material's, used by kind of element rather than chosen per screen:
 | Pictures inside cards | medium (12dp) |
 | Settings rows inside a group | large outside, extra small (4dp) between rows: the Expressive "segmented list" |
 
+### Settings pages (1.1.0; owner, 27 December)
+The feel of Harmonic's settings, not a copy of them, and within Google's list
+guidelines (m3.material.io, lists, read 27 December 2026):
+- The first page in three groups with a gap between them, each with its own
+  tone on the icons: what you see (Appearance, Your feed, Reading), where it
+  comes from (Sources, Fetching), and yours (Your data, Help, About). A page
+  keeps its group's tone. Colour never stands alone: the gaps group as well.
+- The tones come from the theme's roles (primary, secondary, tertiary
+  container), so Material You and pure black go on working.
+- Google's segmented list: 16dp outer and 4dp inner corners, gaps and no
+  dividers, supporting text of one line where it can be, no arrow at the end
+  (that place is for a status).
+- Whisper's own: rounded square icons, the large title, and a second line that
+  says how a setting stands ("Every hour, on Wi-Fi only"), not what it is.
+- A licences page: Whisper's own licence on a card, then the libraries by
+  licence. Today the app names none of them, which their licences ask for.
+
 ### Colour
 - Unchanged: brand palette by default, wallpaper colours by choice, pure
   black. The tertiary role is kept for accents (badges, statistics), never
