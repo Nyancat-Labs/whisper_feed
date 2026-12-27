@@ -8,27 +8,21 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Right now (27 December, evening).** The owner wants one last build with four
-small faults fixed (1101); the fixes are on main, see BUILDLOG. Next: read
-tonight's results on 71a05cc (1095, 1100, and 1098 about a late sync), fix what
-they show, then build the preview, its card and its plan. Block W (1070) moves
-to that build. What follows is the round on 71a05cc.
-
-71a05cc (card 1085) passed all five
-test-phone jobs, but its idle night had no sync due, so that is done again: jobs
-6 and 7 of docs/ADB_PLAN_71a05cc.md, armed about 12:20, read about 18:40 (1091).
-T5 passed, and the report after a day of use is clean (1028). Still open: Block W by hand
-(1070), only after job 7 and the Mosaic check (docs/ADB_PLAN_mosaic-gap.md), as
-it wipes the test phone. A late sync that Android then stopped is to be
-understood first (1098). The release is
-1037, after the next build's round. #41 and #43 are answered.
+**Right now (27 December, 20:00).** 9eca2db (card 1104, docs/ADB_PLAN_9eca2db.md)
+is the 1.0.9 candidate and replaces 71a05cc, whose round found no fault in it.
+New in it: four small faults mended (1101) and a rare crash that Neo Feed's
+issues led to (1103); see BUILDLOG. The test phone's five jobs run from this
+evening until the afternoon of 28 December, then Block W by hand (1070). The
+owner has T1 to T5. The late sync that Android stopped (1098) isn't understood:
+seen once, made up for a second later, not on the Pixel; Blocks N and M look at
+it. The release is 1037, after this round. #41 is answered; #43 was closed by
+its reporter, an automated tool, and Block W checks what it said (1096).
 #42: the empty space is in Mosaic, reproduced on the computer, above the wide
 articles (1081, BUILDLOG 27 December); fixed on main.
 For 1.1.0, all after the release: concept pictures are drawn, on a private
 canvas linked in Szept 1077; the widget is decided (1031 and ROADMAP); the test
 phone and the owner's tablet photograph every page before and after (1078).
-A test in FeedListsTest (the header after a search) failed once on 26 December
-and passed on every run since: probably the test itself, a Szept item has it. The release commit exists only in this container (local branch
+The release commit exists only in this container (local branch
 release-1.0.9, a worktree in the scratchpad) and is well behind main: a comment
 on 1037 lists all that is in it, to make it again.
 
@@ -36,8 +30,8 @@ on 1037 lists all that is in it, to make it again.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 71a05cc since 26 December | The next build |
-| Test phone (home server, ADB) | 71a05cc since 26 December | The night again, jobs 6 and 7 (1091), the Mosaic check, then Block W by hand (1070) |
+| Owner's Pixel 10 | 71a05cc since 26 December | 9eca2db, T1 to T5 (1104) |
+| Test phone (home server, ADB) | 71a05cc since 26 December | 9eca2db, jobs 1 to 5 (1104), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

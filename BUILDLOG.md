@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - Preview 9eca2db, the last 1.0.9 candidate (Szept 1104)
+- What: main at 9eca2db, with the four small faults mended and the crash on long reads. 2,132 tests, pictures and lint pass; signed with the release key; attached to its card.
+- The round starts again: docs/ADB_PLAN_9eca2db.md, five jobs for the test phone from this evening, five steps for the owner. New in the plan: Block D, Q6 (the schedule after the clock was ahead) and a look for a service left in the foreground (1098). The clock test now comes before the idle night.
+- Not tested: on a phone.
+- Undo: install 71a05cc over it.
+
 ## 27 December 2026 - Neo Feed's and HomeFeeder's issues read against Whisper, and one crash found (Szept 1103)
 - Why: the owner asked whether the projects Whisper came from have met faults we'd meet too.
 - HomeFeeder is archived, with three old issues, none of use. Neo Feed has 39 issues and 100 commits since Whisper's last common one (30 August).
