@@ -8,6 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - Neo Feed's and HomeFeeder's issues read against Whisper, and one crash found (Szept 1103)
+- Why: the owner asked whether the projects Whisper came from have met faults we'd meet too.
+- HomeFeeder is archived, with three old issues, none of use. Neo Feed has 39 issues and 100 commits since Whisper's last common one (30 August).
+- Found: its issue 66, a crash while scrolling, "Couldn't read row 594 from CursorWindow". Whisper had that for one read (Szept 678) and mended only that one. Android reads a long result in windows and asks again for each, so articles deleted in between break it. LongReadsTest showed it for seven more reads, the search among them. All long reads of articles are now one snapshot (@Transaction).
+- Already right here: the launcher page closing behind an article and its wrong call numbers (68), read state from the launcher page (67), a sync flag stuck after a kill (70: Whisper asks the work itself), weather that waits for a restart (69), certificates all trusted (their commit 4f11883), Google's block in the APK (64), syncing against the settings (30).
+- Wishes there that Whisper lacks: sharing a feed's address to the app (26), and fewer than 25 articles per source (57).
+- The test that failed now and then (Szept 1082, "the header is back after a search") took the feed for the search's results; it now looks for something only the results have. The app was right.
+- Tested: LongReadsTest, failing before and passing after. Not tested: on a phone; the crash is too rare to wait for.
+- Undo: revert the commit.
+
+## 27 December 2026 - The test phone's night and Mosaic on 71a05cc (Szept 1095, 1100)
+- The repeated idle night passes: one sync by itself in deep sleep, no crash. Mosaic's empty space is there on a phone too: seven measured, 51 dp on average, the worst 186, one more of 166 on an extra screen. That is the "before" of the fix below.
+
 ## 27 December 2026 - The last small faults fixed, for one more 1.0.9 build (Szept 1101: 1081, 1092, 1093, 1102)
 - Why: the owner wants every known fault gone before 1.0.9 and is in no hurry. The build waits for tonight's results of the test phone on 71a05cc, so that whatever they show goes in too.
 - Mosaic (GitHub #42): the tile heights used to level the two lanes are the tiles' own again, with the headline broken into lines word by word. MosaicLevelTest draws the tiles and measures: heights right within 8 dp for about nine tiles in ten, and no space over 80 dp in three made-up feeds of 100 articles. Some space stays: a wide article has to wait for both lanes.

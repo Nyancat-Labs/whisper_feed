@@ -170,13 +170,16 @@ class FeedListsTest : WithFeed() {
     @Test
     fun `the header is back after a search, however far its results were scrolled`() {
         sixty()
+        // In all but the first, or the feed itself passes for the results and
+        // they arrive under the swipes, at their top (Szept 1082).
+        sql("UPDATE Article SET title = title || ' harbour' WHERE uuid != 'a1'")
         show { ArticleListPage() }
         wait("the feed") { 1 in rows() }
         tapIcon(R.string.action_search)
-        type("Headline")
-        wait("the results") { 1 in rows() }
+        type("harbour")
+        wait("the results") { 2 in rows() && 1 !in rows() }
         repeat(2) { compose.onRoot().performTouchInput { swipeUp() }; compose.waitForIdle() }
-        assertFalse("${rows()}", 1 in rows())
+        assertFalse("${rows()}", 2 in rows())
         back()
         compose.onNodeWithContentDescription(s(R.string.action_search)).assertIsDisplayed()
     }

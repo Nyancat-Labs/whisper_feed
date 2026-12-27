@@ -138,6 +138,7 @@ interface FeedArticleDao {
      * The server's ids of what [clearArticlesForFeeds] takes away and was read
      * here; see SourcesRepository.onReadCleared.
      */
+    @Transaction
     @Query(
         """
         SELECT remoteId FROM Article
@@ -151,10 +152,12 @@ interface FeedArticleDao {
     @Query("SELECT COUNT(*) FROM Article WHERE feedId = :feedId")
     suspend fun countInFeed(feedId: Long): Int
 
+    @Transaction
     @Query("SELECT uuid FROM Article")
     suspend fun loadAllUuids(): List<String>
 
     /** Every article of these sources the reader has not asked to keep. */
+    @Transaction
     @Query("SELECT uuid FROM Article WHERE feedId IN (:feedIds) AND +bookmarked = 0 AND +pinned = 0")
     suspend fun unsavedIdsInFeeds(feedIds: List<Long>): List<String>
 
@@ -192,9 +195,11 @@ interface FeedArticleDao {
     fun loadArticleById(id: String): Flow<Article?>
 
     /** What the reader sees of each article they haven't kept, for a newly blocked word. */
+    @Transaction
     @Query("SELECT uuid, plainTitle, plainSnippet, author FROM Article WHERE +bookmarked = 0 AND +pinned = 0")
     suspend fun unsavedHeadlines(): List<ArticleHeadline>
 
+    @Transaction
     @Query(
         """
         SELECT uuid FROM Article
@@ -221,6 +226,7 @@ interface FeedArticleDao {
      * is marked with the same timestamp there is no way to tell what this
      * action changed from what was already read.
      */
+    @Transaction
     @Query(
         """
         SELECT Article.uuid FROM Article
@@ -398,6 +404,7 @@ interface FeedArticleDao {
     suspend fun lastArrivals(): List<LastArrival>
 
     /** Every article a sync server has claimed; see GoogleReaderService. */
+    @Transaction
     @Query("SELECT uuid, remoteId, readAt, bookmarked FROM Article WHERE remoteId IS NOT NULL")
     suspend fun loadMapped(): List<MappedArticle>
 
@@ -603,6 +610,7 @@ interface FeedArticleDao {
      * one saved made every run stop here (Szept 998). Of a source that is
      * switched off, only what was saved: nothing else of it is shown.
      */
+    @Transaction
     @Query(
         """
         SELECT Article.uuid, Article.link FROM Article
@@ -617,12 +625,15 @@ interface FeedArticleDao {
     fun getArticleIdLinks(allFeeds: Boolean, since: Long): Flow<List<ArticleIdWithLink>>
 
     /** Saved articles, for downloading their whole text the moment they are saved. */
+    @Transaction
     @Query("SELECT uuid, link FROM Article WHERE bookmarked = 1 AND link IS NOT NULL AND link != ''")
     suspend fun getSavedArticleIdLinks(): List<ArticleIdWithLink>
 
+    @Transaction
     @Query("SELECT uuid FROM Article WHERE bookmarked = 1")
     suspend fun savedIds(): List<String>
 
+    @Transaction
     @Query("SELECT uuid, link, imageUrl FROM Article WHERE bookmarked = 1")
     suspend fun getSavedArticleRefs(): List<SavedArticleRef>
 
@@ -910,6 +921,7 @@ interface FeedArticleDao {
      * query again from its start for each, so with whole rows a search of
      * 3,000 matches looked through every article a dozen times over.
      */
+    @Transaction
     @Query(
         """
     SELECT Article.uuid FROM Article
@@ -1027,6 +1039,7 @@ interface FeedArticleDao {
      * `readAt` rather than delivery: what was put in front of somebody says
      * nothing, and the whole of the discovery pass rests on the difference.
      */
+    @Transaction
     @Query(
         """
     SELECT * FROM Article
