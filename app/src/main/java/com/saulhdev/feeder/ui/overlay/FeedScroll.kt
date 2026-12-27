@@ -29,15 +29,54 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import com.saulhdev.feeder.data.db.models.FeedItem
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 
 /** Where one list stands: in the column, and in the grid that Mosaic and wide screens use instead. */
 @Stable
 class FeedScroll(val list: LazyListState, val grid: LazyStaggeredGridState) {
     val isMoving: Boolean get() = list.isScrollInProgress || grid.isScrollInProgress
+
+    /** How much of the first card is above the top, as a share of its height; null where nothing is drawn. */
+    internal fun share(inGrid: Boolean): Float? {
+        val height = heightOf(inGrid, if (inGrid) grid.firstVisibleItemIndex else list.firstVisibleItemIndex) ?: return null
+        return (if (inGrid) grid.firstVisibleItemScrollOffset else list.firstVisibleItemScrollOffset) / height.toFloat()
+    }
+
+    private fun heightOf(inGrid: Boolean, index: Int): Int? =
+        (if (inGrid) grid.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.size?.height
+        else list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.size)?.takeIf { it > 0 }
+
+    /**
+     * Once the card at [index] is drawn at the top, [share] of it goes above:
+     * a card is not as high in the one container as in the other, so pixels
+     * don't carry over (Szept 1092). Not if the page has moved since.
+     */
+    internal suspend fun leaveAbove(inGrid: Boolean, index: Int, share: Float) {
+        val height = withTimeoutOrNull(CARD_WAIT_MS) { snapshotFlow { heightOf(inGrid, index) }.filterNotNull().first() } ?: return
+        val offset = (share * height).roundToInt()
+        if (inGrid) {
+            if (grid.firstVisibleItemIndex == index && grid.firstVisibleItemScrollOffset == 0) grid.requestScrollToItem(index, offset)
+        } else if (list.firstVisibleItemIndex == index && list.firstVisibleItemScrollOffset == 0) list.requestScrollToItem(index, offset)
+    }
+}
+
+/** Past this the card isn't coming: another list is on screen. */
+private const val CARD_WAIT_MS = 1_000L
+
+/** [FeedScroll.share] as it was when the screen went away, for the turn that made it go. */
+private class LeftShare(var restored: Float = 0f) {
+    var now: () -> Float? = { null }
 }
 
 /**
@@ -79,12 +118,20 @@ fun rememberFeedScrolls(isGrid: Boolean): FeedScrolls {
     val search = rememberFeedScroll()
     val saved = rememberFeedScroll()
     var wasGrid by rememberSaveable { mutableStateOf(isGrid) }
+    val shares = listOf(feed, source, search).map { place ->
+        rememberSaveable(saver = Saver({ it.now() ?: it.restored }, { LeftShare(it) })) { LeftShare() }
+            .also { left -> left.now = { place.share(wasGrid) } }
+    }
+    val scope = rememberCoroutineScope()
     SideEffect {
         if (wasGrid == isGrid) return@SideEffect
         wasGrid = isGrid
-        for (place in listOf(feed, source, search)) {
-            if (isGrid) place.grid.requestScrollToItem(place.list.firstVisibleItemIndex)
-            else place.list.requestScrollToItem(place.grid.firstVisibleItemIndex)
+        listOf(feed, source, search).forEachIndexed { i, place ->
+            // Nothing is drawn yet where the turn has started the page anew.
+            val share = place.share(!isGrid) ?: shares[i].restored
+            val index = if (isGrid) place.list.firstVisibleItemIndex else place.grid.firstVisibleItemIndex
+            if (isGrid) place.grid.requestScrollToItem(index) else place.list.requestScrollToItem(index)
+            if (share > 0f) scope.launch { place.leaveAbove(isGrid, index, share) }
         }
     }
     return remember(feed, source, search, saved) { FeedScrolls(feed, source, search, saved) }

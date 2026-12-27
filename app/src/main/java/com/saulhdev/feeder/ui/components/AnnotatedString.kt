@@ -2,8 +2,11 @@ package com.saulhdev.feeder.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.VerbatimTtsAnnotation
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 
 class AnnotatedParagraphStringBuilder {
     // Private for a reason
@@ -44,12 +47,14 @@ class AnnotatedParagraphStringBuilder {
         builder.pushStringAnnotation(tag = tag, annotation = annotation)
 
     fun pushComposableStyle(
-        style: @Composable () -> SpanStyle
+        lineHeight: (@Composable () -> TextUnit)? = null,
+        style: @Composable () -> SpanStyle,
     ): Int {
         composableStyles.add(
             ComposableStyleWithStartEnd(
                 style = style,
-                start = builder.length
+                start = builder.length,
+                lineHeight = lineHeight,
             )
         )
         return composableStyles.lastIndex
@@ -96,7 +101,9 @@ class AnnotatedParagraphStringBuilder {
                 end = builder.length
             )
         }
-        return styled.toAnnotatedString()
+        val tall = (poppedComposableStyles + composableStyles.map { it.copy(end = builder.length) })
+            .mapNotNull { span -> span.lineHeight?.let { Triple(span.start, span.end, it()) } }
+        return withLineHeights(styled.toAnnotatedString(), tall)
     }
 
     fun toAnnotatedString(): AnnotatedString {
@@ -189,5 +196,32 @@ private fun <T> List<T>.peekSecondLatest(): T? {
 data class ComposableStyleWithStartEnd(
     val style: @Composable () -> SpanStyle,
     val start: Int,
-    val end: Int = -1
+    val end: Int = -1,
+    val lineHeight: (@Composable () -> TextUnit)? = null,
 )
+
+/**
+ * [text] with the lines of each range in [tall] (start, end, height) set at
+ * that height. Only a paragraph has a line height, and one is drawn below the
+ * other as if by a line break, so the break on either side of it goes.
+ */
+internal fun withLineHeights(text: AnnotatedString, tall: List<Triple<Int, Int, TextUnit>>): AnnotatedString {
+    val out = AnnotatedString.Builder()
+    var done = 0
+    for ((from, to, height) in tall.sortedBy { it.first }) {
+        if (from < done || text.text.substring(from, to).isBlank()) continue
+        // Its whole lines, a bullet in front of it too.
+        val start = text.text.lastIndexOf('\n', from - 1) + 1
+        val last = text.text.substring(0, to).trimEnd('\n').length
+        val end = text.text.indexOf('\n', last).let { if (it < 0) text.length else it }
+        if (start < done) continue
+        // Between two of them there is one break to leave out, not two.
+        val top = if (start - 1 > done) start else done
+        if (top > done) out.append(text.subSequence(done, top - 1))
+        out.withStyle(ParagraphStyle(lineHeight = height)) { append(text.subSequence(top, end)) }
+        done = minOf(end + 1, text.length)
+    }
+    if (done == 0) return text
+    if (done < text.length) out.append(text.subSequence(done, text.length))
+    return out.toAnnotatedString()
+}

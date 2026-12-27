@@ -184,6 +184,15 @@
           send it. A file:// URI would be refused outright since Android 7, and
           the report has to leave the app to be any use.
         -->
+        <!-- After the clock was ahead, the next sync is planned again. -->
+        <receiver
+            android:name=".manager.sync.ClockChangedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

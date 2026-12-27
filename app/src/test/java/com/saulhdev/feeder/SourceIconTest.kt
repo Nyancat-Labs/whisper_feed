@@ -69,7 +69,7 @@ class SourceIconTest {
 
     @Test
     fun `the report asks WorkManager under the name the scheduler uses`() {
-        val activity = source("MainActivity.kt")
+        val activity = source("manager/sync/SyncSchedule.kt")
         val diagnostics = source("utils/Diagnostics.kt")
         assertFalse(
             "one name, in one place",

@@ -8,11 +8,24 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - The last small faults fixed, for one more 1.0.9 build (Szept 1101: 1081, 1092, 1093, 1102)
+- Why: the owner wants every known fault gone before 1.0.9 and is in no hurry. The build waits for tonight's results of the test phone on 71a05cc, so that whatever they show goes in too.
+- Mosaic (GitHub #42): the tile heights used to level the two lanes are the tiles' own again, with the headline broken into lines word by word. MosaicLevelTest draws the tiles and measures: heights right within 8 dp for about nine tiles in ten, and no space over 80 dp in three made-up feeds of 100 articles. Some space stays: a wide article has to wait for both lanes.
+- Reader, the headline twice: titles are compared after NFKC, so a full-width "&" is a plain one. Headings 1 to 3 have their own line height; for that each is a paragraph of its own, and the break beside it is left out of the text. New picture: reader-headings.png.
+- Turning the phone: the share of the first card above the top goes along, not pixels, as cards differ in height between column and grid. Kept over a new start of the page as well.
+- Clock ahead: the next sync, and the check on syncing, are planned again when they are further away than their interval. Looked at when Whisper starts and when Android reports a changed clock (a new receiver, no new permission). The daily update check and the backup are left as they were: they right themselves once the time comes. The scheduling moved from MainActivity to SyncSchedule.kt.
+- Not tested: on a phone.
+- Undo: revert the commit.
+
+## 27 December 2026 - The Pixel's report after a day on 71a05cc (Szept 1028)
+- Nothing in it to fix: 9 scheduled syncs finished, one cut off by Android after a second and made up for 28 seconds later, 255 pictures without a failure. IT Security Guru, Quartz and Coolsmartphone fail at the sites' end.
+- Full text can't keep up with 128 sources: 2,473 articles wait, at most 50 are fetched a round. Opening one fetches it.
+
 ## 27 December 2026 - Mosaic's empty space with Drudge Report, reproduced on the computer (GitHub #42, Szept 1081)
 - The reporter uses Mosaic. Drawn with the real feed (51 articles, 8 with a picture), alone and mixed with made-up sources that have pictures: no tile has a hole in it. The space is above the wide articles, which start only where both columns have ended.
 - Cause: levelBeforeLeads goes by mosaicTileHeight, which no longer fits the tiles. It gives a tile without a picture 13 dp too much on average, and one with a picture about 30 dp too little, so the wrong tiles move up.
 - Measured on 8 mixed feeds, 144 wide articles: the space is 38 dp on average, 139 at most, over 80 dp 23 times. With the heights corrected: 25 on average, 142 at most, over 80 dp 7 times. So a correction helps, but doesn't remove it.
-- For after 1.0.9: it is about looks, and a change now restarts the round. docs/ADB_PLAN_mosaic-gap.md has the test phone confirm it, after job 7.
+- At first left for after 1.0.9; fixed the same day, see above. docs/ADB_PLAN_mosaic-gap.md has the test phone confirm it, after job 7.
 - Also today: the owner's T5 passed; GitHub #43 (the welcome comes back after a cold start) is probably the feed tour, and Block W checks that (1070).
 - Not tested: on a phone. The drawing was a throwaway test, not kept.
 

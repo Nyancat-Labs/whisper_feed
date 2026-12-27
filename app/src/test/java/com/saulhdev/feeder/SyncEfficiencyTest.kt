@@ -46,13 +46,14 @@ class SyncEfficiencyTest {
 
     @Test
     fun `an unchanged schedule is left alone`() {
-        val configure = activity.substringAfter("private fun configurePeriodicSync()")
+        val configure = File("src/main/java/com/saulhdev/feeder/manager/sync/SyncSchedule.kt").readText()
+            .substringAfter("fun configurePeriodicSync(")
             .substringBefore("private fun scheduleMatches")
-        val check = configure.indexOf("if (scheduleMatches(")
+        val check = configure.indexOf("&& scheduleMatches(")
         assertTrue("checked", check > 0)
         assertTrue(
             "before anything is cancelled",
-            check < configure.indexOf("workManager.cancelUniqueWork(AUTOMATIC_SYNC_WORK)\n\n        val syncWork"),
+            check < configure.indexOf("workManager.cancelUniqueWork(AUTOMATIC_SYNC_WORK)\n\n    val syncWork"),
         )
         assertTrue("or enqueued", check < configure.indexOf("enqueueUniquePeriodicWork("))
     }

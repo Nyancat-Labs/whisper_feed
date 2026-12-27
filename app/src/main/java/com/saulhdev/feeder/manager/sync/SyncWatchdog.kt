@@ -95,12 +95,15 @@ class SyncWatchdog(context: Context, params: WorkerParameters) :
 
         /**
          * KEEP, so opening the app does not push the next check back by
-         * another six hours each time.
+         * another six hours each time - unless the clock that planned it was
+         * ahead, see [nextRunTooFar].
          */
         fun schedule(workManager: WorkManager) {
             val work = PeriodicWorkRequestBuilder<SyncWatchdog>(CHECK_EVERY_HOURS, TimeUnit.HOURS)
                 .build()
-            workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, work)
+            val tooFar = waitingWork(workManager, WORK_NAME)?.let { nextRunTooFar(it) } == true
+            val policy = if (tooFar) ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE else ExistingPeriodicWorkPolicy.KEEP
+            workManager.enqueueUniquePeriodicWork(WORK_NAME, policy, work)
         }
 
         /**

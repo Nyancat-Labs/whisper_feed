@@ -108,6 +108,7 @@ import org.jsoup.parser.Parser
 import org.jsoup.safety.Safelist
 import android.util.Log
 import java.io.File
+import java.text.Normalizer
 import java.io.IOException
 import java.io.InputStream
 import java.io.UncheckedIOException
@@ -1089,19 +1090,23 @@ private val WHITESPACE_RUN = Regex("\\s+")
  * a non-breaking space, a trailing full stop. None of those is a different
  * headline, and a comparison that says they are would leave the duplicate on
  * screen for most of the publishers this exists for.
+ *
+ * Nor is a full-width sign another letter than the plain one: a Japanese
+ * site's feed had "B＆M", typed so, and its page "B&M" (Szept 1102). NFKC
+ * makes those one, as well as the spaces of all widths.
  */
 internal fun normalizedHeading(text: String): String =
-    text.replace('\u2018', '\'')
+    Normalizer.normalize(text, Normalizer.Form.NFKC)
+        .replace('\u2018', '\'')
         .replace('\u2019', '\'')
         .replace('\u201C', '"')
         .replace('\u201D', '"')
         .replace('\u2013', '-')
         .replace('\u2014', '-')
-        .replace('\u00A0', ' ')
         .lowercase()
         .replace(WHITESPACE_RUN, " ")
         .trim()
-        .trim('.', ',', ':', ';', '-', '|', '\u2026')
+        .trim('.', ',', ':', ';', '-', '|')
         .trim()
 
 /**
@@ -1247,7 +1252,10 @@ private fun TextComposer.appendElement(element: Element, blocks: Blocks, preForm
         // (Szept 1006). A caption is set as one: small and quiet, directly
         // under its picture, not like the first sentence of the article.
         "h1", "h2", "h3", "h4", "h5", "h6", "caption", "figcaption" -> withParagraph {
-            withComposableStyle(style = { headingStyle(tag) }) { inside() }
+            withComposableStyle(
+                style = { headingStyle(tag).toSpanStyle() },
+                lineHeight = if (tag in LARGE_HEADINGS) ({ headingStyle(tag).lineHeight }) else null,
+            ) { inside() }
         }
 
         "strong", "b"            -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { inside() }
@@ -1350,7 +1358,7 @@ private val PLAIN_BLOCKS = setOf(
 )
 
 @Composable
-private fun headingStyle(tag: String): SpanStyle = when (tag) {
+private fun headingStyle(tag: String): TextStyle = when (tag) {
     "h1"            -> MaterialTheme.typography.headlineMedium
     "h2"            -> MaterialTheme.typography.headlineSmall
     "h3"            -> MaterialTheme.typography.titleLarge
@@ -1358,7 +1366,10 @@ private fun headingStyle(tag: String): SpanStyle = when (tag) {
     "h5"            -> MaterialTheme.typography.titleSmall
     "h6"            -> MaterialTheme.typography.labelLarge
     else            -> MaterialTheme.typography.labelMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-}.toSpanStyle()
+}
+
+/** Larger than the text around them: in its line height, their lines ran into each other (Szept 1102). */
+private val LARGE_HEADINGS = setOf("h1", "h2", "h3")
 
 /** Whether [link], to [address], is a heading's link to its own place on the [page] it stands on. */
 private fun isHeadingAnchor(link: Element, address: String, page: String): Boolean =

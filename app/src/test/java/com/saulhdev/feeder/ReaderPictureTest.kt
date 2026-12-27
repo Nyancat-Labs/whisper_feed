@@ -62,6 +62,18 @@ class ReaderPictureTest {
         save("lists")
     }
 
+    /** A long heading, a link too, has room between its lines, and the gaps around it stay one line (Szept 1102). */
+    @Test
+    fun `long headings`() {
+        show(
+            """<p>The words before it.</p><h1><a href="https://example.org/a">A long headline that is a link and goes on for three lines, with a jolly gap between them</a></h1>
+            <p>The words after it.</p><h2>A smaller heading, which goes on for two lines</h2><p>More words.</p>
+            <h3>The smallest of the three, which goes on for two lines as well</h3><h2>Right under another</h2><h4>One of the text's own size</h4><p>The end.</p>
+            <ol><li><h3>A heading in a list, with its number, for two lines or so</h3><p>And its text.</p></li></ol>""",
+        )
+        save("headings")
+    }
+
     private fun row(tag: String, vararg cells: String) = "<tr>" + cells.joinToString("") { "<$tag>$it</$tag>" } + "</tr>"
 
     /** Whisper's largest text, on a phone whose own is large as well: words stay whole here too. */

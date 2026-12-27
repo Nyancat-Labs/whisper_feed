@@ -18,6 +18,15 @@ Unreleased
   article you were at, or the next unread one (GitHub #41).
 - On the launcher page, a search typed on a keyboard with keys keeps its
   letters in order.
+- Mosaic leaves less empty space above its wide articles, most of all with
+  sources that have few pictures (GitHub #42).
+- In the reader, a headline is no longer shown twice when the feed and the page
+  write its signs in different widths, as Japanese sites do, and the lines of
+  a long heading no longer run into each other.
+- Turning the phone keeps the feed at the same part of the article, not at the
+  top of it.
+- After the phone's clock was ahead and has been put right, automatic syncs go
+  on at once instead of waiting for that later time.
 - With a sync server: a source the server keeps under another address is no
   longer subscribed twice after a restore on a new phone, or after signing out
   and in again; and one you delete here is deleted there too, instead of

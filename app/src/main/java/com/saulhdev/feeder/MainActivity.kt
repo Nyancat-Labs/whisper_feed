@@ -2,13 +2,11 @@ package com.saulhdev.feeder
 
 import com.saulhdev.feeder.ui.overlay.LocalTimeFormat
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.work.workDataOf
 import com.saulhdev.feeder.utils.SyncLog
 import com.saulhdev.feeder.utils.openedSyncDue
 import com.saulhdev.feeder.manager.sync.requestAutomaticFeedSync
 import com.saulhdev.feeder.data.repository.SourcesRepository
-import com.saulhdev.feeder.manager.sync.AUTOMATIC_SYNC_WORK
-import com.saulhdev.feeder.manager.sync.PERIODIC_SYNC_WORK
+import com.saulhdev.feeder.manager.sync.configurePeriodicSync
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -39,14 +37,9 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.saulhdev.feeder.data.content.FeedPreferences
 import com.saulhdev.feeder.utils.FrameWatch
-import com.saulhdev.feeder.manager.sync.FeedSyncer
 import com.saulhdev.feeder.manager.sync.SyncWatchdog
 import com.saulhdev.feeder.manager.update.UpdateCheckWorker
 import com.saulhdev.feeder.ui.navigation.NAV_BASE
@@ -79,7 +72,6 @@ import com.saulhdev.feeder.utils.TripOut
 import com.saulhdev.feeder.manager.service.OverlayView
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import org.koin.java.KoinJavaComponent.inject
-import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import com.saulhdev.feeder.data.content.asState
 
@@ -210,12 +202,12 @@ class MainActivity : ComponentActivity() {
                 Triple(frequency, wifiOnly, chargingOnly)
             }
                 .distinctUntilChanged()
-                .collect { configurePeriodicSync() }
+                .collect { configurePeriodicSync(WorkManager.getInstance(applicationContext), prefs) }
         }
         // The check that speaks up when syncing has stopped working. Kept
         // apart from the schedule above because it must run when the
         // schedule cannot; see SyncWatchdog.
-        SyncWatchdog.schedule(WorkManager.getInstance(applicationContext))
+        lifecycleScope.launch(Dispatchers.IO) { SyncWatchdog.schedule(WorkManager.getInstance(applicationContext)) }
         // Keeps the daily update check in step with its switch, which
         // a restore or a reinstall can change behind the About page's back.
         // Read off the main thread: before the settings cache is warm a peek
@@ -349,77 +341,6 @@ class MainActivity : ComponentActivity() {
             onDispose {}
         }
     }
-
-    private fun configurePeriodicSync() {
-        val workManager = WorkManager.getInstance(this)
-        val shouldSync = (prefs.syncFrequency.getValue().toDouble()) > 0
-        if (!shouldSync) {
-            workManager.cancelUniqueWork(PERIODIC_SYNC_WORK)
-            workManager.cancelUniqueWork(AUTOMATIC_SYNC_WORK)
-            return
-        }
-
-        val constraints = Constraints.Builder()
-        if (prefs.syncOnlyOnWifi.getValue()) {
-            constraints.setRequiredNetworkType(NetworkType.UNMETERED)
-        } else {
-            constraints.setRequiredNetworkType(NetworkType.CONNECTED)
-        }
-        // Nobody with a phone at four percent wants it fetching forty
-        // feeds. This is the scheduled sync, which nobody asked for at
-        // this particular moment - it waits, and runs when the phone can
-        // afford it. Pull-to-refresh is a different request and carries no
-        // such constraint, because that one was asked for.
-        constraints.setRequiresBatteryNotLow(true)
-
-        // Stricter than battery-not-low, and off unless asked for.
-        // Not-low is satisfied most of the time; charging is satisfied for
-        // a few hours a night, so WorkManager can hold this work for a
-        // long time with nothing on screen saying why. The source list's
-        // never-updated and not-updating marks are what make that legible,
-        // and pull-to-refresh, which carries no constraints at all, is
-        // what makes it recoverable. See prefs.syncOnlyWhenCharging.
-        if (prefs.syncOnlyWhenCharging.getValue()) {
-            constraints.setRequiresCharging(true)
-        }
-        val wanted = constraints.build()
-        val timeInterval = (prefs.syncFrequency.getValue().toDouble() * 60).toLong()
-
-        // Nothing to do when the schedule already says this. The collector
-        // above calls here on every cold start as well as on every change,
-        // and re-enqueuing with UPDATE is not free: the report caught it
-        // cancelling a scheduled sync that had just started ("stopped:
-        // cancelled by the app", 0s) - and the panel sync cleared below would
-        // have gone with it, running or not. So only a real change to the
-        // settings touches WorkManager at all.
-        if (scheduleMatches(workManager, wanted, TimeUnit.MINUTES.toMillis(timeInterval))) return
-
-        // A panel sync already waiting was queued under the old switches, and
-        // KEEP means the next panel open will not replace it. Cleared here so
-        // the next one is queued under the settings the reader has now.
-        workManager.cancelUniqueWork(AUTOMATIC_SYNC_WORK)
-
-        val syncWork = PeriodicWorkRequestBuilder<FeedSyncer>(timeInterval, TimeUnit.MINUTES)
-            .setConstraints(wanted)
-            .addTag("PeriodicFeedSyncer")
-            .setInputData(workDataOf(SyncLog.ORIGIN_KEY to SyncLog.ORIGIN_SCHEDULED))
-            .build()
-
-        workManager.enqueueUniquePeriodicWork(
-            PERIODIC_SYNC_WORK,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            syncWork
-        )
-    }
-
-    /** Whether the scheduled sync is already waiting with exactly these conditions. */
-    private fun scheduleMatches(workManager: WorkManager, wanted: Constraints, intervalMs: Long): Boolean =
-        runCatching {
-            val existing = workManager.getWorkInfosForUniqueWork(PERIODIC_SYNC_WORK).get()
-                .firstOrNull { !it.state.isFinished } ?: return@runCatching false
-            existing.constraints == wanted &&
-                existing.periodicityInfo?.repeatIntervalMillis == intervalMs
-        }.getOrDefault(false)
 
     /**
      * Volume keys page the feed, when the reader has asked for it.

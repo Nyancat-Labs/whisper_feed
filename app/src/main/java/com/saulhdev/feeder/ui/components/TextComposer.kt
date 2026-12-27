@@ -2,6 +2,7 @@ package com.saulhdev.feeder.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.unit.TextUnit
 
 class TextComposer(
     val paragraphEmitter: (AnnotatedParagraphStringBuilder) -> Unit
@@ -44,7 +45,7 @@ class TextComposer(
                 annotation = span.annotation
             )
 
-            is SpanWithComposableStyle -> builder.pushComposableStyle(span.spanStyle)
+            is SpanWithComposableStyle -> builder.pushComposableStyle(span.lineHeight, span.spanStyle)
             is SpanWithVerbatim -> builder.pushVerbatimTtsAnnotation(span.verbatim)
         }
     }
@@ -164,8 +165,8 @@ class TextComposer(
     fun pushStringAnnotation(tag: String, annotation: String): Int =
         builder.pushStringAnnotation(tag = tag, annotation = annotation)
 
-    fun pushComposableStyle(style: @Composable () -> SpanStyle): Int =
-        builder.pushComposableStyle(style)
+    fun pushComposableStyle(lineHeight: (@Composable () -> TextUnit)? = null, style: @Composable () -> SpanStyle): Int =
+        builder.pushComposableStyle(lineHeight, style)
 
     fun popComposableStyle(index: Int) =
         builder.popComposableStyle(index)
@@ -206,10 +207,12 @@ inline fun <R : Any> TextComposer.withStyle(
 
 inline fun <R : Any> TextComposer.withComposableStyle(
     noinline style: @Composable () -> SpanStyle,
+    /** For lines of their own only: the height they get instead of the text's. */
+    noinline lineHeight: (@Composable () -> TextUnit)? = null,
     crossinline block: TextComposer.() -> R
 ): R {
-    spanStack.add(SpanWithComposableStyle(style))
-    val index = pushComposableStyle(style)
+    spanStack.add(SpanWithComposableStyle(style, lineHeight))
+    val index = pushComposableStyle(lineHeight, style)
     return try {
         block()
     } finally {
@@ -245,7 +248,8 @@ data class SpanWithAnnotation(
 ) : Span()
 
 data class SpanWithComposableStyle(
-    val spanStyle: @Composable () -> SpanStyle
+    val spanStyle: @Composable () -> SpanStyle,
+    val lineHeight: (@Composable () -> TextUnit)? = null,
 ) : Span()
 
 data class SpanWithVerbatim(

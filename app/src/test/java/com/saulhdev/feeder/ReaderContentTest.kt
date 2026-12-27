@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import com.saulhdev.feeder.manager.models.FeedParser
@@ -90,18 +91,24 @@ class ReaderContentTest : WithPages() {
         val marked = StringBuilder(text.text)
         text.getLinkAnnotations(0, text.length).filter { it.item is LinkAnnotation.Clickable }
             .flatMap { listOf(it.start to "[", it.end to "]") }
+            .plus(breaks(text).map { it to "\n" })
             .sortedByDescending { it.first }
             .forEach { (at, mark) -> marked.insert(at, mark) }
         // The list's own no-break space, and the blank lines a block ends with.
         return marked.toString().replace('\u00A0', ' ').replace(Regex(" +\n"), "\n").trim()
     }
 
+    /** A heading is a paragraph of its own, for its line height: drawn on lines of its own with no break in the text. */
+    private fun breaks(text: AnnotatedString): List<Int> =
+        text.paragraphStyles.flatMap { listOf(it.start, it.end) }.distinct().filter { it in 1 until text.length }
+
     private fun words(html: String) = shown(html).single()
 
     /** The one text on the screen as it is, white space and all. */
     private fun drawn(): String =
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
-            .fetchSemanticsNodes().single().config[SemanticsProperties.Text].single().text
+            .fetchSemanticsNodes().single().config[SemanticsProperties.Text].single()
+            .let { text -> breaks(text).sortedDescending().fold(text.text) { all, at -> all.substring(0, at) + "\n" + all.substring(at) } }
 
     /** Taps the [which]th video. */
     private fun play(which: Int = 0) {

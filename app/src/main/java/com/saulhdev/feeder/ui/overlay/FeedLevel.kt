@@ -20,7 +20,6 @@ package com.saulhdev.feeder.ui.overlay
 import com.saulhdev.feeder.data.db.models.FeedItem
 import java.time.Instant
 import java.time.ZoneId
-import kotlin.math.ceil
 
 /**
  * Mosaic, with fewer holes above its lead stories (review 42).
@@ -111,23 +110,40 @@ private const val MIN_GAP = 40f
 private const val MIN_GAIN = 16f
 
 /**
- * A Mosaic tile's height in dp, roughly, at the width of a two-lane tile on a
- * phone (about 150dp inside its padding): the picture at its fixed ratio, the
- * headline's lines, the source line, and the row of buttons a tile without a
- * picture has under its headline.
+ * A Mosaic tile's height in dp, roughly, in the two lanes of a phone (about
+ * 190dp each): its margins, the picture at its fixed ratio, the headline's
+ * lines and the source line. As ArticleMosaicTile draws it: when that changes,
+ * so must this. It had not, and the gaps it is there to close grew instead
+ * (GitHub #42, Szept 1081); MosaicLevelTest measures one against the other.
  */
 internal fun mosaicTileHeight(item: FeedItem, emphasis: FeedEmphasis): Float {
     if (emphasis == FeedEmphasis.Large) return 0f
     val medium = emphasis == FeedEmphasis.Medium
     val image = !item.imageUrl.isNullOrBlank()
     var h = 12f + 20f
-    if (image) h += if (medium) 112f else 84f
-    val maxLines = if (medium) 4 else 2
-    val lines = ceil(item.contentTitle.length / CHARS_PER_LINE).toInt().coerceIn(1, maxLines)
-    h += lines * 20f
-    h += 6f + if (image) 18f else 48f
+    if (image) h += if (medium) LANE * 3 / 4 else LANE * 9 / 16
+    val maxLines = if (medium) 4 else if (image) 2 else 3
+    h += headlineLines(item.contentTitle).coerceIn(1, maxLines) * 20f
+    h += 6f + if (image) 18f else 20f
     if (item.pinned) h += 22f
     return h
 }
 
-private const val CHARS_PER_LINE = 22f
+/** Words go to the next line whole, so a line is seldom full. */
+private fun headlineLines(title: String): Int {
+    var lines = 1
+    var used = 0
+    for (word in title.split(' ')) {
+        if (used > 0 && used + 1 + word.length > CHARS_PER_LINE) {
+            lines++
+            used = 0
+        }
+        used += word.length + if (used > 0) 1 else 0
+    }
+    return lines
+}
+
+/** A tile's width, as the picture has it. */
+private const val LANE = 190f
+
+private const val CHARS_PER_LINE = 23

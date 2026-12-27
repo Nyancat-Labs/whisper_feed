@@ -139,6 +139,19 @@ class RepeatedTitleTest {
         assertTrue(strip("<p>$title, he said.</p>", title).contains("he said"))
     }
 
+    /** Joho no Todai's feed writes "B＆M", its page "B&M", under a kicker (Szept 1102). */
+    @Test
+    fun `full-width signs do not save the duplicate`() {
+        val out = strip(
+            "<div><p><a href='/uk'>United Kingdom</a></p><h1><a href='/s'>B&amp;M Shopper Wrongly Listed</a></h1><p>A man who bought cat treats</p></div>",
+            "B＆M Shopper Wrongly Listed",
+        )
+        assertTrue(out, !out.contains("<h1>") && !out.contains("United Kingdom"))
+        assertTrue(out.contains("cat treats"))
+        assertEquals(normalizedHeading("Ｗｈｙ　２０２７…"), normalizedHeading("Why 2027..."))
+        assertTrue("another headline is still another", normalizedHeading("B＆M") != normalizedHeading("B＆Q"))
+    }
+
     @Test
     fun `normalisation folds quotes dashes spaces and trailing punctuation`() {
         assertEquals(

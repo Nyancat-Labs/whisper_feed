@@ -67,7 +67,7 @@ class SyncHistoryTest {
         assertTrue("there are callers", calls.size >= 7)
         calls.forEach { (file, args) -> assertTrue("$file: requestFeedSync($args)", args.contains("origin")) }
 
-        val activity = File(main, "MainActivity.kt").readText()
+        val activity = File(main, "manager/sync/SyncSchedule.kt").readText()
         assertTrue("the schedule too", activity.contains("SyncLog.ORIGIN_KEY to SyncLog.ORIGIN_SCHEDULED"))
         val syncer = File(main, "manager/sync/FeedSyncer.kt").readText()
         assertTrue("and the panel", syncer.contains("origin: String = SyncLog.ORIGIN_PANEL,"))

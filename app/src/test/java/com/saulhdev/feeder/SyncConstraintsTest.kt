@@ -23,6 +23,7 @@ class SyncConstraintsTest {
     private fun source(path: String) = File("src/main/java/com/saulhdev/feeder/$path").readText()
 
     private val activity = source("MainActivity.kt")
+    private val schedule = source("manager/sync/SyncSchedule.kt")
     private val prefs = source("data/content/FeedPreferences.kt")
     private val page = source("ui/pages/PreferencesPage.kt")
 
@@ -55,17 +56,17 @@ class SyncConstraintsTest {
 
     @Test
     fun `the constraint is applied, and only when chosen`() {
-        assertTrue(activity.contains("setRequiresCharging(true)"))
+        assertTrue(schedule.contains("setRequiresCharging(true)"))
         val guarded = Regex(
             """if \(prefs\.syncOnlyWhenCharging\.getValue\(\)\) \{\s*constraints\.setRequiresCharging\(true\)""",
         )
         assertTrue(
             "an unasked-for charging constraint stops the app syncing at all",
-            guarded.containsMatchIn(activity),
+            guarded.containsMatchIn(schedule),
         )
         assertTrue(
             "battery-not-low stays: it is the weaker guard, not a replacement",
-            activity.contains("setRequiresBatteryNotLow(true)"),
+            schedule.contains("setRequiresBatteryNotLow(true)"),
         )
     }
 
@@ -76,9 +77,9 @@ class SyncConstraintsTest {
      */
     @Test
     fun `only the scheduled work is constrained`() {
-        val syncing = Regex("""setRequiresCharging""").findAll(activity).count()
+        val syncing = Regex("""setRequiresCharging""").findAll(schedule).count()
         assertTrue("one place, inside configurePeriodicSync", syncing == 1)
-        val configure = activity.substringAfter("private fun configurePeriodicSync()")
+        val configure = schedule.substringAfter("fun configurePeriodicSync(")
         assertTrue(configure.contains("setRequiresCharging(true)"))
     }
 
@@ -91,10 +92,10 @@ class SyncConstraintsTest {
      */
     @Test
     fun `changing a switch reschedules the work`() {
-        val onCreate = activity.substringBefore("private fun configurePeriodicSync()")
+        val onCreate = activity
         assertTrue(
             "the schedule is still configured once per cold start",
-            onCreate.contains("configurePeriodicSync()"),
+            onCreate.contains(".collect { configurePeriodicSync("),
         )
         assertTrue(
             "and again whenever an input to it changes",
@@ -104,7 +105,7 @@ class SyncConstraintsTest {
         )
         assertTrue(
             "re-enqueuing has to keep the existing work rather than duplicate it",
-            activity.contains("ExistingPeriodicWorkPolicy.UPDATE"),
+            schedule.contains("else ExistingPeriodicWorkPolicy.UPDATE"),
         )
     }
 
@@ -178,7 +179,7 @@ class SyncConstraintsTest {
         )
         assertTrue(
             "a switch change clears one queued under the old settings",
-            activity.contains("cancelUniqueWork(AUTOMATIC_SYNC_WORK)"),
+            schedule.contains("cancelUniqueWork(AUTOMATIC_SYNC_WORK)"),
         )
     }
 
