@@ -32,7 +32,7 @@ on 1037 lists all that is in it, to make it again.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 71a05cc since 26 December | f3adc07, T1 to T5 (1112) |
+| Owner's Pixel 10 | f3adc07 since 27 December (T1 to T4 pass) | A day of use, T5, until 28 December, 21:00 |
 | Test phone (home server, ADB) | 71a05cc since 26 December | f3adc07, jobs 1 to 5 (1112), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
