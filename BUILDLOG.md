@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - Mosaic's empty space with Drudge Report, reproduced on the computer (GitHub #42, Szept 1081)
+- The reporter uses Mosaic. Drawn with the real feed (51 articles, 8 with a picture), alone and mixed with made-up sources that have pictures: no tile has a hole in it. The space is above the wide articles, which start only where both columns have ended.
+- Cause: levelBeforeLeads goes by mosaicTileHeight, which no longer fits the tiles. It gives a tile without a picture 13 dp too much on average, and one with a picture about 30 dp too little, so the wrong tiles move up.
+- Measured on 8 mixed feeds, 144 wide articles: the space is 38 dp on average, 139 at most, over 80 dp 23 times. With the heights corrected: 25 on average, 142 at most, over 80 dp 7 times. So a correction helps, but doesn't remove it.
+- For after 1.0.9: it is about looks, and a change now restarts the round. docs/ADB_PLAN_mosaic-gap.md has the test phone confirm it, after job 7.
+- Also today: the owner's T5 passed; GitHub #43 (the welcome comes back after a cold start) is probably the feed tour, and Block W checks that (1070).
+- Not tested: on a phone. The drawing was a throwaway test, not kept.
+
 ## 27 December 2026 - 71a05cc's test phone jobs pass, bar the night's syncs (Szept 1085, 1091)
 - All five jobs ran, with no fault of the app and no crash. The new Hide, the order of articles of one moment and the keyboard in the launcher page's search all pass.
 - Not tested: automatic syncs in the idle night. None was due: Block Q on 247a8ce had moved the clock to 02:01 the next day, the scheduled sync ran at that clock, and the next run stayed two hours after it.
