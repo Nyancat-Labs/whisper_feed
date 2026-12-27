@@ -8,9 +8,11 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Right now (27 December, 20:00).** 9eca2db (card 1104, docs/ADB_PLAN_9eca2db.md)
-is the 1.0.9 candidate and replaces 71a05cc, whose round found no fault in it.
-New in it: four small faults mended (1101) and a rare crash that Neo Feed's
+**Right now (27 December, 20:40).** f3adc07 (card 1112, docs/ADB_PLAN_f3adc07.md)
+is the 1.0.9 candidate and replaces 71a05cc, whose round found no fault in it,
+and 9eca2db, which nobody tested. New in it: an address can be shared to Whisper
+(983, GitHub #40; the owner wanted it in 1.0.9, even with a delay).
+Also new: four small faults mended (1101) and a rare crash that Neo Feed's
 issues led to (1103); see BUILDLOG. The test phone's five jobs run from this
 evening until the afternoon of 28 December, then Block W by hand (1070). The
 owner has T1 to T5. The late sync that Android stopped (1098) isn't understood:
@@ -30,8 +32,8 @@ on 1037 lists all that is in it, to make it again.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 71a05cc since 26 December | 9eca2db, T1 to T5 (1104) |
-| Test phone (home server, ADB) | 71a05cc since 26 December | 9eca2db, jobs 1 to 5 (1104), then Block W by hand (1070) |
+| Owner's Pixel 10 | 71a05cc since 26 December | f3adc07, T1 to T5 (1112) |
+| Test phone (home server, ADB) | 71a05cc since 26 December | f3adc07, jobs 1 to 5 (1112), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

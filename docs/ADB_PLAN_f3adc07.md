@@ -1,24 +1,25 @@
-# Device test plan: preview 9eca2db, the 1.0.9 candidate (ADB run)
+# Device test plan: preview f3adc07, the 1.0.9 candidate (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-9eca2db` folder, never inside the repo. Each step is one helper
+`run/<date>-f3adc07` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
 Test phone only (the OnePlus 6, signed in to the test FreshRSS account, with
 Lawnchair as its home app and this preview as Lawnchair's feed). No quiet
-hours. Build card: Szept 1104.
+hours. Build card: Szept 1112.
 
 **What's new since 71a05cc**: Mosaic levels its columns with the right heights
 (GitHub #42, Szept 1081); the feed keeps its place inside a card when the phone
 turns (1092); the next sync is planned again after the clock was ahead (1093);
 the reader no longer shows a headline twice and gives long headings room (1102);
 long reads of the articles are one snapshot, so a sync can't crash the search
-(1103). These are Block D and Q6. The rest repeats the round of 71a05cc.
+(1103); and Whisper is in the Share menu (GitHub #40, 983). These are Block D and Q6. The rest repeats the round of 71a05cc.
 
 Jobs, in this order, one Szept `rig-run` item each:
-1. Install, Block D, then C1 to C3 and C6, A1, A3 and A5 (about 85 min).
+1. Install, Block D, then C1 to C3 and C6, A1, A3 and A5 (about 90
+   min; if time runs short, leave out A5, then A3: job 5 runs them).
 2. Blocks R and F (about 85 min; if time runs short, leave out F1, then F9).
 3. Blocks S and Q (about 65 min).
 4. Block P, then arm the idle night (Block N, 8 h, any time of day; about
@@ -43,16 +44,35 @@ rest as "not run" and end: a job cut off by the clock reports nothing.
 ## Before you start
 - 71a05cc's jobs are done, and no watch is running.
 - `rig DozeState` shows a powered line true (else `rig OnCharger`, and say so).
-- `rig DeviceCheck`: from job 2 on the version ends in 9eca2db, else stop and
+- `rig DeviceCheck`: from job 2 on the version ends in f3adc07, else stop and
   say so. `rig PhoneQuiet`. On the charger (USB).
 
 ## Install
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-Then `rig FetchApk 1104 9eca2db` in the run folder, `rig InstallOver` the path it
-prints, `rig OpenApp`. About ends in 9eca2db, else stop. Saved, pinned and sources
+Then `rig FetchApk 1112 f3adc07` in the run folder, `rig InstallOver` the path it
+prints, `rig OpenApp`. About ends in f3adc07, else stop. Saved, pinned and sources
 are unchanged.
 
-## Block D - what is new in 9eca2db (about 40 min)
+## Block D - what is new in f3adc07 (about 50 min)
+D0. Share an address to Whisper (983). Note the number of sources first. Use a
+site that isn't among them (below: hackaday.com; else another, and say which).
+a) Whisper closed (`adb shell am force-stop com.nyancatlabs.whisper.dev`): open `https://hackaday.com` in the browser,
+its menu, Share, and pick the preview. Expect: it is in the list; no brand
+screen; Add source with the address filled in and, within a minute, the site's
+feeds. `rig Shot d0a`. Back: the feed. Add nothing.
+b) Whisper open on Settings, then `rig Home`: the same share. Expect: Add source
+again; Back goes to Settings.
+c) After a), Back to the feed, `rig Home`, and open Whisper from the recent apps.
+Expect: the feed, not Add source. Then from Add source turn the phone and turn it
+back: the results stay, no second search.
+d) Text round the address:
+`adb shell am start -a android.intent.action.SEND -t text/plain -n com.nyancatlabs.whisper.dev/com.saulhdev.feeder.MainActivity --es android.intent.extra.TEXT "'A headline (https://hackaday.com/blog/feed/).'"`
+Expect: the field holds `https://hackaday.com/blog/feed/`, one feed found.
+e) The same with the text `'just words'`. Expect: a line that it isn't a web
+address, and the page that was open stays.
+f) In Whisper, share an article from its menu. Expect: the preview isn't offered.
+Then the number of sources is as before, and `adb logcat -d -b crash` is empty.
+
 D1. Mosaic (1081). As G2 and G3 of docs/ADB_PLAN_mosaic-gap.md: note the
 settings, add Drudge Report, Mosaic, 12 screens of the whole feed, `rig Shot`
 each, and the empty space straight above each article that goes across both
@@ -256,7 +276,7 @@ Expect: they stay read, and the Account page counts them as sent.
 docs/adb/reader-test.xml holds ten articles, "Reader test 1" to "10"; what each
 must show comes from ReaderContentTest. On the Add source page put in this
 address, press "Search" and add what it finds:
-`https://cdn.jsdelivr.net/gh/nyancat-labs/whisper_feed@9eca2db/docs/adb/reader-test.xml`
+`https://cdn.jsdelivr.net/gh/nyancat-labs/whisper_feed@f3adc07/docs/adb/reader-test.xml`
 If the phone or the server can't get it there, use this one and say so (a sync
 server may refuse it, since it is served as plain text):
 `https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/adb/reader-test.xml`
@@ -410,13 +430,13 @@ With no sync running, `adb shell dumpsys activity services com.nyancatlabs.whisp
 say whether a service with isForeground=true is listed (1098; expect none).
 `rig NetNormal` and `rig MeteredOff` first. Phone on USB, Whisper not on
 screen. Then `rig OnBattery` (AC and USB powered false),
-`rig ArmWatch idle-9eca2db <now + 8 h, as HH:MM> 30` and
-`rig WatchStatus idle-9eca2db`: active, and the log's first line names
-9eca2db. Leave the phone still.
+`rig ArmWatch idle-f3adc07 <now + 8 h, as HH:MM> 30` and
+`rig WatchStatus idle-f3adc07`: active, and the log's first line names
+f3adc07. Leave the phone still.
 
 ## Block M - read the idle night (after it has ended)
-`rig WatchStatus idle-9eca2db`: inactive with a stop line (if still running:
-`rig StopWatch idle-9eca2db`). Then `rig OnCharger`, `rig OpenApp`, wait
+`rig WatchStatus idle-f3adc07`: inactive with a stop line (if still running:
+`rig StopWatch idle-f3adc07`). Then `rig OnCharger`, `rig OpenApp`, wait
 10 s, `rig PullDiag`. Sync history is in sync_log.xml (docs/ADB_TESTING.md).
 M1. Did deep Doze happen (deep IDLE for most readings after the first hour)?
 M2. The night's automatic syncs: start, length, "from server" and its
@@ -478,7 +498,7 @@ theme, a pinned source): set them first if none is.
 W2. `adb shell pm clear com.nyancatlabs.whisper.dev`, `rig OpenApp`. Expect:
 the welcome screens. `rig Shot w2`.
 
-W3. `adb shell mkdir -p /sdcard/Download/empty-9eca2db`, then "Restore from a
+W3. `adb shell mkdir -p /sdcard/Download/empty-f3adc07`, then "Restore from a
 backup" on the welcome screens (the page after "Get started"), with that empty folder first. Expect: "No
 backup was found in that folder", and the welcome doesn't go on as if it were
 done (1003). Then the right folder. Expect: the sources, saved articles and
