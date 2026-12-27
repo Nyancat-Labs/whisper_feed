@@ -21,6 +21,8 @@ it. The release is 1037, after this round. #41 is answered; #43 was closed by
 its reporter, an automated tool, and Block W checks what it said (1096).
 #42: the empty space is in Mosaic, reproduced on the computer, above the wide
 articles (1081, BUILDLOG 27 December); fixed on main.
+The owner, 27 December: 1.0.9 goes out on the weekend of 2 January and takes
+only fixes until then; the week is also for 1.1.0's pictures (1033), no code.
 For 1.1.0, all after the release: concept pictures are drawn, on a private
 canvas linked in Szept 1077; the widget is decided (1031 and ROADMAP); the test
 phone and the owner's tablet photograph every page before and after (1078).

@@ -342,7 +342,11 @@ Szept; this is the plan and the reasons.
 After it: **1.1.0** the Expressive redesign (§19e) with foldables, keyboard
 and pointer, new store screenshots and the website, and the home-screen
 widget (*A home-screen widget*, below), once every known bug is fixed (owner,
-24 December); **1.2.0** AI summaries.
+24 December). Also in it (owner, 27 December): breaking news for any category
+and a choice of its daily limit (GitHub #22, #21), and read changes sent to
+FreshRSS soon after reading (GitHub #35). No 1.0.10 in between unless 1.0.9
+needs a fix. Until 1.0.9 is out, 1.1.0 is pictures and planning only.
+**1.2.0** AI summaries.
 
 ## After 1.0.6
 

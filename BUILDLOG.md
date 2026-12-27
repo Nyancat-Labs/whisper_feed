@@ -8,6 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - The plan until 1.0.9 is out (Szept 1033, 1037)
+- 1.0.9 goes out on the weekend of 2 January. Until then it takes only fixes, for a fault found in testing or reported on GitHub; each one means a new build and a new round.
+- 1.1.0 follows directly, with three wishes from GitHub beside the redesign and the widget (#21, #22, #35). This week only its pictures are drawn; nothing is built.
+
 ## 27 December 2026 - Preview f3adc07 replaces 9eca2db (Szept 1112)
 - What: 9eca2db and the Share menu. 2,140 tests, pictures and lint pass; signed with the release key; attached to its card. The test phone hadn't begun on 9eca2db, so its five jobs move over as they were planned.
 - The plan is now docs/ADB_PLAN_f3adc07.md; new in it: D0, sharing from a real browser, with Whisper closed and open.
