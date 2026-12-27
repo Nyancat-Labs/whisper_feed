@@ -8,13 +8,13 @@ obvious from it.
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Right now (26 December, afternoon).** 247a8ce passed all five test-phone jobs
-(1064). Its successor 71a05cc is built and out for testing: card 1085, plan
-docs/ADB_PLAN_71a05cc.md, five test-phone jobs (one this afternoon, the rest
-after midnight, as at most 6 run in a day). Next: read R1 to R5 on 1085, the
-owner's T1 to T5 there, and the report after a day of use (1028). The release is
+**Right now (27 December, morning).** 71a05cc (card 1085) passed all five
+test-phone jobs, but its idle night had no sync due, so that is done again: jobs
+6 and 7 of docs/ADB_PLAN_71a05cc.md, armed about 12:20, read about 18:40 (1091).
+Still open: the owner's T5, the report after a day of use (1028), and Block W by
+hand (1070), only after job 7, as it wipes the test phone. The release is
 1037, Sunday evening at the earliest. The reply on GitHub #41 is written (1076)
-and waits until the owner has tried the build; #42 is answered, and its reporter
+and can be posted: the new Hide passed on the test phone; #42 is answered, and its reporter
 was asked about an empty space where an article has no picture (1081, waits for
 their screenshot; not for this build).
 For 1.1.0, all after the release: concept pictures are drawn, on a private
@@ -29,8 +29,8 @@ on 1037 lists all that is in it, to make it again.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 247a8ce since 26 December | 71a05cc (Szept 1085: T1 to T5), then a day of use on it (1028) |
-| Test phone (home server, ADB) | 247a8ce since 26 December | 71a05cc, by its job 1 (1085); Block W by hand after its last job (1070) |
+| Owner's Pixel 10 | 71a05cc since 26 December | T5 (Szept 1085) and the report after a day of use (1028) |
+| Test phone (home server, ADB) | 71a05cc since 26 December | The night again, jobs 6 and 7 (1091), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

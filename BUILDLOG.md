@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 27 December 2026 - 71a05cc's test phone jobs pass, bar the night's syncs (Szept 1085, 1091)
+- All five jobs ran, with no fault of the app and no crash. The new Hide, the order of articles of one moment and the keyboard in the launcher page's search all pass.
+- Not tested: automatic syncs in the idle night. None was due: Block Q on 247a8ce had moved the clock to 02:01 the next day, the scheduled sync ran at that clock, and the next run stayed two hours after it.
+- What: the night again as jobs 6 and 7, for 6 hours, with a check in Block N that a sync is due within the interval before it is armed. FeedSyncer changed a little since 247a8ce's good night (it no longer lets read articles go), so that night isn't taken as proof for this build.
+- Seen by the test phone, read from the code, not tried: turning the phone moves the feed to the top of the card it was partway into, as only the card's number goes along to the other layout. 247a8ce has the same lines. For after 1.0.9 (Szept).
+- Undo: revert the commit; nothing in the app changed.
+
 ## 26 December 2026 - Preview 71a05cc, the last 1.0.9 candidate (Szept 1075, card 1085)
 - 247a8ce's round is over: the test phone's five jobs pass (1064). The idle night had two automatic syncs of about 9 seconds and no crash; Android's own backup restores over an existing Whisper. Not shown by it: a restore onto an empty phone, and phone-to-phone transfer.
 - What: main with 1071, 1072 and 1073 since 247a8ce. No change was needed from jobs 4 and 5.

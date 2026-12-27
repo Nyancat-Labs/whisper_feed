@@ -24,6 +24,11 @@ first this time, so that a fault is known by the morning:
    60 min). If time runs short, leave out P10, never N.
 4. Block M, read the idle night, then Blocks S and Q (about 80 min).
 5. Block B, Android's backup, then the rest of Block A (about 60 min).
+6. The night again (27 December, Szept 1091): the check of Block N, then Block N
+   for 6 hours, watch `idle2-71a05cc` (about 15 min).
+7. Block M for watch `idle2-71a05cc`, nothing else (about 15 min).
+Jobs 6 and 7 are there because no sync was due in the first night: Block Q of
+247a8ce had moved the clock, and the schedule with it.
 Block W, a fresh start, isn't a watcher job: the rig refuses to wipe an app
 (1062). A home-server session runs it by hand, last of all, with the owner's
 yes to the wipe.
@@ -406,6 +411,11 @@ in. If not, sign in again with `rig TestServer`, `rig TestUser`,
 B4. The switch off again, and the transport back to the one you noted.
 
 ## Block N - the idle night on battery (arm; 8 hours, any time of day)
+First the check (Szept 1091): make a diagnostics report in Whisper, `rig PullDiag`,
+and read its line "Scheduled: ... next HH:MM (in N min)". N must be no more than
+the sync interval (2 hours: 120). If it is more, a clock test has moved the
+schedule: don't arm, write the line and the time it names on the item, and end.
+Never run Block Q between this check and the night.
 `rig NetNormal` and `rig MeteredOff` first. Phone on USB, Whisper not on
 screen. Then `rig OnBattery` (AC and USB powered false),
 `rig ArmWatch idle-71a05cc <now + 8 h, as HH:MM> 30` and
