@@ -2,7 +2,7 @@
 
 One-off job for the rig watcher (docs/RIG_WATCHER.md), about 80 minutes, on the
 test phone. Not part of the 1.0.9 round: it runs after job 5 of
-docs/ADB_PLAN_f3adc07.md and before Block W. Read docs/ADB_TESTING.md first.
+docs/ADB_PLAN_831e4e7.md (then f3adc07) and before Block W. Read docs/ADB_TESTING.md first.
 Each step is one helper call or one adb command.
 
 What it is for: pictures to compare, not a test. Harmonic for Hacker News is an

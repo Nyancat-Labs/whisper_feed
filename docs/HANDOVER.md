@@ -30,16 +30,19 @@ The release commit exists only in this container (local branch
 release-1.0.9, a worktree in the scratchpad) and is well behind main: a comment
 on 1037 lists all that is in it, to make it again.
 
-**28 December, evening:** a real fault found on f3adc07, fixed on main (1126): a
-tap could open the article left open before, after Android had closed Whisper.
-f3adc07 is therefore not the release; the next build is, with its own round.
+**28 December, 20:00:** 831e4e7 (card 1127, docs/ADB_PLAN_831e4e7.md) replaces
+f3adc07 as the candidate. f3adc07's round had passed, but the owner then found a
+real fault: a tap could open the article left open before, after Android had
+closed Whisper (1126). With it went three small ones (1117, 1118, 1119). The
+round is shorter, as only these changed: T1 to T4 for the owner, three rig jobs
+from tonight, then Block W by hand (1070). Then the release (1037).
 
 **Devices and builds (26 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | f3adc07 since 27 December (T1 to T4 pass) | A day of use, T5, until 28 December, 21:00 |
-| Test phone (home server, ADB) | 71a05cc since 26 December | f3adc07, jobs 1 to 5 (1112), then Block W by hand (1070) |
+| Owner's Pixel 10 | f3adc07 since 27 December | 831e4e7: T1 to T4 on card 1127 |
+| Test phone (home server, ADB) | f3adc07 since 27 December | 831e4e7, jobs 1 to 3 (1127), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

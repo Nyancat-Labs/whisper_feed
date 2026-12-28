@@ -1,33 +1,28 @@
-# Device test plan: preview f3adc07, the 1.0.9 candidate (ADB run)
+# Device test plan: preview 831e4e7, the 1.0.9 candidate (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-f3adc07` folder, never inside the repo. Each step is one helper
+`run/<date>-831e4e7` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`. Never `monkey` with random events.
 Test phone only (the OnePlus 6, signed in to the test FreshRSS account, with
 Lawnchair as its home app and this preview as Lawnchair's feed). No quiet
-hours. Build card: Szept 1112.
+hours. Build card: Szept 1127.
 
-**What's new since 71a05cc**: Mosaic levels its columns with the right heights
-(GitHub #42, Szept 1081); the feed keeps its place inside a card when the phone
-turns (1092); the next sync is planned again after the clock was ahead (1093);
-the reader no longer shows a headline twice and gives long headings room (1102);
-long reads of the articles are one snapshot, so a sync can't crash the search
-(1103); and Whisper is in the Share menu (GitHub #40, 983). These are Block D and Q6. The rest repeats the round of 71a05cc.
+**What's new since f3adc07** (whose round passed but for D2's reader turn): a tap
+opens the article tapped after Android has closed Whisper (Szept 1126); turning
+the phone in the reader keeps the feed's place (1119); "Set location" opens the
+Location page (1118); an empty feed stays on "Feeds that stopped working" while
+its site says "unchanged" (1117). These are Block D and Q7. Blocks R, N, M and B
+aren't repeated: nothing they test has changed, and all passed on f3adc07.
 
 Jobs, in this order, one Szept `rig-run` item each:
-1. Install, Block D, then C1 to C3 and C6, A1, A3 and A5 (about 90
-   min; if time runs short, leave out A5, then A3: job 5 runs them).
-2. Blocks R and F (about 85 min; if time runs short, leave out F1, then F9).
-3. Blocks S and Q (about 65 min).
-4. Block P, then arm the idle night (Block N, 8 h, any time of day; about
-   60 min). If time runs short, leave out P10, never N.
-5. Block M, read the idle night, then Block B and the rest of Block A (about
-   80 min; if time runs short, leave out A7 to A10).
-Block Q comes before the night this time: with 1093 mended the clock test must
-leave the schedule right, which the check of Block N confirms once more.
+1. Install, Block D, then C1 to C3 and C6 (about 75 min; if time runs short,
+   leave out C3, then D7).
+2. Blocks F and P (about 80 min; if time runs short, leave out P10, then F9).
+3. Blocks S and Q, then A1, A3 and A5 (about 85 min; if time runs short, leave
+   out A5, then A3).
 Block W, a fresh start, isn't a watcher job: the rig refuses to wipe an app
 (1062). A home-server session runs it by hand, last of all, with the owner's
 yes to the wipe.
@@ -42,62 +37,62 @@ If a job runs short of its 90 minutes, finish the step you are on, write the
 rest as "not run" and end: a job cut off by the clock reports nothing.
 
 ## Before you start
-- 71a05cc's jobs are done, and no watch is running.
+- f3adc07's jobs are done, and no watch is running.
 - `rig DozeState` shows a powered line true (else `rig OnCharger`, and say so).
-- `rig DeviceCheck`: from job 2 on the version ends in f3adc07, else stop and
+- `rig DeviceCheck`: from job 2 on the version ends in 831e4e7, else stop and
   say so. `rig PhoneQuiet`. On the charger (USB).
 
 ## Install
 Before: note the counts in Diagnostics (articles, saved, pinned, sources).
-Then `rig FetchApk 1112 f3adc07` in the run folder, `rig InstallOver` the path it
-prints, `rig OpenApp`. About ends in f3adc07, else stop. Saved, pinned and sources
+Then `rig FetchApk 1127 831e4e7` in the run folder, `rig InstallOver` the path it
+prints, `rig OpenApp`. About ends in 831e4e7, else stop. Saved, pinned and sources
 are unchanged.
 
-## Block D - what is new in f3adc07 (about 50 min)
-D0. Share an address to Whisper (983). Note the number of sources first. Use a
-site that isn't among them (below: hackaday.com; else another, and say which).
-a) Whisper closed (`adb shell am force-stop com.nyancatlabs.whisper.dev`): open `https://hackaday.com` in the browser,
-its menu, Share, and pick the preview. Expect: it is in the list; no brand
-screen; Add source with the address filled in and, within a minute, the site's
-feeds. `rig Shot d0a`. Back: the feed. Add nothing.
-b) Whisper open on Settings, then `rig Home`: the same share. Expect: Add source
-again; Back goes to Settings.
-c) After a), Back to the feed, `rig Home`, and open Whisper from the recent apps.
-Expect: the feed, not Add source. Then from Add source turn the phone and turn it
-back: the results stay, no second search.
-d) Text round the address:
-`adb shell am start -a android.intent.action.SEND -t text/plain -n com.nyancatlabs.whisper.dev/com.saulhdev.feeder.MainActivity --es android.intent.extra.TEXT "'A headline (https://hackaday.com/blog/feed/).'"`
-Expect: the field holds `https://hackaday.com/blog/feed/`, one feed found.
-e) The same with the text `'just words'`. Expect: a line that it isn't a web
-address, and the page that was open stays.
-f) In Whisper, share an article from its menu. Expect: the preview isn't offered.
-Then the number of sources is as before, and `adb logcat -d -b crash` is empty.
+## Block D - what is new in 831e4e7 (about 45 min)
+"Android closes Whisper" below means, as Android does it when memory is short:
+`rig Home`, 5 s, `adb root`, `adb shell pidof com.nyancatlabs.whisper.dev`, then
+`adb shell kill -9 <that number>`. Never `force-stop` here: that forgets what was
+open, and the fault needs it kept. Note the number each time; a new one
+afterwards shows that Whisper really was started again. If the launcher page
+stays empty after it, say so, turn the screen off and on as in P4, and go on
+(this also answers 1044: does the page come back by itself after such a close?).
 
-D1. Mosaic (1081). As G2 and G3 of docs/ADB_PLAN_mosaic-gap.md: note the
-settings, add Drudge Report, Mosaic, 12 screens of the whole feed, `rig Shot`
-each, and the empty space straight above each article that goes across both
-columns. Before, on 71a05cc: 33, 53, 32, 12, 12, 186, 32 dp, 51 on average, and
-166 on an extra screen. Expect: a lower average, and seldom over 80. Another
-evening has other articles, so give the numbers, not only pass or fail. Then
-put everything back as in G5.
+D1. The wrong article (1126), three times with other articles. Settings ›
+Reading, "Open articles with" on Whisper's own reader (note what it was). Open
+article A in the reader and leave it open. Android closes Whisper.
+`rig LauncherPage`, tap another article, B. Expect: B in the reader, not A.
+`rig Shot d1`. Back. Expect: Whisper's feed, not A.
 
-D2. Turning (1092). "Feed layout" on Cards. Scroll until the top card is about
-half above the edge; note its headline and how much of it is gone. `rig Shot d2a`,
-`rig Landscape`, 3 s, `rig Shot d2b`, `rig Portrait`, 3 s, `rig Shot d2c`. Expect:
-the same card at the top each time, about half of it above the edge, not the
-card's own top. The same once in Mosaic, then with an article open in the
-reader while the phone turns and turns back.
+D2. The same from outside the launcher page. Look up two articles on the pulled
+database: `SELECT uuid, title FROM Article ORDER BY primarySortTime DESC LIMIT 5`.
+A open, Android closes Whisper, then with B's uuid:
+`adb shell am start -n com.nyancatlabs.whisper.dev/com.saulhdev.feeder.MainActivity -d nf-navigation://androidx.navigation/article_page/<uuid>`
+Expect: B, not A. That is how a notification opens an article.
 
-D3. Search while a sync clears (1103). `rig PullRefresh` and at once open the
-search and type `the`, with "All" on; again with `a` during another sync.
-Expect: results, no crash, nothing in `adb logcat -d -b crash`. The fault was
-rare, so a pass here proves little; the unit tests carry it.
+D3. Without a tap: A open, Android closes Whisper, then open Whisper from the
+recent apps. Expect: A is still open, as it was left.
 
-D4. Headings (1102). Open three articles in the reader that have a heading of
-two lines or more inside the text (long reads of The Verge or Ars Technica often
-do; say which). Expect: the lines of a heading don't touch, and the gaps above
-and below it look like those between paragraphs. No headline stands twice.
-`rig Shot d4`.
+D4. A browser tab (1126). "Open articles with" on the in-app browser tab. Leave
+Whisper on Settings, Android closes Whisper, `rig LauncherPage`, open an article,
+then close the tab with its X. Expect: Whisper's feed, not Settings. Put "Open
+articles with" back.
+
+D5. Turning in the reader (1119; f3adc07 failed it 2 of 2). "Feed layout" on
+Cards. Scroll until the top card is about half above the edge; note its headline
+and how much is gone. `rig Shot d5a`. Open an article, `rig Landscape`, 3 s,
+`rig Portrait`, wait 5 s, Back, `rig Shot d5b`. Expect: the same card, as much of
+it above the edge. Twice. Once more with one turn only: Back while in landscape
+(the same card at the top), then `rig Portrait`. Then the same in Mosaic.
+
+D6. "Set location" (1118). Settings › Your feed › "Location": note the place,
+then "Reset". On the feed tap "Set location". Expect: the Location page, with
+its search field. Back: the feed. The same on the launcher page:
+`rig LauncherPage`, tap "Set location". Expect: the Location page. `rig Shot d6`.
+Put the place back.
+
+D7. Turning with the feed on the screen, as before (1092): as D5 without opening
+an article, once in Cards. Expect: the same card and share of it.
+Then `adb logcat -d -b crash` has nothing from Whisper.
 
 ## Block C - read articles leave when you do (about 25 min; C1 to C3 and C6)
 For C1 to C6: Settings › Reading, "Articles you have read" on "Hide", sorted by
@@ -276,7 +271,7 @@ Expect: they stay read, and the Account page counts them as sent.
 docs/adb/reader-test.xml holds ten articles, "Reader test 1" to "10"; what each
 must show comes from ReaderContentTest. On the Add source page put in this
 address, press "Search" and add what it finds:
-`https://cdn.jsdelivr.net/gh/nyancat-labs/whisper_feed@f3adc07/docs/adb/reader-test.xml`
+`https://cdn.jsdelivr.net/gh/nyancat-labs/whisper_feed@831e4e7/docs/adb/reader-test.xml`
 If the phone or the server can't get it there, use this one and say so (a sync
 server may refuse it, since it is served as plain text):
 `https://raw.githubusercontent.com/nyancat-labs/whisper_feed/main/docs/adb/reader-test.xml`
@@ -430,13 +425,13 @@ With no sync running, `adb shell dumpsys activity services com.nyancatlabs.whisp
 say whether a service with isForeground=true is listed (1098; expect none).
 `rig NetNormal` and `rig MeteredOff` first. Phone on USB, Whisper not on
 screen. Then `rig OnBattery` (AC and USB powered false),
-`rig ArmWatch idle-f3adc07 <now + 8 h, as HH:MM> 30` and
-`rig WatchStatus idle-f3adc07`: active, and the log's first line names
-f3adc07. Leave the phone still.
+`rig ArmWatch idle-831e4e7 <now + 8 h, as HH:MM> 30` and
+`rig WatchStatus idle-831e4e7`: active, and the log's first line names
+831e4e7. Leave the phone still.
 
 ## Block M - read the idle night (after it has ended)
-`rig WatchStatus idle-f3adc07`: inactive with a stop line (if still running:
-`rig StopWatch idle-f3adc07`). Then `rig OnCharger`, `rig OpenApp`, wait
+`rig WatchStatus idle-831e4e7`: inactive with a stop line (if still running:
+`rig StopWatch idle-831e4e7`). Then `rig OnCharger`, `rig OpenApp`, wait
 10 s, `rig PullDiag`. Sync history is in sync_log.xml (docs/ADB_TESTING.md).
 M1. Did deep Doze happen (deep IDLE for most readings after the first hour)?
 M2. The night's automatic syncs: start, length, "from server" and its
@@ -485,6 +480,13 @@ before its "Sync now", without closing Whisper: a diagnostics report,
 `rig PullDiag`, its line "Scheduled: ... next HH:MM (in N min)". Expect: N is no
 more than 120; on 71a05cc it was hours. Do Q5's "Sync now" after that.
 
+Q7. An empty feed (1117). Quartz answers with a feed that has nothing in it,
+later with "unchanged". Note its count (Q1's query), then "Sync now" up to three
+times, the query after each. Expect: when it was asked, one more each time,
+never back to 0, and once at 3 it is on "Feeds that stopped working". Its
+fetches in a diagnostics report (`rig PullDiag`) read "failed empty feed".
+If Quartz has articles again, say so and skip this.
+
 ## Block W - a fresh start (about 45 min; it wipes Whisper)
 By hand, by a home-server session with the owner's yes to the wipe; only after
 Blocks M and B, and only on the test phone (ANDROID_SERIAL is set).
@@ -498,7 +500,7 @@ theme, a pinned source): set them first if none is.
 W2. `adb shell pm clear com.nyancatlabs.whisper.dev`, `rig OpenApp`. Expect:
 the welcome screens. `rig Shot w2`.
 
-W3. `adb shell mkdir -p /sdcard/Download/empty-f3adc07`, then "Restore from a
+W3. `adb shell mkdir -p /sdcard/Download/empty-831e4e7`, then "Restore from a
 backup" on the welcome screens (the page after "Get started"), with that empty folder first. Expect: "No
 backup was found in that folder", and the welcome doesn't go on as if it were
 done (1003). Then the right folder. Expect: the sources, saved articles and

@@ -15,6 +15,7 @@ and Google Play builds on two other devices.
 - 1117: a site that says "unchanged", or sends the same again, about a feed that had nothing in it counts as empty again, and doesn't clear its failures. SourceRefillTest has both kinds of site, and the feed filling again.
 - Left out: 1098 (a late sync, seen once, not understood, and not again in the last idle night), 1044 (after a force-stop, Lawnchair connects again only when it comes to the front: Android's doing), 1096 (nothing to fix unless the fresh start shows it), GitHub #2 (waits for the reporter), and the updates of libraries (GitHub #44 to #47, after the release).
 - Not tested: on a phone; that is Block D of the new round.
+- Built as 831e4e7 (card 1127), 2,151 tests, none failed. The round is three rig jobs instead of five: the reader, the idle night and the backup have no change since f3adc07 passed them.
 
 ## 28 December 2026 - A tap on one article opened another (Szept 1126)
 - What the owner saw, on f3adc07: a tap on one article opened a different one, which had been open in the reader two hours before.
