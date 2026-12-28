@@ -8,6 +8,18 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 28 December 2026 - A tap on one article opened another (Szept 1126)
+- What the owner saw, on f3adc07: a tap on one article opened a different one, which had been open in the reader two hours before.
+- Cause: Android closes Whisper in the background with an article open. The next tap from the launcher page or a notification starts it again, and reaches MainActivity (onNewIntent) before the first screen is drawn. It was dropped there, and the navigation brought back what had been open.
+- Fix: such a tap is held until there is a screen, then followed.
+- Beside it: a browser tab opened from the launcher page has the feed beneath it. When the page left open was the only one, with no feed under it, closing the tab landed on that page. The feed now takes its place (backToFeed).
+- Tested: ReopenedByATapTest starts the real screen from its saved state with a new tap; before the fix it opened the old article. BackToFeedTest has the lone page. Not tested: on a phone. That Android had closed Whisper at that moment is a conclusion, the report doesn't say it.
+- For 1.0.9, so it needs a new build and a new round.
+
+## 28 December 2026 - Reading offline, decided for 1.1.0 (Szept 1125)
+- Without a connection the owner had headlines and short texts only: a sync downloads at most 50 whole articles, and pictures only for saved ones. By the owner's reports about 1 in 5 new articles had its text. Works as built, but not what "works offline" promises.
+- Decided with the owner: see ROADMAP, "Reading offline". Nothing is built yet.
+
 ## 28 December 2026 - The order of Settings in 1.1.0 (Szept 1120)
 - The owner chose, from Harmonic, 1.0.9 and three drawings side by side: Appearance, Your feed, Reading; then Sources, Fetching, Your data; then Help, About. Written into docs/EXPRESSIVE.md, "Settings pages". Nothing is built yet.
 - Test phone, f3adc07, jobs 1 to 4: no crash. One small older fault is left for 1.1.0: the place in the feed after turning the phone in the reader (Szept 1119).

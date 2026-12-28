@@ -72,9 +72,15 @@ val LocalNavController = staticCompositionLocalOf<NavController> {
     error("CompositionLocal LocalNavController not present")
 }
 
-/** Closes every screen above the feed. Nothing before the first screen is up. */
+/**
+ * Closes every screen above the feed. Nothing before the first screen is up.
+ *
+ * A page opened from the launcher panel can be the only one there is, with no
+ * feed beneath to go back to: the feed takes its place.
+ */
 fun NavController.backToFeed() {
-    if (currentDestination != null) popBackStack<NavRoute.Main>(inclusive = false)
+    if (currentDestination == null || popBackStack<NavRoute.Main>(inclusive = false)) return
+    navigate(NavRoute.Main()) { popUpTo(graph.id) { inclusive = true } }
 }
 
 const val NAV_BASE = "nf-navigation://androidx.navigation/"

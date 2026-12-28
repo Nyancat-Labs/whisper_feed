@@ -66,6 +66,16 @@ class BackToFeedTest {
     }
 
     @Test
+    fun `a page that is the only one gives way to the feed`() {
+        val nav = controller().withScreens()
+        nav.navigate(NavRoute.About) { popUpTo(nav.graph.id) { inclusive = true } }
+        assertNull("nothing beneath it", nav.previousBackStackEntry)
+        nav.backToFeed()
+        assertTrue(nav.onFeed())
+        assertNull("and it is gone", nav.previousBackStackEntry)
+    }
+
+    @Test
     fun `on the feed already, it stays`() {
         val nav = controller().withScreens()
         nav.backToFeed()
@@ -78,6 +88,6 @@ class BackToFeedTest {
     @Test
     fun `only the panel's request does it`() {
         val main = File("src/main/java/com/saulhdev/feeder/MainActivity.kt").readText()
-        assertTrue(main.contains("if (intent.hasExtra(EXTRA_UNDER_TAB) && ::navController.isInitialized) navController.backToFeed()"))
+        assertTrue(main.contains("if (intent.hasExtra(EXTRA_UNDER_TAB)) navController.backToFeed()"))
     }
 }

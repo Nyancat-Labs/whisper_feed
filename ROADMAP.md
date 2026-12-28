@@ -346,6 +346,23 @@ widget (*A home-screen widget*, below), once every known bug is fixed (owner,
 and a choice of its daily limit (GitHub #22, #21), and read changes sent to
 FreshRSS soon after reading (GitHub #35). No 1.0.10 in between unless 1.0.9
 needs a fix. Until 1.0.9 is out, 1.1.0 is pictures and planning only.
+
+**Reading offline** (Szept 1125; owner, 28 December), for 1.1.0:
+- One total of articles kept for offline, shared between the categories; what
+  a small category can't fill goes to the others. 500 for the owner; choices
+  Off, 100, 250, 500, 1000. Unread ones from the top of the feed; saved ones
+  are always kept and don't count.
+- The main picture by default, all pictures as an option.
+- Wi-Fi only by default, mobile data as an option.
+- Without a connection every article opens in Whisper's reader, whatever the
+  setting says: a tab or a browser needs the site.
+- It has to be clear how it works: a page of its own, with a line that says how
+  many are ready, and a line in the reader when only the summary is here.
+- Open: what new users start with, and whether this replaces the two
+  full-article switches in Fetching.
+- Measured: about 40 MB of text for 500, main pictures about 125 MB, all
+  pictures about 425 MB (93 articles, a rough guide).
+
 **1.2.0** AI summaries.
 
 ## After 1.0.6

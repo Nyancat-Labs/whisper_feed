@@ -30,6 +30,10 @@ The release commit exists only in this container (local branch
 release-1.0.9, a worktree in the scratchpad) and is well behind main: a comment
 on 1037 lists all that is in it, to make it again.
 
+**28 December, evening:** a real fault found on f3adc07, fixed on main (1126): a
+tap could open the article left open before, after Android had closed Whisper.
+f3adc07 is therefore not the release; the next build is, with its own round.
+
 **Devices and builds (26 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |

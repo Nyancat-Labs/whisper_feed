@@ -92,6 +92,9 @@ class MainActivity : ComponentActivity() {
     /** An address shared from another app, until Add source has it. See [sharedAddress]. */
     private val shared = MutableStateFlow<String?>(null)
 
+    /** A tap that came before the first screen was up, until there is one. See [onNewIntent]. */
+    private val held = MutableStateFlow<Intent?>(null)
+
     /** See [TripOut]. */
     private val trip = TripOut()
 
@@ -188,6 +191,12 @@ class MainActivity : ComponentActivity() {
                                 navController = navController,
                             )
                             // After the screens above, so there is one to go from.
+                            LaunchedEffect(Unit) {
+                                held.filterNotNull().collect {
+                                    held.value = null
+                                    follow(it)
+                                }
+                            }
                             LaunchedEffect(Unit) {
                                 shared.filterNotNull().collect {
                                     shared.value = null
@@ -299,11 +308,21 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         intent.onlyOwnLinks()
         setIntent(intent)
+        takeShared(intent)
+        // Closed by Android in the background and started again by this tap,
+        // the activity gets it before its first screen is drawn. It was
+        // dropped then, and what had been open before came back instead: a
+        // tap on one article opened another (owner, 28 December).
+        if (::navController.isInitialized && navController.currentDestination != null) follow(intent)
+        else held.value = intent
+    }
+
+    /** Goes where a tap outside the app asks to. */
+    private fun follow(intent: Intent) {
         // The feed asked for to lie beneath a page from the launcher panel.
         // This is the one activity, so whatever was left open in it, Settings
         // say, was what closing the page landed on (Szept 957).
-        if (intent.hasExtra(EXTRA_UNDER_TAB) && ::navController.isInitialized) navController.backToFeed()
-        takeShared(intent)
+        if (intent.hasExtra(EXTRA_UNDER_TAB)) navController.backToFeed()
         handleDeepLink(intent)
     }
 
