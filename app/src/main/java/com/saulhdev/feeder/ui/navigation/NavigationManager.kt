@@ -141,7 +141,9 @@ fun NavigationManager(
                 val args = it.toRoute<NavRoute.SettingsSection>()
                 SettingsSectionPage(SettingsSection.of(args.name))
             }
-            composable<NavRoute.GlanceLocation> { GlanceLocationPage() }
+            composable<NavRoute.GlanceLocation>(
+                deepLinks = listOf(navDeepLink { uriPattern = "$NAV_BASE${Routes.GLANCE_LOCATION}" })
+            ) { GlanceLocationPage() }
             composable<NavRoute.Sources> { SourceListPage() }
             composable<NavRoute.About> { AboutPage() }
             composable<NavRoute.License> { LicensePage() }
@@ -196,6 +198,7 @@ object SettingsSectionName {
 object Routes {
     const val MAIN = "main"
     const val SETTINGS = "settings"
+    const val GLANCE_LOCATION = "glance_location"
     const val ARTICLE_VIEW = "article_page"
     const val BROKEN_FEEDS = "broken_feeds"
     const val ACCOUNT = "account"

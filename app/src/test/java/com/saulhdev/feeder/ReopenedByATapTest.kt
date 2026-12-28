@@ -124,6 +124,14 @@ class ReopenedByATapTest : WithAppData() {
         app.close()
     }
 
+    /** Szept 1118: it opened the front page of Settings. */
+    @Test
+    fun `Set location on the launcher page opens the Location page`() {
+        val app = Robolectric.buildActivity(MainActivity::class.java, MainActivity.navigateIntent(context, Routes.GLANCE_LOCATION)).setup()
+        see("the page") { app.get().nav?.currentDestination?.hasRoute<NavRoute.GlanceLocation>() == true }
+        app.close()
+    }
+
     @Test
     fun `with Whisper still running, a second article opens over the first`() {
         val app = Robolectric.buildActivity(MainActivity::class.java, article("old")).setup()

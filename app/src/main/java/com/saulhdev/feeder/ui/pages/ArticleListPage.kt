@@ -688,7 +688,7 @@ fun ArticleListPage(
                                     GlanceRow(
                                         state = glance,
                                         onSetLocation = {
-                                            navController.navigate(NavRoute.Settings)
+                                            navController.navigate(NavRoute.GlanceLocation)
                                         },
                                         modifier = Modifier.tourTarget(TourTarget.Glance),
                                     )

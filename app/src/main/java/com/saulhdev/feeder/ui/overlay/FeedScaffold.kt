@@ -204,6 +204,8 @@ fun FeedScaffold(
     onClearFocusedSource: () -> Unit = {},
     onBookmarksClick: () -> Unit,
     onSettings: () -> Unit,
+    /** Choosing a place for the weather, from its card. */
+    onSetLocation: () -> Unit,
     /** To the account screen, when the sync server wants the reader to sign in again. */
     onAccount: () -> Unit,
     onArticleSeen: (FeedItem) -> Unit = {},
@@ -450,10 +452,10 @@ fun FeedScaffold(
                 Column {
                     GlanceRow(
                         state = glanceState,
-                        // Straight to settings. It used to open the overflow
-                        // menu, so "set a location" meant opening a menu and
-                        // then finding settings in it.
-                        onSetLocation = onSettings,
+                        // Straight to the page that does it. It used to open
+                        // the front page of Settings, with Location a page
+                        // and a scroll further on (Szept 1118).
+                        onSetLocation = onSetLocation,
                     )
 
                     // While searching too, as in the app: a search follows

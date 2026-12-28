@@ -9,6 +9,7 @@ import com.saulhdev.feeder.data.repository.SourcesRepository
 import com.saulhdev.feeder.manager.sync.greader.GoogleReaderState
 import com.saulhdev.feeder.manager.sync.service.SyncOutcome
 import com.saulhdev.feeder.manager.sync.syncFeeds
+import com.saulhdev.feeder.utils.FeedHistory
 import com.saulhdev.feeder.utils.getSyncDays
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -74,6 +75,27 @@ class SourceRefillTest : WithServer() {
         set({ it.syncRange }, "1m")
         syncDue()
         assertEquals(listOf("1new", "1old"), here)
+    }
+
+    /** Szept 1117: "nothing new" about an empty feed took it off Feeds that stopped working. */
+    @Test
+    fun `an empty feed stays counted while its site says nothing new, until it has articles`() {
+        siteFeed(1); siteFeed(2)
+        var feed = rss(1)
+        var tag = "v1"
+        // One site says "nothing new", the other sends the same again.
+        sites { if (it.source == 1L) unlessSeen(it, tag, feed) else feed }
+        fun failures() = strings("SELECT consecutiveFailures FROM Feeds ORDER BY id").map { it.toInt() }
+        for (round in 1..3) {
+            syncDue()
+            assertEquals(listOf(round, round), failures())
+        }
+        assertTrue(listOf(1L, 2L).all { FeedHistory.cameBackEmpty(FeedHistory.read(context, it)) })
+        feed = rss(1, "a"); tag = "v2"
+        syncDue()
+        assertEquals("with an article", listOf(0, 0), failures())
+        syncDue()
+        assertEquals("and nothing new since", listOf(0, 0), failures())
     }
 
     @Test

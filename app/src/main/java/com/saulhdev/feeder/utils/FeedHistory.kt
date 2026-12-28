@@ -94,6 +94,15 @@ object FeedHistory {
         fetches.firstOrNull { it.kind != FetchKind.NoNetwork }
             ?.let { it.kind == FetchKind.Failed && it.detail == EMPTY } == true
 
+    /**
+     * Whether a feed that now answers "unchanged" is still the one that had
+     * nothing in it: the last time it was read, that is what it was. Failures
+     * since then say nothing about what is in it.
+     */
+    fun wasEmptyWhenRead(fetches: List<FeedFetch>): Boolean =
+        fetches.firstOrNull { it.detail == EMPTY || it.kind != FetchKind.Failed && it.kind != FetchKind.NoNetwork }
+            ?.detail == EMPTY
+
     /** Drops feeds that no longer exist. */
     fun keepOnly(context: Context, feedIds: Set<Long>) {
         runCatching {

@@ -692,6 +692,13 @@ class OverlayView(val context: Context) :
                                 )
                             }
                         },
+                        onSetLocation = {
+                            launchKeepingPanel {
+                                context.safeStartActivity(
+                                    MainActivity.navigateIntent(context, Routes.GLANCE_LOCATION)
+                                )
+                            }
+                        },
                         onAccount = {
                             launchKeepingPanel {
                                 context.safeStartActivity(

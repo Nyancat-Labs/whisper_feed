@@ -94,7 +94,7 @@ class Batch6Test {
     @Test
     fun `a feed that comes back empty counts as a failure`() {
         val sync = source("manager/sync/RssLocalSync.kt")
-        assertTrue(sync.contains("if (fetched is FeedFetchResult.Parsed && fetched.itemsInFeed == 0) {"))
+        assertTrue(sync.contains("if (fetched is FeedFetchResult.Parsed) fetched.itemsInFeed == 0"))
         assertTrue(sync.contains("itemsInFeed = items?.size ?: 0,"))
     }
 

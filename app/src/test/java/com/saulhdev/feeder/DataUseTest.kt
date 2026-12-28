@@ -149,7 +149,7 @@ class DataUseTest {
         assertTrue("only when the source has articles", skip.contains("articleRepo.countInFeed(feedSql.id) > 0"))
         assertTrue("old articles still go", skip.contains("cleanUpFeed(articleRepo, feedSql, filesDir)"))
         assertTrue("before any parsing", body.indexOf("return FeedFetchResult.Unchanged") < body.indexOf("FeedParser()"))
-        assertTrue(sync.contains("FeedFetchResult.Unchanged -> {\n                                            unchangedFeeds.incrementAndGet()"))
+        assertTrue(sync.contains("if (fetched == FeedFetchResult.Unchanged) unchangedFeeds.incrementAndGet()"))
     }
 
     @Test

@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 28 December 2026 - Three small faults, for the same build (Szept 1117, 1118, 1119)
+- The owner asked what else should go in, as 1126 needs a new build anyway. Every open bug was looked at; these three could be fixed.
+- 1119: with an article open while the phone turned, the feed came back at the top of its card. The share of the card was kept, but given back only if the card was drawn within a second, and behind the reader it isn't drawn at all. It now waits until the feed is back, and a second turn passes the share on. TurnInReaderTest does it on the real screen: 40 % of the card before, 0 % after without the fix, 40 % with it.
+- 1118: "Set location" opens the Location page, in the app and from the launcher page (it has an address of its own now).
+- 1117: a site that says "unchanged", or sends the same again, about a feed that had nothing in it counts as empty again, and doesn't clear its failures. SourceRefillTest has both kinds of site, and the feed filling again.
+- Left out: 1098 (a late sync, seen once, not understood, and not again in the last idle night), 1044 (after a force-stop, Lawnchair connects again only when it comes to the front: Android's doing), 1096 (nothing to fix unless the fresh start shows it), GitHub #2 (waits for the reporter), and the updates of libraries (GitHub #44 to #47, after the release).
+- Not tested: on a phone; that is Block D of the new round.
+
 ## 28 December 2026 - A tap on one article opened another (Szept 1126)
 - What the owner saw, on f3adc07: a tap on one article opened a different one, which had been open in the reader two hours before.
 - Cause: Android closes Whisper in the background with an article open. The next tap from the launcher page or a notification starts it again, and reaches MainActivity (onNewIntent) before the first screen is drawn. It was dropped there, and the navigation brought back what had been open.

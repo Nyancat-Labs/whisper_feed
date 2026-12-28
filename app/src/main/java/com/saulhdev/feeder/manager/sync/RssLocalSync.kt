@@ -420,27 +420,25 @@ internal suspend fun syncFeeds(
                                     return@withPermit
                                 }
                                 val at = Clock.System.now().toEpochMilliseconds()
+                                // Nothing in it, now or when it was last read:
+                                // a site that says "unchanged" about an empty
+                                // feed took it off Feeds that stopped working
+                                // (Quartz, Szept 1117).
+                                val empty = if (fetched is FeedFetchResult.Parsed) fetched.itemsInFeed == 0
+                                else FeedHistory.wasEmptyWhenRead(FeedHistory.read(context, feed.id))
+                                if (fetched == FeedFetchResult.Unchanged) unchangedFeeds.incrementAndGet()
+                                if (fetched == FeedFetchResult.Identical) identicalFeeds.incrementAndGet()
                                 FeedHistory.record(
                                     context,
                                     feed.id,
-                                    when (fetched) {
-                                        FeedFetchResult.Unchanged -> {
-                                            unchangedFeeds.incrementAndGet()
-                                            FeedFetch(at, FetchKind.Unchanged, bytes = counter.bytes)
-                                        }
-                                        FeedFetchResult.Identical -> {
-                                            identicalFeeds.incrementAndGet()
-                                            FeedFetch(at, FetchKind.Same, bytes = counter.bytes)
-                                        }
+                                    if (empty) FeedFetch(at, FetchKind.Failed, FeedHistory.EMPTY, counter.bytes) else when (fetched) {
+                                        FeedFetchResult.Unchanged -> FeedFetch(at, FetchKind.Unchanged, bytes = counter.bytes)
+                                        FeedFetchResult.Identical -> FeedFetch(at, FetchKind.Same, bytes = counter.bytes)
                                         // An empty feed is recorded as what it is, so the
                                         // report and Feeds that stopped working can say so
                                         // rather than "new 0" (Quartz, 20 November).
                                         is FeedFetchResult.Parsed ->
-                                            if (fetched.itemsInFeed == 0) {
-                                                FeedFetch(at, FetchKind.Failed, FeedHistory.EMPTY, counter.bytes)
-                                            } else {
-                                                FeedFetch(at, FetchKind.New, newDetail(fetched.newArticles, fetched.blocked, fetched.tooOld), counter.bytes)
-                                            }
+                                            FeedFetch(at, FetchKind.New, newDetail(fetched.newArticles, fetched.blocked, fetched.tooOld), counter.bytes)
                                     },
                                 )
 
@@ -458,7 +456,7 @@ internal suspend fun syncFeeds(
                                 // owner's did so for days without being listed
                                 // anywhere (sheet 111). Counted as a failure, so
                                 // it reaches Feeds that stopped working.
-                                if (fetched is FeedFetchResult.Parsed && fetched.itemsInFeed == 0) {
+                                if (empty) {
                                     feedsRepo.recordFailure(feed.id)
                                 } else {
                                     feedsRepo.clearFailures(feed.id)

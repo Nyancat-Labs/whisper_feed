@@ -33,6 +33,11 @@ Unreleased
   Whisper was searching or reading its articles.
 - Turning the phone keeps the feed at the same part of the article, not at the
   top of it.
+- That also holds when the phone is turned with an article open in the reader.
+- "Set location" above the feed opens the Location page, not the front page of
+  Settings.
+- A feed with nothing in it stays on "Feeds that stopped working" until it has
+  articles again; it left the list when its site answered "unchanged".
 - After the phone's clock was ahead and has been put right, automatic syncs go
   on at once instead of waiting for that later time.
 - With a sync server: a source the server keeps under another address is no
