@@ -45,8 +45,10 @@ The feel of Harmonic's settings, not a copy of them, and within Google's list
 guidelines (m3.material.io, lists, read 27 December 2026):
 - The first page in three groups with a gap between them, each with its own
   tone on the icons: what you see (Appearance, Your feed, Reading), where it
-  comes from (Sources, Fetching), and yours (Your data, Help, About). A page
-  keeps its group's tone. Colour never stands alone: the gaps group as well.
+  comes from and is kept (Sources, Fetching, Your data), and help (Help,
+  About). The order is the owner's (28 December; it replaces 25 October's,
+  with Sources second). A page keeps its group's tone. Colour never stands
+  alone: the gaps group as well.
 - The tones come from the theme's roles (primary, secondary, tertiary
   container), so Material You and pure black go on working.
 - Google's segmented list: 16dp outer and 4dp inner corners, gaps and no

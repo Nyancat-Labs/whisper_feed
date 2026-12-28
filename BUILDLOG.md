@@ -8,6 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 28 December 2026 - The order of Settings in 1.1.0 (Szept 1120)
+- The owner chose, from Harmonic, 1.0.9 and three drawings side by side: Appearance, Your feed, Reading; then Sources, Fetching, Your data; then Help, About. Written into docs/EXPRESSIVE.md, "Settings pages". Nothing is built yet.
+- Test phone, f3adc07, jobs 1 to 4: no crash. One small older fault is left for 1.1.0: the place in the feed after turning the phone in the reader (Szept 1119).
+
 ## 27 December 2026 - Whisper and Harmonic, page by page (Szept 1033, 1114)
 - For 1.1.0's design (owner): every page of 1.0.9 drawn on the computer from the app's own code, with made-up articles: phone light and dark, landscape, unfolded and tablet, with the menus and dialogs. No change to the app.
 - Harmonic 3.2.13 is compared from the pictures in its own repository. Its welcome and settings pages come from the test phone: docs/ADB_PLAN_design-tour.md, after the round's last job.
