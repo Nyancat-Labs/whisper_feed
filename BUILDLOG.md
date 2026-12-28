@@ -27,7 +27,7 @@ and Google Play builds on two other devices.
 
 ## 28 December 2026 - Reading offline, decided for 1.1.0 (Szept 1125)
 - Without a connection the owner had headlines and short texts only: a sync downloads at most 50 whole articles, and pictures only for saved ones. By the owner's reports about 1 in 5 new articles had its text. Works as built, but not what "works offline" promises.
-- Decided with the owner: see ROADMAP, "Reading offline". Nothing is built yet.
+- Decided with the owner: see ROADMAP, "Reading offline". Nothing is built yet. Later the same day: off for new users.
 
 ## 28 December 2026 - The order of Settings in 1.1.0 (Szept 1120)
 - The owner chose, from Harmonic, 1.0.9 and three drawings side by side: Appearance, Your feed, Reading; then Sources, Fetching, Your data; then Help, About. Written into docs/EXPRESSIVE.md, "Settings pages". Nothing is built yet.

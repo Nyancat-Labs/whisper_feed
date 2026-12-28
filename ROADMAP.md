@@ -358,8 +358,10 @@ needs a fix. Until 1.0.9 is out, 1.1.0 is pictures and planning only.
   setting says: a tab or a browser needs the site.
 - It has to be clear how it works: a page of its own, with a line that says how
   many are ready, and a line in the reader when only the summary is here.
-- Open: what new users start with, and whether this replaces the two
-  full-article switches in Fetching.
+- Off for new users until they turn it on (owner, 28 December): not everybody
+  wants downloads in the background. So it has to be easy to find: the line in
+  the reader without a connection leads to it.
+- Open: whether this replaces the two full-article switches in Fetching.
 - Measured: about 40 MB of text for 500, main pictures about 125 MB, all
   pictures about 425 MB (93 articles, a rough guide).
 
