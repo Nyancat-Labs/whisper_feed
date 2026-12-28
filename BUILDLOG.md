@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 28 December 2026 - The feed's place in Mosaic, after turning in the reader (Szept 1133)
+- What the test phone saw on 831e4e7: with a wide story at the top, turning the phone there and back in the reader brought the feed back one row higher.
+- Cause: not the wide story itself. Mosaic moves a few tiles up to level its lanes, and with four lanes (on its side) other tiles than with two, so the same number in the feed is another article. The articles at the top are saved by name too, but that was used up by the first turn; behind the reader nothing is drawn to save it from again, so the second turn had only the number.
+- Fix: what was saved goes on being the place until the feed has been drawn (KeepPlaceAsReadGo).
+- Tested: TurnInReaderTest has Mosaic on the real screen, on a wide story whose number differs between the two; before the fix the tile after it was at the top. A second test scrolls on afterwards and turns again: the old place is forgotten. Not tested: on a phone.
+- For the next build, with whatever rig jobs 2 and 3 (1129, 1130) find. 831e4e7 stays as it is until then.
+- Undo: revert the commit.
+
 ## 28 December 2026 - Three small faults, for the same build (Szept 1117, 1118, 1119)
 - The owner asked what else should go in, as 1126 needs a new build anyway. Every open bug was looked at; these three could be fixed.
 - 1119: with an article open while the phone turned, the feed came back at the top of its card. The share of the card was kept, but given back only if the card was drawn within a second, and behind the reader it isn't drawn at all. It now waits until the feed is back, and a second turn passes the share on. TurnInReaderTest does it on the real screen: 40 % of the card before, 0 % after without the fix, 40 % with it.

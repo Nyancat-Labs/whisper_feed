@@ -205,6 +205,12 @@ private fun StartAtTop(place: FeedScroll, shown: String?) {
  * many articles further on as went above it. It does so too after Android has
  * closed Whisper in the background, when all it has saved is that number, so
  * the articles are saved here as well.
+ *
+ * Restored behind an open article, the page isn't drawn, and has nothing but
+ * that number until the reader closes. The same number is another article once
+ * the phone has turned: Mosaic levels four lanes with other tiles than two
+ * (levelBeforeLeads). So until something is drawn, what was saved goes on
+ * being the place, for another turn as well (Szept 1133).
  */
 @Composable
 fun KeepPlaceAsReadGo(
@@ -224,10 +230,12 @@ fun KeepPlaceAsReadGo(
         @Suppress("UNCHECKED_CAST")
         arrayOf(saved?.consumeRestored(PLACE_KEY) as? ArrayList<String>)
     }
+    val placed = remember { booleanArrayOf(false) }
     DisposableEffect(saved) {
         val entry = saved?.registerProvider(PLACE_KEY) {
-            // Not back in place yet: what was to be restored still is.
-            restored[0] ?: place.top(grid, drawn)?.let { top ->
+            // Not back in place yet, or not drawn there: what was to be
+            // restored still is.
+            restored[0]?.takeIf { !placed[0] || !place.isDrawn() } ?: place.top(grid, drawn)?.let { top ->
                 val from = drawn.articles.subList(top.position, minOf(top.position + PLACE_SAVED, drawn.articles.size))
                 ArrayList(listOf("${top.above} ${top.offset}") + from.map { it.id })
             }
@@ -241,9 +249,12 @@ fun KeepPlaceAsReadGo(
         drawn.articles = articles
         drawn.breaks = breaks
         if (!enabled || articles.isEmpty()) return@SideEffect
+        // Once it is drawn, the page itself knows where it is.
+        if (placed[0] && place.isDrawn()) restored[0] = null
         val back = restored[0]
         if (back != null) {
-            restored[0] = null
+            if (placed[0] && old === articles) return@SideEffect
+            placed[0] = true
             val ids = back.drop(1)
             val id = ids.firstOrNull { id -> articles.any { it.id == id } } ?: return@SideEffect
             val (above, offset) = back[0].split(' ').map(String::toInt)
@@ -277,6 +288,10 @@ private fun FeedScroll.top(isGrid: Boolean, drawn: DrawnFeed): TopArticle? {
     val position = positions.getValue(key)
     return TopArticle(position, index - feedListIndex(position, drawn.breaks), -top)
 }
+
+/** Whether anything has been drawn since the page was made, in either container. */
+private fun FeedScroll.isDrawn(): Boolean =
+    grid.layoutInfo.visibleItemsInfo.isNotEmpty() || list.layoutInfo.visibleItemsInfo.isNotEmpty()
 
 private fun FeedScroll.standOn(isGrid: Boolean, index: Int, offset: Int) =
     if (isGrid) grid.requestScrollToItem(index, offset) else list.requestScrollToItem(index, offset)

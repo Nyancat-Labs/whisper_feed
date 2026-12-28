@@ -28,6 +28,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
+import com.saulhdev.feeder.ui.overlay.FeedEmphasisMemory
+import com.saulhdev.feeder.utils.LAYOUT_MOSAIC
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -38,7 +40,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * Szept 1119: with an article open while the phone turned, the feed stood at
+ * Szept 1119 and, in Mosaic, 1133: with an article open while the phone turned, the feed stood at
  * the top of the card it had been partway into. On the real screen, as three
  * parts of the app put the feed back in its place.
  */
@@ -50,12 +52,35 @@ class TurnInReaderTest : WithAppData() {
     private lateinit var app: ActivityController<MainActivity>
 
     @Before
-    fun aLongFeed() {
+    fun seen() {
         prefs.onboardingSeen.setValue(true)
         prefs.tourSeen.setValue(true)
         prefs.sortingFilter.setValue("chronological")
+    }
+
+    private fun aLongFeed() {
         feed(1)
         for (n in 10..59) article("a$n", title = "Story a$n with a headline that takes more than one line on a phone held upright", at = 100_000L - n)
+        start()
+    }
+
+    /**
+     * Fresh stories from many sources, so that some take both lanes, and of
+     * uneven height: Mosaic then moves tiles up to level its lanes, others
+     * with four lanes than with two (levelBeforeLeads).
+     */
+    private fun aMosaic() {
+        FeedEmphasisMemory.forget()
+        prefs.feedLayout.setValue(LAYOUT_MOSAIC)
+        for (n in 10..59) {
+            feed(n.toLong())
+            article("a$n", title = "Story a$n" + " and its headline".repeat(n * 7 % 4), feedId = n.toLong(), at = System.currentTimeMillis() - n * 1_000L)
+        }
+        sql("UPDATE Article SET imageUrl = 'https://example.org/' || uuid || '.jpg', description = 'A line about it', plainSnippet = 'A line about it' WHERE feedId % 3 > 0")
+        start()
+    }
+
+    private fun start() {
         RuntimeEnvironment.setQualifiers(UPRIGHT)
         app = Robolectric.buildActivity(MainActivity::class.java).setup()
         compose.waitUntil(8_000) { compose.onAllNodes(feedList).fetchSemanticsNodes().isNotEmpty() }
@@ -119,16 +144,18 @@ class TurnInReaderTest : WithAppData() {
 
     @Test
     fun `turned with the feed on the screen`() {
+        aLongFeed()
         partwayInto(12, 130f)
         val was = place()
         turn(SIDEWAYS)
         same("sideways", was, place())
         turn(UPRIGHT)
         same("and back", was, place())
-            }
+    }
 
     @Test
     fun `turned and turned back in the reader`() {
+        aLongFeed()
         partwayInto(12, 130f)
         val was = place()
         open(was.first)
@@ -136,17 +163,74 @@ class TurnInReaderTest : WithAppData() {
         turn(UPRIGHT)
         back()
         same("back in the feed", was, place())
-            }
+    }
 
     @Test
     fun `turned once in the reader`() {
+        aLongFeed()
         partwayInto(12, 130f)
         val was = place()
         open(was.first)
         turn(SIDEWAYS)
         back()
         same("back in the feed", was, place())
-            }
+    }
+
+    /** Where in the feed each article is, by its id. */
+    private fun order(): Map<String, Int> {
+        val indexOf = compose.onAllNodes(feedList).fetchSemanticsNodes().first().config[SemanticsProperties.IndexForKey]
+        return (10..59).associate { "a$it" to indexOf("a$it") }
+    }
+
+    /**
+     * The story to stand on: across both lanes, and with another number in
+     * the feed when the phone is on its side. A number alone, which is all the
+     * list itself keeps, then leads to another article.
+     */
+    private fun aWideOneThatMoves(): String {
+        val upright = order()
+        turn(SIDEWAYS)
+        val sideways = order()
+        turn(UPRIGHT)
+        assertEquals(upright, order())
+        val list = compose.onAllNodes(feedList).onFirst()
+        return upright.keys.filter { upright[it] != sideways[it] }.first { id ->
+            list.performScrollToIndex(upright.getValue(id))
+            settle()
+            card(id)!!.size.width > 300
+        }
+    }
+
+    @Test
+    fun `in Mosaic, with a wide story at the top, turned and turned back in the reader`() {
+        aMosaic()
+        val wide = aWideOneThatMoves()
+        partwayInto(order().getValue(wide), 130f)
+        val was = place()
+        assertEquals(wide, was.first)
+        open(order().entries.first { it.value == order().getValue(wide) + 1 }.key)
+        turn(SIDEWAYS)
+        turn(UPRIGHT)
+        back()
+        same("back in the feed", was, place())
+    }
+
+    @Test
+    fun `in Mosaic, turned twice in the reader and then scrolled, the old place is forgotten`() {
+        aMosaic()
+        partwayInto(order().getValue(aWideOneThatMoves()), 130f)
+        open(place().first)
+        turn(SIDEWAYS)
+        turn(UPRIGHT)
+        back()
+        partwayInto(40, 130f)
+        val was = place()
+        open(was.first)
+        turn(SIDEWAYS)
+        turn(UPRIGHT)
+        back()
+        same("the new place", was, place())
+    }
 
     @org.junit.After
     fun close() {
