@@ -37,12 +37,24 @@ closed Whisper (1126). With it went three small ones (1117, 1118, 1119). The
 round is shorter, as only these changed: T1 to T4 for the owner, three rig jobs
 from tonight, then Block W by hand (1070). Then the release (1037).
 
+**28 December, 21:50, start here.** The owner's T1 to T4 passed (card 1127 is
+closed; the rig still reports on it). Rig job 1 passed but for one small fault:
+in Mosaic with a wide story at the top, turning the phone there and back in the
+reader brings the feed back one row higher (1133). Jobs 2 and 3 (1129, 1130)
+run in the night, until about 04:00 on 29 December. In the morning the owner
+sends "Check rig results": read both, then fix 1133 with whatever they found,
+with a test, and make one more build with its own card and a short round. Block
+W (1070) is best run once, on that last build, with the owner's yes. The 1.0.9
+store texts still need the owner's answer on "works offline" (1132).
+The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
+"Settings pages"; next is the list of items on Appearance (1124), then Fetching.
+
 **Devices and builds (26 December 2026).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | f3adc07 since 27 December | 831e4e7: T1 to T4 on card 1127 |
-| Test phone (home server, ADB) | f3adc07 since 27 December | 831e4e7, jobs 1 to 3 (1127), then Block W by hand (1070) |
+| Owner's Pixel 10 | 831e4e7 since 28 December, T1 to T4 passed | The next build, with 1133 fixed |
+| Test phone (home server, ADB) | 831e4e7 since 28 December, job 1 done | Jobs 2 and 3 (1129, 1130), then the next build and Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
@@ -92,7 +104,7 @@ release day (215). The What's new card waits for 1.0.9 (404).
   check failed with an access error, so the rig session was asked to message this
   session after job 3. Upload key: the SZEPT_UPLOAD_KEY environment variable
   (probe gives 400 when it's good).
-- **Current preview (26 December): 71a05cc, the 1.0.9 candidate**, card 1085,
+- **Current preview: see the top of this file.** On 26 December it was 71a05cc, card 1085,
   plan docs/ADB_PLAN_71a05cc.md. Frozen. It is 247a8ce plus Hide tidying the
   feed when the reader leaves (GitHub #41, 1073), the order of articles of one
   moment (1071) and a hardware keyboard in the launcher page's search (1072).

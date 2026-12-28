@@ -65,6 +65,10 @@ guidelines (m3.material.io, lists, read 27 December 2026):
 - The line under a setting says how it stands or what it costs, never what its
   title says already.
 - A row that can't be tapped doesn't look like one that can.
+- **Appearance** (Szept 1123, owner, 28 December): a live preview that stays on
+  top, then the five layouts as small pictures, then the settings. On a phone
+  held sideways the preview scrolls away, or it would fill the screen. Which
+  settings the page holds is still open (1124).
 - **Offline reading** (Szept 1125), from one row in Fetching. Off: the switch and
   two lines (what it does; that it starts with 100 articles, about 35 MB, on
   Wi-Fi only). On: a card with how many are ready, the space, the time and

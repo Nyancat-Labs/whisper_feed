@@ -16,6 +16,7 @@ and Google Play builds on two other devices.
 - Left out: 1098 (a late sync, seen once, not understood, and not again in the last idle night), 1044 (after a force-stop, Lawnchair connects again only when it comes to the front: Android's doing), 1096 (nothing to fix unless the fresh start shows it), GitHub #2 (waits for the reporter), and the updates of libraries (GitHub #44 to #47, after the release).
 - Not tested: on a phone; that is Block D of the new round.
 - Built as 831e4e7 (card 1127), 2,151 tests, none failed. The round is three rig jobs instead of five: the reader, the idle night and the backup have no change since f3adc07 passed them.
+- On phones, the same evening: the owner's T1 to T4 passed on the Pixel. Rig job 1 passed on the test phone: the right article 3 of 3 (1126), "Set location" (1118), turning in the reader in Cards 4 of 4 (1119). One fault left, 2 of 2: in Mosaic with a wide story at the top the feed comes back one row higher (1133), for the next build. The launcher page comes back by itself after Android closes Whisper, 4 of 4, so 1044 is closed.
 
 ## 28 December 2026 - A tap on one article opened another (Szept 1126)
 - What the owner saw, on f3adc07: a tap on one article opened a different one, which had been open in the reader two hours before.
