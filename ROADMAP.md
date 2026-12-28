@@ -356,12 +356,15 @@ needs a fix. Until 1.0.9 is out, 1.1.0 is pictures and planning only.
 - Wi-Fi only by default, mobile data as an option.
 - Without a connection every article opens in Whisper's reader, whatever the
   setting says: a tab or a browser needs the site.
-- It has to be clear how it works: a page of its own, with a line that says how
-  many are ready, and a line in the reader when only the summary is here.
+- It has to be clear how it works: a page of its own, drawn and agreed on 28
+  December (docs/EXPRESSIVE.md, "Settings pages"), and a line in the reader when
+  only the summary is here, with a button to that page.
 - Off for new users until they turn it on (owner, 28 December): not everybody
-  wants downloads in the background. So it has to be easy to find: the line in
-  the reader without a connection leads to it.
-- Open: whether this replaces the two full-article switches in Fetching.
+  wants downloads in the background.
+- It replaces the full-article settings. After the update: on for every feed
+  becomes 500 articles from all sources; on for some sources becomes 500 from
+  those; off stays off. Mobile data allowed becomes "Text only": pictures wait
+  for Wi-Fi. Until now there was no total, so What's new has to say that there is one.
 - Measured: about 40 MB of text for 500, main pictures about 125 MB, all
   pictures about 425 MB (93 articles, a rough guide).
 

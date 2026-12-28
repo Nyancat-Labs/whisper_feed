@@ -56,6 +56,23 @@ guidelines (m3.material.io, lists, read 27 December 2026):
   (that place is for a status).
 - Whisper's own: rounded square icons, the large title, and a second line that
   says how a setting stands ("Every hour, on Wi-Fi only"), not what it is.
+- Explanations go behind an "i" (owner, 28 December), at the top right of a
+  page that needs one: a tap opens a sheet, "How it works", with a few short
+  questions and answers. No blocks of text on the page itself. As many people
+  never tap an "i", nothing essential stands only there: what a switch does and
+  costs stays visible, and an error or a gap is explained where it is met. A
+  page that explains itself has no "i".
+- The line under a setting says how it stands or what it costs, never what its
+  title says already.
+- A row that can't be tapped doesn't look like one that can.
+- **Offline reading** (Szept 1125), from one row in Fetching. Off: the switch and
+  two lines (what it does; that it starts with 100 articles, about 35 MB, on
+  Wi-Fi only). On: a card with how many are ready, the space, the time and
+  "Download now"; "What to keep": Articles (100, 250, 500, 1000), Pictures (None,
+  Main, All); "Downloads": Use mobile data (Off, Text only, All), Only while
+  charging (off by default). What "Wi-Fi only" or "Only while charging" in
+  Fetching overrules is greyed and says so. Sources are left out on their own
+  page, "Keep for offline reading", or several at once from the Sources list.
 - A licences page: Whisper's own licence on a card, then the libraries by
   licence. Today the app names none of them, which their licences ask for.
 
