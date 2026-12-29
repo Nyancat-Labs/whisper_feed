@@ -11,7 +11,7 @@
       <outline text="قومی خبریں" title="قومی خبریں" description="Daily Jang Urdu News | Pakistan News | Latest News - Breaking News" xmlUrl="https://jang.com.pk/rss/1/1" type="rss" />
       <outline text="The News International - Pakistan" title="The News International - Pakistan" description="The News International Pakistan's Leading English Language Newspaper." xmlUrl="https://www.thenews.com.pk/rss/1/1" type="rss" />
       <outline text="News Blog" title="News Blog" description="Latest News Technology, Travel, Sports, Health and Entertainment News from World" xmlUrl="https://newsnblogs.com/feed/" type="rss" />
-      <outline text="UrduPoint.com All Urdu News" title="UrduPoint.com All Urdu News" description="تازہ ترین اردو خبریں" xmlUrl="https://www.urdupoint.com/rss/urdupoint.rss" type="rss" />
+      <outline type="rss" text="BBC News اردو" title="BBC News اردو" xmlUrl="https://feeds.bbci.co.uk/urdu/rss.xml"/>
       <outline text="ایکسپریس اردو" title="ایکسپریس اردو" description="Latest Breaking News from Pakistan, Business, Life, Style, Cricket, Videos, Comments" xmlUrl="https://www.express.pk/feed/" type="rss" />
     </outline>
   </body>

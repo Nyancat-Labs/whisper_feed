@@ -320,6 +320,8 @@ untouched: unknown is mostly bot checks and timeouts, not dead feeds.
 
 24 December 2026, ahead of 1.0.9: 3 to replace (Toronto Sun answers with a web
 page; decoist and Tempo give 404); 717 ok, 91 quiet, 90 unknown, 9 undated.
-Not swapped yet: the build under test is frozen, so it happens in the release
-commit, after one more run that day (Szept 1037).
+Swapped in the 1.0.9 release: Toronto Sun's new address, decoist → Remodelista,
+Tempo → Manila Bulletin. The run on release preparation day, 29 December, found
+two more, swapped as well: the French foreign ministry (its feed now leads to a
+web page) → RFI's news from France, UrduPoint (410) → BBC News Urdu.
 

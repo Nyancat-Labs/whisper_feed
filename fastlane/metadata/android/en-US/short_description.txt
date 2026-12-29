@@ -1,1 +1,1 @@
-Private news from the sites you choose. No account, no tracking, works offline.
+Private RSS reader for sites you choose. No account, no tracking.

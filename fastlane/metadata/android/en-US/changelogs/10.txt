@@ -1,0 +1,10 @@
+- With a FreshRSS server, articles now come from it, filters and all. The Account page turns that off.
+- It can use plain http on your home network.
+- With read articles hidden, nothing moves while you read.
+- Share a site from your browser to add its feeds.
+- Category buttons work in Read later too.
+- Adding a feed no longer spins for ever.
+- Syncs finish more often overnight.
+- The reader shows lists, tables and videos it left out.
+- Android's own backup works once switched on.
+- Small fixes.

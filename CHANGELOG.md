@@ -9,6 +9,9 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
+1.0.9 - 2 January 2027
+----------------------
+
 - Whisper is in Android's Share menu: share a site's or a feed's address from
   your browser, pick Whisper, and Add source opens with it and looks for the
   feeds. Nothing is added until you tap one (GitHub #40).

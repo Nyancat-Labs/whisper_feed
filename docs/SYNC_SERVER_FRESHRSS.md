@@ -18,26 +18,24 @@ Throughout, `rss.example.com` stands for your own address.
 
 ## What syncs, and what doesn't
 
-Whisper fetches every feed itself. The server keeps three things in step:
-your subscriptions (and their categories), what you have read, and what you
-have saved. Articles don't come from the server, so:
+From 1.0.9, articles come from the server, and it keeps three more things in
+step: your subscriptions (and their categories), what you have read, and what
+you have saved.
 
-- **Server filters work by marking read.** A FreshRSS filter marks matching
-  articles read on the server. Whisper keeps an article out of your feed when
-  the server read it before this phone showed it, whatever "Articles you
-  have read" says; one can show until the next sync matches it. Filters that
-  do anything else (labels, stars) don't carry over.
-- **Feeds only the server can fetch don't work here:** pages FreshRSS scrapes
+- **Server filters count.** What a FreshRSS filter marks read stays out of
+  your feed. Labels don't carry over.
+- **Feeds only the server can fetch work here too:** pages FreshRSS scrapes
   (HTML + XPath), feeds behind a login stored on the server, and feeds served
-  only over plain http (Whisper always uses https). They appear under
-  *Feeds that stopped working*, marked as also on your server.
+  only over plain http.
+- **The phone steps in** for any feed the server doesn't carry, and for all of
+  them when the server can't be reached.
+- **"Articles from your sync server"** on the Account page turns it off. The
+  phone then fetches every feed itself, and reads from the server only those
+  it can't fetch.
 - **Deleting a feed in Whisper unsubscribes it on the server**, for every app
   you use with it. Whisper asks first.
 
-Most apps built on FreshRSS take their articles from the server, so they
-behave differently here. The reason for Whisper's way: its articles carry
-full text, a chosen image and a summary that the sync protocol has no room
-for, and it keeps working when the server is down.
+Up to 1.0.8, Whisper fetched every feed itself.
 
 ## 1. Make a folder
 

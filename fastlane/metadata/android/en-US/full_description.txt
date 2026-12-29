@@ -1,6 +1,6 @@
 <p><b>Curate. Read. Breathe.</b></p>
 
-<p>Whisper is a calm, private reader for the news and blogs you choose. No account, no tracking: everything stays on your phone, and it works fully offline.</p>
+<p>Whisper is a calm, private reader for the news and blogs you choose. No account, no tracking: everything stays on your phone, and articles you save can be read offline.</p>
 
 <p><b>Reading</b></p>
 <ul>
@@ -30,7 +30,7 @@
 
 <p><b>Optional extras</b></p>
 <ul>
-<li>Two-way sync with your own FreshRSS server: subscriptions, read state and saved articles</li>
+<li>Two-way sync with your own FreshRSS server: subscriptions, articles, read state and saved articles</li>
 <li>Scheduled backups of your feeds and settings to a folder you choose</li>
 <li>If you use Lawnchair, Whisper can live on its left-most home-screen page</li>
 </ul>

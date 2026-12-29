@@ -24,7 +24,7 @@
       <outline text="Yanko Design" title="Yanko Design" description="Modern Industrial Design News" xmlUrl="https://feeds.feedburner.com/yankodesign" type="rss" />
       <outline text="Yatzer | Live Beautifully. Explore Endlessly." title="Yatzer | Live Beautifully. Explore Endlessly." description="Since 2006, Yatzer has explored the many ways design shapes our lives,curating soulful interiors, visionary creatives, and immersive destinations — celebrating the art of living beautifully." xmlUrl="https://www.yatzer.com/rss.xml" type="rss" />
       <outline text="Young House Love" title="Young House Love" description="Home Decorating &amp; DIY Tutorials" xmlUrl="https://www.younghouselove.com/feed/" type="rss" />
-      <outline text="decoist" title="decoist" description="Obsessed with the cult of beauty" xmlUrl="https://www.decoist.com/feed/" type="rss" />
+      <outline type="rss" text="Remodelista" title="Remodelista" xmlUrl="https://www.remodelista.com/feed/"/>
       <outline text="designboom" title="designboom" description="designboom magazine | your first source for architecture, design &amp; art news" xmlUrl="https://www.designboom.com/design/feed" type="rss" />
     </outline>
   </body>

@@ -64,14 +64,14 @@ The full list. The [README](../README.md) has the short version.
 **The glance row**
 - Weather and sunrise/sunset, optional and off by default
 - **No location permission.** You type a place name, and the coordinates are
-  rounded to about a kilometre before a forecast is requested
+  rounded to about ten kilometres before a forecast is requested
 
 **Sync and backup**
 - Two-way sync with your own **FreshRSS** server: subscriptions, read and
   unread, and saved articles. [Run your own FreshRSS](SYNC_SERVER_FRESHRSS.md)
-- Articles still come from the feeds themselves, not the server. Articles a
-  server filter marks read stay out of your feed; feeds only the server can
-  fetch appear under Feeds that stopped working
+- With a sync server, articles come from it, so what its filters hide stays
+  hidden. The phone fetches any feed the server doesn't carry, and all of them
+  when the server can't be reached. A switch on the Account page turns it off
   ([what syncs](SYNC_SERVER_FRESHRSS.md#what-syncs-and-what-doesnt))
 - After every sync, a summary of what it did - feeds on the server, reads sent
   and received - plus totals for the day, and any feed the server would not
@@ -95,8 +95,8 @@ The full list. The [README](../README.md) has the short version.
 ## Principles
 
 - Material 3 throughout, with Material You dynamic colour and light/dark/system
-- **Local-first.** Room is the source of truth, it works fully offline, and it
-  needs no account
+- **Local-first.** Room is the source of truth: everything stays on your
+  phone, articles you save can be read offline, and it needs no account
 - **You own your sources.** Add, remove, edit, categorise, mute, import, export
 - **Transparent personalisation**, inspectable and resettable, never a
   mandatory opaque algorithm

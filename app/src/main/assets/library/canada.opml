@@ -13,7 +13,7 @@
       <outline type="rss" text="The Tyee" title="The Tyee" xmlUrl="https://thetyee.ca/rss2.xml"/>
       <outline text="The Province" title="The Province" description="Vancouver, BC News, Sports &amp; Breaking Headlines" xmlUrl="https://theprovince.com/feed/" type="rss" />
       <outline text="LaPresse.ca - Actualités" title="LaPresse.ca - Actualités" description="" xmlUrl="https://www.lapresse.ca/actualites/rss" type="rss" />
-      <outline text="Toronto Sun - RSS Feed" title="Toronto Sun - RSS Feed" description="" xmlUrl="https://torontosun.com/category/news/feed" type="rss" />
+      <outline text="Toronto Sun - RSS Feed" title="Toronto Sun - RSS Feed" description="" xmlUrl="https://torontosun.com/feed/" type="rss" />
     </outline>
   </body>
 </opml>

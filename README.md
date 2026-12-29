@@ -11,7 +11,7 @@ A private RSS newsreader that learns what you read and builds your feed around
 you.
 
 [![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
-![Version 1.0.8](https://img.shields.io/badge/version-1.0.8-informational)
+![Version 1.0.9](https://img.shields.io/badge/version-1.0.9-informational)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-brightgreen)
 [![Tests](https://github.com/Nyancat-Labs/whisper_feed/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/Nyancat-Labs/whisper_feed/actions/workflows/android.yml)
 ![No trackers](https://img.shields.io/badge/trackers-none-success)
@@ -24,8 +24,8 @@ you.
 
 ---
 
-Whisper is a reader for the feeds you choose. No account, no trackers, and
-everything stays on your phone, so it works fully offline.
+Whisper is a reader for the feeds you choose. No account, no trackers:
+everything stays on your phone, and articles you save can be read offline.
 
 What sets it apart is the ordering. Most readers are either strictly
 chronological or run an algorithm they won't explain. Whisper is
@@ -36,18 +36,21 @@ it whenever you like.
 
 ## What's new
 
-**Version 1.0.8, released 15 December 2026**, on Google Play, F-Droid and
+**Version 1.0.9, released 2 January 2027**, on Google Play, F-Droid and
 GitHub.
 
-**What's new in 1.0.8:**
-- **Ten languages**: French, German, Italian, Polish, Portuguese (Brazil and
-  Portugal), Russian, Spanish and Ukrainian, as well as English
-- **Blocked words match whole words**, so "sport" no longer hides transport
-  stories
-- **Sync history says what a feed dropped** (blocked, too old)
-- **Stop automatic backups** on the Backup page
-- **FreshRSS**: reads and saves reach the server sooner, on mobile data too
-- Faster start-up and many fixes
+**What's new in 1.0.9:**
+- **Articles from your FreshRSS server**, filters and all; a switch on the
+  Account page turns it off
+- **A FreshRSS server on your home network** can use plain http
+- **Hide read articles** without the page moving: they go when you leave
+  Whisper or pull down to refresh
+- **Share a site from your browser** to Whisper to add its feeds
+- **Category buttons** work in Read later too
+- **Adding a feed by its address** no longer spins for ever
+- **Syncs** finish more often overnight
+- **The reader** shows lists, tables and videos it used to leave out
+- Android's own backup works once you switch it on, and many smaller fixes
 
 Every release is in the [changelog](CHANGELOG.md).
 
@@ -84,8 +87,8 @@ every source, and undoes any of it. None of it leaves your phone.
   feed
 - **Optional extras:** weather without location permission, breaking-news
   alerts, two-way sync with your own [FreshRSS](docs/SYNC_SERVER_FRESHRSS.md)
-  server (subscriptions, read and saved; Whisper still fetches the feeds
-  itself; [what syncs](docs/SYNC_SERVER_FRESHRSS.md#what-syncs-and-what-doesnt)),
+  server (subscriptions, articles, read and saved;
+  [what syncs](docs/SYNC_SERVER_FRESHRSS.md#what-syncs-and-what-doesnt)),
   daily backups to a folder you choose
 - **On Lawnchair**, Whisper can live on the swipe-right page instead of
   Google Discover ([how](docs/LAUNCHER.md))
