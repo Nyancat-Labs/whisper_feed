@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.manager.bookmarks
 
+import com.saulhdev.feeder.manager.sync.greader.isHomeNetworkHost
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -341,14 +342,24 @@ fun okhttp3.OkHttpClient.Builder.allowingPrivateNetworks(): okhttp3.OkHttpClient
  * allowed, because the traffic still never leaves the home network. Tailscale's
  * 100.64/10 counts as home: that traffic is already encrypted by WireGuard.
  *
+ * Through a proxy the socket is the proxy's, often at a home address itself, so
+ * it says nothing about where the request goes. Then the name is judged, by the
+ * rule that decides at sign-in whether an address may keep http.
+ *
  * The message carries "CLEARTEXT" so sign-in reports it as the cleartext
  * problem rather than a vague network error (see AccountProblem).
  */
 class PlainHttpOnlyAtHome : okhttp3.Interceptor {
     override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
         val request = chain.request()
-        val reached = chain.connection()?.socket()?.inetAddress
-        if (!plainHttpAllowed(request.url.isHttps, reached)) {
+        val connection = chain.connection()
+        val allowed = plainHttpAllowed(
+            isHttps = request.url.isHttps,
+            reached = connection?.socket()?.inetAddress,
+            proxy = connection?.route()?.proxy?.type(),
+            host = request.url.host,
+        )
+        if (!allowed) {
             throw java.io.IOException("CLEARTEXT refused: plain http only reaches a server on your own network")
         }
         return chain.proceed(request)
@@ -356,8 +367,16 @@ class PlainHttpOnlyAtHome : okhttp3.Interceptor {
 }
 
 /** The rule on its own, so it can be tested without a connection. */
-internal fun plainHttpAllowed(isHttps: Boolean, reached: InetAddress?): Boolean =
-    isHttps || (reached != null && !SafeAddress.isPublic(reached))
+internal fun plainHttpAllowed(
+    isHttps: Boolean,
+    reached: InetAddress?,
+    proxy: java.net.Proxy.Type? = java.net.Proxy.Type.DIRECT,
+    host: String = "",
+): Boolean = when {
+    isHttps -> true
+    proxy != java.net.Proxy.Type.DIRECT -> isHomeNetworkHost(host)
+    else -> reached != null && !SafeAddress.isPublic(reached)
+}
 
 /**
  * The sync client's guard: [PlainHttpOnlyAtHome] on every hop. See there.
