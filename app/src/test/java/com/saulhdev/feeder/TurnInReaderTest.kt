@@ -28,8 +28,12 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
+import coil.Coil
+import coil.ImageLoader
+import coil.intercept.Interceptor
 import com.saulhdev.feeder.ui.overlay.FeedEmphasisMemory
 import com.saulhdev.feeder.utils.LAYOUT_MOSAIC
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -71,6 +75,7 @@ class TurnInReaderTest : WithAppData() {
      */
     private fun aMosaic() {
         FeedEmphasisMemory.forget()
+        picturesStayOnTheirWay()
         prefs.feedLayout.setValue(LAYOUT_MOSAIC)
         for (n in 10..59) {
             feed(n.toLong())
@@ -79,6 +84,14 @@ class TurnInReaderTest : WithAppData() {
         sql("UPDATE Article SET imageUrl = 'https://example.org/' || uuid || '.jpg', description = 'A line about it', plainSnippet = 'A line about it' WHERE feedId % 3 > 0")
         start()
     }
+
+    /**
+     * A tile is 200 px lower once its picture has failed. From the real
+     * internet that came at any moment, also between two looks at a place.
+     */
+    private fun picturesStayOnTheirWay() = Coil.setImageLoader(
+        ImageLoader.Builder(context).components { add(Interceptor { awaitCancellation() }) }.build()
+    )
 
     private fun start() {
         RuntimeEnvironment.setQualifiers(UPRIGHT)
@@ -236,6 +249,7 @@ class TurnInReaderTest : WithAppData() {
     fun close() {
         app.pause().stop().destroy()
         settle()
+        Coil.reset()
     }
 
     private companion object {
