@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 December 2026 - Release 1.0.9 prepared (Szept 1037)
+- The owner's day of use on 939988a was clean, so 1.0.9 is that app code plus its version (build 10), the texts and five library feeds. Release commit 2a802110; nothing is published yet (1139).
+- The texts no longer say that Whisper works fully offline: only saved articles are kept whole (1132). Sharing a site to Whisper is in the notes; the store notes are 500 characters, Play's limit.
+- Feed library, checked the same day: 910 addresses, 5 to replace. Two were new since 24 December: the French foreign ministry's feed leads to a web page (now RFI's news from France) and UrduPoint is gone (now BBC News Urdu).
+- Checked: 2,153 tests, pictures and lint, 0 failed; our own key on both files, not debuggable; F-Droid's scan of the source and of the app, 0 problems. Not yet: the outside security scan of the final file (1049).
+
 ## 28 December 2026 - The feed's place in Mosaic, after turning in the reader (Szept 1133)
 - What the test phone saw on 831e4e7: with a wide story at the top, turning the phone there and back in the reader brought the feed back one row higher.
 - Cause: not the wide story itself. Mosaic moves a few tiles up to level its lanes, and with four lanes (on its side) other tiles than with two, so the same number in the feed is another article. The articles at the top are saved by name too, but that was used up by the first turn; behind the reader nothing is drawn to save it from again, so the second turn had only the number.
