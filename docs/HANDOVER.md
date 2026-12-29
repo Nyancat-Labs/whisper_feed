@@ -40,11 +40,12 @@ from tonight, then Block W by hand (1070). Then the release (1037).
 **29 December, start here.** 831e4e7's round is over: the owner's T1 to T4 and
 the three rig jobs passed, but for the feed's place in Mosaic after turning in
 the reader (1133). That is fixed, and 939988a (card 1134,
-docs/ADB_PLAN_939988a.md) replaces it as the candidate. Its round: T1 to T3 for
-the owner, one rig job, then Block W (1070) by hand, once, on this build, with
-the owner's yes. Then the release (1037). Not checked on a phone: 1117, as
-Quartz has articles again; the owner was told. The 1.0.9 store texts still need
-the owner's answer on "works offline" (1132).
+docs/ADB_PLAN_939988a.md) replaced it as the candidate. Its round, the same day:
+the owner's T1 and T2, the rig job (1135) and Block W (1070) all passed, and the
+tour's Skip holds (GitHub #43, 1096). Still open: the owner's day of normal use
+(T3), their answer on "works offline" in the store texts (1132), and their Yes to
+the release (1037), planned for the weekend of 2 January. Not checked on a phone:
+1117, as Quartz has articles again; the owner was told.
 The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 "Settings pages"; next is the list of items on Appearance (1124), then Fetching.
 
@@ -52,8 +53,8 @@ The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 831e4e7 since 28 December, T1 to T4 passed | 939988a: T1 to T3 on card 1134 |
-| Test phone (home server, ADB) | 831e4e7 since 28 December, all three jobs done | 939988a, one job (1134), then Block W by hand (1070) |
+| Owner's Pixel 10 | 939988a since 29 December, T1 and T2 passed | A day of use (T3), then 1.0.9 (1037) |
+| Test phone (home server, ADB) | 939988a since 29 December, its job and Block W passed | Nothing until 1.0.9 (1037) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

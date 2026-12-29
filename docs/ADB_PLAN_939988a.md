@@ -141,10 +141,12 @@ done (1003). Then the right folder. Expect: the sources, saved articles and
 settings of W1, with the favourite on the same source (994).
 
 W4. Go on to the feed. Expect: articles arrive by themselves within a minute
-or so, without a pull (1003). `rig Shot w4`.
+or so, without a pull (1003). `rig Shot w4`. The feed tour stays away: the backup
+holds that it was seen. To test the tour, Settings › Help › "Show the tour again".
 
 W5. Settings › Your data › Account: sign in with `rig TestServer`,
-`rig TestUser`, `rig TestApiPass`, then "Sync now". Expect: ok, no article
+`rig TestUser`, `rig TestApiPass`, then "Sync now". The keyboard hides the password
+field: `adb shell input keyevent 61` (Tab) before `rig TestApiPass`. Expect: ok, no article
 marked read that wasn't, and as many sources as in W1, on the server too
 (1063: aa7cf7e had Huffington Post twice).
 

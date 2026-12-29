@@ -15,6 +15,7 @@ and Google Play builds on two other devices.
 - Tested: TurnInReaderTest has Mosaic on the real screen, on a wide story whose number differs between the two; before the fix the tile after it was at the top. A second test scrolls on afterwards and turns again: the old place is forgotten. Not tested: on a phone.
 - Rig jobs 2 and 3 on 831e4e7 (29 December): no fault, no crash. Quartz has articles again, so the empty feed (1117) could not be checked on a phone.
 - Built on 29 December as 939988a (card 1134), 2,153 tests, none failed. One rig job, as only the feed's place has changed, then the fresh start.
+- On the test phone, the same day: the place in Mosaic is kept 6 of 6, no crash, and the search is as quick as on f3adc07 again. The fresh start (Block W) passed too: 131 sources before and after, none twice, and the tour stays away after Skip, 4 of 4 (GitHub #43). Seen once, left as it is: when new articles are waiting as Android closes Whisper, the story at the top is still there on reopening, but may be a small tile instead of a wide one.
 - Undo: revert the commit.
 
 ## 28 December 2026 - Three small faults, for the same build (Szept 1117, 1118, 1119)
