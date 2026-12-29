@@ -13,7 +13,8 @@ and Google Play builds on two other devices.
 - Cause: not the wide story itself. Mosaic moves a few tiles up to level its lanes, and with four lanes (on its side) other tiles than with two, so the same number in the feed is another article. The articles at the top are saved by name too, but that was used up by the first turn; behind the reader nothing is drawn to save it from again, so the second turn had only the number.
 - Fix: what was saved goes on being the place until the feed has been drawn (KeepPlaceAsReadGo).
 - Tested: TurnInReaderTest has Mosaic on the real screen, on a wide story whose number differs between the two; before the fix the tile after it was at the top. A second test scrolls on afterwards and turns again: the old place is forgotten. Not tested: on a phone.
-- For the next build, with whatever rig jobs 2 and 3 (1129, 1130) find. 831e4e7 stays as it is until then.
+- Rig jobs 2 and 3 on 831e4e7 (29 December): no fault, no crash. Quartz has articles again, so the empty feed (1117) could not be checked on a phone.
+- Built on 29 December as 939988a (card 1134), 2,153 tests, none failed. One rig job, as only the feed's place has changed, then the fresh start.
 - Undo: revert the commit.
 
 ## 28 December 2026 - Three small faults, for the same build (Szept 1117, 1118, 1119)

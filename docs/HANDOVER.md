@@ -37,15 +37,14 @@ closed Whisper (1126). With it went three small ones (1117, 1118, 1119). The
 round is shorter, as only these changed: T1 to T4 for the owner, three rig jobs
 from tonight, then Block W by hand (1070). Then the release (1037).
 
-**28 December, 21:50, start here.** The owner's T1 to T4 passed (card 1127 is
-closed; the rig still reports on it). Rig job 1 passed but for one small fault:
-in Mosaic with a wide story at the top, turning the phone there and back in the
-reader brings the feed back one row higher (1133). Jobs 2 and 3 (1129, 1130)
-run in the night, until about 04:00 on 29 December. In the morning the owner
-sends "Check rig results": read both, fix whatever they found, with a test (1133
-is fixed on main since the same evening), and make one more build with its own card and a short round. Block
-W (1070) is best run once, on that last build, with the owner's yes. The 1.0.9
-store texts still need the owner's answer on "works offline" (1132).
+**29 December, start here.** 831e4e7's round is over: the owner's T1 to T4 and
+the three rig jobs passed, but for the feed's place in Mosaic after turning in
+the reader (1133). That is fixed, and 939988a (card 1134,
+docs/ADB_PLAN_939988a.md) replaces it as the candidate. Its round: T1 to T3 for
+the owner, one rig job, then Block W (1070) by hand, once, on this build, with
+the owner's yes. Then the release (1037). Not checked on a phone: 1117, as
+Quartz has articles again; the owner was told. The 1.0.9 store texts still need
+the owner's answer on "works offline" (1132).
 The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 "Settings pages"; next is the list of items on Appearance (1124), then Fetching.
 
@@ -53,8 +52,8 @@ The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 831e4e7 since 28 December, T1 to T4 passed | The next build, which has the fix for 1133 |
-| Test phone (home server, ADB) | 831e4e7 since 28 December, job 1 done | Jobs 2 and 3 (1129, 1130), then the next build and Block W by hand (1070) |
+| Owner's Pixel 10 | 831e4e7 since 28 December, T1 to T4 passed | 939988a: T1 to T3 on card 1134 |
+| Test phone (home server, ADB) | 831e4e7 since 28 December, all three jobs done | 939988a, one job (1134), then Block W by hand (1070) |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
