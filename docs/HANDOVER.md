@@ -34,16 +34,17 @@ closed Whisper (1126). With it went three small ones (1117, 1118, 1119). The
 round is shorter, as only these changed: T1 to T4 for the owner, three rig jobs
 from tonight, then Block W by hand (1070). Then the release (1037).
 
-**29 December, 22:40, start here.** 939988a (card 1134) passed its whole round,
-the owner's day of use included, and 1.0.9 is built from it: release commit
-2a802110 on main, version code 10, 2,153 tests, 0 failed, F-Droid's two scans
-clean. Nothing is published. The signed files and the texts to paste were sent in
-the chat, and are in the session container's out/release-1.0.9/. Next, in order:
-(1) the MobSF scan of the final APK by the home-server session (1049); (2) the
-owner publishes (1139), planned for 2 January, the date the changelog and README
-carry; the GitHub tag v1.0.9 goes on 2a802110, not on main's tip; (3) after
-"1.0.9 published": check the tag and the file, then the replies and follow-ups
-that wait for it in Szept, and Play's Data safety form (913).
+**29 December, 23:30, start here.** 939988a (card 1134) passed its whole round,
+the owner's day of use included. 1.0.9 is built from it plus one fix, for plain
+http behind a proxy, which the outside scan led to (1049): commit 6d5d1c80 on
+main, version code 10, 2,156 tests, 0 failed, F-Droid's two scans clean. A first
+set of files, from 2a802110, is replaced: don't publish those. Nothing is
+published. Next, in order: (1) the home-server session scans the new APK and
+checks sign-in and a sync with it on the test phone (1049); (2) the owner
+publishes (1139), planned for 2 January, the date the changelog and README carry;
+the GitHub tag v1.0.9 goes on 6d5d1c80, not on main's tip; (3) after "1.0.9
+published": check the tag and the file, then the replies and follow-ups that wait
+for it in Szept, and Play's Data safety form (913).
 The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 "Settings pages"; next is the list of items on Appearance (1124), then Fetching.
 

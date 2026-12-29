@@ -8,8 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 29 December 2026 - Plain http behind a proxy, and 1.0.9 built again (Szept 1049)
+- The scan's one high finding is the cleartext setting, deliberate (641). Reading the code with it turned up a gap: on a phone that uses a proxy at a home address, the rule "http only at home" judged the proxy, not the server.
+- Tried with a proxy in a test: an address typed at sign-in was safe, as a public http one becomes https first, and a sign-in is never sent on to another server. But a home server's redirect to a public http address was followed, without the token. PRIVACY.md says it is refused.
+- Fix: behind a proxy the server's name decides, by the rule that sign-in uses (plainHttpAllowed). Both new tests fail without it. The release files were built again, from 6d5d1c80.
+- On the way, the Mosaic test in TurnInReaderTest failed now and then. The place was right, 48 px each time; the tile was 200 px shorter once its picture had failed, and the test asked the real internet for it. Pictures now never arrive in that test.
+
 ## 29 December 2026 - Release 1.0.9 prepared (Szept 1037)
-- The owner's day of use on 939988a was clean, so 1.0.9 is that app code plus its version (build 10), the texts and five library feeds. Release commit 2a802110; nothing is published yet (1139).
+- The owner's day of use on 939988a was clean, so 1.0.9 is that app code plus its version (build 10), the texts and five library feeds. Release commit 2a802110, replaced the same evening (above); nothing is published yet (1139).
 - The texts no longer say that Whisper works fully offline: only saved articles are kept whole (1132). Sharing a site to Whisper is in the notes; the store notes are 500 characters, Play's limit.
 - Feed library, checked the same day: 910 addresses, 5 to replace. Two were new since 24 December: the French foreign ministry's feed leads to a web page (now RFI's news from France) and UrduPoint is gone (now BBC News Urdu).
 - Checked: 2,153 tests, pictures and lint, 0 failed; our own key on both files, not debuggable; F-Droid's scan of the source and of the app, 0 problems. Not yet: the outside security scan of the final file (1049).
