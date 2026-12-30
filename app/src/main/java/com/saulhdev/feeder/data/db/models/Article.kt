@@ -38,6 +38,7 @@ import java.net.URI
 import java.net.URL
 import kotlin.time.Clock
 import kotlin.time.Instant
+import org.jsoup.parser.Parser
 
 @Entity(
     tableName = "Article",
@@ -550,11 +551,22 @@ data class HourCount(val hour: String, val seen: Int, val opened: Int)
  * RSS 2.0's own form for an author is an address with the name after it in
  * brackets, and Engadget uses it: the reader printed "staff@engadget.com
  * (Deven McClure)" (18 October 2026). The name alone, when there is one.
+ *
+ * Several come with ";" between them, one of them now and then a copyright
+ * line, or the same name with and without its address; and some are encoded
+ * twice, "Name &#124; Editor" (Szept 1167).
  */
 internal fun authorName(raw: String?): String? {
     val name = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    return RSS_AUTHOR.matchEntire(name)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() } ?: name
+    val names = Parser.unescapeEntities(name, false).split(';')
+        .map { it.trim() }
+        .map { RSS_AUTHOR.matchEntire(it)?.groupValues?.get(1)?.trim()?.takeIf(String::isNotEmpty) ?: it }
+        .filter { it.isNotEmpty() && !COPYRIGHT.matches(it) }
+        .distinct()
+    return names.joinToString(", ").ifEmpty { name }
 }
+
+private val COPYRIGHT = Regex("""(?i)(?:\(c\)|©|copyright)\s*\d{4}""")
 
 /** `address (Name)`, as RSS 2.0 writes an author. */
 private val RSS_AUTHOR = Regex("""^\S+@\S+\s*\((.+)\)$""")

@@ -43,6 +43,14 @@ class FurnitureLineTest {
     }
 
     @Test
+    fun `lines about scrolling past an advert and listening go`() {
+        assertEquals("One. Two.", cleaned(
+            "<p>One.</p><p>Advertisement - scroll for more content</p><p>Advertisement · Scroll to continue</p>" +
+                "<span>Listen to article</span><div>[[duration]] minutes</div><p>Link copied to clipboard</p><p>Two.</p>"))
+        assertEquals("Advertisement spending rose in May", cleaned("<p>Advertisement spending rose in May</p>"))
+    }
+
+    @Test
     fun `a sentence that mentions them stays`() {
         val text = cleaned(
             "<p>The advertisement ran for a week before it was pulled.</p>" +

@@ -73,11 +73,12 @@ fun stripPageChrome(document: Document) {
     figuresFromCredits(document)
 
     val body = document.body()
+    dropPlayerFallback(body)
     val pageText = body.text().length
     body.select("[class], [id], [data-nosnippet]")
         .filter {
             it.tagName() !in NEVER_STRIPPED &&
-                (it.hasAttr("data-nosnippet") || namesItselfByline(it))
+                (it.hasAttr("data-nosnippet") || namesItselfByline(it) || namesItselfAside(it))
         }
         // Outermost first, so a removed parent is not measured again through
         // its children.
@@ -242,6 +243,27 @@ private val TEXT_BLOCKS = setOf("p", "li", "blockquote", "dd", "figcaption")
 internal fun namesItselfByline(element: Element): Boolean {
     val label = element.className() + " " + element.id()
     return label.lowercase().split(NON_WORD).any { it in BYLINE_WORDS }
+}
+
+/**
+ * Whether a block's class says it is a newsletter box or a menu that is closed
+ * until it's tapped: Google's blog keeps three summaries of the article in one,
+ * and all three stood in the text (Szept 1167). A class only, and no headings:
+ * an id may be made from a heading's words, "the-newsletter-boom".
+ */
+internal fun namesItselfAside(element: Element): Boolean =
+    element.tagName() in ASIDE_TAGS && element.className().lowercase().split(NON_WORD).any { it in ASIDE_WORDS }
+
+private val ASIDE_TAGS = setOf("div", "section", "form")
+private val ASIDE_WORDS = setOf("newsletter", "dropdown")
+
+/** What a browser too old for a player would say: "Your browser does not support the audio element." */
+private fun dropPlayerFallback(body: Element) {
+    body.select("audio, video").forEach { player ->
+        player.childNodes().toList()
+            .filter { it !is Element || it.`is`("p, span, a, div, strong, em") && it.selectFirst("img, picture, iframe, source") == null }
+            .forEach { it.remove() }
+    }
 }
 
 private val NON_WORD = Regex("[^a-z0-9]+")

@@ -19,6 +19,13 @@ and Google Play builds on two other devices.
   - Archaeology Magazine's cards for other articles stood under the text, as their heading had gone with the page's furniture. Three or more cards at the end, linking to the same site with the same button line, go now; a list that is the article stays.
   - "Link copied to clipboard", up to 84 times in a Telegraph live page, and "Getty" alone as a credit above the text.
   - Those three over 893 stored articles: 21 changed, all by such lines or cards.
+- Round 1 of 50 articles, 50 sources: no crash, all opened, 13 marked. Fixed for the next build:
+  - Newsletter boxes and closed menus go, by their class: on Google's blog three summaries of the article stood in its text. Not a heading, and not a block with more than a quarter of the page.
+  - What a player says to old browsers ("Your browser does not support the audio element"), "Listen to article", a "[[duration]] minutes" that a script would have filled.
+  - "Advertisement - scroll for more content" and its like.
+  - Bylines: encoded twice ("Name &#124; Editor"), an address and the name twice, a copyright line among the names.
+  - Compared over the 893 stored articles: 42 changed, each by such lines only.
+  - Open: a loading picture that stayed where a product photo should be (Phandroid). Late or failed isn't known yet.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
