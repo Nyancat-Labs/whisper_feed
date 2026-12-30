@@ -14,6 +14,7 @@ and Google Play builds on two other devices.
 - Quartz (1157): one chapter of a list article. Left as it is. The site refuses every fetch but the phone's, and in a copy of the page the fault didn't come out the same. The page has six more or less complete stories under the asked one, which the extraction library can't tell apart, or fails on. Not from 1154: that rule only replaces a text sharing under 25 % of the page's own words, with one that has 50 %. Tried and taken back: joining sections side by side, which didn't help and changed the order of two good pages.
 - The reason a page was turned down is a warning in the log now, so previews and releases have it (1156).
 - The reader check needs --rerun: Gradle doesn't see a changed folder and says "up to date". The comparisons before were real runs, by the times of their results.
+- Test phone on 02a3a8f: every step passed, no crash. Its Finance Magnates articles showed the feed's own text, a little longer than the page's now that is single; the stored page text itself was checked in the reader check, not on the phone.
 - Built as 02a3a8f. Undo: revert 02a3a8f6.
 
 ## 30 December 2026 - Is it the article? Asked of any page (Szept 1154)
