@@ -136,9 +136,10 @@ class RealFeedReport {
             } else {
                 val fetched = Page(dir.resolve(pageFile).readBytes(), charsetOf(page.string("contentType")))
                 raw = pageDocument(fetched, link)
-                val read = runCatching { readPage(fetched, link, feedText) }.getOrNull()
+                val attempt = runCatching { readPage(fetched, link, feedText) }
+                val read = attempt.getOrNull()
                 source = when {
-                    read == null -> "feed (extraction failed)"
+                    read == null -> "feed (extraction failed: ${attempt.exceptionOrNull()?.let { "$it at ${it.stackTrace.take(4)}" }})"
                     read.html == null -> "feed (${read.how})"
                     else -> read.how
                 }
@@ -222,6 +223,10 @@ class RealFeedReport {
         }
         lines.take(4).firstOrNull { it.text().trim().let { t -> t.length < 80 && BY_LINE.containsMatchIn(t) } }
             ?.let { flags += Flag("byline left in text", it.text().trim()) }
+
+        // The article twice, or a good part of it.
+        val long = body.select("p").map { it.text().trim() }.filter { it.length > 60 }
+        if (long.size >= 4 && long.toSet().size <= long.size * 7 / 10) flags += Flag("text twice", "${long.size - long.toSet().size} of ${long.size} paragraphs")
 
         // Not much of an article.
         val chars = body.text().trim().length

@@ -3,7 +3,7 @@
 Fetches real feeds and their newest articles for the reader check.
 
     python3 -I scripts/real-feed-check.py fetch <subscriptions.opml> <data dir> [per feed]
-    REAL_FEED_DIR=<data dir> ./gradlew :app:testDebugUnitTest --tests '*RealFeedReport*'
+    REAL_FEED_DIR=<data dir> ./gradlew :app:testDebugUnitTest --rerun --tests '*RealFeedReport*'
     python3 -I scripts/real-feed-check.py report <data dir>
 
 The first step only downloads: each feed as it is served, and the pages its
@@ -11,6 +11,9 @@ newest items link to, asked for as the app asks (see HttpIdentity). The second
 runs the app's own code over them - the feed parser, the page clean-up,
 Readability and the reader - and writes what the reader would show, with
 anything that looks wrong. The third gathers that by source.
+
+--rerun because Gradle doesn't see that the folder's contents changed and would
+answer "up to date" without checking anything.
 
 Nothing here is the app's logic. Links are picked out of the feed only to know
 which pages to fetch; the app's parser decides everything the report is about.

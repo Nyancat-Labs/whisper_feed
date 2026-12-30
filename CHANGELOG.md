@@ -73,6 +73,8 @@ Unreleased
   article: a menu, a list of interviews, a cookie notice. It now
   compares the text with the page's own title and description, takes the part
   the page marks as its article, or keeps the feed's summary.
+- An article that its page carries twice, once for a phone and once for a wide
+  screen, is there once in the reader.
 - An article whose feed sends only a picture opens with its text; the reader
   could show the picture and nothing under it.
 - After signing out, a new server address can be typed again: the first letter

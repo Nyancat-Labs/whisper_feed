@@ -528,7 +528,8 @@ suspend fun parseFullArticle(
         val article = read.article
         if (read.html == null) {
             // The reason, for the log: a site's refusal ends in the same empty article.
-            Log.i("FeederFullText", "Keeping the feed's text: ${read.how}")
+            // A warning, because a build that ships has no lines below one (proguard-rules.pro). Counts only, no address.
+            Log.w("FeederFullText", "Keeping the feed's text: ${read.how}")
             return@withContext false to ThinExtraction()
         }
 
@@ -711,8 +712,32 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
     val article = Readability4JExtended(url, page).parse()
     // Of a page with next to nothing on it the whole document is taken, the browser tab's title included.
     article.articleContent?.select("title")?.remove()
+    article.articleContent?.let(::dropSecondCopies)
     return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null)
 }
+
+/**
+ * Takes out a block that says word for word what an earlier one said.
+ *
+ * Some pages carry their article twice, once for a phone and once for a wide
+ * screen, and hide one of them by style, which extraction doesn't see: every
+ * article of Finance Magnates was there twice in the reader (Szept 1158). Only
+ * long blocks: a short one may well be repeated on purpose, as a refrain is.
+ */
+internal fun dropSecondCopies(content: org.jsoup.nodes.Element) {
+    val seen = mutableMapOf<String, org.jsoup.nodes.Element>()
+    content.select("div, section, article").forEach { block ->
+        if (block !== content && block.parents().none { it === content }) return@forEach // gone with an earlier one
+        val text = block.text()
+        if (text.length < COPY_CHARS) return@forEach
+        val first = seen.getOrPut(text) { block }
+        // A block with one child says the same as that child, and is no copy of it.
+        if (first !== block && block.parents().none { it === first }) block.remove()
+    }
+}
+
+/** From this length, the same words twice are a copy. */
+private const val COPY_CHARS = 500
 
 /** A link around a heading, a paragraph or a figure: a card for another article. See isMostlyCards. */
 private const val CARD_LINKS = "a:has(p, h1, h2, h3, h4, h5, h6, div, figure)"

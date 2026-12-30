@@ -226,4 +226,30 @@ class FullTextRunTest : WithSites() {
         assertFalse(runCatching { stored("a3").take(400) }.toString(), blobFullFile("a3", context.filesDir).isFile)
         assertTrue(blobFullFile("a4", context.filesDir).isFile)
     }
+
+    // Every article of Finance Magnates was there twice (Szept 1158).
+    @Test
+    fun `an article the page carries once for a phone and once for a wide screen is stored once`() {
+        articles(1)
+        writeBlob("a1", context.filesDir, "<p>A Danish broker says new investors prefer funds.</p>")
+        val story = (1..8).joinToString("") {
+            "<p>Paragraph $it says that new investors in Denmark, more than ever before, start with funds rather than single shares.</p>"
+        }
+        val page = "<html><head><title>New investors in Denmark prefer funds to shares</title></head><body><h1>New investors in Denmark prefer funds to shares</h1>" +
+                "<article><div class=\"hide-on-mobile\"><div>$story</div></div><div class=\"hide-on-tablet\"><div>$story</div></div></article></body></html>"
+        sites { Answer(200, page, mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        val text = stored("a1")
+        (1..8).forEach { assertEquals(text, 2, text.split("Paragraph $it says").size) }
+    }
+
+    @Test
+    fun `a short block said twice stays, and a wrapper is no copy of what it holds`() {
+        val refrain = "<div><p>And the band played on.</p></div>"
+        val verse = "<div><section><p>${"A long verse about the sea and the harbour. ".repeat(20)}</p></section></div>"
+        val content = org.jsoup.Jsoup.parseBodyFragment("$refrain$verse$refrain").body()
+        val before = content.html()
+        com.saulhdev.feeder.manager.models.dropSecondCopies(content)
+        assertEquals(before, content.html())
+    }
 }
