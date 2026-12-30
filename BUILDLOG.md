@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - An article stored once, and what the test phone found on 47d03c4 (Szept 1156 to 1158)
+- The test phone passed the Irish Independent (11 of 11) and the comic. Of 13 other sites two failed.
+- Finance Magnates (1158): the page carries the article twice, for a phone and for a wide screen, one hidden by style. Since 1154 the reader takes that article (before, it showed interviews), so both copies came along. A block of 500 characters or more that repeats an earlier one word for word now goes. Of 1,068 articles only the two of that site changed.
+- Quartz (1157): one chapter of a list article. Left as it is. The site refuses every fetch but the phone's, and in a copy of the page the fault didn't come out the same. The page has six more or less complete stories under the asked one, which the extraction library can't tell apart, or fails on. Not from 1154: that rule only replaces a text sharing under 25 % of the page's own words, with one that has 50 %. Tried and taken back: joining sections side by side, which didn't help and changed the order of two good pages.
+- The reason a page was turned down is a warning in the log now, so previews and releases have it (1156).
+- The reader check needs --rerun: Gradle doesn't see a changed folder and says "up to date". The comparisons before were real runs, by the times of their results.
+- Built as 02a3a8f. Undo: revert 02a3a8f6.
+
 ## 30 December 2026 - Is it the article? Asked of any page (Szept 1154)
 - The owner's question: are these fixes for one site after another? No site is named in the reader's code, but the faults had been found by opening one site's articles. So: the wide check, scripts/real-feed-check.py with RealFeedReport, over 300 random feeds of the library, 414 article pages.
 - Of 334 articles read from their page about 17 were something else: a menu (Globes), an entertainment list (Naftemporiki), 35,000 characters of interviews (Finance Magnates), "JavaScript is disabled" (Le Monde).
