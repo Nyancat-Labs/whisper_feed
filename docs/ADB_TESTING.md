@@ -17,6 +17,8 @@ Compare Block B's numbers with the previous plan's report where one exists.
   always connected, on charge, screen on, portrait. Full automation allowed:
   no need to ask before deletes on this phone. Wiping Whisper's data
   (`pm clear`, uninstall) is allowed here too (the owner, 9 December 2026),
+  but each time with a new yes from the owner, given to the session that runs it,
+  and by hand: the unattended rig refuses `adb uninstall` (30 December 2026). It is
   for fresh-install checks such as the welcome screens. Wipe only at the end
   of a run, after Block B and any upgrade checks, and only with
   ANDROID_SERIAL pinned to this phone; then restore the backup so the next
