@@ -13,7 +13,8 @@ Package: **`com.nyancatlabs.whisper`**, the release app, for this run only. The
 preview beside it (`.dev`) is not touched. The helpers use the preview's name by
 default: point them at the release app first, and put that back at the end. Never
 `monkey` with random events. Test phone only (the OnePlus 6). Never clear its data
-and never uninstall it.
+and never uninstall it. It is signed out of its sync account and stays so: never sign
+it in.
 
 One job, about 35 min.
 
