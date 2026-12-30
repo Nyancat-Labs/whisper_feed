@@ -1,6 +1,7 @@
 package com.saulhdev.feeder.ui.pages
 
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.OutlinedActionButton
 import com.saulhdev.feeder.ui.icons.phosphor.ChatCircle
 import com.saulhdev.feeder.ui.components.PictureViewer
@@ -11,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.CompositionLocalProvider
 import com.saulhdev.feeder.ui.overlay.LocalTimeFormat
+import com.saulhdev.feeder.utils.neverComes
 import com.saulhdev.feeder.utils.usableImageUrl
 import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
@@ -215,6 +217,8 @@ fun ArticlePage(
     val author = authorName(state?.article?.author)
     val baseUrl = state?.article?.link ?: ""
     val cardPicture = usableImageUrl(state?.article?.imageUrl)
+    // The article's picture, when it turned out that there is none to be had.
+    var neverCame by rememberSaveable(articleId) { mutableStateOf<String?>(null) }
 
     val commentsLink = state?.article?.commentsLink
     val found = state != null
@@ -375,7 +379,7 @@ fun ArticlePage(
                     // card has them, so an article opens looking like the card it
                     // was opened from. It sat between the byline and the text,
                     // inset by the margins, and the two screens read as two apps.
-                    if (picture != null) {
+                    if (picture != null && picture != neverCame) {
                         item {
                             AsyncImage(
                                 // Edge to edge, so as wide as the window from a
@@ -384,6 +388,7 @@ fun ArticlePage(
                                 contentDescription = null,
                                 placeholder = painterResource(placeholder),
                                 error = painterResource(placeholder),
+                                onError = { if (neverComes(it.result.throwable)) neverCame = picture },
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .bleed(CARD_MARGIN)

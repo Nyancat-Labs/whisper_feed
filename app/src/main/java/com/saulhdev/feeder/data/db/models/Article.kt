@@ -335,7 +335,8 @@ data class Article constructor(
             description = description.ifEmpty { this.description.takeUnless { it in OLD_IMAGE_MARKERS }.orEmpty() },
             // Checked on the way in, so a feed that writes its image paths
             // with one slash stops storing pictures that can never load.
-            imageUrl = usableImageUrl(absoluteImage),
+            // Nor the article's own page, which one feed gives as its picture.
+            imageUrl = usableImageUrl(absoluteImage)?.takeIf { it != entry.url },
             enclosureLink = entry.attachments?.firstOrNull()?.url,
             author = authorNames(entry.author, entry.authors) ?: authorNames(feed.author, feed.authors),
             link = entry.url,

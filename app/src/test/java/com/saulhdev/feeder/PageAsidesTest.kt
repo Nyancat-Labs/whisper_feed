@@ -36,6 +36,23 @@ class PageAsidesTest {
     }
 
     @Test
+    fun `what the page doesn't show goes, and a hidden article stays`() {
+        val body = left("<main>$story<span class=\"screen-reader-text\">list 1 of 3</span><div hidden=\"true\"><p>No longer yours.</p></div>" +
+            "<div hidden id=\"S:1\"><p>Streamed.</p></div><p class=\"sr-only md:not-sr-only\">Shown.</p></main>")
+        assertFalse("list 1" in body.text() || "No longer" in body.text())
+        assertTrue("Streamed." in body.text() && "Shown." in body.text())
+        assertTrue("goes on and on" in left("<main><div hidden>$story</div></main>").text())
+    }
+
+    @Test
+    fun `numbered code becomes the code, and other tables stay`() {
+        val body = left("<main>$story<table><tr><td><div><div>1</div><div>2</div></div></td><td><div><div><span>cd </span><span>a</span></div>" +
+            "<div>  ls</div></div></td></tr></table><table><tr><td>1</td><td>First</td></tr></table></main>")
+        assertEquals("cd a\n  ls", body.selectFirst("pre")?.wholeText())
+        assertEquals(1, body.select("table").size)
+    }
+
+    @Test
     fun `an author's line holds names only`() {
         assertEquals("Jane Roe | Editor", authorName("Jane Roe &#124; Editor"))
         assertEquals("Jane Roe", authorName("jane@example.org (Jane Roe); Jane Roe"))

@@ -20,6 +20,7 @@ package com.saulhdev.feeder.utils
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
 
 /**
  * Takes the page's own furniture out before the article is extracted.
@@ -74,6 +75,8 @@ fun stripPageChrome(document: Document) {
 
     val body = document.body()
     dropPlayerFallback(body)
+    dropUnseenText(body)
+    numberedCodeToPre(body)
     val pageText = body.text().length
     body.select("[class], [id], [data-nosnippet]")
         .filter {
@@ -256,6 +259,56 @@ internal fun namesItselfAside(element: Element): Boolean =
 
 private val ASIDE_TAGS = setOf("div", "section", "form")
 private val ASIDE_WORDS = setOf("newsletter", "dropdown")
+
+/**
+ * What the page itself doesn't show: a line only for screen readers ("list 1
+ * of 3", "end of list" at Al Jazeera), and a part marked `hidden` (Der
+ * Spiegel's "you can no longer open this article"; Szept 1167).
+ *
+ * Not a long one, nor one with a picture: Quartz and Yahoo send the article
+ * itself in a hidden part, "S:1", that their script then puts in its place.
+ */
+private fun dropUnseenText(body: Element) {
+    val pageText = body.text().length
+    body.select("[class], [hidden]").forEach { element ->
+        if (element.ownerDocument() == null || element.parent() == null || element.tagName() in NEVER_STRIPPED) return@forEach
+        if (element.selectFirst("img, picture, video, iframe") != null) return@forEach
+        val classes = element.classNames()
+        val forReadersOnly = classes.any { it.lowercase() in SCREEN_READER_CLASSES } &&
+            classes.none { "not-sr-only" in it } && element.text().length <= SCREEN_READER_CHARS
+        val hidden = element.hasAttr("hidden") && element.attr("hidden").lowercase() != "until-found" &&
+            !STREAMED_PART.matches(element.id()) && element.text().length <= pageText * MAX_BYLINE_SHARE
+        if (forReadersOnly || hidden) element.remove()
+    }
+}
+
+private val SCREEN_READER_CLASSES =
+    setOf("screen-reader-text", "sr-only", "visually-hidden", "visuallyhidden", "u-hidden-visually")
+private const val SCREEN_READER_CHARS = 120
+private val STREAMED_PART = Regex("""[A-Z]:\w*""")
+
+/**
+ * Code set as a table of two cells, the line numbers and the code, made the
+ * code alone. As a table the numbers stood beside plain text (Szept 1167).
+ */
+private fun numberedCodeToPre(body: Element) {
+    body.select("table").forEach { table ->
+        val cells = table.select("tr").singleOrNull()?.children() ?: return@forEach
+        if (cells.size != 2 || table.selectFirst("table table, img") != null) return@forEach
+        // With a space after each: "1</div><div>2" has none of its own.
+        val numbers = cells[0].allElements.map { it.ownText() }.filter { it.isNotBlank() }
+            .joinToString(" ").trim().split(SPACES).map { it.toIntOrNull() ?: return@forEach }
+        if (numbers.size < 2 || numbers.zipWithNext().any { (a, b) -> b != a + 1 }) return@forEach
+        val code = cells[1]
+        code.select("br").forEach { it.replaceWith(TextNode("\n")) }
+        code.select("div, p").filter { it.selectFirst("div div, p, div:has(div)") == null && it.children().none { c -> c.tagName() == "div" } }
+            .forEach { it.appendText("\n") }
+        val pre = Element("pre").text(code.wholeText().trim('\n', ' ', '\t', '\r'))
+        table.replaceWith(pre)
+    }
+}
+
+private val SPACES = Regex("""\s+""")
 
 /** What a browser too old for a player would say: "Your browser does not support the audio element." */
 private fun dropPlayerFallback(body: Element) {

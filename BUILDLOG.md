@@ -26,6 +26,14 @@ and Google Play builds on two other devices.
   - Bylines: encoded twice ("Name &#124; Editor"), an address and the name twice, a copyright line among the names.
   - Compared over the 893 stored articles: 42 changed, each by such lines only.
   - The loading picture that stayed for good on Phandroid was an SVG logo, which Android can't draw. The cards leave SVGs out since 21 December (Szept 919); the reader does now too. Of 893 stored articles 14 had one: logos and icons, and in one Quanta article three diagrams, which can't be shown either way.
+- Rounds 2 (on a slowed connection) and 3, 100 articles more: no crash, all opened. Fixed for the next build:
+  - A picture that failed for good (refused, not there, or of a kind the phone can't draw) is taken out, in the text and at the top; its caption stays. One that failed for want of a connection keeps its place.
+  - The larger sizes that only a `<picture>` names are used when they're the same file: The Guardian's photos came out soft, from a file of 445 pixels.
+  - One feed gives the article's own page as its picture: no picture now.
+  - Text that a page keeps for screen readers, or has hidden, stays out; not the article some sites send in a hidden part.
+  - Code set as a table with line numbers is shown as code.
+  - "After newsletter promotion", "Loading comments…", "View 8 comments", a player's "/0:30".
+  - Compared over the 893 stored articles. A rule for a "By" on its own took the word out of a sentence and a code sample as well, and was dropped.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

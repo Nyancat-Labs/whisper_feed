@@ -18,6 +18,9 @@
 
 package com.saulhdev.feeder.utils
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import coil.network.HttpException
 import com.saulhdev.feeder.ui.components.LocalPictureViewer
 import com.saulhdev.feeder.ui.components.PictureRequest
 import androidx.compose.ui.text.buildAnnotatedString
@@ -604,6 +607,7 @@ fun readerBody(
 ): ReaderBody {
     val body = Jsoup.parse(inputStream, STORED_AS, baseUrl).body()
     restoreLazyImages(body)
+    offerLargerPictures(body)
     dropSvgPictures(body, baseUrl)
     restoreEmoji(body)
     restoreCredits(body)
@@ -696,6 +700,46 @@ internal fun restoreLazyImages(body: Element) {
         if (video.attr("poster").isBlank()) putWaiting(video, "poster", LAZY_POSTER)
     }
 }
+
+/**
+ * Offers a picture the sizes that only its `<picture>` names.
+ *
+ * The Guardian's `img` holds the small file, 445 pixels wide, and the larger
+ * ones stand in the `source`s beside it: its photos came out soft and narrower
+ * than the text (Szept 1167). Only the same file at another size, for a
+ * `source` may hold another cut of the picture, or one for dark pages; and any
+ * of them when the `img` has no address at all.
+ */
+internal fun offerLargerPictures(body: Element) {
+    body.select("picture").forEach { picture ->
+        val img = picture.select("img").singleOrNull()?.takeIf { it.attr("srcset").isBlank() } ?: return@forEach
+        val src = img.attr("src").trim()
+        val waiting = src.isEmpty() || src.startsWith("data:")
+        val offered = picture.select("source[srcset]")
+            // Not every phone can draw an AVIF.
+            .filter { "avif" !in it.attr("type").lowercase() }
+            .flatMap { srcSetCandidates(it.attr("srcset")) }
+            .filter { (url, _) -> !url.startsWith("data:") && (waiting || url.substringBefore('?') == src.substringBefore('?')) }
+            .mapNotNull { (url, size) ->
+                val wide = size?.takeIf { it.endsWith("w", ignoreCase = true) }?.let { sizeIn(it) }?.toInt() ?: widthInAddress(url)
+                wide?.let { url to it }
+            }
+            .distinctBy { it.second }
+        val own = if (waiting) 0 else widthInAddress(src) ?: return@forEach
+        if (offered.none { it.second > own }) return@forEach
+        val all = if (waiting) offered else listOf(src to own) + offered
+        img.attr("srcset", all.joinToString(", ") { (url, wide) -> "$url ${wide}w" })
+    }
+}
+
+/** The width a picture's address asks its server for, `?width=445&dpr=2` being 890; null when it doesn't say. */
+private fun widthInAddress(url: String): Int? {
+    val width = ASKED_WIDTH.find(url)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 } ?: return null
+    return width * (ASKED_DENSITY.find(url)?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(1, 4) ?: 1)
+}
+
+private val ASKED_WIDTH = Regex("""[?&](?:width|imwidth|w)=(\d{1,5})(?=&|$)""")
+private val ASKED_DENSITY = Regex("""[?&]dpr=(\d)(?=&|$)""")
 
 /** Gives [element] the address that waits in the plainest of its `data-…` attributes: `data-src` before `data-preview-src`. */
 private fun putWaiting(element: Element, name: String, waiting: Regex) {
@@ -958,6 +1002,7 @@ private val FURNITURE = Regex(
     """(?i)(?:advertisements?(?:\W+(?:scroll|continue)\b[\p{L} ]{0,30})?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
         """you may also like|recommended for you|most popular|add (?:us )?as a preferred source on google|""" +
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
+        """(?:skip past|after) newsletter promotion|loading(?: \p{L}+)?(?:…|\.\.\.)|view \d+ comments?|/ ?\d{1,2}:\d{2}|0:00|""" +
         """listen to (?:this )?(?:article|story)|\[\[\w{1,20}]] ?\p{L}{0,12}|""" +
         """subscribe to (?:our |the )?newsletters?|link copied(?: to (?:the )?clipboard)?|subscribe to [\p{L}'’ ]{1,40} updates)""",
 )
@@ -1502,6 +1547,9 @@ private fun TextComposer.handleImage(
                 // button on the viewer. Without a viewer, as before.
                 val viewer = LocalPictureViewer.current
                 val viewerContext = LocalContext.current
+                // One that will never come leaves no loading picture behind.
+                var gone by rememberSaveable { mutableStateOf(false) }
+                if (gone) return@add
                 Column(
                     modifier = Modifier
                         .width(dimens.maxContentWidth)
@@ -1593,6 +1641,7 @@ private fun TextComposer.handleImage(
                                 // nothing jumps, and Fit never cuts it (sheet 71).
                                 contentScale = if (stated != null) ContentScale.Fit else ContentScale.FillWidth,
                                 contentDescription = alt,
+                                onError = { state -> gone = neverComes(state.result.throwable) },
                                 onSuccess = { state ->
                                     decodedWidth = state.painter.intrinsicSize.width
                                         .takeIf { it.isFinite() }?.roundToInt() ?: 0
@@ -1622,6 +1671,20 @@ private fun TextComposer.handleImage(
         }
     }
 }
+
+/**
+ * Whether a picture that failed will fail again: the server refuses it or
+ * doesn't have it, or it is of a kind this phone can't draw. One that failed
+ * for want of a connection keeps its place, and comes the next time.
+ */
+internal fun neverComes(failure: Throwable): Boolean = when (failure) {
+    is HttpException         -> failure.response.code in 400..499 && failure.response.code !in TRY_AGAIN
+    is IllegalStateException -> "null bitmap" in failure.message.orEmpty()
+    else                     -> false
+}
+
+/** Too slow, too early, too many: not "no". */
+private val TRY_AGAIN = setOf(408, 425, 429)
 
 /**
  * A table, or the page's layout made with one.
