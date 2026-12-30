@@ -148,9 +148,13 @@ class FullTextRunTest : WithSites() {
     fun `the inside of one card, without its link, is not the article`() {
         articles(1)
         writeBlob("a1", context.filesDir, "<p>A young woman lost her footing and was carried away.</p>")
-        val card = "<a href=\"https://203.0.113.1/podcast\"><div class=\"card\"><div class=\"text\"><h3>Ghosts, religion, feasts and fasting</h3>" +
-                "<p>${"Long before it was the holiday we know, people marked the darkest days of winter with feasts, gatherings and traditions. ".repeat(9)}</p>" +
-                "<span>31:07</span></div></div></a>"
+        // Its nesting and class names are the site's: they decide what extraction picks.
+        fun card(title: String, times: Int) = "<div class=\"teaser-grid-item\"><article class=\"teaser-wrapper\"><a class=\"default-teaser__link\" href=\"https://203.0.113.1/podcast\">" +
+                "<div class=\"default-teaser__image\"><figure><img src=\"https://203.0.113.1/p.jpg\"></figure></div><div class=\"default-teaser__content-wrapper\"><div class=\"default-teaser__taxonomy\"><span>Daily</span></div>" +
+                "<div class=\"default-teaser__content\"><div class=\"teaser-content\"><div class=\"teaser-content__title-wrapper\"><h3>$title</h3></div>" +
+                "<p class=\"teaser-content__introduction\">${"Long before it was the holiday we know, people marked the darkest days of winter with feasts, gatherings and traditions. ".repeat(times)}</p>" +
+                "<div class=\"teaser-content__meta\"><span>31:07</span></div></div></div></div></a></article></div>"
+        val card = card("Ghosts, religion, feasts and fasting", 9) + "<hr>" + card("Another", 1) + "<hr>" + card("A third", 1)
         sites {
             Answer(
                 200,
