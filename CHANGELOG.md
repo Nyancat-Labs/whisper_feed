@@ -68,8 +68,9 @@ Unreleased
   and what you read cross the home network unencrypted. Every other address is still corrected to
   https, and feeds, articles and images are still fetched over https only.
 - On a page that gives its article only to subscribers, the reader shows the
-  part that is free; it could show the site's list of podcasts instead, all of
-  it as links.
+  part that is free; it could show the site's podcasts instead.
+- An article whose feed sends only a picture opens with its text; the reader
+  could show the picture and nothing under it.
 - After signing out, a new server address can be typed again: the first letter
   went on to the username and password.
 - Feeds removed on your sync server can be removed here too: under "Removed

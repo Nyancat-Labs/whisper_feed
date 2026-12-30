@@ -139,4 +139,43 @@ class FullTextRunTest : WithSites() {
         assertFalse("nothing but cards: the feed's own text stays", blobFullFile("a4", context.filesDir).isFile)
         assertTrue("and that page is not asked for again", blobFullFailedFile("a4", context.filesDir).isFile)
     }
+
+    private val html = mapOf("Content-Type" to "text/html")
+    private fun stored(id: String) = blobFullInputStream(id, context.filesDir).bufferedReader().use { it.readText() }
+
+    /** Szept 1152: one long podcast card, of which extraction takes the inside and leaves the link. */
+    @Test
+    fun `the inside of one card, without its link, is not the article`() {
+        articles(1)
+        writeBlob("a1", context.filesDir, "<p>A young woman lost her footing and was carried away.</p>")
+        val card = "<a href=\"https://203.0.113.1/podcast\"><div class=\"card\"><div class=\"text\"><h3>Ghosts, religion, feasts and fasting</h3>" +
+                "<p>${"Long before it was the holiday we know, people marked the darkest days of winter with feasts, gatherings and traditions. ".repeat(9)}</p>" +
+                "<span>31:07</span></div></div></a>"
+        sites {
+            Answer(
+                200,
+                "<html><head><title>Grief</title></head><body><main><div><h1>Grief</h1><div><section><p>The family and friends of a young woman who died in the floods are grieving.</p></section></div></div>" +
+                        "<section><h2>The podcast</h2><div>$card</div></section></main></body></html>",
+                html,
+            )
+        }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertTrue(stored("a1"), "who died in the floods" in stored("a1"))
+        assertFalse("darkest days of winter" in stored("a1"))
+    }
+
+    /** Szept 1153: a feed that sends a picture alone, and a page whose text comes without one. */
+    @Test
+    fun `an article's text is taken without a picture, a comic's footer is not`() {
+        articles(2)
+        for (n in 1..2) writeBlob("a$n", context.filesDir, "<img src=\"https://203.0.113.$n/lead.jpg\">")
+        val words = "<p>${"He is ready to give the young player more time on the pitch this season. ".repeat(4)}</p>".repeat(5)
+        val comic = "<html><head><title>Comic</title></head><body><div><p>This comic is best viewed with an old browser, on a small screen, at some distance.</p></div></body></html>"
+        val story = "<html><head><title>Football</title><meta property=\"og:type\" content=\"article\"/></head><body><article><h1>Football</h1>$words</article></body></html>"
+        sites { Answer(200, if (it.source == 1L) story else comic, html) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertTrue("more time on the pitch" in stored("a1"))
+        assertTrue("the feed's picture is kept with it", "lead.jpg" in stored("a1"))
+        assertFalse("the comic stays", blobFullFile("a2", context.filesDir).isFile)
+    }
 }

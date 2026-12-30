@@ -522,24 +522,30 @@ suspend fun parseFullArticle(
         Log.i("FeederFullText", "Parsing article ${feedItem.link}")
         // The site's other articles, taken for this one: read again without them.
         val whole = extractArticle(fetched, url)
-        val onlyCards = isMostlyCards(whole.articleContent)
-        val article = if (onlyCards) extractArticle(fetched, url, cards = false) else whole
+        val onlyCards = whole.isCards
+        val read = if (onlyCards) extractArticle(fetched, url, cards = false) else whole
+        val article = read.article
 
         // A page that yields less than the feed already gave is not the
         // article: an aggregator's page (Techmeme's is a list of links) came
         // back as its timestamp alone, and replaced the feed's own paragraph
         // and picture in the reader. Kept as the feed has it instead.
         val extracted = article.textContent.orEmpty().trim().length
+        val pictures = article.articleContent?.select("img")?.size ?: 0
         val feed = feedMeasure(feedItem.uuid, filesDir)
         if (isThinExtraction(
                 extracted, feed.chars,
-                extractedPictures = article.articleContent?.select("img")?.size ?: 0,
-                // Such a page's one free paragraph has no picture of its own;
-                // the feed's still goes above the headline.
-                feedPictures = if (onlyCards) 0 else feed.pictures,
+                extractedPictures = pictures,
+                feedPictures = feed.pictures,
+                saysArticle = onlyCards || read.saysArticle,
             ) || onlyCards && extracted == 0
         ) {
-            Log.i("FeederFullText", "Page gave less than the feed; keeping the feed's")
+            // The reason, for the log: a site's refusal ends in the same empty article.
+            Log.i(
+                "FeederFullText",
+                "Page gave less than the feed; keeping the feed's " +
+                        "(page $extracted characters, $pictures pictures; feed ${feed.chars}, ${feed.pictures}; cards $onlyCards)",
+            )
             return@withContext false to ThinExtraction()
         }
 
@@ -548,7 +554,12 @@ suspend fun parseFullArticle(
 
         Log.d("FeederFullText", "Writing article ${feedItem.link}")
         withContext(Dispatchers.IO) {
-            writeBlobFull(feedItem.uuid, filesDir, article.contentWithUtf8Encoding.orEmpty())
+            // A feed's pictures without a word, and a page's words without a
+            // picture, belong together: the pictures are kept above the text.
+            val fromFeed = if (feed.chars == 0 && feed.pictures > 0 && pictures == 0) {
+                blobInputStream(feedItem.uuid, filesDir).bufferedReader().use { it.readText() }
+            } else ""
+            writeBlobFull(feedItem.uuid, filesDir, fromFeed + article.contentWithUtf8Encoding.orEmpty())
         }
         // Counted now, while the text is in hand, so the feed never has to
         // read a file to say "4 min". A failure here costs only the label.
@@ -572,6 +583,9 @@ suspend fun parseFullArticle(
     }
 }
 
+/** What was taken off a page. [isCards]: it is the site's other articles. [saysArticle]: the page calls itself one. */
+private class Extraction(val article: net.dankito.readability4j.Article, val isCards: Boolean, val saysArticle: Boolean)
+
 /**
  * The article on a page, without the cards that link to others when [cards] is false.
  *
@@ -579,10 +593,14 @@ suspend fun parseFullArticle(
  * recognisable by their class names, which extraction discards. See
  * stripPageChrome. In the page's own encoding; see pageDocument.
  */
-private fun extractArticle(fetched: Page, url: String, cards: Boolean = true): net.dankito.readability4j.Article {
+private fun extractArticle(fetched: Page, url: String, cards: Boolean = true): Extraction {
     val page = pageDocument(fetched, url).also(::stripPageChrome)
+    val saysArticle = page.selectFirst("meta[property=og:type][content=article]") != null
     if (!cards) page.select(CARD_LINKS).remove()
-    return Readability4JExtended(url, page).parse()
+    // Read before extraction, which takes the page apart.
+    val inCards = page.select(CARD_LINKS).joinToString("\n") { it.text() }
+    val article = Readability4JExtended(url, page).parse()
+    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle)
 }
 
 /** A link around a heading, a paragraph or a figure: a card for another article. See isMostlyCards. */
@@ -598,32 +616,45 @@ class ThinExtraction : java.io.IOException("the page gave less than the feed")
  * of its own takes whatever the page gives - unless what it has is a
  * picture and the page gave none. xkcd's entry is the comic and nothing
  * else, and its page came out as the site's footer ("best viewed with
- * Netscape Navigator"), which replaced the comic in the reader.
+ * Netscape Navigator"), which replaced the comic in the reader. A page that
+ * calls itself an article ([saysArticle]) is taken at its word: the Irish
+ * Independent's feed sends most articles as a picture alone, and each opened
+ * without its text (Szept 1153). A comic's page makes no such claim.
  */
 internal fun isThinExtraction(
     extractedChars: Int,
     feedChars: Int,
     extractedPictures: Int = 0,
     feedPictures: Int = 0,
+    saysArticle: Boolean = false,
 ): Boolean =
     feedChars > 0 && extractedChars < feedChars ||
-        feedChars == 0 && feedPictures > 0 && extractedPictures == 0
+        feedChars == 0 && feedPictures > 0 && extractedPictures == 0 && !saysArticle
 
 /**
- * Whether what came off the page is a list of the site's other articles.
+ * Whether what came off the page is the site's other articles: more than half
+ * of its text stands [inCards], the text of the page's own cards.
  *
  * The Irish Independent gives a reader without a subscription one paragraph,
- * and the longest text left on the page is its "Latest Podcasts": in the
- * reader an article about houses was three podcasts, underlined from end to
- * end (Szept 1147). Each such card is one link around a picture, a heading
- * and a paragraph, which no writing has. Only links of that kind count, so a
- * page of recommended links, each a few words in a sentence or a list, stays.
+ * and the longest text left on the page is its podcasts: in the reader an
+ * article about houses was three of them, underlined from end to end (Szept
+ * 1147). Each such card is one link around a picture, a heading and a
+ * paragraph, which no writing has; a page of recommended links, each a few
+ * words in a sentence or a list, stays. Compared as text and not looked for as
+ * links, because extraction also takes the inside of a single card and leaves
+ * its link behind (Szept 1152).
  *
- * On 166 article pages from the feed library the most was 11 %; that one had 99 %.
+ * On 166 article pages from the feed library the most was 25 %; the four faulty ones had 100 %.
  */
-internal fun isMostlyCards(content: org.jsoup.nodes.Element?): Boolean {
-    val all = content?.text()?.length ?: return false
-    val cards = content.select(CARD_LINKS).sumOf { it.text().length }
+internal fun isMostlyCards(content: org.jsoup.nodes.Element?, inCards: String): Boolean {
+    if (content == null || inCards.isBlank()) return false
+    var all = 0
+    var cards = 0
+    content.traverse { node, _ ->
+        val text = (node as? org.jsoup.nodes.TextNode)?.text()?.trim().orEmpty()
+        all += text.length
+        if (text.isNotEmpty() && text in inCards) cards += text.length
+    }
     return cards > all / 2
 }
 
