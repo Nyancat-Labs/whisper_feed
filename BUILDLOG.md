@@ -8,11 +8,19 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - Seven real pages read right (Szept 1152, 1153)
+- The test phone's job on bd8eebc found two more faults, neither covered by the fixes below.
+- 1152: a podcast's text without any link. Extraction had taken the inside of one card and left its link behind, so counting links saw nothing. Now the text is compared with the text of the page's cards. Measured on 166 pages of the feed library: 25 % at most; the four faulty pages 100 %.
+- 1153: free articles without text. That feed sends most articles as a picture without a summary, and the rule made for xkcd turned down any page text that came without a picture. A page that calls itself an article (og:type) is now taken at its word, and the feed's picture is kept above the text. xkcd, Explosm and Penny Arcade make no such claim.
+- The log now says how much page and feed had when a page is turned down.
+- Tested: FullTextRunTest, the two new tests fail on the code before; seven real pages of the site, five for subscribers and two free, all give their own text.
+- b89373d was never sent. Built as 693d57e. Undo: revert 693d57e5.
+
 ## 30 December 2026 - The free paragraph of a paywalled page (Szept 1147, second part)
 - bd8eebc kept the feed's text when a page gave only cards. The owner opened an article whose feed has a picture and no summary: a picture, a headline and nothing under it.
 - Now the page is read again without the cards, and on the real page that gives its summary and free paragraph. The feed's own stays only when that leaves nothing, or less than the feed has.
 - A feed's lone picture no longer refuses that second reading: the free paragraph has no picture of its own, and the card's is drawn above the headline anyway. Elsewhere the rule stays (xkcd).
-- Tested: FullTextRunTest with four kinds of page, and the saved real page through the download and the reader. Built as b89373d. Undo: revert b89373d1, 3347ec0b, then bd8eebcb.
+- Tested: FullTextRunTest with four kinds of page, and the saved real page through the download and the reader. Never sent on its own; see the entry above. Undo: revert b89373d1, 3347ec0b, then bd8eebcb.
 
 ## 30 December 2026 - A paywalled page read as the site's podcasts (Szept 1147)
 - Seen by the owner on 4b345c7, whose own round had passed on both phones: an Irish Independent article opened as three podcasts, underlined from end to end.
