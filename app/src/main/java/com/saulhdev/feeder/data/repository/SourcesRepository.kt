@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,8 +101,13 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * entries for one feed, and the saved articles attached to the one they
      * cannot see. Reusing the row gives them back instead, which is the
      * friendlier answer and the only consistent one.
+     *
+     * The reader asked for this source, so it is fetched at once, on mobile
+     * data too, as a pull to refresh is: nothing asked for it, and a first
+     * source showed "Nothing came back" until the next scheduled sync (Szept
+     * 1142). [fetch] is false for a sync that adds what the server has.
      */
-    suspend fun insertSource(feed: Feed) = withContext(jcc) {
+    suspend fun insertSource(feed: Feed, fetch: Boolean = true) = withContext(jcc) {
         // Recorded over https, whatever scheme it arrived with. Every client
         // that fetches a feed upgrades the scheme before opening a socket, so
         // an address stored as http was never the address used - it was a
@@ -121,7 +127,7 @@ class SourcesRepository(private val db: NeoFeedDb) {
             ?: feedsDao.loadRemovedFeeds().firstOrNull { isSameFeedUrl(it.url, source.url) }
         if (removed != null) {
             feedsDao.restoreRemoved(removed.id)
-            requestFeedSync(removed.id, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
+            requestFeedSync(removed.id, forceNetwork = fetch, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
             return@withContext removed.id
         }
 
@@ -134,7 +140,13 @@ class SourcesRepository(private val db: NeoFeedDb) {
         val existing = feedsDao.loadAllFeeds().firstOrNull { isSameFeedUrl(it.url, source.url) }
         if (existing != null) return@withContext existing.id
 
-        feedsDao.insert(source)
+        // Both or neither: the screen that added it may close in between, and
+        // takes its work with it.
+        withContext(NonCancellable) {
+            feedsDao.insert(source).also {
+                if (fetch) requestFeedSync(it, forceNetwork = true, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
+            }
+        }
     }
 
     /**
@@ -156,9 +168,12 @@ class SourcesRepository(private val db: NeoFeedDb) {
      * address in a single OPML both passed their checks, and the second
      * replaced the first.
      *
+     * They are fetched at once, with one sync for all of them; [fetch] is false
+     * for a caller that asks for that sync itself.
+     *
      * Returns how many were actually new, which is what the screens report.
      */
-    suspend fun insertSources(feeds: List<Feed>): Int = withContext(jcc) {
+    suspend fun insertSources(feeds: List<Feed>, fetch: Boolean = true): Int = withContext(jcc) {
         if (feeds.isEmpty()) return@withContext 0
 
         // Recorded over https, for the reason insertSource gives, and before
@@ -178,24 +193,27 @@ class SourcesRepository(private val db: NeoFeedDb) {
         // instead, as insertSource does, with its category and its saves.
         val removed = feedsDao.loadRemovedFeeds().associateBy { normalizeFeedUrl(it.url) }
 
-        var added = 0
-        val restored = mutableListOf<Long>()
-        incoming.forEach { feed ->
-            // add() answers false for an address already present, whether it
-            // came from the database or from earlier in this same batch.
-            val key = normalizeFeedUrl(feed.url)
-            if (!taken.add(key)) return@forEach
-            val kept = removed[key]
-            if (kept != null) {
-                feedsDao.restoreRemoved(kept.id)
-                restored += kept.id
-            } else {
-                feedsDao.insert(feed)
+        // All of it, the fetch too, though the screen may close meanwhile.
+        withContext(NonCancellable) {
+            val added = mutableListOf<Long>()
+            incoming.forEach { feed ->
+                // add() answers false for an address already present, whether it
+                // came from the database or from earlier in this same batch.
+                val key = normalizeFeedUrl(feed.url)
+                if (!taken.add(key)) return@forEach
+                val kept = removed[key]
+                if (kept != null) {
+                    feedsDao.restoreRemoved(kept.id)
+                    added += kept.id
+                } else {
+                    added += feedsDao.insert(feed)
+                }
             }
-            added++
+            if (fetch && added.isNotEmpty()) {
+                requestFeedSync(added.singleOrNull() ?: ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
+            }
+            added.size
         }
-        restored.forEach { requestFeedSync(it, origin = SyncLog.ORIGIN_SOURCE_CHANGE) }
-        added
     }
 
     /**

@@ -155,7 +155,9 @@ object StarterSources {
                     url = sloppyLinkToStrictURL(starter.url),
                     tag = categoryName(starter.categoryId),
                 )
-            }
+            },
+            // The welcome screens ask for the first sync themselves.
+            fetch = false,
         )
     }
 }

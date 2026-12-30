@@ -15,6 +15,9 @@ Unreleased
 - Whisper is in Android's Share menu: share a site's or a feed's address from
   your browser, pick Whisper, and Add source opens with it and looks for the
   feeds. Nothing is added until you tap one (GitHub #40).
+- A source you add is fetched at once, and so is a pack from the feed library or
+  sites from your bookmarks. A first source said "Nothing came back" until you
+  tapped "Try again" or the next automatic sync ran.
 - Read and skipped look different. With "Articles you have read" set to
   Grey out, a read article's headline turns grey, like a visited link, and its
   picture stays as it is; a source you skip still fades the whole card.
@@ -64,6 +67,8 @@ Unreleased
   *.home.arpa and the like) keeps http, with a red warning that the password
   and what you read cross the home network unencrypted. Every other address is still corrected to
   https, and feeds, articles and images are still fetched over https only.
+- After signing out, a new server address can be typed again: the first letter
+  went on to the username and password.
 - Feeds removed on your sync server can be removed here too: under "Removed
   on the server" on the account screen, "Remove them here…" lists them with a
   tick box each. Nothing is removed until you confirm, articles you saved

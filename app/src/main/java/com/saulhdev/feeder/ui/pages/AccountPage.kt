@@ -127,8 +127,10 @@ fun AccountPage(
     // field and a password manager appended the new one to it.
     var password by remember(state.signedIn, state.needsSignIn) { mutableStateOf("") }
     // Past the address and on to the username and password. Starts there
-    // when an address is already known, as after signing out.
-    var addressDone by rememberSaveable { mutableStateOf(state.serverUrl.isNotBlank()) }
+    // when an address is already known, and over again when signing out has
+    // taken it: left as it was, the first letter of a new address went on to
+    // the login (Szept 1143).
+    var addressDone by rememberSaveable(state.serverUrl) { mutableStateOf(state.serverUrl.isNotBlank()) }
     fun toCredentials() {
         if (server.isBlank()) return
         val fixed = normalisedServerUrl(server)

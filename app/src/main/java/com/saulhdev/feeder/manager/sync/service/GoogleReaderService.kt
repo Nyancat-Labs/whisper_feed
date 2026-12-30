@@ -408,7 +408,9 @@ class GoogleReaderService(
                     url = url,
                     tag = sub.folders.joinToString(","),
                     isEnabled = true,
-                )
+                ),
+                // This sync fetches it.
+                fetch = false,
             )
         }
 

@@ -56,7 +56,7 @@ object SyncLog {
     const val ORIGIN_ONBOARDING = "onboarding"
     const val ORIGIN_IMPORT = "OPML import"
     const val ORIGIN_RESTORE = "restore"
-    /** Adding back, editing or undoing the removal of a source. */
+    /** Adding, editing or undoing the removal of a source. */
     const val ORIGIN_SOURCE_CHANGE = "source change"
     /** "Sync now" on the account screen. */
     const val ORIGIN_ACCOUNT = "account (sync now)"
