@@ -67,9 +67,9 @@ Unreleased
   *.home.arpa and the like) keeps http, with a red warning that the password
   and what you read cross the home network unencrypted. Every other address is still corrected to
   https, and feeds, articles and images are still fetched over https only.
-- On a page that gives its article only to subscribers, the reader keeps the
-  feed's own summary and picture; it could show the site's list of podcasts
-  instead, all of it as links.
+- On a page that gives its article only to subscribers, the reader shows the
+  part that is free; it could show the site's list of podcasts instead, all of
+  it as links.
 - After signing out, a new server address can be typed again: the first letter
   went on to the username and password.
 - Feeds removed on your sync server can be removed here too: under "Removed

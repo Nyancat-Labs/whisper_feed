@@ -520,11 +520,10 @@ suspend fun parseFullArticle(
         val fetched = okHttpClient.fetchPage(URL(url)) ?: return@withContext false to null
 
         Log.i("FeederFullText", "Parsing article ${feedItem.link}")
-        // Cleaned as a document first: the byline blocks and asides are only
-        // recognisable by their class names, which extraction discards. See
-        // stripPageChrome. In the page's own encoding; see pageDocument.
-        val page = pageDocument(fetched, url).also(::stripPageChrome)
-        val article = Readability4JExtended(url, page).parse()
+        // The site's other articles, taken for this one: read again without them.
+        val whole = extractArticle(fetched, url)
+        val onlyCards = isMostlyCards(whole.articleContent)
+        val article = if (onlyCards) extractArticle(fetched, url, cards = false) else whole
 
         // A page that yields less than the feed already gave is not the
         // article: an aggregator's page (Techmeme's is a list of links) came
@@ -535,8 +534,10 @@ suspend fun parseFullArticle(
         if (isThinExtraction(
                 extracted, feed.chars,
                 extractedPictures = article.articleContent?.select("img")?.size ?: 0,
-                feedPictures = feed.pictures,
-            ) || (feed.chars > 0 || feed.pictures > 0) && isMostlyCards(article.articleContent)
+                // Such a page's one free paragraph has no picture of its own;
+                // the feed's still goes above the headline.
+                feedPictures = if (onlyCards) 0 else feed.pictures,
+            ) || onlyCards && extracted == 0
         ) {
             Log.i("FeederFullText", "Page gave less than the feed; keeping the feed's")
             return@withContext false to ThinExtraction()
@@ -571,7 +572,23 @@ suspend fun parseFullArticle(
     }
 }
 
-/** The page gave less than the feed, or only links to other articles; see parseFullArticle. */
+/**
+ * The article on a page, without the cards that link to others when [cards] is false.
+ *
+ * Cleaned as a document first: the byline blocks and asides are only
+ * recognisable by their class names, which extraction discards. See
+ * stripPageChrome. In the page's own encoding; see pageDocument.
+ */
+private fun extractArticle(page: Page, url: String, cards: Boolean = true): net.dankito.readability4j.Article {
+    val document = pageDocument(page, url).also(::stripPageChrome)
+    if (!cards) document.select(CARD_LINKS).remove()
+    return Readability4JExtended(url, document).parse()
+}
+
+/** A link around a heading, a paragraph or a figure: a card for another article. See isMostlyCards. */
+private const val CARD_LINKS = "a:has(p, h1, h2, h3, h4, h5, h6, div, figure)"
+
+/** The page gave less than the feed, or nothing at all; see parseFullArticle. */
 class ThinExtraction : java.io.IOException("the page gave less than the feed")
 
 /**
@@ -606,7 +623,7 @@ internal fun isThinExtraction(
  */
 internal fun isMostlyCards(content: org.jsoup.nodes.Element?): Boolean {
     val all = content?.text()?.length ?: return false
-    val cards = content.select("a:has(p, h1, h2, h3, h4, h5, h6, div, figure)").sumOf { it.text().length }
+    val cards = content.select(CARD_LINKS).sumOf { it.text().length }
     return cards > all / 2
 }
 

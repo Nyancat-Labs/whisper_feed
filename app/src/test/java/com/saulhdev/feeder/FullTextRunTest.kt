@@ -7,6 +7,7 @@ import com.saulhdev.feeder.manager.models.FullTextWorker
 import com.saulhdev.feeder.utils.FullTextAttempts
 import com.saulhdev.feeder.utils.blobFullFailedFile
 import com.saulhdev.feeder.utils.blobFullFile
+import com.saulhdev.feeder.utils.blobFullInputStream
 import com.saulhdev.feeder.utils.writeBlob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -109,24 +110,33 @@ class FullTextRunTest : WithSites() {
      */
     @Test
     fun `a page with one free paragraph is not read as the site's list of podcasts`() {
-        articles(2)
-        for (n in 1..2) writeBlob("a$n", context.filesDir, "<p>As the commuter belt expands, counties that were cheaper have found they are not immune.</p>")
+        articles(4)
+        // The third has a picture and no text in its feed, as some of them do.
+        writeBlob("a3", context.filesDir, "<img src=\"https://203.0.113.3/lead.jpg\">")
+        for (n in listOf(1, 2, 4)) writeBlob("a$n", context.filesDir, "<p>As the commuter belt expands, counties that were cheaper have found they are not immune.</p>")
         val cards = (1..8).joinToString("<hr>") {
             "<div class=\"grid-item\"><article class=\"wrapper\"><a href=\"https://203.0.113.1/podcast/$it\"><figure><img src=\"https://203.0.113.1/$it.jpg\">" +
                     "<div><span>Money Talks</span><div><h3>Episode $it, about money</h3><p>${"In this one, the host talks with a guest about money, and what to do with it. ".repeat(6)}</p>" +
                     "<span>29:13</span></div></div></figure></a></article></div>"
         }
         val paywalled = "<html><head><title>What it can buy</title></head><body><main><div class=\"layout\"><h1>What it can buy</h1>" +
-                "<div class=\"text\"><section><p>The price of housing goes on rising, with many counties now beyond the reach of the average buyer.</p></section></div></div>" +
+                "<figure><img src=\"https://203.0.113.1/house.jpg\"></figure><div class=\"text\"><section><p>The price of housing goes on rising, with many counties now beyond the reach of the average buyer.</p></section></div></div>" +
                 "<section class=\"grid\"><h2>Latest Podcasts</h2><div class=\"list\">$cards</div></section></main></body></html>"
         // Links too, nearly all of it, but the reader's to have: a few words each, in a list.
         val roundup = "<html><head><title>The week</title></head><body><article><h1>The week</h1><p>What we read this week, in no order at all, and gladly.</p><ul>" +
                 (1..30).joinToString("") { "<li><a href=\"https://example.org/$it\">A story worth reading, number $it, from somewhere else, on a thing that matters</a></li>" } +
                 "</ul><p>That was the week, and there will be another one after it.</p></article></body></html>"
-        sites { Answer(200, if (it.source == 1L) paywalled else roundup, mapOf("Content-Type" to "text/html")) }
+        val onlyCards = "<html><head><title>Nothing here</title></head><body><main><section class=\"grid\"><div class=\"list\">$cards</div></section></main></body></html>"
+        val pages = mapOf(1L to paywalled, 2L to roundup, 3L to paywalled, 4L to onlyCards)
+        sites { Answer(200, pages.getValue(it.source), mapOf("Content-Type" to "text/html")) }
         assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
-        assertFalse("the feed's own text stays", blobFullFile("a1", context.filesDir).isFile)
-        assertTrue("and the page is not asked for again", blobFullFailedFile("a1", context.filesDir).isFile)
+        for (n in listOf(1, 3)) {
+            val text = blobFullInputStream("a$n", context.filesDir).bufferedReader().use { it.readText() }
+            assertTrue("a$n has the free paragraph", "beyond the reach of the average buyer" in text)
+            assertFalse("a$n has no podcasts", "Money Talks" in text)
+        }
         assertTrue(blobFullFile("a2", context.filesDir).isFile)
+        assertFalse("nothing but cards: the feed's own text stays", blobFullFile("a4", context.filesDir).isFile)
+        assertTrue("and that page is not asked for again", blobFullFailedFile("a4", context.filesDir).isFile)
     }
 }
