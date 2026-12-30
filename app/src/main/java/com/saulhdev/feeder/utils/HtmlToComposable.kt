@@ -607,6 +607,7 @@ fun readerBody(
     restoreEmoji(body)
     restoreCredits(body)
     dropRelatedBlocks(body, baseUrl)
+    dropTeasersAtTheEnd(body, baseUrl)
     dropFurnitureLines(body)
     dropEmptySlots(body)
     stripRepeatedTitle(body, articleTitle)
@@ -755,7 +756,7 @@ private const val FULL_PARAGRAPH_CHARS = 160
 private val STRAY_CREDIT = Regex(
     """(?i)^(?:(?:image|photo|picture|photograph|header image|lead image)\s*)?credits?\s*:|""" +
         """^(?:photo|image|picture|photograph)\s*:|^courtesy\b|""" +
-        """(?:shutterstock|getty images|alamy|reuters|afp|ap photo|epa|kobal|imagebroker|""" +
+        """(?:shutterstock|getty(?: images)?|alamy|reuters|afp|ap photo|epa|kobal|imagebroker|""" +
         """pa images|pa wire|sportsfile|inpho|bloomberg|unsplash)\)?$""",
 )
 
@@ -850,6 +851,49 @@ internal fun dropRelatedBlocks(body: Element, baseUrl: String) {
     }
 }
 
+/**
+ * Takes out a row of cards for the site's other articles left under the text,
+ * whose heading went with the page's own furniture (Szept 1167: Archaeology
+ * Magazine's "More to discover").
+ *
+ * Three or more blocks side by side, each with a headline that links to the
+ * same site and a button-like line that is the same on all of them ("Read
+ * Article"), with nothing but such blocks after them. A list that is the
+ * article itself has no real text above it, and stays.
+ */
+internal fun dropTeasersAtTheEnd(body: Element, baseUrl: String) {
+    val host = siteHost(baseUrl) ?: return
+    // From the end up: there may be more than one row.
+    while (true) {
+        val last = body.select("*").lastOrNull { isTextLine(it) } ?: return
+        val row = last.parents().takeWhile { it !== body }.firstOrNull { isTeaserRow(it, host) } ?: return
+        if (body.text().length - row.text().length < TEXT_ABOVE_TEASERS) return
+        row.remove()
+    }
+}
+
+private fun isTeaserRow(row: Element, host: String): Boolean {
+    val cards = row.children().filter { hasContent(it) }
+    return cards.size >= TEASERS && cards.all { isTeaser(it, host) } &&
+        cards.map(::shortLines).reduce(Set<String>::intersect).isNotEmpty()
+}
+
+/** A card: one headline, all of it a link to [host], and little text. */
+private fun isTeaser(card: Element, host: String): Boolean {
+    val heading = card.select("h1, h2, h3, h4, h5, h6").singleOrNull() ?: return false
+    val link = heading.selectFirst("a[href]") ?: heading.closest("a[href]") ?: return false
+    return card.text().length <= TEASER_CHARS && siteHost(link.absUrl("href")) == host &&
+        (link.text().trim() == heading.text().trim() || heading in link.select("*"))
+}
+
+private fun shortLines(card: Element): Set<String> =
+    card.select("p, span, a, div, button").filter { it.children().isEmpty() }
+        .map { it.text().trim() }.filter { it.length in 4..25 }.toSet()
+
+private const val TEASERS = 3
+private const val TEASER_CHARS = 500
+private const val TEXT_ABOVE_TEASERS = 500
+
 private fun siteHost(url: String): String? =
     runCatching { java.net.URL(url).host.removePrefix("www.") }.getOrNull()?.takeIf { it.isNotBlank() }
 
@@ -899,7 +943,7 @@ private val FURNITURE = Regex(
     """(?i)(?:advertisements?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
         """you may also like|recommended for you|most popular|add (?:us )?as a preferred source on google|""" +
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
-        """subscribe to (?:our |the )?newsletters?|subscribe to [\p{L}'’ ]{1,40} updates)""",
+        """subscribe to (?:our |the )?newsletters?|link copied(?: to (?:the )?clipboard)?|subscribe to [\p{L}'’ ]{1,40} updates)""",
 )
 
 private const val SAID_TWICE_CHARS = 4

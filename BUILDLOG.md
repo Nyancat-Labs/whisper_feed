@@ -15,6 +15,11 @@ and Google Play builds on two other devices.
   - A note that a player needs consent for its cookies stood in the text.
   - From the walking script's own trial: a date written once for a screen reader and once for the eye was shown twice ("Published On 29 Dec 202629 Dec 2026").
   - An address with the article's name behind the "#" can only be opened by the page's script. The site's front page was taken for the article; now the feed's own text stays.
+- The trial on the test phone (10 articles of 10 sources on 7f35d19): no crash, no picture at a wrong size. What it found, fixed for the next build too:
+  - Archaeology Magazine's cards for other articles stood under the text, as their heading had gone with the page's furniture. Three or more cards at the end, linking to the same site with the same button line, go now; a list that is the article stays.
+  - "Link copied to clipboard", up to 84 times in a Telegraph live page, and "Getty" alone as a credit above the text.
+  - Those three over 893 stored articles: 21 changed, all by such lines or cards.
+- Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
 ## 30 December 2026 - Pictures in an article at their right size (Szept 1166)
