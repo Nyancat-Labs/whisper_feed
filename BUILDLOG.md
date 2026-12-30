@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - A source you add is fetched at once, and typing an address after Sign out (Szept 1142, 1143)
+- Found by the test phone on the release file built the day before. The owner wants every known bug gone first, so 1.0.9 gets one more preview, a short round, and new files after it.
+- 1142: nothing asked for a fetch when a source was added by its address, shared from the browser, or came from a library pack or a bookmarks file; only the welcome screens and an OPML import did. With other sources there the next scheduled sync hid it; a first source showed "Nothing came back". 1.0.8 had it too. Now SourcesRepository asks: one source is fetched alone, several with one sync for all, on mobile data too as the reader asked for it, and also when the page is closed at once.
+- 1143: a page opened while signed in kept "the address is done" after Sign out, so the first letter of a new address went on to the login. It is asked over again now. It wasn't the test phone's typing.
+- Tested: AddedSourceFetchTest; its four tests of the two faults fail on the code before.
+- Left as it is: an OPML import still waits for Wi-Fi when "Sync on Wifi Only" is on.
+- Undo: revert 605f6a13.
+
 ## 29 December 2026 - Plain http behind a proxy, and 1.0.9 built again (Szept 1049)
 - The scan's one high finding is the cleartext setting, deliberate (641). Reading the code with it turned up a gap: on a phone that uses a proxy at a home address, the rule "http only at home" judged the proxy, not the server.
 - Tried with a proxy in a test: an address typed at sign-in was safe, as a public http one becomes https first, and a sign-in is never sent on to another server. But a home server's redirect to a public http address was followed, without the token. PRIVACY.md says it is refused.

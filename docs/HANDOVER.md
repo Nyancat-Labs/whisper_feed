@@ -34,7 +34,7 @@ closed Whisper (1126). With it went three small ones (1117, 1118, 1119). The
 round is shorter, as only these changed: T1 to T4 for the owner, three rig jobs
 from tonight, then Block W by hand (1070). Then the release (1037).
 
-**29 December, 23:30, start here.** 939988a (card 1134) passed its whole round,
+**29 December, 23:30.** 939988a (card 1134) passed its whole round,
 the owner's day of use included. 1.0.9 is built from it plus one fix, for plain
 http behind a proxy, which the outside scan led to (1049): commit 6d5d1c80 on
 main, version code 10, 2,156 tests, 0 failed, F-Droid's two scans clean. A first
@@ -45,6 +45,14 @@ publishes (1139), planned for 2 January, the date the changelog and README carry
 the GitHub tag v1.0.9 goes on 6d5d1c80, not on main's tip; (3) after "1.0.9
 published": check the tag and the file, then the replies and follow-ups that wait
 for it in Szept, and Play's Data safety form (913).
+
+**30 December, start here instead.** The files of 6d5d1c80 are not published
+either: the test phone found that a source you add wasn't fetched by itself
+(1142), and the owner wants every known bug gone first. Fixed with 1143 in
+605f6a13; preview 605f6a1 is the new candidate, a short round: three steps for
+the owner and one rig job (docs/ADB_PLAN_605f6a1.md). After it: new release files
+from that code, a scan of the new APK, then 1139 with the new commit and
+checksums. The points above on what follows the release still hold.
 The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 "Settings pages"; next is the list of items on Appearance (1124), then Fetching.
 
@@ -52,8 +60,8 @@ The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 939988a since 29 December, T1 to T3 passed | Nothing until the next preview |
-| Test phone (home server, ADB) | 939988a since 29 December, its job and Block W passed | Nothing |
+| Owner's Pixel 10 | 939988a since 29 December, T1 to T3 passed | 605f6a1, three short steps |
+| Test phone (home server, ADB) | 939988a since 29 December, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | 605f6a1 and its one job |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
