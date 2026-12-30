@@ -1500,6 +1500,11 @@ private fun TextComposer.handleImage(
                                     .data(kept ?: src)
                                     .placeholder(blocks.imagePlaceholder)
                                     .error(blocks.imagePlaceholder)
+                                    // No fade from the one to the other: it gives both
+                                    // the wider shape of the two, and kept the picture
+                                    // smaller than its place after it was over, a square
+                                    // one at 56 % of its width (Szept 1166).
+                                    .crossfade(false)
                                     .scale(Scale.FIT)
                                     // Up to four times as tall as wide: a square limit
                                     // squeezed a tall picture (a column of Reddit
@@ -1520,7 +1525,7 @@ private fun TextComposer.handleImage(
                                         .takeIf { it.isFinite() }?.roundToInt() ?: 0
                                 },
                                 modifier = Modifier
-                                    .articleImageWidth(decodedWidth, imageWidth)
+                                    .articleImageWidth(decodedWidth, imageWidth, statedWidth(element))
                                     .then(if (stated != null) Modifier.aspectRatio(stated) else Modifier)
                             )
                             }
@@ -1751,12 +1756,25 @@ fun BoxWithConstraintsScope.maxImageWidth() = with(LocalDensity.current) {
  * small and grows; only an image that turns out to be small shrinks, once.
  */
 @Composable
-private fun Modifier.articleImageWidth(decodedPx: Int, columnPx: Int): Modifier =
+private fun Modifier.articleImageWidth(decodedPx: Int, columnPx: Int, stated: Float?): Modifier =
     if (isTooSmallToStretch(decodedPx, columnPx)) {
-        with(LocalDensity.current) { width(decodedPx.toDp()) }
+        with(LocalDensity.current) { width(smallImageWidth(decodedPx, stated?.dp?.toPx()).toDp()) }
     } else {
         fillMaxWidth()
     }
+
+/**
+ * How wide a picture too small for the column is drawn: as wide as its page
+ * says, as a browser does, but never past [MAX_IMAGE_UPSCALE] times its own
+ * pixels, nor below them. A gallery's previews were specks on a phone with
+ * several pixels to each of the page's (Szept 1166).
+ */
+internal fun smallImageWidth(decodedPx: Int, statedPx: Float?): Int =
+    (statedPx?.roundToInt() ?: 0).coerceIn(decodedPx, decodedPx * MAX_IMAGE_UPSCALE)
+
+/** The width a picture's page gives it, in the page's own pixels, if it does. */
+private fun statedWidth(img: Element): Float? =
+    img.attr("width").trim().removeSuffix("px").toFloatOrNull()?.takeIf { it >= MIN_STATED_PX }
 
 /**
  * [paragraph] with each "URL" annotation made a link that calls [open] with

@@ -8,6 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - Pictures in an article at their right size (Szept 1166)
+- The owner's screenshots from the Pixel 10: a picture in an article was smaller at first and full width later; on GSMArena a gallery came as tiny pictures.
+- Cause, in every article and in 1.0.8 too: the fade from the loading picture to the real one (Coil's crossfade) gives both the wider shape of the two. The loading picture is 16:9, so a square picture was drawn at 56 % of its width, and stayed so after the fade until it was drawn anew. The figures on both phones fit that exactly.
+- Now the picture takes the loading picture's place without a fade. The launcher page and the feed keep theirs: pictures there fill a fixed space.
+- A picture too small for the column is as wide as its page says, as in a browser, up to twice its own pixels. GSMArena's previews stay small: the page has no plain link to the large ones, only a script.
+- ReaderPictureSizeTest draws the picture and measures it: 93 pixels before for the gallery's 165, as on the test phone.
+
 ## 30 December 2026 - An article stored once, and what the test phone found on 47d03c4 (Szept 1156 to 1158)
 - The test phone passed the Irish Independent (11 of 11) and the comic. Of 13 other sites two failed.
 - Finance Magnates (1158): the page carries the article twice, for a phone and for a wide screen, one hidden by style. Since 1154 the reader takes that article (before, it showed interviews), so both copies came along. A block of 500 characters or more that repeats an earlier one word for word now goes. Of 1,068 articles only the two of that site changed.
