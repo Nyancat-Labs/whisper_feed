@@ -579,10 +579,10 @@ suspend fun parseFullArticle(
  * recognisable by their class names, which extraction discards. See
  * stripPageChrome. In the page's own encoding; see pageDocument.
  */
-private fun extractArticle(page: Page, url: String, cards: Boolean = true): net.dankito.readability4j.Article {
-    val document = pageDocument(page, url).also(::stripPageChrome)
-    if (!cards) document.select(CARD_LINKS).remove()
-    return Readability4JExtended(url, document).parse()
+private fun extractArticle(fetched: Page, url: String, cards: Boolean = true): net.dankito.readability4j.Article {
+    val page = pageDocument(fetched, url).also(::stripPageChrome)
+    if (!cards) page.select(CARD_LINKS).remove()
+    return Readability4JExtended(url, page).parse()
 }
 
 /** A link around a heading, a paragraph or a figure: a card for another article. See isMostlyCards. */
