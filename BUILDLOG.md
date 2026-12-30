@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - The reader walk, and a first look at the text (Szept 1167)
+- The owner asked for a long run on the test phone before 1.0.9: random articles of their own sources and the phone's, pictures and text checked by a script and by eye (docs/ADB_PLAN_reader-walk.md). It walks preview 7f35d19 (2174 tests, 0 failed), which stays as it is meanwhile.
+- First the text alone, here: the newest three articles of 127 sources, 357 in all. Three general faults, fixed for the build after 7f35d19:
+  - "Subscribe to our newsletter" and "Add us as a preferred source on Google" stood as lines above the article on six sister sites (18 articles with the next one).
+  - A note that a player needs consent for its cookies stood in the text.
+  - An address with the article's name behind the "#" can only be opened by the page's script. The site's front page was taken for the article; now the feed's own text stays.
+- Compared over the same 357: only those 21 changed.
+
 ## 30 December 2026 - Pictures in an article at their right size (Szept 1166)
 - The owner's screenshots from the Pixel 10: a picture in an article was smaller at first and full width later; on GSMArena a gallery came as tiny pictures.
 - Cause, in every article and in 1.0.8 too: the fade from the loading picture to the real one (Coil's crossfade) gives both the wider shape of the two. The loading picture is 16:9, so a square picture was drawn at 56 % of its width, and stayed so after the fade until it was drawn anew. The figures on both phones fit that exactly.

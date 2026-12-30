@@ -23,6 +23,19 @@ class FurnitureLineTest {
         assertEquals("First. Second. Third.", text)
     }
 
+    /** TechRadar, Tom's Hardware, Space and their sister sites; the note is RTÉ's. */
+    @Test
+    fun `a row of buttons and a player's cookie note go`() {
+        val text = cleaned(
+            "<p>First.</p><div><span><div><p><span>Add us as a preferred source on Google</span></p></div></span>" +
+                "<span><div><p><span>Subscribe to our newsletter</span></p></div></span></div>" +
+                "<p><span><span>We need your consent to load this player</span><span>We use it to manage extra content " +
+                "that can set cookies on your device.</span>Manage Preferences</span></p><p>Second.</p>" +
+                "<p>We need your consent, the minister said, and went on to explain why.</p>"
+        )
+        assertEquals("First. Second. We need your consent, the minister said, and went on to explain why.", text)
+    }
+
     @Test
     fun `a sentence that mentions them stays`() {
         val text = cleaned(

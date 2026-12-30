@@ -884,14 +884,20 @@ internal fun dropFurnitureLines(body: Element) {
         .filter { isTextLine(it) && it.selectFirst("img, picture, figure, video") == null }
         .filter { FURNITURE.matches(it.text().replace('\u00A0', ' ').trim()) }
         .forEach { it.remove() }
+    // The note standing in for a player until its cookies are allowed, which nobody can do here (Szept 1167).
+    body.select("p, div")
+        .filter { block -> block.children().none { it.isBlock } && CONSENT_NOTE.matches(block.text().trim()) }
+        .forEach { it.remove() }
 }
 
 private val FURNITURE = Regex(
     """(?i)(?:advertisements?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
-        """you may also like|recommended for you|most popular|add as a preferred source on google|""" +
+        """you may also like|recommended for you|most popular|add (?:us )?as a preferred source on google|""" +
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
-        """subscribe to [\p{L}'’ ]{1,40} updates)""",
+        """subscribe to (?:our |the )?newsletters?|subscribe to [\p{L}'’ ]{1,40} updates)""",
 )
+
+private val CONSENT_NOTE = Regex("""(?i)we need your (?:consent|permission) to load this .{0,400}""")
 
 /**
  * Takes out every picture in [body] that is [picture] at some other address or size.

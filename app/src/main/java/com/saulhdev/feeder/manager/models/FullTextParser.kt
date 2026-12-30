@@ -579,6 +579,9 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
     val feedText = feed.text().trim()
     val feedPictures = feed.select("img").size
 
+    // The server never sees what follows the "#", so what it sent is the site's front page.
+    if (isScriptAddress(url)) return PageRead(extractArticle(fetched, url).article, null, "an address only the page's script can open")
+
     // The site's other articles, taken for this one: read again without them.
     var read = extractArticle(fetched, url)
     var how = "page"
@@ -631,6 +634,13 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
     val fromFeed = if (feedText.isEmpty() && feedPictures > 0 && pictures == 0) feedHtml else ""
     return PageRead(article, fromFeed + article.contentWithUtf8Encoding.orEmpty(), how)
 }
+
+/**
+ * Whether [url] names its article behind the "#", as sites drawn by a script
+ * do: `#guide/a-lamp`, `#/post/12`, `#!article`. A place on a page has no slash (Szept 1167).
+ */
+internal fun isScriptAddress(url: String): Boolean =
+    url.substringAfter('#', "").substringBefore(":~:").let { '/' in it || it.startsWith("!") }
 
 /** Below this share of the words a page describes itself with, its text is looked for elsewhere on it, in per cent. */
 private const val WRONG_PART = 25
