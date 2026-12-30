@@ -37,6 +37,12 @@ class FurnitureLineTest {
     }
 
     @Test
+    fun `a date written once for a screen reader and once for the eye is shown once`() {
+        assertEquals("Published On 30 Dec 2026", cleaned("<p><span>Published On 30 Dec 2026</span><span aria-hidden=\"true\">30 Dec 2026</span></p>"))
+        assertEquals("A formula x = 12", cleaned("<p><span>A formula</span> <span aria-hidden=\"true\">x = 12</span></p>"))
+    }
+
+    @Test
     fun `a sentence that mentions them stays`() {
         val text = cleaned(
             "<p>The advertisement ran for a week before it was pulled.</p>" +

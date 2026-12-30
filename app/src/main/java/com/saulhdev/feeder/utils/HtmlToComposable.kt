@@ -884,6 +884,11 @@ internal fun dropFurnitureLines(body: Element) {
         .filter { isTextLine(it) && it.selectFirst("img, picture, figure, video") == null }
         .filter { FURNITURE.matches(it.text().replace('\u00A0', ' ').trim()) }
         .forEach { it.remove() }
+    // Said twice, once in full for a screen reader and once for the eye: "Published On 29 Dec" and "29 Dec" (Szept 1167).
+    body.select("[aria-hidden=true]")
+        .filter { it.text().trim().length >= SAID_TWICE_CHARS && it.selectFirst("img, picture, video") == null }
+        .filter { it.previousElementSibling()?.text()?.trim()?.endsWith(it.text().trim()) == true }
+        .forEach { it.remove() }
     // The note standing in for a player until its cookies are allowed, which nobody can do here (Szept 1167).
     body.select("p, div")
         .filter { block -> block.children().none { it.isBlock } && CONSENT_NOTE.matches(block.text().trim()) }
@@ -896,6 +901,8 @@ private val FURNITURE = Regex(
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
         """subscribe to (?:our |the )?newsletters?|subscribe to [\p{L}'’ ]{1,40} updates)""",
 )
+
+private const val SAID_TWICE_CHARS = 4
 
 private val CONSENT_NOTE = Regex("""(?i)we need your (?:consent|permission) to load this .{0,400}""")
 
