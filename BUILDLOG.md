@@ -16,6 +16,7 @@ and Google Play builds on two other devices.
 - The reader check needs --rerun: Gradle doesn't see a changed folder and says "up to date". The comparisons before were real runs, by the times of their results.
 - Test phone on 02a3a8f: every step passed, no crash. Its Finance Magnates articles showed the feed's own text, a little longer than the page's now that is single; the stored page text itself was checked in the reader check, not on the phone.
 - The owner's three steps passed on the Pixel 10. The final 1.0.9 files are built from cb4bbeb5: 2169 tests, 0 failed, the key, version and permissions as before. The tag v1.0.9 goes on that commit. The file itself is looked at on the test phone next (docs/ADB_PLAN_final-109.md).
+- That check: no new fault in light, dark, German, large text and landscape. The plan asked for Japanese, which Whisper doesn't have (it has ten languages; my mistake). Its report named the gap that updating from 1.0.8 had not been tried with the release files: docs/ADB_PLAN_update-108.md.
 - Built as 02a3a8f. Undo: revert 02a3a8f6.
 
 ## 30 December 2026 - Is it the article? Asked of any page (Szept 1154)

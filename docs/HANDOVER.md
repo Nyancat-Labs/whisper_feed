@@ -66,7 +66,7 @@ The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 | Device | Build | Next |
 |---|---|---|
 | Owner's Pixel 10 | 4b345c7 since 30 December, passed; before it 939988a, T1 to T3 passed | nothing: 02a3a8f passed on 30 December |
-| Test phone (home server, ADB) | 4b345c7 since 30 December, passed; before it 939988a, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | the final file: docs/ADB_PLAN_final-109.md; 02a3a8f passed on 30 December |
+| Test phone (home server, ADB) | 4b345c7 since 30 December, passed; before it 939988a, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | the update from the real 1.0.8 to the final file: docs/ADB_PLAN_update-108.md; the visual check of the final file passed on 30 December |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
