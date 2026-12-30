@@ -8,6 +8,14 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - A paywalled page read as the site's podcasts (Szept 1147)
+- Seen by the owner on 4b345c7, whose own round had passed on both phones: an Irish Independent article opened as three podcasts, underlined from end to end.
+- Cause: without a subscription the page has one paragraph; the longest text left is "Latest Podcasts", each a link around a picture, a heading and a description. The guard for a page that gives less than the feed counts characters, and these are long. In a browser the subscription box comes by script beside the paragraph, and with it the right part is found; Whisper runs no scripts.
+- Fix: when more than half of the text taken is such cards, the feed's text and picture stay (isMostlyCards). Links of a few words don't count, so a weekly list of links stays an article.
+- Measured on 166 article pages of the feed library: 11 % at most; the faulty page 99 %. Tested: FullTextRunTest, through the real download; it fails without the fix.
+- An article downloaded before keeps its old text. Not fixed: the free paragraph itself isn't shown, only the feed's summary.
+- Built as bd8eebc, one short round. Undo: revert bd8eebcb.
+
 ## 30 December 2026 - A source you add is fetched at once, and typing an address after Sign out (Szept 1142, 1143)
 - Found by the test phone on the release file built the day before. The owner wants every known bug gone first, so 1.0.9 gets one more preview, a short round, and new files after it.
 - 1142: nothing asked for a fetch when a source was added by its address, shared from the browser, or came from a library pack or a bookmarks file; only the welcome screens and an OPML import did. With other sources there the next scheduled sync hid it; a first source showed "Nothing came back". 1.0.8 had it too. Now SourcesRepository asks: one source is fetched alone, several with one sync for all, on mobile data too as the reader asked for it, and also when the page is closed at once.
