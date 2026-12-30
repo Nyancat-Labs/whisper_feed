@@ -49,8 +49,8 @@ for it in Szept, and Play's Data safety form (913).
 **30 December, start here instead.** The files of 6d5d1c80 are not published
 either: the test phone found that a source you add wasn't fetched by itself
 (1142), and the owner wants every known bug gone first. Fixed with 1143 in
-605f6a13; preview 605f6a1 is the new candidate, a short round: three steps for
-the owner and one rig job (docs/ADB_PLAN_605f6a1.md). After it: new release files
+605f6a13 and 4b345c7d; preview 4b345c7 is the new candidate, a short round: three steps for
+the owner and one rig job (docs/ADB_PLAN_4b345c7.md). After it: new release files
 from that code, a scan of the new APK, then 1139 with the new commit and
 checksums. The points above on what follows the release still hold.
 The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
@@ -60,8 +60,8 @@ The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 939988a since 29 December, T1 to T3 passed | 605f6a1, three short steps |
-| Test phone (home server, ADB) | 939988a since 29 December, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | 605f6a1 and its one job |
+| Owner's Pixel 10 | 939988a since 29 December, T1 to T3 passed | 4b345c7, three short steps |
+| Test phone (home server, ADB) | 939988a since 29 December, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | 4b345c7 and its one job |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

@@ -1,8 +1,8 @@
-# Device test plan: preview 605f6a1, the 1.0.9 candidate again (ADB run)
+# Device test plan: preview 4b345c7, the 1.0.9 candidate again (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-605f6a1` folder, never inside the repo. Each step is one helper
+`run/<date>-4b345c7` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`, never the release app beside it
@@ -33,8 +33,8 @@ fixed time.
 - Note the counts in Diagnostics (articles, saved, pinned, sources).
 
 ## Install
-`rig FetchApk <build card> 605f6a1` in the run folder, `rig InstallOver` the path
-it prints, `rig OpenApp`. About ends in 605f6a1, else stop. Saved, pinned and
+`rig FetchApk <build card> 4b345c7` in the run folder, `rig InstallOver` the path
+it prints, `rig OpenApp`. About ends in 4b345c7, else stop. Saved, pinned and
 sources are unchanged. Let a sync that runs finish first.
 
 ## Block A - a source you add (about 25 min)

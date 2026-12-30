@@ -14,7 +14,7 @@ and Google Play builds on two other devices.
 - 1143: a page opened while signed in kept "the address is done" after Sign out, so the first letter of a new address went on to the login. It is asked over again now. It wasn't the test phone's typing.
 - Tested: AddedSourceFetchTest; its four tests of the two faults fail on the code before.
 - Left as it is: an OPML import still waits for Wi-Fi when "Sync on Wifi Only" is on.
-- Undo: revert 605f6a13.
+- Undo: revert 4b345c7d and 605f6a13.
 
 ## 29 December 2026 - Plain http behind a proxy, and 1.0.9 built again (Szept 1049)
 - The scan's one high finding is the cleartext setting, deliberate (641). Reading the code with it turned up a gap: on a phone that uses a proxy at a home address, the rule "http only at home" judged the proxy, not the server.
