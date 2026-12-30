@@ -604,6 +604,7 @@ fun readerBody(
 ): ReaderBody {
     val body = Jsoup.parse(inputStream, STORED_AS, baseUrl).body()
     restoreLazyImages(body)
+    dropSvgPictures(body, baseUrl)
     restoreEmoji(body)
     restoreCredits(body)
     dropRelatedBlocks(body, baseUrl)
@@ -624,6 +625,20 @@ fun readerBody(
     val lead = liftLeadImage(body)
     if (lead != null) dropStrayCredits(body)
     return ReaderBody(lead, body)
+}
+
+/**
+ * Takes out pictures there is only an SVG of, as the cards do (see
+ * [isSvgAddress]). Android can't draw one, so the loading picture stayed in
+ * its place for good, as wide as the column for a logo of 55 (Szept 1167).
+ */
+internal fun dropSvgPictures(body: Element, baseUrl: String) {
+    body.select("img")
+        .filter { img ->
+            val addresses = getImageSource(baseUrl, img).allUrls().filter { it.isNotBlank() }
+            addresses.isNotEmpty() && addresses.all { isSvgAddress(it) || it.startsWith("data:image/svg") }
+        }
+        .forEach { if (it.parent() != null) removePicture(it) }
 }
 
 /**

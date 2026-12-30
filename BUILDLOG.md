@@ -25,7 +25,7 @@ and Google Play builds on two other devices.
   - "Advertisement - scroll for more content" and its like.
   - Bylines: encoded twice ("Name &#124; Editor"), an address and the name twice, a copyright line among the names.
   - Compared over the 893 stored articles: 42 changed, each by such lines only.
-  - Open: a loading picture that stayed where a product photo should be (Phandroid). Late or failed isn't known yet.
+  - The loading picture that stayed for good on Phandroid was an SVG logo, which Android can't draw. The cards leave SVGs out since 21 December (Szept 919); the reader does now too. Of 893 stored articles 14 had one: logos and icons, and in one Quanta article three diagrams, which can't be shown either way.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
