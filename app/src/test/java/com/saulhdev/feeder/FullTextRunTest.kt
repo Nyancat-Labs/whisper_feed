@@ -7,6 +7,7 @@ import com.saulhdev.feeder.manager.models.FullTextWorker
 import com.saulhdev.feeder.utils.FullTextAttempts
 import com.saulhdev.feeder.utils.blobFullFailedFile
 import com.saulhdev.feeder.utils.blobFullFile
+import com.saulhdev.feeder.utils.writeBlob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -98,5 +100,33 @@ class FullTextRunTest : WithSites() {
             "a$n is not asked for again", true,
             FullTextAttempts.decode(blobFullFailedFile("a$n", context.filesDir).readText())?.permanent,
         )
+    }
+
+    /**
+     * Szept 1147: the Irish Independent's page for a reader without a
+     * subscription, as it comes: one paragraph, and further down its podcasts,
+     * each a link around a picture, a heading and a long description.
+     */
+    @Test
+    fun `a page with one free paragraph is not read as the site's list of podcasts`() {
+        articles(2)
+        for (n in 1..2) writeBlob("a$n", context.filesDir, "<p>As the commuter belt expands, counties that were cheaper have found they are not immune.</p>")
+        val cards = (1..8).joinToString("<hr>") {
+            "<div class=\"grid-item\"><article class=\"wrapper\"><a href=\"https://203.0.113.1/podcast/$it\"><figure><img src=\"https://203.0.113.1/$it.jpg\">" +
+                    "<div><span>Money Talks</span><div><h3>Episode $it, about money</h3><p>${"In this one, the host talks with a guest about money, and what to do with it. ".repeat(6)}</p>" +
+                    "<span>29:13</span></div></div></figure></a></article></div>"
+        }
+        val paywalled = "<html><head><title>What it can buy</title></head><body><main><div class=\"layout\"><h1>What it can buy</h1>" +
+                "<div class=\"text\"><section><p>The price of housing goes on rising, with many counties now beyond the reach of the average buyer.</p></section></div></div>" +
+                "<section class=\"grid\"><h2>Latest Podcasts</h2><div class=\"list\">$cards</div></section></main></body></html>"
+        // Links too, nearly all of it, but the reader's to have: a few words each, in a list.
+        val roundup = "<html><head><title>The week</title></head><body><article><h1>The week</h1><p>What we read this week, in no order at all, and gladly.</p><ul>" +
+                (1..30).joinToString("") { "<li><a href=\"https://example.org/$it\">A story worth reading, number $it, from somewhere else, on a thing that matters</a></li>" } +
+                "</ul><p>That was the week, and there will be another one after it.</p></article></body></html>"
+        sites { Answer(200, if (it.source == 1L) paywalled else roundup, mapOf("Content-Type" to "text/html")) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertFalse("the feed's own text stays", blobFullFile("a1", context.filesDir).isFile)
+        assertTrue("and the page is not asked for again", blobFullFailedFile("a1", context.filesDir).isFile)
+        assertTrue(blobFullFile("a2", context.filesDir).isFile)
     }
 }

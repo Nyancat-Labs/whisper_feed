@@ -536,7 +536,7 @@ suspend fun parseFullArticle(
                 extracted, feed.chars,
                 extractedPictures = article.articleContent?.select("img")?.size ?: 0,
                 feedPictures = feed.pictures,
-            )
+            ) || (feed.chars > 0 || feed.pictures > 0) && isMostlyCards(article.articleContent)
         ) {
             Log.i("FeederFullText", "Page gave less than the feed; keeping the feed's")
             return@withContext false to ThinExtraction()
@@ -571,7 +571,7 @@ suspend fun parseFullArticle(
     }
 }
 
-/** The page's text came out shorter than the feed's own; see parseFullArticle. */
+/** The page gave less than the feed, or only links to other articles; see parseFullArticle. */
 class ThinExtraction : java.io.IOException("the page gave less than the feed")
 
 /**
@@ -591,6 +591,24 @@ internal fun isThinExtraction(
 ): Boolean =
     feedChars > 0 && extractedChars < feedChars ||
         feedChars == 0 && feedPictures > 0 && extractedPictures == 0
+
+/**
+ * Whether what came off the page is a list of the site's other articles.
+ *
+ * The Irish Independent gives a reader without a subscription one paragraph,
+ * and the longest text left on the page is its "Latest Podcasts": in the
+ * reader an article about houses was three podcasts, underlined from end to
+ * end (Szept 1147). Each such card is one link around a picture, a heading
+ * and a paragraph, which no writing has. Only links of that kind count, so a
+ * page of recommended links, each a few words in a sentence or a list, stays.
+ *
+ * On 166 article pages from the feed library the most was 11 %; that one had 99 %.
+ */
+internal fun isMostlyCards(content: org.jsoup.nodes.Element?): Boolean {
+    val all = content?.text()?.length ?: return false
+    val cards = content.select("a:has(p, h1, h2, h3, h4, h5, h6, div, figure)").sumOf { it.text().length }
+    return cards > all / 2
+}
 
 private class FeedMeasure(val chars: Int, val pictures: Int)
 
