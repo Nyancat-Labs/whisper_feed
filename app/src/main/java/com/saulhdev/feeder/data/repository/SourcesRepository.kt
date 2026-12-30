@@ -210,7 +210,8 @@ class SourcesRepository(private val db: NeoFeedDb) {
                 }
             }
             if (fetch && added.isNotEmpty()) {
-                requestFeedSync(added.singleOrNull() ?: ID_ALL, forceNetwork = true, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
+                val which = added.singleOrNull() ?: ID_ALL
+                requestFeedSync(which, forceNetwork = true, origin = SyncLog.ORIGIN_SOURCE_CHANGE)
             }
             added.size
         }
