@@ -21,7 +21,7 @@ and Google Play builds on two other devices.
 - The test phone's job on bd8eebc found two more faults, neither covered by the fixes below.
 - 1152: a podcast's text without any link. Extraction had taken the inside of one card and left its link behind, so counting links saw nothing. Now the text is compared with the text of the page's cards. Measured on 166 pages of the feed library: 25 % at most; the four faulty pages 100 %.
 - 1153: free articles without text. That feed sends most articles as a picture without a summary, and the rule made for xkcd turned down any page text that came without a picture. A page that calls itself an article (og:type) is now taken at its word, and the feed's picture is kept above the text. xkcd, Explosm and Penny Arcade make no such claim.
-- The log now says how much page and feed had when a page is turned down.
+- The log says how much page and feed had when a page is turned down, but only in debug builds: R8 strips Log.i from previews and releases (found by the test phone's session). A refusal by the site is logged as an error and does show. Left for after 1.0.9.
 - Tested: FullTextRunTest, the two new tests fail on the code before; seven real pages of the site, five for subscribers and two free, all give their own text.
 - b89373d was never sent. Undo: revert 693d57e5.
 

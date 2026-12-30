@@ -19,7 +19,8 @@ takes an article off its page:
 - the text taken from a page is compared with the page's own title and description
   and the feed's summary; when it is about something else, the part the page marks
   as its article is taken, or the feed's own text stays (Szept 1154, any site);
-- the log says why a page was turned down.
+- a refusal by the site is in the log (an error line); a page Whisper itself turned
+  down leaves no line in this build, as R8 strips Log.i.
 bd8eebc, in between, had only a part of this. Nothing else has changed, so only
 the reader is tested.
 
