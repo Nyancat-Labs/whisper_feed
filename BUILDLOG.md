@@ -8,12 +8,18 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - The free paragraph of a paywalled page (Szept 1147, second part)
+- bd8eebc kept the feed's text when a page gave only cards. The owner opened an article whose feed has a picture and no summary: a picture, a headline and nothing under it.
+- Now the page is read again without the cards, and on the real page that gives its summary and free paragraph. The feed's own stays only when that leaves nothing, or less than the feed has.
+- A feed's lone picture no longer refuses that second reading: the free paragraph has no picture of its own, and the card's is drawn above the headline anyway. Elsewhere the rule stays (xkcd).
+- Tested: FullTextRunTest with four kinds of page, and the saved real page through the download and the reader. Built as 3347ec0. Undo: revert 3347ec0b, then bd8eebcb.
+
 ## 30 December 2026 - A paywalled page read as the site's podcasts (Szept 1147)
 - Seen by the owner on 4b345c7, whose own round had passed on both phones: an Irish Independent article opened as three podcasts, underlined from end to end.
 - Cause: without a subscription the page has one paragraph; the longest text left is "Latest Podcasts", each a link around a picture, a heading and a description. The guard for a page that gives less than the feed counts characters, and these are long. In a browser the subscription box comes by script beside the paragraph, and with it the right part is found; Whisper runs no scripts.
 - Fix: when more than half of the text taken is such cards, the feed's text and picture stay (isMostlyCards). Links of a few words don't count, so a weekly list of links stays an article.
 - Measured on 166 article pages of the feed library: 11 % at most; the faulty page 99 %. Tested: FullTextRunTest, through the real download; it fails without the fix.
-- An article downloaded before keeps its old text. Not fixed: the free paragraph itself isn't shown, only the feed's summary.
+- An article downloaded before keeps its old text. The free paragraph itself: see the entry above.
 - Built as bd8eebc, one short round. Undo: revert bd8eebcb.
 
 ## 30 December 2026 - A source you add is fetched at once, and typing an address after Sign out (Szept 1142, 1143)
