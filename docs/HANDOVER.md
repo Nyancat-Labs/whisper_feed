@@ -55,8 +55,8 @@ from that code, a scan of the new APK, then 1139 with the new commit and
 checksums. The points above on what follows the release still hold.
 **30 December, later:** 4b345c7 passed on both phones, but the owner then found a
 paywalled page read as the site's podcasts (1147) and wants it in 1.0.9. bd8eebc
-fixed half of it (an article without a summary had no text); 3347ec0
-is the candidate now (docs/ADB_PLAN_3347ec0.md), only the reader is tested; the rest
+fixed half of it (an article without a summary had no text); b89373d
+is the candidate now (docs/ADB_PLAN_b89373d.md), only the reader is tested; the rest
 as above.
 The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 "Settings pages"; next is the list of items on Appearance (1124), then Fetching.
@@ -65,8 +65,8 @@ The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 4b345c7 since 30 December, passed; before it 939988a, T1 to T3 passed | 3347ec0, two short steps |
-| Test phone (home server, ADB) | 4b345c7 since 30 December, passed; before it 939988a, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | 3347ec0 and its one job |
+| Owner's Pixel 10 | 4b345c7 since 30 December, passed; before it 939988a, T1 to T3 passed | b89373d, two short steps |
+| Test phone (home server, ADB) | 4b345c7 since 30 December, passed; before it 939988a, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | b89373d and its one job |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

@@ -1,8 +1,8 @@
-# Device test plan: preview 3347ec0, the 1.0.9 candidate (ADB run)
+# Device test plan: preview b89373d, the 1.0.9 candidate (ADB run)
 
 For the test rig (docs/ADB_TESTING.md, "Test rigs"; docs/RIG_WATCHER.md). Read
 the runbook (helpers and ground rules), then this file. Output to the rig's
-`run/<date>-3347ec0` folder, never inside the repo. Each step is one helper
+`run/<date>-b89373d` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
 Package: `com.nyancatlabs.whisper.dev`, never the release app beside it
@@ -23,8 +23,8 @@ One job, one Szept `rig-run` item, about 20 min.
 - Note the counts in Diagnostics (articles, saved, pinned, sources).
 
 ## Install
-`rig FetchApk <build card> 3347ec0` in the run folder, `rig InstallOver` the path
-it prints, `rig OpenApp`. About ends in 3347ec0, else stop. Saved, pinned and
+`rig FetchApk <build card> b89373d` in the run folder, `rig InstallOver` the path
+it prints, `rig OpenApp`. About ends in b89373d, else stop. Saved, pinned and
 sources are unchanged. Let a sync that runs finish first.
 
 ## Block A - the reader (about 15 min)

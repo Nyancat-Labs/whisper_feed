@@ -12,7 +12,7 @@ and Google Play builds on two other devices.
 - bd8eebc kept the feed's text when a page gave only cards. The owner opened an article whose feed has a picture and no summary: a picture, a headline and nothing under it.
 - Now the page is read again without the cards, and on the real page that gives its summary and free paragraph. The feed's own stays only when that leaves nothing, or less than the feed has.
 - A feed's lone picture no longer refuses that second reading: the free paragraph has no picture of its own, and the card's is drawn above the headline anyway. Elsewhere the rule stays (xkcd).
-- Tested: FullTextRunTest with four kinds of page, and the saved real page through the download and the reader. Built as 3347ec0. Undo: revert 3347ec0b, then bd8eebcb.
+- Tested: FullTextRunTest with four kinds of page, and the saved real page through the download and the reader. Built as b89373d. Undo: revert b89373d1, 3347ec0b, then bd8eebcb.
 
 ## 30 December 2026 - A paywalled page read as the site's podcasts (Szept 1147)
 - Seen by the owner on 4b345c7, whose own round had passed on both phones: an Irish Independent article opened as three podcasts, underlined from end to end.
