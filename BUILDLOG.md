@@ -8,13 +8,21 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 30 December 2026 - Is it the article? Asked of any page (Szept 1154)
+- The owner's question: are these fixes for one site after another? No site is named in the reader's code, but the faults had been found by opening one site's articles. So: the wide check, scripts/real-feed-check.py with RealFeedReport, over 300 random feeds of the library, 414 article pages.
+- Of 334 articles read from their page about 17 were something else: a menu (Globes), an entertainment list (Naftemporiki), 35,000 characters of interviews (Finance Magnates), "JavaScript is disabled" (Le Monde).
+- The rule: the words of the page's title and description and of the feed's summary are looked for in the text taken. Under 25 %, the page's own article or main element is read instead, if that has half of them. Under 10 % in a short text, the feed's own stays. Too few words, or a script without spaces (Japanese, Chinese, Thai), and nothing is judged.
+- Result on the same pages: 511 of 528 read as before, 11 now right or back to the feed's summary, 6 without icon labels ("Gallery icon"), none worse. The app and the check share the code now (readPage), so they can't drift apart.
+- Left alone, one-offs: a review site showing another review, a comic's newsletter box, a magazine's AI summary, two photo galleries.
+- 693d57e was built and never sent. Built as 2d365d4. Undo: revert 2d365d49.
+
 ## 30 December 2026 - Seven real pages read right (Szept 1152, 1153)
 - The test phone's job on bd8eebc found two more faults, neither covered by the fixes below.
 - 1152: a podcast's text without any link. Extraction had taken the inside of one card and left its link behind, so counting links saw nothing. Now the text is compared with the text of the page's cards. Measured on 166 pages of the feed library: 25 % at most; the four faulty pages 100 %.
 - 1153: free articles without text. That feed sends most articles as a picture without a summary, and the rule made for xkcd turned down any page text that came without a picture. A page that calls itself an article (og:type) is now taken at its word, and the feed's picture is kept above the text. xkcd, Explosm and Penny Arcade make no such claim.
 - The log now says how much page and feed had when a page is turned down.
 - Tested: FullTextRunTest, the two new tests fail on the code before; seven real pages of the site, five for subscribers and two free, all give their own text.
-- b89373d was never sent. Built as 693d57e. Undo: revert 693d57e5.
+- b89373d was never sent. Undo: revert 693d57e5.
 
 ## 30 December 2026 - The free paragraph of a paywalled page (Szept 1147, second part)
 - bd8eebc kept the feed's text when a page gave only cards. The owner opened an article whose feed has a picture and no summary: a picture, a headline and nothing under it.
