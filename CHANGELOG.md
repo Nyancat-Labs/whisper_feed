@@ -70,7 +70,7 @@ Unreleased
 - On a page that gives its article only to subscribers, the reader shows the
   part that is free; it could show the site's podcasts instead.
 - On about one page in twenty the reader took another part of the page for the
-  article: a menu, a list of interviews, a notice about JavaScript. It now
+  article: a menu, a list of interviews, a cookie notice. It now
   compares the text with the page's own title and description, takes the part
   the page marks as its article, or keeps the feed's summary.
 - An article whose feed sends only a picture opens with its text; the reader

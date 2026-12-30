@@ -13,8 +13,9 @@ and Google Play builds on two other devices.
 - Of 334 articles read from their page about 17 were something else: a menu (Globes), an entertainment list (Naftemporiki), 35,000 characters of interviews (Finance Magnates), "JavaScript is disabled" (Le Monde).
 - The rule: the words of the page's title and description and of the feed's summary are looked for in the text taken. Under 25 %, the page's own article or main element is read instead, if that has half of them. Under 10 % in a short text, the feed's own stays. Too few words, or a script without spaces (Japanese, Chinese, Thai), and nothing is judged.
 - Result on the same pages: 511 of 528 read as before, 11 now right or back to the feed's summary, 6 without icon labels ("Gallery icon"), none worse. The app and the check share the code now (readPage), so they can't drift apart.
+- Tried on 300 other feeds of the library, 443 pages, which the rule was not made with: it acted on 5 articles, all rightly. Two of a site's articles were its cookie consent page, too long for the rule about short texts; such a page, about something else and with the word cookie three times, now gives way to the feed's summary too.
 - Left alone, one-offs: a review site showing another review, a comic's newsletter box, a magazine's AI summary, two photo galleries.
-- 693d57e was built and never sent. Built as 2d365d4. Undo: revert 2d365d49.
+- 693d57e was built and never sent. 2d365d4 was never sent. Built as 47d03c4. Undo: revert 47d03c41 and 2d365d49.
 
 ## 30 December 2026 - Seven real pages read right (Szept 1152, 1153)
 - The test phone's job on bd8eebc found two more faults, neither covered by the fixes below.
