@@ -206,15 +206,24 @@ class FullTextRunTest : WithSites() {
     /** Le Monde's answer to a reader it takes for a robot, stored over the feed's own summary. */
     @Test
     fun `a notice in place of the page is not the article, and Japanese is not judged by its words`() {
-        articles(2)
+        articles(4)
         writeBlob("a1", context.filesDir, "<p>During an emergency meeting the council heard both sides about the strikes.</p>")
         writeBlob("a2", context.filesDir, "<p>\u6771\u4eac\u3067\u5927\u96ea\u3001\u96fb\u8eca\u304c\u6b62\u307e\u308b\u3002</p>")
         val notice = "<html><head><title>Client Challenge</title></head><body><div><p>${"JavaScript is disabled in your browser. Please enable JavaScript to proceed. ".repeat(4)}</p></div></body></html>"
         val japanese = "<html><head><title>\u6771\u4eac\u3067\u5927\u96ea</title></head><body><article>" +
                 "<p>${"\u4eca\u671d\u306e\u96ea\u3067\u591a\u304f\u306e\u4eba\u304c\u99c5\u3067\u5f85\u3063\u305f\u3002".repeat(20)}</p></article></body></html>"
-        sites { Answer(200, if (it.source == 1L) notice else japanese, mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        // Golem's and iDNES's, longer than many an article; and an article about cookies, which is one.
+        writeBlob("a3", context.filesDir, "<p>Windows keeps a history of every file, and hardly anybody knows about the feature.</p>")
+        writeBlob("a4", context.filesDir, "<p>Browsers will soon refuse third-party cookies, and publishers are worried.</p>")
+        val consent = "<html><head><title>Consent</title></head><body><div><p>${"Accept cookies and visit us as usual with advertising and tracking, or subscribe instead. ".repeat(40)}</p></div></body></html>"
+        val aboutCookies = "<html><head><title>Browsers refuse third-party cookies</title></head><body><article>" +
+                "<p>${"Publishers are worried, because browsers will soon refuse third-party cookies. ".repeat(20)}</p></article></body></html>"
+        val pages = mapOf(1L to notice, 2L to japanese, 3L to consent, 4L to aboutCookies)
+        sites { Answer(200, pages.getValue(it.source), mapOf("Content-Type" to "text/html; charset=utf-8")) }
         assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
         assertFalse(runCatching { stored("a1") }.toString(), blobFullFile("a1", context.filesDir).isFile)
         assertTrue(blobFullFile("a2", context.filesDir).isFile)
+        assertFalse(runCatching { stored("a3").take(400) }.toString(), blobFullFile("a3", context.filesDir).isFile)
+        assertTrue(blobFullFile("a4", context.filesDir).isFile)
     }
 }

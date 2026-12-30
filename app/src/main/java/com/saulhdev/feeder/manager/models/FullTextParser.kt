@@ -615,7 +615,9 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
     ) || cards && chars == 0
     // A menu, or "JavaScript is disabled": short, and about something else entirely.
     // Not after the cards went: what is left may be one free paragraph in words of its own.
-    val unrelated = !cards && share < UNRELATED && chars < UNRELATED_CHARS
+    // Or a page that asks for consent first, which runs to thousands of characters about cookies.
+    val unrelated = !cards && (share < UNRELATED && chars < UNRELATED_CHARS ||
+            share < WRONG_PART && COOKIE.findAll(read.text).take(CONSENT_COOKIES).count() == CONSENT_COOKIES)
     if (thin || unrelated) {
         val reason = if (thin) "less than the feed" else "about something else"
         return PageRead(
@@ -638,6 +640,10 @@ private const val RIGHT_PART = 50
 /** Below this, a text shorter than [UNRELATED_CHARS] is not shown at all: long ones are left, a list or a diary may share few words. */
 private const val UNRELATED = 10
 private const val UNRELATED_CHARS = 1_500
+
+/** The word is the same in most languages, and a page asking for consent repeats it. */
+private val COOKIE = Regex("cookie", RegexOption.IGNORE_CASE)
+private const val CONSENT_COOKIES = 3
 
 /** As much of the feed's text as says what the article is about. */
 private const val ABOUT_CHARS = 300
