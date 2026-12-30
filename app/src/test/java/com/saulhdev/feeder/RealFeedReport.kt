@@ -23,13 +23,12 @@ import com.saulhdev.feeder.data.db.models.Article
 import com.saulhdev.feeder.data.db.models.authorName
 import com.saulhdev.feeder.manager.models.FeedParser
 import com.saulhdev.feeder.manager.models.Page
-import com.saulhdev.feeder.manager.models.isThinExtraction
+import com.saulhdev.feeder.manager.models.readPage
 import com.saulhdev.feeder.manager.models.pageDocument
 import com.saulhdev.feeder.utils.getImageSource
 import com.saulhdev.feeder.utils.imageIdentity
 import com.saulhdev.feeder.utils.normalizedHeading
 import com.saulhdev.feeder.utils.readerBody
-import com.saulhdev.feeder.utils.stripPageChrome
 import com.saulhdev.feeder.utils.usableImageUrl
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -43,7 +42,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import net.dankito.readability4j.extended.Readability4JExtended
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.jsoup.Jsoup
@@ -63,8 +61,8 @@ import java.security.MessageDigest
  *
  * Skipped unless REAL_FEED_DIR names a folder that scripts/real-feed-check.py
  * has filled. Each feed goes through the app's parser and each article
- * through the path the full-text fetch and the reader take: stripPageChrome,
- * Readability, the thin-page guard, then readerBody. Where the page did not
+ * through the path the full-text fetch and the reader take: readPage, then
+ * readerBody. Where the page did not
  * come back the feed's own text is read instead, as the app falls back to.
  * What the reader would show is checked for the faults found by hand so far,
  * and written to results.json, with each article's body in bodies/.
@@ -97,7 +95,7 @@ class RealFeedReport {
                     }
                     val pages = feed["pages"]!!.jsonArray.map { it.jsonObject }
                     val articles = runCatching { readFeed(dir, feed, file, pages, perFeed, bodies) }
-                    articles.onFailure { put("problem", "parse failed: ${it.message?.take(200)}") }
+                    articles.onFailure { put("problem", "parse failed: ${it::class.simpleName} ${it.message?.take(200)}") }
                     put("articles", JsonArray(articles.getOrDefault(emptyList())))
                 })
             }
@@ -131,28 +129,20 @@ class RealFeedReport {
             // What the full-text fetch would have stored, or why the feed's own text is read.
             var source = "feed"
             var stored = feedText
+            var raw: org.jsoup.nodes.Document? = null
             val pageFile = page?.string("file")
             if (pageFile == null) {
                 source = "feed (page ${page?.string("status") ?: "not tried"})"
             } else {
                 val fetched = Page(dir.resolve(pageFile).readBytes(), charsetOf(page.string("contentType")))
-                val extracted = runCatching {
-                    val document = pageDocument(fetched, link).also(::stripPageChrome)
-                    Readability4JExtended(link, document).parse()
-                }.getOrNull()
-                val chars = extracted?.textContent.orEmpty().trim().length
-                when {
-                    extracted == null -> source = "feed (extraction failed)"
-                    isThinExtraction(
-                        chars, Jsoup.parse(feedText).text().trim().length,
-                        extractedPictures = extracted.articleContent?.select("img")?.size ?: 0,
-                        feedPictures = Jsoup.parse(feedText).select("img").size,
-                    ) -> source = "feed (page thinner)"
-                    else -> {
-                        source = "page"
-                        stored = extracted.contentWithUtf8Encoding.orEmpty()
-                    }
+                raw = pageDocument(fetched, link)
+                val read = runCatching { readPage(fetched, link, feedText) }.getOrNull()
+                source = when {
+                    read == null -> "feed (extraction failed)"
+                    read.html == null -> "feed (${read.how})"
+                    else -> read.how
                 }
+                read?.html?.let { stored = it }
             }
 
             val author = authorName(article.author)
@@ -176,7 +166,8 @@ class RealFeedReport {
                 put("images", reader.body.select("img").size)
                 put("body", "bodies/$name.html")
                 put("flags", buildJsonArray {
-                    check(reader.body, article.title, author, reader.leadImage, source, link).forEach {
+                    (check(reader.body, article.title, author, reader.leadImage, source, link) +
+                            whatThePageSays(reader.body.text(), article.title, raw)).forEach {
                         add(buildJsonObject { put("kind", it.kind); put("detail", it.detail) })
                     }
                 })
@@ -234,7 +225,7 @@ class RealFeedReport {
 
         // Not much of an article.
         val chars = body.text().trim().length
-        if (source == "page" && chars < 400 || chars < 120) flags += Flag("nearly empty", "$chars characters, $source")
+        if (source.startsWith("page") && chars < 400 || chars < 120) flags += Flag("nearly empty", "$chars characters, $source")
 
         // Page furniture that came through.
         lines.filter { it.text().trim().let { t -> t.length <= 60 && FURNITURE.matches(t) } }
@@ -246,6 +237,31 @@ class RealFeedReport {
 
         return flags
     }
+
+    /**
+     * The text beside what the page says of itself, to search engines and in
+     * link previews: whether it is about the same thing, and whether all of it
+     * is there.
+     */
+    private fun whatThePageSays(text: String, title: String, page: org.jsoup.nodes.Document?): List<Flag> {
+        if (page == null || text.length < 120) return emptyList()
+        val flags = mutableListOf<Flag>()
+        val here = words(text)
+        val about = words(title + " " + page.select("meta[property=og:description], meta[name=description], meta[property=og:title]").joinToString(" ") { it.attr("content") })
+        if (about.size >= 6) {
+            val share = 100 * about.count { it in here } / about.size
+            if (share < 25) flags += Flag("maybe the wrong part of the page", "$share % of the words of its title and description: ${text.take(100)}")
+        }
+        val body = page.select("script[type=application/ld+json]").mapNotNull { script ->
+            Regex("\"articleBody\"\\s*:\\s*\"((?:[^\"\\\\]++|\\\\.)*+)\"").find(script.data())?.groupValues?.get(1)
+        }.maxByOrNull { it.length }?.let { Jsoup.parse(it.replace("\\n", " ").replace("\\r", " ").replace("\\\"", "\"").replace("\\/", "/")).text() }
+        if (body != null && body.length > 600 && "\\u" !in body && text.length < body.length * 6 / 10) {
+            flags += Flag("part of the article missing", "${text.length} of ${body.length} characters")
+        }
+        return flags
+    }
+
+    private fun words(text: String) = Regex("\\p{L}{4,}").findAll(text.lowercase()).map { it.value }.toSet()
 
     /** Lines of text as the reader lays them out. */
     private fun lines(body: Element): List<Element> =

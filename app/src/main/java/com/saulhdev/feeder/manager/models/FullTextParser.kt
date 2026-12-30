@@ -520,32 +520,15 @@ suspend fun parseFullArticle(
         val fetched = okHttpClient.fetchPage(URL(url)) ?: return@withContext false to null
 
         Log.i("FeederFullText", "Parsing article ${feedItem.link}")
-        // The site's other articles, taken for this one: read again without them.
-        val whole = extractArticle(fetched, url)
-        val onlyCards = whole.isCards
-        val read = if (onlyCards) extractArticle(fetched, url, cards = false) else whole
+        val feed = runCatching {
+            blobFile(feedItem.uuid, filesDir).takeIf { it.isFile }
+                ?.let { blobInputStream(feedItem.uuid, filesDir).bufferedReader().use { text -> text.readText() } }
+        }.getOrNull().orEmpty()
+        val read = readPage(fetched, url, feed)
         val article = read.article
-
-        // A page that yields less than the feed already gave is not the
-        // article: an aggregator's page (Techmeme's is a list of links) came
-        // back as its timestamp alone, and replaced the feed's own paragraph
-        // and picture in the reader. Kept as the feed has it instead.
-        val extracted = article.textContent.orEmpty().trim().length
-        val pictures = article.articleContent?.select("img")?.size ?: 0
-        val feed = feedMeasure(feedItem.uuid, filesDir)
-        if (isThinExtraction(
-                extracted, feed.chars,
-                extractedPictures = pictures,
-                feedPictures = feed.pictures,
-                saysArticle = onlyCards || read.saysArticle,
-            ) || onlyCards && extracted == 0
-        ) {
+        if (read.html == null) {
             // The reason, for the log: a site's refusal ends in the same empty article.
-            Log.i(
-                "FeederFullText",
-                "Page gave less than the feed; keeping the feed's " +
-                        "(page $extracted characters, $pictures pictures; feed ${feed.chars}, ${feed.pictures}; cards $onlyCards)",
-            )
+            Log.i("FeederFullText", "Keeping the feed's text: ${read.how}")
             return@withContext false to ThinExtraction()
         }
 
@@ -554,12 +537,7 @@ suspend fun parseFullArticle(
 
         Log.d("FeederFullText", "Writing article ${feedItem.link}")
         withContext(Dispatchers.IO) {
-            // A feed's pictures without a word, and a page's words without a
-            // picture, belong together: the pictures are kept above the text.
-            val fromFeed = if (feed.chars == 0 && feed.pictures > 0 && pictures == 0) {
-                blobInputStream(feedItem.uuid, filesDir).bufferedReader().use { it.readText() }
-            } else ""
-            writeBlobFull(feedItem.uuid, filesDir, fromFeed + article.contentWithUtf8Encoding.orEmpty())
+            writeBlobFull(feedItem.uuid, filesDir, read.html)
         }
         // Counted now, while the text is in hand, so the feed never has to
         // read a file to say "4 min". A failure here costs only the label.
@@ -583,24 +561,151 @@ suspend fun parseFullArticle(
     }
 }
 
-/** What was taken off a page. [isCards]: it is the site's other articles. [saysArticle]: the page calls itself one. */
-private class Extraction(val article: net.dankito.readability4j.Article, val isCards: Boolean, val saysArticle: Boolean)
+/** What the reader gets from a page: [html] to store, or null when the feed's own text is better; [how] says which way, or why. */
+internal class PageRead(val article: net.dankito.readability4j.Article, val html: String?, val how: String)
 
 /**
- * The article on a page, without the cards that link to others when [cards] is false.
+ * Takes the article off a page, for a feed whose own text is [feedHtml].
+ *
+ * Extraction picks the part of a page with the most text, and on about one
+ * page in twenty that is another part: the site's podcasts, its menu, a block
+ * of interviews (Szept 1154, 414 pages of 300 feeds). Nothing here knows a site
+ * by name. What a page says of itself decides, in its title, its description
+ * and its article element.
+ */
+internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
+    val feed = org.jsoup.Jsoup.parse(feedHtml)
+    val feedText = feed.text().trim()
+    val feedPictures = feed.select("img").size
+
+    // The site's other articles, taken for this one: read again without them.
+    var read = extractArticle(fetched, url)
+    var how = "page"
+    val cards = read.isCards
+    if (cards) {
+        read = extractArticle(fetched, url, cards = false)
+        how = "page, cards left out"
+    }
+
+    // Another part of the page: the one it marks as its article instead, if that is about the right thing.
+    val about = aboutWords(read.about + " " + feedText.take(ABOUT_CHARS))
+    var share = shareOf(about, read.text)
+    if (share < WRONG_PART) {
+        val marked = extractArticle(fetched, url, cards = !cards, marked = about)
+        val markedShare = shareOf(about, marked.text)
+        if (marked.isMarked && markedShare >= RIGHT_PART) {
+            read = marked
+            share = markedShare
+            how = "page, its marked article"
+        }
+    }
+
+    // A page that yields less than the feed already gave is not the
+    // article: an aggregator's page (Techmeme's is a list of links) came
+    // back as its timestamp alone, and replaced the feed's own paragraph
+    // and picture in the reader. Kept as the feed has it instead.
+    val article = read.article
+    val chars = read.text.length
+    val pictures = article.articleContent?.select("img")?.size ?: 0
+    val thin = isThinExtraction(
+        chars, feedText.length,
+        extractedPictures = pictures,
+        feedPictures = feedPictures,
+        saysArticle = cards || read.saysArticle,
+    ) || cards && chars == 0
+    // A menu, or "JavaScript is disabled": short, and about something else entirely.
+    // Not after the cards went: what is left may be one free paragraph in words of its own.
+    val unrelated = !cards && share < UNRELATED && chars < UNRELATED_CHARS
+    if (thin || unrelated) {
+        val reason = if (thin) "less than the feed" else "about something else"
+        return PageRead(
+            article, null,
+            "$how, $reason (page $chars characters, $pictures pictures; feed ${feedText.length}, $feedPictures; $share % in common)",
+        )
+    }
+    // A feed's pictures without a word, and a page's words without a
+    // picture, belong together: the pictures are kept above the text.
+    val fromFeed = if (feedText.isEmpty() && feedPictures > 0 && pictures == 0) feedHtml else ""
+    return PageRead(article, fromFeed + article.contentWithUtf8Encoding.orEmpty(), how)
+}
+
+/** Below this share of the words a page describes itself with, its text is looked for elsewhere on it, in per cent. */
+private const val WRONG_PART = 25
+
+/** What the part marked as the article must have of them, to be taken instead. */
+private const val RIGHT_PART = 50
+
+/** Below this, a text shorter than [UNRELATED_CHARS] is not shown at all: long ones are left, a list or a diary may share few words. */
+private const val UNRELATED = 10
+private const val UNRELATED_CHARS = 1_500
+
+/** As much of the feed's text as says what the article is about. */
+private const val ABOUT_CHARS = 300
+
+/** Fewer words than this say too little to judge by. */
+private const val ABOUT_WORDS = 6
+
+/** The words of four letters and more; none for writing without spaces between words, which can't be compared so. */
+private fun aboutWords(text: String): Set<String> =
+    if (text.codePoints().anyMatch { Character.UnicodeScript.of(it) in UNSPACED }) emptySet()
+    else Regex("[\\p{L}\\p{M}]{4,}").findAll(text.lowercase()).map { it.value }.toSet()
+
+private val UNSPACED = setOf(
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
+    Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER,
+    Character.UnicodeScript.MYANMAR,
+)
+
+/** How many of the words [about] an article are in [text], in per cent; 100 when they are too few to say. */
+private fun shareOf(about: Set<String>, text: String): Int {
+    if (about.size < ABOUT_WORDS) return 100
+    val here = aboutWords(text)
+    return 100 * about.count { it in here } / about.size
+}
+
+/**
+ * What was taken off a page. [isCards]: it is the site's other articles.
+ * [saysArticle]: the page calls itself one. [about]: its title and
+ * description. [isMarked]: it is the part marked as the article.
+ */
+private class Extraction(
+    val article: net.dankito.readability4j.Article,
+    val isCards: Boolean,
+    val saysArticle: Boolean,
+    val about: String,
+    val isMarked: Boolean,
+) {
+    val text: String = article.articleContent?.text().orEmpty().trim()
+}
+
+/**
+ * The article on a page, without the cards that link to others when [cards]
+ * is false, and with [marked] only from its article or main element: the
+ * longest that has half of those words.
  *
  * Cleaned as a document first: the byline blocks and asides are only
  * recognisable by their class names, which extraction discards. See
  * stripPageChrome. In the page's own encoding; see pageDocument.
  */
-private fun extractArticle(fetched: Page, url: String, cards: Boolean = true): Extraction {
+private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, marked: Set<String>? = null): Extraction {
     val page = pageDocument(fetched, url).also(::stripPageChrome)
     val saysArticle = page.selectFirst("meta[property=og:type][content=article]") != null
+    val about = page.title() + " " +
+            page.select("meta[property=og:title], meta[property=og:description], meta[name=description]")
+                .joinToString(" ") { it.attr("content") }
     if (!cards) page.select(CARD_LINKS).remove()
+    val part = marked?.let { words ->
+        page.select("article, main")
+            .filter { shareOf(words, it.text()) >= RIGHT_PART }
+            .maxByOrNull { part -> part.select("p").sumOf { it.text().length } }
+    }
+    if (part != null) page.body().html(part.outerHtml())
     // Read before extraction, which takes the page apart.
     val inCards = page.select(CARD_LINKS).joinToString("\n") { it.text() }
     val article = Readability4JExtended(url, page).parse()
-    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle)
+    // Of a page with next to nothing on it the whole document is taken, the browser tab's title included.
+    article.articleContent?.select("title")?.remove()
+    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null)
 }
 
 /** A link around a heading, a paragraph or a figure: a card for another article. See isMostlyCards. */
@@ -657,14 +762,3 @@ internal fun isMostlyCards(content: org.jsoup.nodes.Element?, inCards: String): 
     }
     return cards > all / 2
 }
-
-private class FeedMeasure(val chars: Int, val pictures: Int)
-
-/** The visible length of the feed's own text for an article, and its pictures; nothing when there is none. */
-private fun feedMeasure(uuid: String, filesDir: File): FeedMeasure = runCatching {
-    if (!blobFile(uuid, filesDir).isFile) return@runCatching FeedMeasure(0, 0)
-    blobInputStream(uuid, filesDir).bufferedReader().use {
-        val document = org.jsoup.Jsoup.parse(it.readText())
-        FeedMeasure(document.text().trim().length, document.select("img").size)
-    }
-}.getOrDefault(FeedMeasure(0, 0))

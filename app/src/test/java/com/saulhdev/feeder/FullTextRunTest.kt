@@ -182,4 +182,39 @@ class FullTextRunTest : WithSites() {
         assertTrue("the feed's picture is kept with it", "lead.jpg" in stored("a1"))
         assertFalse("the comic stays", blobFullFile("a2", context.filesDir).isFile)
     }
+
+    /** Szept 1154: what 414 pages of 300 feeds showed; Globes gave its menu, a broker's site its interviews. */
+    @Test
+    fun `another part of the page is changed for the one marked as the article`() {
+        articles(1)
+        writeBlob("a1", context.filesDir, "<p>The bank is to be bought by a credit card company.</p>")
+        val story = "<p>Isracard is buying the digital bank from its founder.</p>" + (1..6).joinToString("") { "<p>The sale, part $it, still needs the regulator.</p>" }
+        val interviews = (1..12).joinToString("") { "<p>${"Our guest explains how brokers use new technology, and what clients expect from it. ".repeat(5)}</p>" }
+        sites {
+            Answer(
+                200,
+                "<html><head><title>Isracard buying One Zero Bank</title><meta property=\"og:description\" content=\"The credit card company takes over the digital bank from its founder\"></head>" +
+                        "<body><article><h1>Isracard buying One Zero Bank</h1>$story</article><div class=\"content\">$interviews</div></body></html>",
+                html,
+            )
+        }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertTrue(stored("a1"), "still needs the regulator" in stored("a1"))
+        assertFalse("Our guest explains" in stored("a1"))
+    }
+
+    /** Le Monde's answer to a reader it takes for a robot, stored over the feed's own summary. */
+    @Test
+    fun `a notice in place of the page is not the article, and Japanese is not judged by its words`() {
+        articles(2)
+        writeBlob("a1", context.filesDir, "<p>During an emergency meeting the council heard both sides about the strikes.</p>")
+        writeBlob("a2", context.filesDir, "<p>\u6771\u4eac\u3067\u5927\u96ea\u3001\u96fb\u8eca\u304c\u6b62\u307e\u308b\u3002</p>")
+        val notice = "<html><head><title>Client Challenge</title></head><body><div><p>${"JavaScript is disabled in your browser. Please enable JavaScript to proceed. ".repeat(4)}</p></div></body></html>"
+        val japanese = "<html><head><title>\u6771\u4eac\u3067\u5927\u96ea</title></head><body><article>" +
+                "<p>${"\u4eca\u671d\u306e\u96ea\u3067\u591a\u304f\u306e\u4eba\u304c\u99c5\u3067\u5f85\u3063\u305f\u3002".repeat(20)}</p></article></body></html>"
+        sites { Answer(200, if (it.source == 1L) notice else japanese, mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertFalse(runCatching { stored("a1") }.toString(), blobFullFile("a1", context.filesDir).isFile)
+        assertTrue(blobFullFile("a2", context.filesDir).isFile)
+    }
 }
