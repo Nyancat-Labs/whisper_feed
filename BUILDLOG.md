@@ -40,6 +40,8 @@ and Google Play builds on two other devices.
   - What a page writes twice, for wide and for narrow windows, stands there once.
   - "Image creditsLibrary of Congress": a label is set apart from its text.
   - Left: a reader poll at Polygon shown as text, and an advert inside an article at WERD, as those sites' own.
+- Two feed tests failed in the hour after midnight, when "Yesterday" stands among their sixty articles and moves the line they tap off the screen. They run at midday now, whatever the hour.
+- Preview b5434d9 (31 December): all the fixes above, 2,202 tests, 0 failed. It walks the 200 articles again, 50 new ones, then Block C.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
