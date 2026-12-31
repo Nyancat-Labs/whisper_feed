@@ -5,7 +5,7 @@ the runbook (helpers and ground rules), then this file. Output to the rig's
 `run/<date>-final-1.0.9` folder, never inside the repo. Each step is one helper
 call (`rig <Helper>`) or one adb command: no compound shell lines.
 
-This run is about the store file itself. Its app code is preview 02a3a8f's, which
+This run is about the store file itself. Its app code is preview 8cd0f68's, which
 passed; only previews have been on a phone so far. The question is: does the file
 that is published install over an older one, and does every screen look right?
 
@@ -59,5 +59,5 @@ Whisper. `rig PhoneNormal`.
 
 ## Report
 On the job's item: PASS / FAIL per step, each fault with its screenshot, whether it
-is new or was there in preview 02a3a8f (look at the same screen there), and
+is new or was there in preview 8cd0f68 (look at the same screen there), and
 results.md attached.

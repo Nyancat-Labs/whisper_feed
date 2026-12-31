@@ -77,6 +77,8 @@ Unreleased
   article: a menu, a list of interviews, a cookie notice. It now
   compares the text with the page's own title and description, takes the part
   the page marks as its article, or keeps the feed's summary.
+- An article stored by an older version with only such other parts of the page
+  is fetched again when you open it, instead of opening without text.
 - An article that its page carries twice, once for a phone and once for a wide
   screen, is there once in the reader.
 - An article whose feed sends only a picture opens with its text; the reader

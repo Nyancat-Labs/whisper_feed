@@ -69,6 +69,7 @@ and Google Play builds on two other devices.
 - 8d6a781 on the test phone: the empty articles fill in again, but a good short page was thrown away at every opening when the feed's text, its photo's caption included, was longer (2 of 10 Irish Independent articles). The comparison with the feed's text is gone: only a stored page with nothing at all to read or see is fetched again, and a page that is only a photo counts as something.
 - Preview 8cd0f68 (31 December), in place of 8d6a781: 2,217 tests, 0 failed.
 - 8cd0f68 on the test phone: passed. The short articles stay after a second opening, six empty ones filled in again (one opened offline first), three synced ones read the same offline, five ordinary ones whole. The owner's check on the Pixel 10 is next.
+- 8cd0f68 passed the owner's five steps on the Pixel 10. The final 1.0.9 files are built from the commit of this line; those of 30 December are out of date.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
