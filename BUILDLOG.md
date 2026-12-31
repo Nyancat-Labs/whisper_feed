@@ -42,6 +42,10 @@ and Google Play builds on two other devices.
   - Left: a reader poll at Polygon shown as text, and an advert inside an article at WERD, as those sites' own.
 - Two feed tests failed in the hour after midnight, when "Yesterday" stands among their sixty articles and moves the line they tap off the screen. They run at midday now, whatever the hour.
 - Preview b5434d9 (31 December): all the fixes above, 2,202 tests, 0 failed. It walks the 200 articles again, 50 new ones, then Block C.
+- b5434d9, the marked articles again (70): no crash, the fixes hold. Three more, two of them side effects, fixed for the next build:
+  - A comic was whole but too small to read: it is drawn as large as a browser does, up to three times its own pixels.
+  - A video went with its refused preview (Geeky Gadgets): the plain video tile takes its place. A preview that opens an article stays in the text, as on top its link was lost.
+  - The Guardian's "skip past newsletter promotion", a bare link.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

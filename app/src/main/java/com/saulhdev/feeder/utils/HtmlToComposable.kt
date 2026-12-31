@@ -464,6 +464,8 @@ internal fun openingImage(body: Element): Element? {
             if (srcOf(e).isBlank() && e.attr("srcset").isBlank()) continue
             if (isDeclaredSmall(e)) continue
             if (isBesideOthers(e)) continue
+            // On top it would be a picture only, and the way to the video gone.
+            if (opensVideo(e)) return null
             return e
         }
         if (e.text().trim().length >= OPENING_PARAGRAPH_CHARS) {
@@ -655,9 +657,12 @@ internal fun keepAsTheArticle(body: Element, card: String?, articleTitle: String
     if (hoverLine && words !in body.text()) {
         (picture.closest("picture, a") ?: picture).after(Element("p").text(words))
     }
+    picture.attr(IS_COMIC, "")
     return true
 }
 
+/** Set on the picture of a comic, whose words have to be readable. */
+private const val IS_COMIC = "data-whisper-comic"
 private const val COMIC_TEXT_CHARS = 200
 private val COMIC_ADDRESS = Regex("""(?i)/comics?/""")
 private const val HOVER_CHARS = 20
@@ -1030,6 +1035,8 @@ internal fun dropFurnitureLines(body: Element) {
         .filter { isTextLine(it) && it.selectFirst("img, picture, figure, video") == null }
         .filter { FURNITURE.matches(it.text().replace('\u00A0', ' ').trim()) }
         .forEach { it.remove() }
+    // A jump past something, for keyboards: "skip past newsletter promotion".
+    body.select("a[href^=#]").filter { SKIP_PAST.matches(it.text().trim()) }.forEach { it.remove() }
     // Said twice, once in full for a screen reader and once for the eye: "Published On 29 Dec" and "29 Dec" (Szept 1167).
     body.select("[aria-hidden=true]")
         .filter { it.text().trim().length >= SAID_TWICE_CHARS && it.selectFirst("img, picture, video") == null }
@@ -1050,6 +1057,7 @@ private val FURNITURE = Regex(
         """subscribe to (?:our |the )?newsletters?|link copied(?: to (?:the )?clipboard)?|subscribe to [\p{L}'’ ]{1,40} updates)""",
 )
 
+private val SKIP_PAST = Regex("""(?i)skip (?:past|over|to) .{1,60}""")
 private const val SAID_TWICE_CHARS = 4
 
 private val CONSENT_NOTE = Regex("""(?i)we need your (?:consent|permission) to load this .{0,400}""")
@@ -1071,7 +1079,7 @@ internal fun dropCopiesOf(body: Element, picture: String) {
         if (e.tagName() != "img") chars += e.ownText().length else if (chars >= FAR_DOWN_CHARS) farDown.add(e)
     }
     body.select("img").forEach { img ->
-        if (isBesideOthers(img) || img in farDown && !img.closest("figure")?.text().isNullOrBlank()) return@forEach
+        if (isBesideOthers(img) || opensVideo(img) || img in farDown && !img.closest("figure")?.text().isNullOrBlank()) return@forEach
         val src = srcOf(img).ifBlank { firstSrcSetAddress(img) }
         val identity = imageIdentity(src)
         if (identity.isNotEmpty() && (identity == wanted || sameAsset(identity, wanted))) {
@@ -1079,6 +1087,10 @@ internal fun dropCopiesOf(body: Element, picture: String) {
         }
     }
 }
+
+/** Whether [img] is a video's preview, in a link to the video. */
+private fun opensVideo(img: Element): Boolean =
+    img.closest("a[href]")?.let { getLinkedVideo(it.attr("abs:href")) } != null
 
 /** About a screen of text: a picture above that is still in sight at the top. */
 private const val FAR_DOWN_CHARS = 1_000
@@ -1583,6 +1595,7 @@ private fun TextComposer.handleImage(
         // Some sites are silly and insert formatting in alt text
         val alt = stripHtml(element.attr("alt"))
         val link = currentLink()?.takeIf { it.isNotBlank() }
+        val video = link?.let { getLinkedVideo(it) }
         appendImage(onLinkClick = blocks.onLinkClick) { onClick ->
             blocks.add {
                 val dimens = LocalDimens.current
@@ -1592,7 +1605,11 @@ private fun TextComposer.handleImage(
                 val viewerContext = LocalContext.current
                 // One that will never come leaves no loading picture behind.
                 var gone by rememberSaveable { mutableStateOf(false) }
-                if (gone) return@add
+                if (gone) {
+                    // The way to a video stays, though its preview is gone.
+                    if (video != null) VideoTile(video.imageUrl, video.link, blocks)
+                    return@add
+                }
                 Column(
                     modifier = Modifier
                         .width(dimens.maxContentWidth)
@@ -1690,7 +1707,7 @@ private fun TextComposer.handleImage(
                                         .takeIf { it.isFinite() }?.roundToInt() ?: 0
                                 },
                                 modifier = Modifier
-                                    .articleImageWidth(decodedWidth, imageWidth, statedWidth(element))
+                                    .articleImageWidth(decodedWidth, imageWidth, statedWidth(element), element.hasAttr(IS_COMIC))
                                     .then(if (stated != null) Modifier.aspectRatio(stated) else Modifier)
                             )
                             }
@@ -1793,69 +1810,73 @@ private fun videoFile(video: Element): String? {
  */
 private fun TextComposer.handleVideo(picture: String?, link: String, blocks: Blocks) {
     appendImage(onLinkClick = blocks.onLinkClick) {
-        blocks.add {
-            val dimens = LocalDimens.current
-            val play = stringResource(R.string.touch_to_play_video)
-            Column(
-                modifier = Modifier
-                    .width(dimens.maxContentWidth)
-            ) {
-                DisableSelection {
-                    BoxWithConstraints(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(16f / 9f)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { blocks.onLinkClick(link) }
-                            .semantics { contentDescription = play }
-                    ) {
-                        val imageWidth = maxImageWidth()
-                        // Zero until the box has been measured, and Coil refuses a zero
-                        // dimension with an IllegalArgumentException thrown from inside the
-                        // request builder - no fetch, no retry, just the error placeholder.
-                        // Skipping the frame costs nothing: BoxWithConstraints recomposes
-                        // with the real width and the picture arrives then.
-                        if (imageWidth > 0 && picture != null) {
-                            AsyncImage(
-                                model = ImageRequest.Builder(LocalContext.current)
-                                    .data(picture)
-                                    .scale(Scale.FIT)
-                                    .size(imageWidth)
-                                    .precision(Precision.INEXACT)
-                                    .tag(ImageSurface::class.java, ImageSurface.Article)
-                                    .build(),
-                                // Cuts the black bars YouTube puts above and below.
-                                contentScale = ContentScale.Crop,
-                                contentDescription = null,
-                                modifier = Modifier.matchParentSize()
-                            )
-                        }
+        blocks.add { VideoTile(picture, link, blocks) }
+    }
+}
 
-                        // Play button overlay
-                        Icon(
-                            imageVector = Phosphor.Play,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                                .padding(8.dp)
-                        )
-                    }
+/** See [handleVideo]. */
+@Composable
+private fun VideoTile(picture: String?, link: String, blocks: Blocks) {
+    val dimens = LocalDimens.current
+    val play = stringResource(R.string.touch_to_play_video)
+    Column(
+        modifier = Modifier
+            .width(dimens.maxContentWidth)
+    ) {
+        DisableSelection {
+            BoxWithConstraints(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { blocks.onLinkClick(link) }
+                    .semantics { contentDescription = play }
+            ) {
+                val imageWidth = maxImageWidth()
+                // Zero until the box has been measured, and Coil refuses a zero
+                // dimension with an IllegalArgumentException thrown from inside the
+                // request builder - no fetch, no retry, just the error placeholder.
+                // Skipping the frame costs nothing: BoxWithConstraints recomposes
+                // with the real width and the picture arrives then.
+                if (imageWidth > 0 && picture != null) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(picture)
+                            .scale(Scale.FIT)
+                            .size(imageWidth)
+                            .precision(Precision.INEXACT)
+                            .tag(ImageSurface::class.java, ImageSurface.Article)
+                            .build(),
+                        // Cuts the black bars YouTube puts above and below.
+                        contentScale = ContentScale.Crop,
+                        contentDescription = null,
+                        modifier = Modifier.matchParentSize()
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = play,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.fillMaxWidth()
+                // Play button overlay
+                Icon(
+                    imageVector = Phosphor.Play,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                        .padding(8.dp)
                 )
-
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = play,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
@@ -1935,9 +1956,14 @@ fun BoxWithConstraintsScope.maxImageWidth() = with(LocalDensity.current) {
  * small and grows; only an image that turns out to be small shrinks, once.
  */
 @Composable
-private fun Modifier.articleImageWidth(decodedPx: Int, columnPx: Int, stated: Float?): Modifier =
+private fun Modifier.articleImageWidth(decodedPx: Int, columnPx: Int, stated: Float?, comic: Boolean): Modifier =
     if (isTooSmallToStretch(decodedPx, columnPx)) {
-        with(LocalDensity.current) { width(smallImageWidth(decodedPx, stated?.dp?.toPx()).toDp()) }
+        with(LocalDensity.current) { 
+            // A comic as large as a browser draws it: a pixel of the picture to each of the page's.
+            val width = if (comic) smallImageWidth(decodedPx, decodedPx.dp.toPx(), MAX_COMIC_UPSCALE)
+            else smallImageWidth(decodedPx, stated?.dp?.toPx())
+            width(width.toDp())
+         }
     } else {
         fillMaxWidth()
     }
@@ -1948,8 +1974,8 @@ private fun Modifier.articleImageWidth(decodedPx: Int, columnPx: Int, stated: Fl
  * pixels, nor below them. A gallery's previews were specks on a phone with
  * several pixels to each of the page's (Szept 1166).
  */
-internal fun smallImageWidth(decodedPx: Int, statedPx: Float?): Int =
-    (statedPx?.roundToInt() ?: 0).coerceIn(decodedPx, decodedPx * MAX_IMAGE_UPSCALE)
+internal fun smallImageWidth(decodedPx: Int, statedPx: Float?, most: Int = MAX_IMAGE_UPSCALE): Int =
+    (statedPx?.roundToInt() ?: 0).coerceIn(decodedPx, decodedPx * most)
 
 /** The width a picture's page gives it, in the page's own pixels, if it does. */
 private fun statedWidth(img: Element): Float? =
@@ -1981,6 +2007,9 @@ internal const val MAX_IMAGE_TALLNESS = 4
 
 /** The most an article image is ever enlarged to fill the column. */
 internal const val MAX_IMAGE_UPSCALE = 2
+
+/** And a comic: xkcd's, 300 pixels wide, couldn't be read at its own size (Szept 1167). */
+private const val MAX_COMIC_UPSCALE = 3
 
 /**
  * Gets the url to the image in the <img> tag - could be from srcset or from src

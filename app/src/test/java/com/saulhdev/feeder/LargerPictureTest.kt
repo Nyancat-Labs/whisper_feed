@@ -1,6 +1,7 @@
 package com.saulhdev.feeder
 
 import coil.network.HttpException
+import com.saulhdev.feeder.utils.getLinkedVideo
 import com.saulhdev.feeder.utils.neverComes
 import com.saulhdev.feeder.utils.offerLargerPictures
 import okhttp3.Protocol
@@ -38,6 +39,16 @@ class LargerPictureTest {
         "/s.jpg 560w, /m.jpg 920w",
         srcset("<picture><source type=\"image/avif\" srcset=\"/x.avif 920w\"><source srcset=\"/s.jpg 560w, /m.jpg 920w\"><img src=\"data:image/gif;base64,R0\"></picture>"),
     )
+
+    @Test
+    fun `a link to a video is known, one to a channel is not`() {
+        for (link in listOf("https://youtu.be/dQw4w9WgXcQ?t=5", "https://www.youtube.com/watch?app=m&v=dQw4w9WgXcQ", "https://youtube.com/shorts/dQw4w9WgXcQ")) {
+            assertEquals("https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg", getLinkedVideo(link)?.imageUrl)
+            assertEquals(link, getLinkedVideo(link)?.link)
+        }
+        assertEquals("https://vimeo.com/123456", getLinkedVideo("https://vimeo.com/123456")?.link)
+        for (link in listOf("https://www.youtube.com/@example", "https://example.org/watch?v=dQw4w9WgXcQ", "https://vimeo.com/about")) assertEquals(null, getLinkedVideo(link))
+    }
 
     @Test
     fun `only a lasting failure takes the picture out`() {

@@ -148,6 +148,16 @@ class ReaderLeadImageTest {
     }
 
     @Test
+    fun `a video's preview at the start stays in the text, with its link`() {
+        val html = "<a href=\"https://youtu.be/dQw4w9WgXcQ\"><img src=\"https://cdn.example.org/v.jpg\"></a><p>${"Words. ".repeat(60)}</p>"
+        for (card in listOf(null, "https://cdn.example.org/v.jpg")) {
+            val read = com.saulhdev.feeder.utils.readerBody(html.byteInputStream(), "https://example.org/a", leadImageUrl = card)
+            assertEquals(card, read.leadImage)
+            assertEquals(1, read.body.select("a > img").size)
+        }
+    }
+
+    @Test
     fun `the reader draws the picture first, then the headline and the card's byline`() {
         val page = File("src/main/java/com/saulhdev/feeder/ui/pages/ArticlePage.kt").readText()
         val picture = page.indexOf("if (picture != null && picture != neverCame) {")

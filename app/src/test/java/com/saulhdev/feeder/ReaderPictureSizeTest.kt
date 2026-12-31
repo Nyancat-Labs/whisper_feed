@@ -1,5 +1,7 @@
 package com.saulhdev.feeder
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import coil.request.ErrorResult
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -62,12 +64,12 @@ class ReaderPictureSizeTest {
     )
 
     /** The width in pixels the picture is drawn at, [afterMs] after it arrived. */
-    private fun drawnWidth(img: String, afterMs: Long): Int {
+    private fun drawnWidth(img: String, afterMs: Long, alone: Boolean = false): Int {
         compose.setContent {
             AppTheme(mode = "light", dynamicColor = false, pureBlack = false, fontPref = "inter") {
                 // Two paragraphs above it, or it would be the lead picture and be drawn elsewhere.
                 val above = "<p>A first paragraph, long enough to count as the opening of a story.</p>".repeat(2)
-                val body = readerBody("$above$img<p>After.</p>".byteInputStream(), "https://example.org/story")
+                val body = readerBody((if (alone) img else "$above$img<p>After.</p>").byteInputStream(), "https://example.org/story")
                 LazyColumn { readerBodyText(body, "https://example.org/story", R.drawable.placeholder_article_light) {} }
             }
         }
@@ -129,6 +131,37 @@ class ReaderPictureSizeTest {
         pictures(96, 96)
         assertEquals(96, drawnWidth("""<img src="https://example.org/a.jpg">""", afterMs = 300))
     }
+
+    /** At its own size xkcd's words couldn't be read: a pixel of it to each of the page's, as in a browser (Szept 1167). */
+    @Test
+    fun `a comic is as large as a browser draws it`() {
+        pictures(300, 200)
+        assertEquals(600, drawnWidth("""<img src="https://example.org/a.png" title="A second joke, for the mouse.">""", afterMs = 300, alone = true))
+    }
+
+    /** What the reader shows for a picture the server refuses. */
+    private fun refused(html: String): Int {
+        Coil.setImageLoader(ImageLoader.Builder(context).components {
+            add(Interceptor { chain -> ErrorResult(null, chain.request, IllegalStateException("BitmapFactory returned a null bitmap.")) })
+        }.build())
+        compose.setContent {
+            AppTheme(mode = "light", dynamicColor = false, pureBlack = false, fontPref = "inter") {
+                val body = readerBody("${"<p>A paragraph, long enough to count as the opening of a story.</p>".repeat(2)}$html<p>After.</p>".byteInputStream(), "https://example.org/story")
+                LazyColumn { readerBodyText(body, "https://example.org/story", R.drawable.placeholder_article_light) {} }
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(0, compose.onAllNodesWithContentDescription("A preview").fetchSemanticsNodes().size)
+        return compose.onAllNodesWithContentDescription(context.getString(R.string.touch_to_play_video)).fetchSemanticsNodes().size
+    }
+
+    @Test
+    fun `a video whose preview is refused can still be opened`() =
+        assertEquals(1, refused("""<a href="https://youtu.be/dQw4w9WgXcQ"><img src="https://example.org/p.jpg" alt="A preview"></a>"""))
+
+    @Test
+    fun `another picture that is refused leaves nothing`() =
+        assertEquals(0, refused("""<a href="https://example.org/shop"><img src="https://example.org/p.jpg" alt="A preview"></a>"""))
 
     /** A page that gives no size: the picture's own shape counts, not the loading picture's. */
     @Test

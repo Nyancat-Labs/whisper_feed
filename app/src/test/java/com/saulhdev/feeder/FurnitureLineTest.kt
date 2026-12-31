@@ -46,7 +46,7 @@ class FurnitureLineTest {
     fun `lines about scrolling past an advert and listening go`() {
         assertEquals("One. Two.", cleaned(
             "<p>One.</p><p>Advertisement - scroll for more content</p><p>Advertisement · Scroll to continue</p>" +
-                "<span>Listen to article</span><div>[[duration]] minutes</div><p>Link copied to clipboard</p><p>Two.</p>"))
+                "<a href=\"#skip-16\">skip past newsletter promotion</a><span>Listen to article</span><div>[[duration]] minutes</div><p>Link copied to clipboard</p><p>Two.</p>"))
         assertEquals("Advertisement spending rose in May", cleaned("<p>Advertisement spending rose in May</p>"))
     }
 

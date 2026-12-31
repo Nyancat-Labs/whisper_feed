@@ -39,6 +39,21 @@ fun getVideo(src: String?): Video? {
     }
 }
 
+/** The video a link in the text leads to, or null when it leads to something else. The link stays as it is: it may name a moment. */
+fun getLinkedVideo(link: String): Video? {
+    getVideo(link)?.let { return it }
+    val id = YOUTUBE_LINK.find(link)?.groupValues?.get(1)
+    return when {
+        id != null -> Video(src = link, imageUrl = "https://img.youtube.com/vi/$id/hqdefault.jpg", link = link)
+        VIMEO_LINK.containsMatchIn(link) -> Video(src = link, imageUrl = null, link = link)
+        else -> null
+    }
+}
+
+private val YOUTUBE_LINK =
+    """^https?://(?:youtu\.be/|(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/))([\w-]{11})(?![\w-])""".toRegex()
+private val VIMEO_LINK = """^https?://(?:www\.)?vimeo\.com/\d+""".toRegex()
+
 data class Video(
     val src: String,
     val imageUrl: String?,
