@@ -27,9 +27,17 @@ import org.junit.Before
 /** Sixty articles, and hands to use a feed page with, in the app or in the launcher. */
 abstract class WithFeed : WithPages() {
     protected val now = System.currentTimeMillis()
+    private val zone = java.util.TimeZone.getDefault()
+
+    @org.junit.After
+    fun ownZoneAgain() = java.util.TimeZone.setDefault(zone)
 
     @Before
     fun plainFeed() {
+        // Always midday. In the hour after midnight "Yesterday" stood among the
+        // sixty articles and moved the line a test taps off the screen.
+        val minutes = (now / 60_000L % 1440L).toInt()
+        java.util.TimeZone.setDefault(java.util.SimpleTimeZone((720 - minutes) * 60_000, "midday"))
         prefs.onboardingSeen.setValue(true)
         prefs.tourSeen.setValue(true)
         prefs.whatsNewSeen.setValue(Int.MAX_VALUE.toLong())
