@@ -92,6 +92,20 @@ class OddContentTest : WithPages() {
     }
 
     @Test
+    fun `a full text with nothing left in it gives way to what the feed sent, a short one with more doesn't`() {
+        fun read(full: String): String {
+            writeBlob("b", dir, "<p>What the feed sent, in one sentence.</p>")
+            writeBlobFull("b", dir, full)
+            return storedArticle("b", dir, full = true) { readerBody(it, "https://example.org/b") }!!.body.text()
+        }
+        assertEquals("What the feed sent, in one sentence.", read("<p>Listen</p>"))
+        assertFalse("thrown away, to be fetched again", blobFullFile("b", dir).isFile)
+        assertEquals("A brief of its own, a little longer than the feed's.", read("<p>A brief of its own, a little longer than the feed's.</p>"))
+        assertEquals("Look", read("<p>Look</p><img src=\"https://example.org/a.jpg\"><img src=\"https://example.org/b.jpg\">"))
+        assertTrue(blobFullFile("b", dir).isFile)
+    }
+
+    @Test
     fun `an empty or cut off file of what the feed sent is thrown away, not a crash`() {
         for (damage in listOf<(File) -> Unit>({ it.writeBytes(ByteArray(0)) }, ::cutOff, { it.writeText("no gzip") })) {
             writeBlob("b", dir, longText)

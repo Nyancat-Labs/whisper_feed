@@ -819,16 +819,30 @@ private const val STORED_AS = "UTF-8"
  *
  * One that can't be unpacked is thrown away, so that it is fetched again, and
  * the other one read instead. See writeWhole for how a file came to be cut off.
+ * So is a full text with next to nothing in it: earlier versions stored the
+ * Irish Independent's list of podcasts for some articles, and with the list
+ * taken out those opened empty (Szept 1177).
  */
-internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (InputStream) -> ReaderBody): ReaderBody? =
-    listOfNotNull(blobFullFile(id, filesDir).takeIf { full }, blobFile(id, filesDir))
-        .filter { it.isFile }
-        .firstNotNullOfOrNull { file ->
-            runCatching { GZIPInputStream(file.inputStream()).use(ready) }.onFailure {
-                Log.w("StoredArticle", "An article's file could not be read: ${it.javaClass.simpleName}")
-                if (it is IOException || it is UncheckedIOException) file.delete()
-            }.getOrNull()
-        }
+internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (InputStream) -> ReaderBody): ReaderBody? {
+    fun read(file: File): ReaderBody? = if (!file.isFile) null else
+        runCatching { GZIPInputStream(file.inputStream()).use(ready) }.onFailure {
+            Log.w("StoredArticle", "An article's file could not be read: ${it.javaClass.simpleName}")
+            if (it is IOException || it is UncheckedIOException) file.delete()
+        }.getOrNull()
+
+    val page = if (full) read(blobFullFile(id, filesDir)) else null
+    if (page != null && !isNearlyEmpty(page.body)) return page
+    val sent = read(blobFile(id, filesDir))
+    if (page == null || sent == null) return sent ?: page
+    if (page.body.text().length >= sent.body.text().length) return page
+    blobFullFile(id, filesDir).delete()
+    return sent
+}
+
+private fun isNearlyEmpty(body: Element): Boolean =
+    body.text().length < NEARLY_EMPTY_CHARS && body.selectFirst("img, video, audio, iframe") == null
+
+private const val NEARLY_EMPTY_CHARS = 200
 
 /**
  * Gives a lazily loaded picture its real address back.
