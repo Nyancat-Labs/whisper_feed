@@ -76,6 +76,7 @@ fun stripPageChrome(document: Document) {
     val body = document.body()
     dropPlayerFallback(body)
     dropUnseenText(body)
+    dropClosedParts(body)
     dropWideCopies(body)
     separateLabels(body)
     numberedCodeToPre(body)
@@ -307,6 +308,27 @@ private fun separateLabels(body: Element) {
         if (text.previousSibling() === label && label.text().isNotBlank()) label.after(TextNode(" "))
     }
 }
+
+/**
+ * What opens at a tap or under the mouse, and a tool to vote with.
+ *
+ * Alpine, a common script, says it in the page: `x-show="open"` within
+ * `x-data="{ open: false }"`. At Lifehacker that is the author's whole
+ * biography, above the article. A group with a progress bar is a poll: Collider's
+ * and Polygon's put a hundred titles in the text (Szept 1167).
+ */
+private fun dropClosedParts(body: Element) {
+    val most = body.text().length * MAX_BYLINE_SHARE
+    body.select("[x-show]").forEach { part ->
+        val name = part.attr("x-show").trim()
+        if (part.parent() == null || !SCRIPT_NAME.matches(name) || part.text().length > most) return@forEach
+        val data = part.parents().firstOrNull { Regex("""\b$name\s*:""").containsMatchIn(it.attr("x-data")) } ?: return@forEach
+        if (Regex("""\b$name\s*:\s*false\b""").containsMatchIn(data.attr("x-data"))) part.remove()
+    }
+    body.select("[role=group]:has([role=progressbar])").forEach { if (it.parent() != null && it.text().length <= most) it.remove() }
+}
+
+private val SCRIPT_NAME = Regex("""\w+""")
 
 private val SCREEN_READER_CLASSES =
     setOf("screen-reader-text", "sr-only", "visually-hidden", "visuallyhidden", "u-hidden-visually")

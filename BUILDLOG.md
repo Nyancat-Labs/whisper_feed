@@ -39,13 +39,19 @@ and Google Play builds on two other devices.
   - Buttons ("Shop Now", "SEE 0 MORE") go, but not one inside a sentence or around a picture.
   - What a page writes twice, for wide and for narrow windows, stands there once.
   - "Image creditsLibrary of Congress": a label is set apart from its text.
-  - Left: a reader poll at Polygon shown as text, and an advert inside an article at WERD, as those sites' own.
+  - Left: an advert inside an article at WERD, as the site's own.
 - Two feed tests failed in the hour after midnight, when "Yesterday" stands among their sixty articles and moves the line they tap off the screen. They run at midday now, whatever the hour.
 - Preview b5434d9 (31 December): all the fixes above, 2,202 tests, 0 failed. It walks the 200 articles again, 50 new ones, then Block C.
 - b5434d9, the marked articles again (70): no crash, the fixes hold. Three more, two of them side effects, fixed for the next build:
   - A comic was whole but too small to read: it is drawn as large as a browser does, up to three times its own pixels.
   - A video went with its refused preview (Geeky Gadgets): the plain video tile takes its place. A preview that opens an article stays in the text, as on top its link was lost.
   - The Guardian's "skip past newsletter promotion", a bare link.
+- b5434d9, 100 newly fetched articles: no crash, no text or photo missing. On a slow line and in flight mode every picture kept its place and came later. Leftover lines only, fixed for the next build:
+  - The page's own date, above the text or as its last line, where the reader's line has it; not in a live page's text, a list or a heading.
+  - "Follow us" and "set us as a preferred source", known by the link to Google's page with the site's own address; news about it stays.
+  - A box that opens at a tap or under the mouse (Lifehacker's author biography), and a poll with its hundred titles (Collider, Polygon).
+  - "Advertisement. Scroll to continue reading.", with its full stop.
+  - Compared over the 893 stored articles: 105 changed, each by such lines only.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

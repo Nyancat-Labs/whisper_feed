@@ -328,6 +328,79 @@ internal fun isBylineNoise(text: String, author: String = ""): Boolean {
     }
 }
 
+/**
+ * Takes out a line that is only a date, above the text or as its last line.
+ *
+ * The reader's own line has the date, and the page's is often another day, in
+ * the publisher's time: "Published Dec 30, 2026, 8:00 PM EST" (Szept 1167).
+ * Unlike [stripBylineNoise] it looks past a standfirst or a kicker, but not
+ * past the second paragraph: in a live page the times belong to the text.
+ */
+internal fun dropDateLines(body: Element) {
+    var paragraphs = 0
+    val lines = body.select("p, div, span, time, small").toList()
+    for (line in lines) {
+        if (line.ownerDocument() == null || line.parents().none { it === body }) continue
+        if (isDateLine(line)) {
+            line.remove()
+        } else if (line.children().none { it.isBlock } && line.isBlock && line.text().length >= OPENING_PARAGRAPH_CHARS) {
+            if (++paragraphs >= 2) break
+        }
+    }
+    // The last line: the outermost element that ends the text and is a date.
+    var last = body.children().lastOrNull { it.hasText() }
+    while (last != null && !isDateLine(last)) last = last.children().lastOrNull { it.hasText() }
+    if (last != null && generateSequence(last.nextSibling()) { it.nextSibling() }.none { it is TextNode && it.text().isNotBlank() }) last.remove()
+}
+
+private fun isDateLine(line: Element): Boolean {
+    if (line.tagName() !in setOf("p", "div", "span", "time", "small") || !isFullDate(line.text())) return false
+    if (line.selectFirst(MEDIA) != null && line.selectFirst("img, picture, video, iframe") != null) return false
+    // Not a date within a sentence, a heading, a list or a table.
+    val around = line.closest("p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote, dt, dd, figcaption, a") ?: return true
+    return around === line || around.tagName() == "p" && around.text().length <= DATE_LINE_CHARS && around.selectFirst("a") == null
+}
+
+/** "Published Dec 30, 2026, 8:00 PM EST", "30 December 2026 12 min read": a month and a year, and nothing that isn't part of a date. */
+internal fun isFullDate(text: String): Boolean {
+    val line = text.replace('\u00A0', ' ').trim()
+    if (line.length > DATE_LINE_CHARS || !YEAR.containsMatchIn(line)) return false
+    val date = line.replace(READING_TIME, " ").replace(DATE_LINE_START, "")
+    val words = Regex("""\p{L}+""").findAll(date).map { it.value }.toList()
+    return words.any { it.lowercase() in MONTHS } && words.all { it.lowercase() in DATE_WORDS || it.length in 2..4 && it.all(Char::isUpperCase) }
+}
+
+private const val DATE_LINE_CHARS = 75
+private val YEAR = Regex("""\b(?:19|20)\d\d\b""")
+private val READING_TIME = Regex("""(?i)\b\d{1,3}\s+min(?:ute)?s?(?:\s+read)?\b""")
+private val DATE_LINE_START = Regex("""(?i)^(?:by\s+)?(?:(?:first\s+|last\s+)?(?:published|updated|posted)\b)?""")
+private val MONTHS = setOf(
+    "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+    "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december",
+)
+
+/**
+ * Takes out a site's request to be made a "preferred source" in Google, known
+ * by its link: Google's page for it, with the site's own address. The sentence
+ * around it goes too, and a picture that is the button (Szept 1167).
+ */
+internal fun dropPreferredSourceLinks(body: Element, baseUrl: String) {
+    val site = hostOf(baseUrl) ?: return
+    body.select("a[href*=google.com/preferences/source]").forEach { link ->
+        val asked = link.attr("href").substringAfter("q=", "").substringBefore('&')
+            .replace("%3A", ":", ignoreCase = true).replace("%2F", "/", ignoreCase = true)
+        val host = hostOf(if ("://" in asked) asked else "https://$asked") ?: return@forEach
+        if (site != host && !site.endsWith(".$host")) return@forEach
+        val block = link.closest("p, li, h2, h3, h4")
+        if (block != null && block.text().length <= PREFERRED_SOURCE_CHARS) block.remove() else link.remove()
+    }
+}
+
+private fun hostOf(url: String): String? =
+    runCatching { java.net.URI(url.trim()).host?.lowercase()?.removePrefix("www.") }.getOrNull()
+
+private const val PREFERRED_SOURCE_CHARS = 250
+
 /** How far down the text the byline lines are looked for. */
 private const val BYLINE_LINES_LOOKED_AT = 6
 
@@ -615,11 +688,13 @@ fun readerBody(
     restoreCredits(body)
     dropRelatedBlocks(body, baseUrl)
     dropTeasersAtTheEnd(body, baseUrl)
+    dropPreferredSourceLinks(body, baseUrl)
     dropButtons(body)
     dropWideCopies(body)
     dropFurnitureLines(body)
     dropEmptySlots(body)
     stripRepeatedTitle(body, articleTitle)
+    dropDateLines(body)
     stripBylineNoise(body, author)
     val card = usableImageUrl(leadImageUrl?.trim())
     if (keepAsTheArticle(body, card, articleTitle)) return ReaderBody(null, body)
@@ -1049,7 +1124,7 @@ internal fun dropFurnitureLines(body: Element) {
 }
 
 private val FURNITURE = Regex(
-    """(?i)(?:advertisements?(?:\W+(?:scroll|continue)\b[\p{L} ]{0,30})?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
+    """(?i)(?:advertisements?(?:\W+(?:scroll|continue)\b[\p{L} ]{0,30}\.?)?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
         """you may also like|recommended for you|most popular|add (?:us )?as a preferred source on google|""" +
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
         """(?:skip past|after) newsletter promotion|loading(?: \p{L}+)?(?:…|\.\.\.)|view \d+ comments?|/ ?\d{1,2}:\d{2}|0:00|""" +

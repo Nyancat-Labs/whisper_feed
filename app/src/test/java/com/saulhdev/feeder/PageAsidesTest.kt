@@ -66,6 +66,15 @@ class PageAsidesTest {
     }
 
     @Test
+    fun `a closed box and a poll go, an open one stays`() {
+        val body = left("<main><div x-data=\"{ open: false }\"><a>Jane Roe</a><div x-show=\"open\">Her life.</div></div>$story" +
+            "<div x-data=\"{ more: true }\"><p x-show=\"more\">Shown.</p></div>" +
+            "<div role=\"group\"><b>1</b>Pick<div role=\"progressbar\"></div><p>One; Two; Three</p></div></main>")
+        assertFalse("Her life" in body.text() || "One; Two" in body.text())
+        assertTrue("Shown." in body.text() && "Jane Roe" in body.text())
+    }
+
+    @Test
     fun `an author's line holds names only`() {
         assertEquals("Jane Roe | Editor", authorName("Jane Roe &#124; Editor"))
         assertEquals("Jane Roe", authorName("jane@example.org (Jane Roe); Jane Roe"))
