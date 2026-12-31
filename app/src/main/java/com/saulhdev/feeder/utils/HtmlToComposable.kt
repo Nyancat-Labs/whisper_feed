@@ -635,8 +635,9 @@ fun readerBody(
 }
 
 /**
- * Whether the one picture in [body] is the article, a comic with a line of
- * text at most. It then stays in the text, where a picture is drawn whole: on
+ * Whether the one picture in [body] is the article: a comic, with no text, or
+ * with little and a line of its own for the mouse, or an address that calls it
+ * a comic, as many comics' sites do. It then stays in the text, where a picture is drawn whole: on
  * top it is cut to the shape of a photograph, and xkcd lost its last line
  * (Szept 1167). What a browser shows when the mouse rests on it, xkcd's second
  * joke, goes under it.
@@ -647,14 +648,18 @@ internal fun keepAsTheArticle(body: Element, card: String?, articleTitle: String
     if (usableImageUrl(picture.attr("abs:src")) == null) return false
     if (card != null && imageIdentity(card) != imageIdentity(picture.attr("abs:src"))) return false
     val words = picture.attr("title").trim()
-    // Not a file's name, "IMG 1234".
-    if (words.length >= HOVER_CHARS && ' ' in words && words != articleTitle?.trim() && words !in body.text()) {
+    // Not a file's name, "IMG 1234", nor the headline.
+    val hoverLine = words.length >= HOVER_CHARS && ' ' in words && words != articleTitle?.trim()
+    // A teaser with its photo has text and no such line: its photo goes on top.
+    if (body.text().isNotBlank() && !hoverLine && !COMIC_ADDRESS.containsMatchIn(picture.attr("abs:src"))) return false
+    if (hoverLine && words !in body.text()) {
         (picture.closest("picture, a") ?: picture).after(Element("p").text(words))
     }
     return true
 }
 
 private const val COMIC_TEXT_CHARS = 200
+private val COMIC_ADDRESS = Regex("""(?i)/comics?/""")
 private const val HOVER_CHARS = 20
 
 /**

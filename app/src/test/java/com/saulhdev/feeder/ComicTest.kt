@@ -30,6 +30,12 @@ class ComicTest {
     }
 
     @Test
+    fun `one with a line of text stays when its address says it is a comic`() {
+        val tall = "https://example.org/comics/20261229.webp"
+        assertNull(read("<a href=\"/1\"><img src=\"$tall\"></a><p>Hovertext: a joke.</p>", tall).leadImage)
+    }
+
+    @Test
     fun `a file's name is no joke`() =
         assertEquals("", read("<img src=\"$comic\" title=\"IMG_20261230_a_long_name\">").body.text())
 
@@ -37,6 +43,7 @@ class ComicTest {
     fun `an article's picture goes on top as before`() {
         val story = "<p>${"The story goes on for a while. ".repeat(20)}</p>"
         assertEquals(comic, read("<img src=\"$comic\">$story").leadImage)
+        assertEquals(comic, read("<img src=\"$comic\"><p>A short teaser.</p>").leadImage)
         // Another picture than the card's, or none in the text.
         assertEquals(comic, read("<img src=\"https://example.org/d.png\"><p>Short.</p>").leadImage)
         assertEquals(comic, read("<p>Short.</p>").leadImage)
