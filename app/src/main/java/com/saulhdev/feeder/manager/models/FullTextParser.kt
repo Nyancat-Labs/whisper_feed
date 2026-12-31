@@ -750,9 +750,10 @@ private class Extraction(
 ) {
     val text: String = article.articleContent?.text().orEmpty().trim()
 
-    /** Whether paragraphs of the page's [story] were left behind; see storyParagraphs. */
-    val missesParagraphs: Boolean = story.filter { it.take(PARAGRAPH_START) !in text }
-        .let { left -> left.size >= 2 && left.sumOf { it.length } * 100 >= story.sumOf { it.length } * LEFT_BEHIND }
+    /** Whether paragraphs of the page's [story] were left behind, many of them or its first two; see storyParagraphs. */
+    val missesParagraphs: Boolean = story.filter { it.take(PARAGRAPH_START) !in text }.let { left ->
+        left.size >= 2 && (left.sumOf { it.length } * 100 >= story.sumOf { it.length } * LEFT_BEHIND || left.take(2) == story.take(2))
+    }
 
     /** Whether more than half of the text is links. */
     val isLinks: Boolean =
@@ -820,11 +821,13 @@ private fun readability(url: String, page: org.jsoup.nodes.Document): Readabilit
 
 /**
  * The paragraphs that are the page's story: of those with the same name in a
- * box of the same name, the kind that says the most.
+ * box of the same name, the kind that says the most, and what else stands in
+ * the box around them all.
  *
  * Extraction weighs each box of paragraphs by itself. The BBC sets every few in
  * a box within a box, and of 49 only the last 13 were taken; Jalopnik lost its
  * first two (Szept 1182). Not those in a link, a comment, a menu or a footer.
+ * Nor those the page hides: they may be for subscribers.
  * Nor those of a story further down, in a box with a headed `<article>` and
  * without the headline: Quartz runs its forty latest ones on below each. Nor
  * what follows a second headline of the same kind as the page's own (Index.hu).
@@ -833,16 +836,19 @@ private fun storyParagraphs(page: org.jsoup.nodes.Document): List<org.jsoup.node
     val headed = mutableMapOf<org.jsoup.nodes.Element, Boolean>()
     fun isOfAnother(p: org.jsoup.nodes.Element) = p.parents().takeWhile { it.selectFirst("h1") == null }
         .any { box -> headed.getOrPut(box) { box.selectFirst("article:has(h2, h3)") != null } }
-    return beforeTheNextHeadline(page)
+    val all = beforeTheNextHeadline(page)
         .filter { p ->
             p.text().length >= PARAGRAPH_CHARS && p.text().length > p.select("a").sumOf { it.text().length } * 2 &&
-                p.parents().none { it.tagName() in NOT_STORY || COMMENT_NAME.containsMatchIn(it.className() + " " + it.id()) } &&
+                !HIDDEN.containsMatchIn(p.attr("style")) &&
+                p.parents().none { it.tagName() in NOT_STORY || HIDDEN.containsMatchIn(it.attr("style")) || COMMENT_NAME.containsMatchIn(it.className() + " " + it.id()) } &&
                 !isOfAnother(p)
         }
-        // By the first class: the first paragraph of a part may have one more, for its margin (UOL).
-        .groupBy { it.classNames().firstOrNull() + "|" + it.parent()?.tagName() + "|" + it.parent()?.classNames()?.firstOrNull() }
+    // By the first class: the first paragraph of a part may have one more, for its margin (UOL).
+    val kind = all.groupBy { it.classNames().firstOrNull() + "|" + it.parent()?.tagName() + "|" + it.parent()?.classNames()?.firstOrNull() }
         .values.maxByOrNull { group -> group.sumOf { it.text().length } }
-        ?.takeIf { it.size >= STORY_PARAGRAPHS }.orEmpty()
+        ?.takeIf { it.size >= STORY_PARAGRAPHS } ?: return emptyList()
+    val around = boxAround(kind) ?: return kind
+    return all.filter { around in it.parents() }
 }
 
 /** The paragraphs up to the headline of another story: one with the tag and the class of the heading that is in the page's title. */
@@ -862,9 +868,14 @@ private fun beforeTheNextHeadline(page: org.jsoup.nodes.Document): List<org.jsou
         .filter { it.tagName() == "p" }
 }
 
+private fun boxAround(paragraphs: List<org.jsoup.nodes.Element>): org.jsoup.nodes.Element? {
+    val held = paragraphs.map { it.parents().toSet() }
+    return paragraphs.firstOrNull()?.parents()?.firstOrNull { box -> held.all { box in it } }
+}
+
 /** Opens the boxes around the [paragraphs] of a story, up to the one that holds them all. */
 private fun joinParagraphs(paragraphs: List<org.jsoup.nodes.Element>) {
-    val around = paragraphs.firstOrNull()?.parents()?.firstOrNull { box -> paragraphs.all { box in it.parents() } } ?: return
+    val around = boxAround(paragraphs) ?: return
     paragraphs.flatMap { p -> p.parents().takeWhile { it !== around } }.distinct()
         .filter { it.tagName() in OPENED }
         .forEach { it.unwrap() }
@@ -873,12 +884,13 @@ private fun joinParagraphs(paragraphs: List<org.jsoup.nodes.Element>) {
 private const val HEADLINE_CHARS = 20
 private const val PARAGRAPH_CHARS = 80
 private const val PARAGRAPH_START = 50
-private const val STORY_PARAGRAPHS = 4
+private const val STORY_PARAGRAPHS = 3
 
 /** From this much of the story, in per cent, the page is read again. */
 private const val LEFT_BEHIND = 15
 private val NOT_STORY = setOf("a", "nav", "footer", "aside", "figure", "blockquote", "form")
-private val OPENED = setOf("div", "section", "center", "span")
+private val OPENED = setOf("div", "section", "center", "span", "header")
+private val HIDDEN = Regex("(?i)display\\s*:\\s*none")
 private val COMMENT_NAME = Regex("(?i)comment|disqus|footer|related|promo|teaser")
 
 

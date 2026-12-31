@@ -334,6 +334,22 @@ class FullTextRunTest : WithSites() {
         listOf("Part 1, line 1:", "Part 2, line 8:", "Part 3, line 2:", "Part 4, line 13:").forEach { assertTrue(it, it in text) }
     }
 
+    private fun headed(top: String) = storedOf("<main><article><header><h1>The bridge of Exampleton opens again in the spring</h1>$top</header>" +
+            "<div class=\"col\">${part(2, 12)}</div></article></main>").orEmpty()
+
+    // Quanta Magazine and the Cheezburger sites (Szept 1182).
+    @Test
+    fun `an opening set in the page's header is stored too`() {
+        val text = headed(part(1, 3))
+        assertTrue(text, "Part 1, line 1:" in text && "Part 2, line 12:" in text)
+    }
+
+    @Test
+    fun `an opening the page hides is not fetched`() {
+        val text = headed("<div style=\"display: none\">${part(1, 3)}</div>")
+        assertTrue(text, "Part 1" !in text && "Part 2, line 12:" in text)
+    }
+
     @Test
     fun `the site's next stories are not added to it`() {
         val other = "<section><div><article><h2 class=\"t\">Another story altogether from here</h2></article>${part(9, 3)}</div></section>"
