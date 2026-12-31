@@ -211,6 +211,20 @@ abstract class WithSites : WithAppData() {
 /** The same, with the app's pages on a screen. */
 abstract class WithPages : WithAppData() {
     /**
+     * Pictures neither come nor fail. From the real internet the answer to a
+     * made-up address came at any moment, and the reader takes out a picture
+     * that will never come: also between two looks of a test. One that is
+     * about pictures sets a loader of its own.
+     */
+    @Before
+    fun picturesStayOnTheirWay() = coil.Coil.setImageLoader(
+        coil.ImageLoader.Builder(context).components { add(coil.intercept.Interceptor { kotlinx.coroutines.awaitCancellation() }) }.build()
+    )
+
+    @After
+    fun forgetPictures() = coil.Coil.reset()
+
+    /**
      * Version 2, which hands the page its updates on the main thread, as a
      * phone does. The first version did so on the thread they came from: one
      * that arrived while the page was being drawn was at times never drawn.
