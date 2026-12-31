@@ -36,8 +36,9 @@ abstract class WithFeed : WithPages() {
     fun plainFeed() {
         // Always midday. In the hour after midnight "Yesterday" stood among the
         // sixty articles and moved the line a test taps off the screen.
-        val minutes = (now / 60_000L % 1440L).toInt()
-        java.util.TimeZone.setDefault(java.util.SimpleTimeZone((720 - minutes) * 60_000, "midday"))
+        val ahead = 720 - (now / 60_000L % 1440L).toInt()
+        val offset = "%s%02d:%02d".format(java.util.Locale.ROOT, if (ahead < 0) "-" else "+", kotlin.math.abs(ahead) / 60, kotlin.math.abs(ahead) % 60)
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("GMT$offset"))
         prefs.onboardingSeen.setValue(true)
         prefs.tourSeen.setValue(true)
         prefs.whatsNewSeen.setValue(Int.MAX_VALUE.toLong())
