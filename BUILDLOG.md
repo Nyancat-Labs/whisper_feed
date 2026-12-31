@@ -58,6 +58,7 @@ and Google Play builds on two other devices.
   - A quiz shown instead of the article (Collider): it was longer than the story. A quiz goes before the extraction, known by its many choices; a page that is mostly a quiz keeps it.
   - Compared over the 893 stored articles: about 40 photos back in 14 articles, none lost. The first two tries lost photos at the Guardian and a whole CBR article, and were narrowed.
   - Only newly fetched articles gain from it: a stored one keeps its text.
+- Preview e92034c (31 December): 2,214 tests, 0 failed. To confirm on the test phone: the photos of the Irish Independent and Travel + Leisure, whose pages couldn't be fetched here.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
