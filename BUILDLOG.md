@@ -82,6 +82,7 @@ and Google Play builds on two other devices.
 - And pictures that are none: one-pixel counters as lead picture (The Conversation), a newsletter's or a button's picture (Prague Morning, Reforma), an icon as wide as the screen (Interaksyon). BikeEXIF and Ilta-Sanomat had a larger photo on offer, its size named in the address's path.
 - Taking out all that a page hides was tried and given up: NZ Herald hides its own paragraphs that way.
 - 3c4767a is not sent out; the next build replaces it.
+- Preview 5ad4f75 (31 December): 2,229 tests, 0 failed. The test phone checks the reported pages again, then walks the other two batches of the library on it.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
