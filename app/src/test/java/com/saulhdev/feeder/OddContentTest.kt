@@ -92,24 +92,30 @@ class OddContentTest : WithPages() {
     }
 
     @Test
-    fun `a full text with nothing left in it gives way to what the feed sent, a short one with more doesn't`() {
-        fun read(full: String, sent: String? = "<p>What the feed sent, in one sentence.</p>"): String {
+    fun `a full text with nothing left in it is fetched again, a short one stays`() {
+        fun read(full: String, sent: String?): String {
             blobFile("b", dir).delete()
             sent?.let { writeBlob("b", dir, it) }
             writeBlobFull("b", dir, full)
             return storedArticle("b", dir, full = true) { readerBody(it, "https://example.org/b") }!!.body.text()
         }
-        assertEquals("What the feed sent, in one sentence.", read("<p>Listen</p>"))
-        assertFalse("thrown away, to be fetched again", blobFullFile("b", dir).isFile)
-        for (sent in listOf("", null)) {
-            assertEquals("", read("<div><div></div><hr><div></div><hr></div>", sent))
-            assertFalse("nothing on both sides: fetched again too", blobFullFile("b", dir).isFile)
-            assertEquals("Listen", read("<p>Listen</p>", sent))
-            assertTrue(blobFullFile("b", dir).isFile)
+        val empty = "<div><div></div><hr><div></div><hr></div>"
+        for ((sent, shown) in listOf("<p>What the feed sent.</p>" to "What the feed sent.", "" to "", null to "")) {
+            assertEquals(shown, read(empty, sent))
+            assertFalse("thrown away, whatever the feed sent", blobFullFile("b", dir).isFile)
         }
-        assertEquals("A brief of its own, a little longer than the feed's.", read("<p>A brief of its own, a little longer than the feed's.</p>"))
-        assertEquals("Look", read("<p>Look</p><img src=\"https://example.org/a.jpg\"><img src=\"https://example.org/b.jpg\">"))
-        assertTrue(blobFullFile("b", dir).isFile)
+        // The feed's line and its photo's long caption are more text than the page's one sentence.
+        val feed = "<p>A line.</p><figure><img src=\"https://example.org/a.jpg\"><figcaption>${"A long caption. ".repeat(20)}</figcaption></figure>"
+        for ((page, shown) in listOf("<p>The one sentence the site gives.</p>" to "The one sentence the site gives.", "<img src=\"https://example.org/a.jpg\"><img src=\"https://example.org/b.jpg\">" to "")) {
+            assertEquals(shown, read(page, feed))
+            assertTrue("kept", blobFullFile("b", dir).isFile)
+        }
+        // Only a photo, which goes on top: the page's own, or the card's in its place.
+        writeBlobFull("b", dir, "<img src=\"https://example.org/a.jpg\" width=\"900\" height=\"600\">")
+        for (card in listOf(null, "https://example.org/other.jpg")) {
+            storedArticle("b", dir, full = true) { readerBody(it, "https://example.org/b", leadImageUrl = card) }
+            assertTrue("a photo is something", blobFullFile("b", dir).isFile)
+        }
     }
 
     @Test

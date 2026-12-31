@@ -694,6 +694,8 @@ class ReaderBody internal constructor(
     /** The picture to draw above the headline, or null for none. */
     val leadImage: String?,
     internal val body: Element,
+    /** Nothing to read or see was left, the opening picture counted. See [storedArticle]. */
+    internal val empty: Boolean = false,
 )
 
 /**
@@ -736,17 +738,19 @@ fun readerBody(
     stripBylineNoise(body, author)
     val card = usableImageUrl(leadImageUrl?.trim())
     if (keepAsTheArticle(body, card, articleTitle)) return ReaderBody(null, body)
+    // Before the opening picture is taken out: a page may be only that.
+    val empty = body.text().isBlank() && body.selectFirst("img, video, audio, iframe") == null
     if (card != null) {
         openingImage(body)?.takeIf { !standsInTheText(body, it) || samePhoto(srcOf(it), card) || isOfTheAuthor(it) }?.let(::removePicture)
         dropCopiesOf(body, card)
         dropRepeatedImages(body)
         dropStrayCredits(body)
-        return ReaderBody(card, body)
+        return ReaderBody(card, body, empty)
     }
     dropRepeatedImages(body)
     val lead = liftLeadImage(body)
     if (lead != null) dropStrayCredits(body)
-    return ReaderBody(lead, body)
+    return ReaderBody(lead, body, empty)
 }
 
 /**
@@ -819,9 +823,10 @@ private const val STORED_AS = "UTF-8"
  *
  * One that can't be unpacked is thrown away, so that it is fetched again, and
  * the other one read instead. See writeWhole for how a file came to be cut off.
- * So is a full text with next to nothing in it: earlier versions stored the
- * Irish Independent's list of podcasts for some articles, and with the list
- * taken out those opened empty (Szept 1177).
+ * So is a full text with nothing in it: earlier versions stored the Irish
+ * Independent's list of podcasts for some articles, and with the list taken
+ * out those opened empty (Szept 1177). A short one stays, whatever the feed
+ * sent: one sentence can be all that a site gives.
  */
 internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (InputStream) -> ReaderBody): ReaderBody? {
     fun read(file: File): ReaderBody? = if (!file.isFile) null else
@@ -831,20 +836,10 @@ internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (In
         }.getOrNull()
 
     val page = if (full) read(blobFullFile(id, filesDir)) else null
-    if (page != null && !isNearlyEmpty(page.body)) return page
-    val sent = read(blobFile(id, filesDir))
-    if (page == null) return sent
-    // With nothing at all it goes whatever the feed sent: that is often nothing too.
-    val words = page.body.text().trim().length
-    if (words > 0 && words >= (sent?.body?.text()?.length ?: 0)) return page
-    blobFullFile(id, filesDir).delete()
-    return sent ?: page
+    if (page != null && !page.empty) return page
+    if (page != null) blobFullFile(id, filesDir).delete()
+    return read(blobFile(id, filesDir)) ?: page
 }
-
-private fun isNearlyEmpty(body: Element): Boolean =
-    body.text().length < NEARLY_EMPTY_CHARS && body.selectFirst("img, video, audio, iframe") == null
-
-private const val NEARLY_EMPTY_CHARS = 200
 
 /**
  * Gives a lazily loaded picture its real address back.
