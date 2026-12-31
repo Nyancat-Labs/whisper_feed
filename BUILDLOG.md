@@ -65,6 +65,7 @@ and Google Play builds on two other devices.
 - eb3c595 on the test phone, 33 articles: passed, no photo lost or shown twice in a row. But 24 of 165 stored Irish Independent articles opened without any text: earlier versions had stored the page's podcast list for them, which the reader now takes out. New ones were fine; whoever updates would have met the old ones.
 - A stored full text with nothing left once cleaned, or with no picture and less text than the feed sent, now counts as damaged (16 of the 24 had nothing from the feed either, caught in review before a build): the feed's text is shown and the page fetched again, once per opening.
 - 6e9edf3 was not built: one test failed, by chance. Page tests asked the internet for made-up pictures, and the reader now takes out one that gets a 404, at times before the test looked. Pictures now neither come nor fail in page tests, unless the test is about them.
+- Preview 8d6a781 (31 December), meant to be the last before 1.0.9: 2,217 tests, 0 failed.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
