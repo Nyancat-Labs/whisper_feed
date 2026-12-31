@@ -550,6 +550,44 @@ internal fun openingImage(body: Element): Element? {
 }
 
 /**
+ * Whether the article has begun before its first picture: a paragraph, or a
+ * heading. That picture may show something else than the one on top: under
+ * "Bodega Ramen", Travel + Leisure shows Bodega Ramen, and it was taken out
+ * for the feed's view of Cape Town (Szept 1175).
+ */
+private fun standsInTheText(body: Element, picture: Element): Boolean =
+    body.select("img, p, li, blockquote, h2, h3").takeWhile { it !== picture }.any {
+        it.tagName() in setOf("h2", "h3") && it.hasText() || it.tagName() != "img" && it.text().trim().length >= OPENING_PARAGRAPH_CHARS
+    }
+
+/** A portrait beside the byline: it leads to the author's page. */
+private fun isOfTheAuthor(picture: Element): Boolean =
+    picture.closest("a[href]")?.attr("href")?.contains(AUTHOR_PAGE) == true
+
+private val AUTHOR_PAGE = Regex("""(?i)/(?:authors?|contributors?|profile|people|staff)/""")
+
+/**
+ * Whether two addresses are one photograph going by their files' names, sizes
+ * aside: Engadget's feed has `l-intro-123.jpg`, its page `intro-123.jpg`, and
+ * Quanta `…-Default.webp` and `…-Lede-scaled.webp`. Names that part at a number
+ * are two of a series: `Angies_Web_-2`, `Angies_Web_-5`.
+ */
+internal fun samePhoto(a: String, b: String): Boolean {
+    if (imageIdentity(a) == imageIdentity(b)) return true
+    val (x, y) = listOf(a, b).map {
+        withoutExtension(imageIdentity(it)).substringAfterLast('/').replace(SIZE_IN_NAME, "")
+    }
+    val shorter = minOf(x.length, y.length)
+    if (shorter < PHOTO_NAME_CHARS) return false
+    if (x in y || y in x) return true
+    val shared = x.commonPrefixWith(y).length
+    return shared >= maxOf(PHOTO_NAME_CHARS * 2, shorter / 2) && !x[shared].isDigit() && !y[shared].isDigit()
+}
+
+private val SIZE_IN_NAME = Regex("""[-_](?:\d{2,4}x\d{2,4}|\d{3,4}w|t\d{3}|scaled|large|medium|small)(?=$|[-_.])""")
+private const val PHOTO_NAME_CHARS = 6
+
+/**
  * Takes the body's opening picture out and gives back its address, for the
  * reader to draw above the headline - edge to edge, as a card draws it - and
  * not a second time in the article.
@@ -699,7 +737,7 @@ fun readerBody(
     val card = usableImageUrl(leadImageUrl?.trim())
     if (keepAsTheArticle(body, card, articleTitle)) return ReaderBody(null, body)
     if (card != null) {
-        openingImage(body)?.let(::removePicture)
+        openingImage(body)?.takeIf { !standsInTheText(body, it) || samePhoto(srcOf(it), card) || isOfTheAuthor(it) }?.let(::removePicture)
         dropCopiesOf(body, card)
         dropRepeatedImages(body)
         dropStrayCredits(body)

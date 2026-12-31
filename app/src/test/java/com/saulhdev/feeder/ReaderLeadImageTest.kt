@@ -91,6 +91,25 @@ class ReaderLeadImageTest {
     }
 
     @Test
+    fun `another picture after a paragraph or a heading stays, the same one and a portrait go`() {
+        val card = "https://cdn.example.org/cape-town-view.jpg"
+        val dek = "<p>Where to eat in the city, from a noodle bar to a bakery by the sea.</p>"
+        fun pictures(html: String) = read(html + "<p>The first place is in the old town, and the second one isn't.</p>", card = card).body.select("img").size
+        assertEquals(1, pictures("$dek<h2>Bodega Ramen</h2><figure><img src=\"https://cdn.example.org/bodega-ramen.jpg\"><figcaption>Ramen.</figcaption></figure>"))
+        assertEquals(1, pictures("$dek<img src=\"https://cdn.example.org/bodega-ramen.jpg\">"))
+        assertEquals(0, pictures("$dek<img src=\"https://cdn.example.org/l-cape-town-view-800x600.jpg\">"))
+        assertEquals(0, pictures("$dek<a href=\"https://example.org/author/jo/\"><img src=\"https://cdn.example.org/jo.jpg\"></a>"))
+    }
+
+    @Test
+    fun `one photograph under two names`() {
+        fun same(a: String, b: String) = com.saulhdev.feeder.utils.samePhoto("https://example.org/x/$a", "https://example.org/y/$b")
+        assertTrue(same("l-intro-1789.jpg", "intro-1789.webp") && same("IMG_0094.png", "IMG_0094-1024x576.png"))
+        assertTrue(same("eth-disproved-cr.Nash-Default.webp", "eth-disproved-cr.Nash-Lede-scaled.webp"))
+        assertFalse(same("Design_Angies_Web_-2-1500x1000.jpg", "Design_Angies_Web_-5-800x1000.jpg") || same("DSC2371.jpg", "DSC1814.jpg") || same("5000.jpg", "6000.jpg"))
+    }
+
+    @Test
     fun `a different picture further down the article stays`() {
         val long = "This paragraph is long enough to count as the article's text and not a dek."
         val article = read(

@@ -59,6 +59,7 @@ and Google Play builds on two other devices.
   - Compared over the 893 stored articles: about 40 photos back in 14 articles, none lost. The first two tries lost photos at the Guardian and a whole CBR article, and were narrowed.
   - Only newly fetched articles gain from it: a stored one keeps its text.
 - Preview e92034c (31 December): 2,214 tests, 0 failed. To confirm on the test phone: the photos of the Irish Independent and Travel + Leisure, whose pages couldn't be fetched here.
+- e92034c on the test phone, first result: the photos are back at the Irish Independent and Travel + Leisure, and the Collider quizzes are gone. One older fault showed up with them: the first photo of an article went when another one stood on top, even under a heading of its own. Now, after a paragraph or a heading, it goes only if its name says it's the same photo, or if it's the author's portrait. In the stored articles 12 photos are back, no photo twice.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
