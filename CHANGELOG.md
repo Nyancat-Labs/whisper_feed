@@ -32,6 +32,10 @@ Unreleased
 - In the reader, a headline is no longer shown twice when the feed and the page
   write its signs in different widths, as Japanese sites do, and the lines of
   a long heading no longer run into each other.
+- In the reader, pictures have their right size and are sharper on more sites, a
+  comic is shown whole, and a picture that can't be loaded leaves no empty box.
+  Less of a page's own furniture is left in the text: newsletter boxes, buttons,
+  advert lines and notes meant for screen readers.
 - A tap on an article on the launcher page or in a notification always opens
   that article. After Android had closed Whisper in the background, the one left
   open before could come back instead.
