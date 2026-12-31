@@ -63,7 +63,7 @@ and Google Play builds on two other devices.
 - e92034c, 50 newly fetched articles of 38 sources: no crash, no caption without its photo. Ten small leftovers wait for the version after 1.0.9 (Szept 1176).
 - Preview eb3c595 (31 December), meant to be the last before 1.0.9: 2,216 tests, 0 failed.
 - eb3c595 on the test phone, 33 articles: passed, no photo lost or shown twice in a row. But 24 of 165 stored Irish Independent articles opened without any text: earlier versions had stored the page's podcast list for them, which the reader now takes out. New ones were fine; whoever updates would have met the old ones.
-- A stored full text that has no picture and less text than the feed sent, once cleaned, now counts as damaged: the feed's text is shown and the page fetched again, once per opening.
+- A stored full text with nothing left once cleaned, or with no picture and less text than the feed sent, now counts as damaged (16 of the 24 had nothing from the feed either, caught in review before a build): the feed's text is shown and the page fetched again, once per opening.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

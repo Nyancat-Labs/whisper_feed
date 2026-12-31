@@ -833,10 +833,12 @@ internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (In
     val page = if (full) read(blobFullFile(id, filesDir)) else null
     if (page != null && !isNearlyEmpty(page.body)) return page
     val sent = read(blobFile(id, filesDir))
-    if (page == null || sent == null) return sent ?: page
-    if (page.body.text().length >= sent.body.text().length) return page
+    if (page == null) return sent
+    // With nothing at all it goes whatever the feed sent: that is often nothing too.
+    val words = page.body.text().trim().length
+    if (words > 0 && words >= (sent?.body?.text()?.length ?: 0)) return page
     blobFullFile(id, filesDir).delete()
-    return sent
+    return sent ?: page
 }
 
 private fun isNearlyEmpty(body: Element): Boolean =

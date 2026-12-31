@@ -93,13 +93,20 @@ class OddContentTest : WithPages() {
 
     @Test
     fun `a full text with nothing left in it gives way to what the feed sent, a short one with more doesn't`() {
-        fun read(full: String): String {
-            writeBlob("b", dir, "<p>What the feed sent, in one sentence.</p>")
+        fun read(full: String, sent: String? = "<p>What the feed sent, in one sentence.</p>"): String {
+            blobFile("b", dir).delete()
+            sent?.let { writeBlob("b", dir, it) }
             writeBlobFull("b", dir, full)
             return storedArticle("b", dir, full = true) { readerBody(it, "https://example.org/b") }!!.body.text()
         }
         assertEquals("What the feed sent, in one sentence.", read("<p>Listen</p>"))
         assertFalse("thrown away, to be fetched again", blobFullFile("b", dir).isFile)
+        for (sent in listOf("", null)) {
+            assertEquals("", read("<div><div></div><hr><div></div><hr></div>", sent))
+            assertFalse("nothing on both sides: fetched again too", blobFullFile("b", dir).isFile)
+            assertEquals("Listen", read("<p>Listen</p>", sent))
+            assertTrue(blobFullFile("b", dir).isFile)
+        }
         assertEquals("A brief of its own, a little longer than the feed's.", read("<p>A brief of its own, a little longer than the feed's.</p>"))
         assertEquals("Look", read("<p>Look</p><img src=\"https://example.org/a.jpg\"><img src=\"https://example.org/b.jpg\">"))
         assertTrue(blobFullFile("b", dir).isFile)
