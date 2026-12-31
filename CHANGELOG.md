@@ -37,6 +37,8 @@ Unreleased
 - Photos inside an article no longer go missing on sites that put them in a
   gallery or behind a zoom button, and a comic told in pictures alone shows its
   pictures. Counts for articles fetched from now on.
+- The reader no longer loses part of an article on sites that set its paragraphs in
+  separate boxes, the BBC among them. Counts for articles fetched from now on.
 - The reader no longer shows a site's other headlines, its offer to subscribe or a
   podcast's own page in the article's place, and an article's picture is no
   longer a counter, a button or a newsletter banner.

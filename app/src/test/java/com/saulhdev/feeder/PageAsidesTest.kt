@@ -162,4 +162,33 @@ class PageAsidesTest {
         assertEquals("Example News", authorName("&lt;a href=&quot;//example&quot; hreflang=&quot;en&quot;&gt;Example News&lt;/a&gt;"))
         assertEquals("Jane Roe", authorName("Jane Roe <jane@example.org>"))
     }
+
+    // DR's short news and Afford Anything's offer (Szept 1182).
+    @Test
+    fun `of several articles in full, the one with the page's title stays`() {
+        fun item(name: String, tag: String) = "<article class=\"news\"><$tag>$name</$tag><p>$name. ${"More of what happened there, in a few words. ".repeat(4)}</p></article>"
+        val names = listOf("The king gives his speech tonight", "A fire in a flat by the harbour", "Snow is on its way to the north")
+        val list = names.mapIndexed { i, n -> item(n, if (i == 1) "h1" else "h3") }.joinToString("")
+        val body = left("<title>A fire in a flat by the harbour | News</title><main>$list</main>")
+        assertTrue(body.text(), "A fire in a flat" in body.text() && "speech" !in body.text() && "Snow" !in body.text())
+        // A teaser further down with the same name is not the story.
+        val page = "<title>A fire in a flat by the harbour | News</title><article id=\"post\"><h1>A fire in a flat by the harbour</h1><p>${"The whole story. ".repeat(20)}</p></article>"
+        assertTrue("The whole story" in left(page + "<div>$list</div>").text())
+    }
+
+    @Test
+    fun `a box to sign up by email goes with its words, a form in a story leaves the story`() {
+        val offer = "<div><h2>Get smarter in five minutes.</h2><p>Two pages, free.</p><form><input type=\"email\"><button>Send me the pages</button></form></div>"
+        val text = "<p>${"A story of some length, told in words. ".repeat(80)}</p>"
+        val body = left("<main><div>$offer$text<p>The end.</p></div></main>")
+        assertFalse(body.text(), "smarter" in body.text() || "Two pages" in body.text())
+        assertTrue("told in words" in body.text() && "The end." in body.text())
+    }
+
+    @Test
+    fun `an empty picture or a stand-in goes, the photo beside it stays`() {
+        val html = "<p>Text.</p><img src=\"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==\"><img src=\"https://x.org/p.jpg\"><img src=\"https://x.org/static/article-placeholder.7ee1b1ea.jpg\">"
+        val body = org.jsoup.Jsoup.parse(html).body().also { com.saulhdev.feeder.utils.dropDesignPictures(it) }
+        assertEquals(listOf("https://x.org/p.jpg"), body.select("img").map { it.attr("src") })
+    }
 }

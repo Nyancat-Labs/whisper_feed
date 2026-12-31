@@ -83,6 +83,11 @@ and Google Play builds on two other devices.
 - Taking out all that a page hides was tried and given up: NZ Herald hides its own paragraphs that way.
 - 3c4767a is not sent out; the next build replaces it.
 - Preview 5ad4f75 (31 December): 2,229 tests, 0 failed. The test phone checks the reported pages again, then walks the other two batches of the library on it.
+- Second batch (215 articles, no crash, 5ad4f75) found text missing. The BBC sets every few paragraphs in a box within a box, and the extraction took one box: 14 BBC articles of the 1,921 stored ones had half their text or less, and nothing had shown it, since each read as an article that starts somewhere. Now the paragraphs of one kind are counted, and when 15 % of them were left behind the page is read again with them side by side. Also Jalopnik, UOL, Kraken, POPSUGAR.
+- Twelve errors in the full-text download, all UOL: the extraction library picks a box, cleans it away, and then asks the missing box which way its text runs. That step is left out when the box is gone; Quartz's whole story had been lost to it.
+- Love and Lemons' 25 dishes went as "cards for other articles": such a row must now be shorter than the text above it. DR's short news, eleven articles in full on one page: the one with the page's title. A feed that links to its site's front page (Hidden Brain) keeps its own text. Boxes to sign up by email go, with the notice of a subscription plug-in.
+- Canberra Times hides its text for subscribers; the feed's line is right there.
+- 5ad4f75 is replaced by the next build.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

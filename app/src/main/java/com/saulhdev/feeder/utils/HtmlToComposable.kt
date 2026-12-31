@@ -879,13 +879,14 @@ internal fun restoreLazyImages(body: Element) {
  * Takes out the pictures that are none of the article's: one pixel that counts
  * its readers (Golem, whose empty box stayed), one of the site's design, and an
  * icon that says it is one (Interaksyon's speech bubble, drawn as wide as the
- * screen; Szept 1182).
+ * screen; Szept 1182). And an empty picture that holds the place of the real
+ * one beside it, SVT's (called after restoreLazyImages: nothing waits for it).
  */
 internal fun dropDesignPictures(body: Element) {
     body.select("img").filter { img ->
         val sizes = listOf("width", "height").mapNotNull { img.attr(it).trim().removeSuffix("px").toFloatOrNull() }
         val src = srcOf(img)
-        sizes.any { it <= 1f } && sizes.none { it >= MIN_STATED_PX } || isDesignAddress(src) ||
+        sizes.any { it <= 1f } && sizes.none { it >= MIN_STATED_PX } || isDesignAddress(src) || isBlankPicture(img) ||
             ICON_FOLDER.containsMatchIn(src) && sizes.isNotEmpty() && sizes.all { it <= ICON_PX }
     }.forEach { takeOut(it.closest("picture") ?: it) } // Not its figure: CryptoSlate signs its charts with one.
 }
@@ -897,6 +898,10 @@ internal fun dropRecords(body: Element) {
 
 private val RECORD = Regex("""\{"\w+":.{80,}\}""", RegexOption.DOT_MATCHES_ALL)
 
+private fun isBlankPicture(img: Element): Boolean =
+    img.attr("src").startsWith("data:image/gif") && img.attr("src").length <= BLANK_PICTURE_CHARS && img.attr("srcset").isBlank()
+
+private const val BLANK_PICTURE_CHARS = 200
 private val ICON_FOLDER = Regex("(?i)/icons?/")
 private const val ICON_PX = 64f
 
@@ -1140,7 +1145,8 @@ internal fun dropRelatedBlocks(body: Element, baseUrl: String) {
  * Three or more blocks side by side, each with a headline that links to the
  * same site and a button-like line that is the same on all of them ("Read
  * Article"), with nothing but such blocks after them. A list that is the
- * article itself has no real text above it, and stays.
+ * article itself has no real text above it, or less than it says itself: Love
+ * and Lemons' 25 dishes, each with a link to its recipe (Szept 1182). It stays.
  */
 internal fun dropTeasersAtTheEnd(body: Element, baseUrl: String) {
     val host = siteHost(baseUrl) ?: return
@@ -1148,7 +1154,8 @@ internal fun dropTeasersAtTheEnd(body: Element, baseUrl: String) {
     while (true) {
         val last = body.select("*").lastOrNull { isTextLine(it) } ?: return
         val row = last.parents().takeWhile { it !== body }.firstOrNull { isTeaserRow(it, host) } ?: return
-        if (body.text().length - row.text().length < TEXT_ABOVE_TEASERS) return
+        val above = body.text().length - row.text().length
+        if (above < maxOf(TEXT_ABOVE_TEASERS, row.text().length)) return
         row.remove()
     }
 }

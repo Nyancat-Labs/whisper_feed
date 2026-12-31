@@ -40,6 +40,13 @@ class TeasersAtTheEndTest {
         assertEquals(4, left("$text<div>${(1..4).joinToString("") { card(it, button = "Price $it").replace("Features", "Kind $it") }}</div>".replace("(Someone)", "")).select("h2").size)
     }
 
+    // Love and Lemons' 25 dishes under a short introduction (Szept 1182).
+    @Test
+    fun `cards that say more than the text above them are the article`() {
+        val dishes = (1..12).joinToString("") { card(it).replace("What number $it is about.", "What number $it is about. ${"How it tastes and what goes with it. ".repeat(5)}") }
+        assertEquals(12, left("<article>$text<div>$dishes</div></article>").select("h2").size)
+    }
+
     @Test
     fun `two are left alone`() {
         assertEquals(2, left("$text<div>${card(1)}${card(2)}</div>").select("h2").size)

@@ -103,12 +103,12 @@ private fun isCounterAddress(url: String): Boolean =
 /**
  * A picture that belongs to the site's design and not to an article: one of
  * its WordPress theme (Prague Morning's newsletter, in every feed text), one
- * kept with its style sheets (the button on Reforma's photos), or what turns while a page loads (Amar Ujala).
+ * kept with its style sheets (the button on Reforma's photos), or what turns while a page loads (Amar Ujala) or stands there until then (CricTracker).
  */
 internal fun isDesignAddress(url: String): Boolean = DESIGN_ADDRESS.containsMatchIn(url)
 
 private val DESIGN_ADDRESS =
-    Regex("""/wp-content/themes/|/css/[^?]*\.(?:png|gif)|/(?:throbber|spinner|loader|loading|ajax-loader)[-_.][^/?]*$|/(?:throbber|spinner|loader|loading)[-_.][^/?]*\?""", RegexOption.IGNORE_CASE)
+    Regex("""/wp-content/themes/|/css/[^?]*\.(?:png|gif)|/(?:throbber|spinner|loader|loading|ajax-loader)[-_.][^/?]*$|/(?:throbber|spinner|loader|loading)[-_.][^/?]*\?|[/-]placeholder\.(?:\w+\.)?(?:png|gif|jpe?g|webp)""", RegexOption.IGNORE_CASE)
 
 /**
  * An address whose path ends in .svg or .svgz, query and fragment aside.

@@ -51,6 +51,12 @@ import com.saulhdev.feeder.utils.writeBlobFull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
+import net.dankito.readability4j.extended.processor.ArticleGrabberExtended
+import net.dankito.readability4j.extended.processor.PostprocessorExtended
+import net.dankito.readability4j.extended.util.RegExUtilExtended
+import net.dankito.readability4j.model.ReadabilityOptions
+import net.dankito.readability4j.processor.MetadataParser
+import net.dankito.readability4j.processor.Preprocessor
 import net.dankito.readability4j.extended.Readability4JExtended
 import okhttp3.OkHttpClient
 import org.koin.java.KoinJavaComponent.inject
@@ -584,9 +590,20 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
     // The server never sees what follows the "#", so what it sent is the site's front page.
     if (isScriptAddress(url)) return PageRead(extractArticle(fetched, url).article, null, "an address only the page's script can open")
 
+    // The site's front page, linked by podcasts for want of a page of the episode's own (Hidden Brain).
+    if (feedText.length >= STORY_CHARS && isFrontPage(url)) return PageRead(extractArticle(fetched, url).article, null, "the site's front page")
+
     // The site's other articles, taken for this one: read again without them.
-    var read = extractArticle(fetched, url)
     var how = "page"
+    var read = extractArticle(fetched, url)
+    if (read.missesParagraphs) {
+        val whole = extractArticle(fetched, url, joined = true)
+        // About the same thing, too: a paper's newsletters are paragraphs of one kind as well (Canberra Times).
+        if (whole.text.length > read.text.length && !whole.isCards && shareOf(aboutWords(whole.about), whole.text) >= RIGHT_PART) {
+            read = whole
+            how = "page, its paragraphs together"
+        }
+    }
     val cards = read.isCards
     if (cards) {
         read = extractArticle(fetched, url, cards = false)
@@ -659,6 +676,10 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
 internal fun isScriptAddress(url: String): Boolean =
     url.substringAfter('#', "").substringBefore(":~:").let { '/' in it || it.startsWith("!") }
 
+/** Whether [url] names a site and nothing on it. */
+internal fun isFrontPage(url: String): Boolean =
+    runCatching { URL(url) }.getOrNull()?.let { it.path.trim('/').isEmpty() && it.query.isNullOrEmpty() } ?: false
+
 /** Below this share of the words a page describes itself with, its text is looked for elsewhere on it, in per cent. */
 private const val WRONG_PART = 25
 
@@ -725,8 +746,13 @@ private class Extraction(
     val saysArticle: Boolean,
     val about: String,
     val isMarked: Boolean,
+    story: List<String>,
 ) {
     val text: String = article.articleContent?.text().orEmpty().trim()
+
+    /** Whether paragraphs of the page's [story] were left behind; see storyParagraphs. */
+    val missesParagraphs: Boolean = story.filter { it.take(PARAGRAPH_START) !in text }
+        .let { left -> left.size >= 2 && left.sumOf { it.length } * 100 >= story.sumOf { it.length } * LEFT_BEHIND }
 
     /** Whether more than half of the text is links. */
     val isLinks: Boolean =
@@ -737,13 +763,14 @@ private class Extraction(
  * The article on a page, without the cards that link to others when [cards]
  * is false, and with [marked] only from its article or main element: the
  * longest that has half of those words; [named], only from the part whose
- * name says that it is the article's text.
+ * name says that it is the article's text. [joined]: with the paragraphs of
+ * the story set side by side first; see joinParagraphs.
  *
  * Cleaned as a document first: the byline blocks and asides are only
  * recognisable by their class names, which extraction discards. See
  * stripPageChrome. In the page's own encoding; see pageDocument.
  */
-private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, marked: Set<String>? = null, named: Boolean = false): Extraction {
+private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, marked: Set<String>? = null, named: Boolean = false, joined: Boolean = false): Extraction {
     val page = pageDocument(fetched, url).also(::stripPageChrome)
     val saysArticle = page.selectFirst("meta[property=og:type][content=article]") != null
     val about = page.title() + " " +
@@ -756,10 +783,13 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
             .maxByOrNull { part -> part.select("p").sumOf { it.text().length } }
     }
     if (part != null) page.body().html(part.outerHtml())
+    val paragraphs = storyParagraphs(page)
+    if (joined) joinParagraphs(paragraphs)
     // Read before extraction, which takes the page apart.
+    val story = paragraphs.map { it.text() }
     val inCards = page.select(CARD_LINKS).joinToString("\n") { it.text() }
     val strip = pictureStrip(page)
-    val article = Readability4JExtended(url, page).parse()
+    val article = readability(url, page).parse()
     // Of a page with next to nothing on it the whole document is taken, the browser tab's title included.
     article.articleContent?.select("title")?.remove()
     article.articleContent?.select(KEPT_BOX)?.forEach { it.tagName("div") }
@@ -768,8 +798,89 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
     article.articleContent?.let { content ->
         if (strip != null && content.select("img").size < STRIP_PICTURES && content.text().length < STRIP_TEXT) content.appendChild(strip)
     }
-    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null)
+    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null, story)
 }
+
+/**
+ * Readability, without the exception that left twelve of 285 feeds with their
+ * own short text (Szept 1182): the box it takes for the article may be cleaned
+ * away while what stood beside it stays, Quartz's whole story; it then asked
+ * the missing box which way its text runs, which nothing here uses.
+ */
+private fun readability(url: String, page: org.jsoup.nodes.Document): Readability4JExtended {
+    val options = ReadabilityOptions()
+    val words = RegExUtilExtended()
+    val grabber = object : ArticleGrabberExtended(options, words) {
+        override fun getTextDirection(topCandidate: org.jsoup.nodes.Element, doc: org.jsoup.nodes.Document) {
+            if (topCandidate.parent() != null) super.getTextDirection(topCandidate, doc)
+        }
+    }
+    return Readability4JExtended(url, page, options, words, Preprocessor(words), MetadataParser(words), grabber, PostprocessorExtended())
+}
+
+/**
+ * The paragraphs that are the page's story: of those with the same name in a
+ * box of the same name, the kind that says the most.
+ *
+ * Extraction weighs each box of paragraphs by itself. The BBC sets every few in
+ * a box within a box, and of 49 only the last 13 were taken; Jalopnik lost its
+ * first two (Szept 1182). Not those in a link, a comment, a menu or a footer.
+ * Nor those of a story further down, in a box with a headed `<article>` and
+ * without the headline: Quartz runs its forty latest ones on below each. Nor
+ * what follows a second headline of the same kind as the page's own (Index.hu).
+ */
+private fun storyParagraphs(page: org.jsoup.nodes.Document): List<org.jsoup.nodes.Element> {
+    val headed = mutableMapOf<org.jsoup.nodes.Element, Boolean>()
+    fun isOfAnother(p: org.jsoup.nodes.Element) = p.parents().takeWhile { it.selectFirst("h1") == null }
+        .any { box -> headed.getOrPut(box) { box.selectFirst("article:has(h2, h3)") != null } }
+    return beforeTheNextHeadline(page)
+        .filter { p ->
+            p.text().length >= PARAGRAPH_CHARS && p.text().length > p.select("a").sumOf { it.text().length } * 2 &&
+                p.parents().none { it.tagName() in NOT_STORY || COMMENT_NAME.containsMatchIn(it.className() + " " + it.id()) } &&
+                !isOfAnother(p)
+        }
+        // By the first class: the first paragraph of a part may have one more, for its margin (UOL).
+        .groupBy { it.classNames().firstOrNull() + "|" + it.parent()?.tagName() + "|" + it.parent()?.classNames()?.firstOrNull() }
+        .values.maxByOrNull { group -> group.sumOf { it.text().length } }
+        ?.takeIf { it.size >= STORY_PARAGRAPHS }.orEmpty()
+}
+
+/** The paragraphs up to the headline of another story: one with the tag and the class of the heading that is in the page's title. */
+private fun beforeTheNextHeadline(page: org.jsoup.nodes.Document): List<org.jsoup.nodes.Element> {
+    val title = page.title()
+    fun isLong(heading: org.jsoup.nodes.Element) = heading.text().trim().length >= HEADLINE_CHARS
+    val own = page.body().select("h1, h2, h3").firstOrNull { isLong(it) && it.text().trim() in title }
+    // A plain heading may be any part of the text's own.
+    if (own == null || own.className().isBlank()) return page.body().select("p")
+    var isPast = false
+    return page.body().select("${own.tagName()}, p")
+        .takeWhile { element ->
+            if (element === own) isPast = true
+            !(isPast && element.tagName() == own.tagName() && element.className() == own.className() &&
+                isLong(element) && element.text() != own.text())
+        }
+        .filter { it.tagName() == "p" }
+}
+
+/** Opens the boxes around the [paragraphs] of a story, up to the one that holds them all. */
+private fun joinParagraphs(paragraphs: List<org.jsoup.nodes.Element>) {
+    val around = paragraphs.firstOrNull()?.parents()?.firstOrNull { box -> paragraphs.all { box in it.parents() } } ?: return
+    paragraphs.flatMap { p -> p.parents().takeWhile { it !== around } }.distinct()
+        .filter { it.tagName() in OPENED }
+        .forEach { it.unwrap() }
+}
+
+private const val HEADLINE_CHARS = 20
+private const val PARAGRAPH_CHARS = 80
+private const val PARAGRAPH_START = 50
+private const val STORY_PARAGRAPHS = 4
+
+/** From this much of the story, in per cent, the page is read again. */
+private const val LEFT_BEHIND = 15
+private val NOT_STORY = setOf("a", "nav", "footer", "aside", "figure", "blockquote", "form")
+private val OPENED = setOf("div", "section", "center", "span")
+private val COMMENT_NAME = Regex("(?i)comment|disqus|footer|related|promo|teaser")
+
 
 /**
  * The pictures of a page that is a drawn story: those set straight below one

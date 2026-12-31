@@ -77,6 +77,7 @@ fun stripPageChrome(document: Document) {
     val body = document.body()
     dropPlayerFallback(body)
     dropPostLists(body)
+    dropSignUps(body)
     dropUnseenText(body)
     dropHiddenDrawings(body)
     dropClosedParts(body)
@@ -356,10 +357,49 @@ internal fun keepOnlyTheArticle(document: Document) {
     // One <article> holding the headline. Not a <main> on the same terms:
     // tried, and within The Independent's <main> Readability took a related
     // story's link for the article and dropped the bulletin itself.
-    val region = body.select("article").singleOrNull()?.takeIf(::holdsTheStory) ?: return
+    val region = body.select("article").singleOrNull()?.takeIf(::holdsTheStory) ?: ownOfSeveral(body) ?: return
     body.children().toList().forEach { it.remove() }
     body.appendChild(region)
 }
+
+/**
+ * The article a page is about, when it runs all its latest ones in full below
+ * one another, as DR's short news does (Szept 1182): the one whose
+ * heading opens the page's title, of three or more of the same name, each with a heading of its own.
+ */
+private fun ownOfSeveral(body: Element): Element? {
+    val title = body.ownerDocument()?.title().orEmpty().trim()
+    // The first of that name: a teaser further down may repeat it (AppleInsider).
+    val own = body.select("h1, h2, h3, h4")
+        .firstOrNull { it.text().trim().length >= OWN_TITLE_CHARS && title.startsWith(it.text().trim()) }
+        ?.closest("article") ?: return null
+    val others = body.select("article").filter { it !== own && it.className() == own.className() && own !in it.parents() && it !in own.parents() }
+    return own.takeIf {
+        others.size >= MIN_TEASERS - 1 && others.all { it.selectFirst("h1, h2, h3, h4") != null } &&
+            own.select("p").any { it.text().trim().length >= STORY_LINE_CHARS }
+    }
+}
+
+/**
+ * Takes out a box to sign up to something by email, with the words around the
+ * form: Afford Anything offers its "Takeaway" above every article, picture
+ * included (Szept 1182). And the notice of a subscription plug-in many papers
+ * use, "This article did not finish loading", which is there for a browser
+ * whose script did not run.
+ */
+private fun dropSignUps(body: Element) {
+    body.select(".leaky-paywall-js-fallback-notice, #leaky_paywall_message").remove()
+    val most = minOf(SIGN_UP_CHARS, (body.text().length * MAX_BYLINE_SHARE).toInt())
+    body.select("form:has(input[type=email])").forEach { form ->
+        if (form.parent() == null || form.text().length > most) return@forEach
+        generateSequence(form) { it.parent() }
+            .takeWhile { it !== body && it.tagName() !in NEVER_STRIPPED && it.text().length <= most }
+            .last().remove()
+    }
+}
+
+private const val SIGN_UP_CHARS = 600
+private const val OWN_TITLE_CHARS = 20
 
 /**
  * Whether an element names itself a pop-up: "modal" or "popover" as a word in

@@ -309,4 +309,51 @@ class FullTextRunTest : WithSites() {
         com.saulhdev.feeder.manager.models.dropSecondCopies(content)
         assertEquals(before, content.html())
     }
+
+    private val words = "Officials in the harbour town of Exampleton say that the bridge will open again in the spring"
+
+    /** What is stored for a page with [body], whose feed gives [feed]; null when the feed's text is kept. */
+    private fun storedOf(body: String, title: String = "The bridge of Exampleton opens again in the spring", feed: String = "$words.", path: String = "/a"): String? {
+        siteFeed(1L)
+        article("a1", feedId = 1L, at = now, link = "https://203.0.113.1$path")
+        writeBlob("a1", context.filesDir, "<p>$feed</p>")
+        val page = "<html><head><title>$title</title><meta property=\"og:description\" content=\"$words\"></head><body>$body</body></html>"
+        sites { Answer(200, page, mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        runBlocking { worker().doWork() }
+        return if (blobFullFile("a1", context.filesDir).isFile) stored("a1") else null
+    }
+
+    private fun part(n: Int, of: Int, name: String = "text") = "<div class=\"wrap\"><div class=\"space\"><div><div class=\"$name\">" +
+            (1..of).joinToString("") { "<p class=\"par\">Part $n, line $it: $words, after the work on it, which took years, is done.</p>" } + "</div></div></div></div>"
+
+    // Fourteen BBC articles of 1,921 had half their text or less (Szept 1182).
+    @Test
+    fun `a story set in boxes within boxes is stored whole`() {
+        val boxes = part(1, 4) + "<div class=\"wrap\"><h2>What next</h2></div>" + part(2, 8) + part(3, 3) + part(4, 13)
+        val text = storedOf("<main><article><div class=\"stack\"><h1>The bridge of Exampleton opens again in the spring</h1>$boxes</div></article></main>").orEmpty()
+        listOf("Part 1, line 1:", "Part 2, line 8:", "Part 3, line 2:", "Part 4, line 13:").forEach { assertTrue(it, it in text) }
+    }
+
+    @Test
+    fun `the site's next stories are not added to it`() {
+        val other = "<section><div><article><h2 class=\"t\">Another story altogether from here</h2></article>${part(9, 3)}</div></section>"
+        val h = { it: String -> "<h3 class=\"title\">$it</h3>" }
+        val own = part(1, 4) + part(2, 9)
+        val stored = storedOf("<main><div><h1>The bridge of Exampleton opens again in the spring</h1>$own</div>$other$other</main>").orEmpty()
+        assertTrue(stored, "Part 1, line 1:" in stored && "Part 2, line 9:" in stored && "Part 9" !in stored)
+        blobFullFile("a1", context.filesDir).delete()
+        val run = "<main><div>${h("The bridge of Exampleton opens again in the spring")}${part(2, 9)}${h("Another story altogether from here")}${part(9, 9)}</div></main>"
+        val page = com.saulhdev.feeder.manager.models.Page("<title>The bridge of Exampleton opens again in the spring</title>$run".toByteArray(), Charsets.UTF_8)
+        val text = com.saulhdev.feeder.manager.models.readPage(page, "https://example.org/a", "").how
+        assertFalse(text, "together" in text)
+    }
+
+    @Test
+    fun `a link to a site's front page keeps the feed's text`() {
+        val feed = (1..4).joinToString(" ") { "$words." }
+        assertEquals(null, storedOf("<main><h1>The show</h1>${part(1, 9)}</main>", feed = feed, path = "/"))
+        assertTrue(com.saulhdev.feeder.manager.models.isFrontPage("https://example.org"))
+        assertFalse(com.saulhdev.feeder.manager.models.isFrontPage("https://example.org/?p=12"))
+        assertFalse(com.saulhdev.feeder.manager.models.isFrontPage("https://example.org/a"))
+    }
 }

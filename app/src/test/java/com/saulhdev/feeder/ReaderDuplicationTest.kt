@@ -144,7 +144,7 @@ class ReaderDuplicationTest {
         // Parsed from bytes in the page's own encoding since B6; still cleaned
         // before anything is extracted.
         assertTrue(parser.contains("val page = pageDocument(fetched, url).also(::stripPageChrome)"))
-        assertTrue(parser.contains("Readability4JExtended(url, page)"))
+        assertTrue(parser.contains("readability(url, page).parse()"))
     }
 
     // --- 4. captions ---------------------------------------------------------
