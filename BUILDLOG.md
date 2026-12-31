@@ -60,6 +60,8 @@ and Google Play builds on two other devices.
   - Only newly fetched articles gain from it: a stored one keeps its text.
 - Preview e92034c (31 December): 2,214 tests, 0 failed. To confirm on the test phone: the photos of the Irish Independent and Travel + Leisure, whose pages couldn't be fetched here.
 - e92034c on the test phone, first result: the photos are back at the Irish Independent and Travel + Leisure, and the Collider quizzes are gone. One older fault showed up with them: the first photo of an article went when another one stood on top, even under a heading of its own. Now, after a paragraph or a heading, it goes only if its name says it's the same photo, or if it's the author's portrait. In the stored articles 12 photos are back, no photo twice.
+- e92034c, 50 newly fetched articles of 38 sources: no crash, no caption without its photo. Ten small leftovers wait for the version after 1.0.9 (Szept 1176).
+- Preview eb3c595 (31 December), meant to be the last before 1.0.9: 2,216 tests, 0 failed.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
