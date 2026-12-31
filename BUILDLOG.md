@@ -52,6 +52,7 @@ and Google Play builds on two other devices.
   - A box that opens at a tap or under the mouse (Lifehacker's author biography), and a poll with its hundred titles (Collider, Polygon).
   - "Advertisement. Scroll to continue reading.", with its full stop.
   - Compared over the 893 stored articles: 105 changed, each by such lines only.
+- Preview 49357e2 (31 December): 2,212 tests, 0 failed. It walks the marked articles, Block C and 50 newly fetched ones.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
