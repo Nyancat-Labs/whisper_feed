@@ -72,6 +72,11 @@ and Google Play builds on two other devices.
 - 8cd0f68 passed the owner's five steps on the Pixel 10. The final 1.0.9 files are built from the commit of this line; those of 30 December are out of date.
 - The final 1.0.9 file (commit b3959caf) on the test phone: installed over the file of 30 December with all data kept, every screen right in light, dark, German, Ukrainian, large text and landscape, security scan as before. Not repeated: the update from 1.0.8, which passed with the file of 30 December; nothing about stored data changed since.
 - The reader walk is done, about 470 articles; its script is kept in docs/adb/reader_walk.py for the next one.
+- The release waits for a test of the feed library the app ships with (909 feeds; Szept 1182). The 575 feeds not looked at before were fetched here: 521 answered, and 826 pages went through the reader.
+- That run found photos lost on ESA, DirtFish, VnExpress, Folha, The Reporter, HuffPost, PetaPixel and others. The extraction throws out a box with little text and some pictures, a button, or a link that runs a script, with the photo in it. Boxes that hold only photos and captions are now kept, by a name the extraction passes over. A first try called them `section`, which it counts as text: Dagens Nyheter lost its introduction.
+- Also: a part of a story with photos and a list of links stays (Love and Olive Oil), an address waiting in `nitro-lazy-src` is used, a comic of pictures alone keeps them (The Oatmeal), and iDNES's request for consent, which never says "cookie", is no article.
+- Compared before and after on 1,921 stored articles: 26 have more pictures, none fewer, and one lost a caption.
+- Four podcasts of the library are larger than the 10 MB the app accepts (Tim Ferriss, Software Defined Talk, Clark Howard, So Money). For the clean-up of the library.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

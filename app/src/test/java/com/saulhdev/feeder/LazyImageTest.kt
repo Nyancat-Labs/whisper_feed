@@ -22,6 +22,13 @@ class LazyImageTest {
     }
 
     @Test
+    fun `an address that waits under a name without data- comes back`() {
+        val img = restored("<img src=\"data:image/svg+xml;base64,PHN2Zy8+\" nitro-lazy-src=\"https://example.org/car.jpg\" nitro-lazy-srcset=\"https://example.org/car.jpg 900w\">")
+        assertEquals("https://example.org/car.jpg", img.attr("src"))
+        assertEquals("https://example.org/car.jpg 900w", img.attr("srcset"))
+    }
+
+    @Test
     fun `SoraNews24's picture and its sizes come back`() {
         val img = restored(
             "<img src=\"data:image/svg+xml;base64,PHN2Zy8+\" " +

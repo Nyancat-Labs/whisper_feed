@@ -34,6 +34,9 @@ Unreleased
   a long heading no longer run into each other.
 - In the reader, pictures have their right size and are sharper on more sites, a
   comic is shown whole, and a picture that can't be loaded leaves no empty box.
+- Photos inside an article no longer go missing on sites that put them in a
+  gallery or behind a zoom button, and a comic told in pictures alone shows its
+  pictures. Counts for articles fetched from now on.
   Less of a page's own furniture is left in the text: newsletter boxes, buttons,
   advert lines and notes meant for screen readers.
 - A tap on an article on the launcher page or in a notification always opens

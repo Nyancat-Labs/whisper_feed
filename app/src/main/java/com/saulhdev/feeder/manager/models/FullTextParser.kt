@@ -3,6 +3,7 @@ package com.saulhdev.feeder.manager.models
 import com.saulhdev.feeder.utils.ReadingTime
 import com.saulhdev.feeder.data.db.dao.FeedArticleDao
 import org.koin.java.KoinJavaComponent
+import com.saulhdev.feeder.utils.KEPT_BOX
 import com.saulhdev.feeder.utils.stripPageChrome
 import android.content.Context
 import android.util.Log
@@ -621,7 +622,7 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
     // Not after the cards went: what is left may be one free paragraph in words of its own.
     // Or a page that asks for consent first, which runs to thousands of characters about cookies.
     val unrelated = !cards && (share < UNRELATED && chars < UNRELATED_CHARS ||
-            share < WRONG_PART && COOKIE.findAll(read.text).take(CONSENT_COOKIES).count() == CONSENT_COOKIES)
+            share < WRONG_PART && CONSENT.findAll(read.text).take(CONSENT_COOKIES).count() == CONSENT_COOKIES)
     if (thin || unrelated) {
         val reason = if (thin) "less than the feed" else "about something else"
         return PageRead(
@@ -652,8 +653,11 @@ private const val RIGHT_PART = 50
 private const val UNRELATED = 10
 private const val UNRELATED_CHARS = 1_500
 
-/** The word is the same in most languages, and a page asking for consent repeats it. */
-private val COOKIE = Regex("cookie", RegexOption.IGNORE_CASE)
+/** What a page asking for consent repeats: the first word is the same in most languages, iDNES only says the second. */
+private val CONSENT = Regex(
+    "cookie|consent|consenso|einwillig|zustimm|toestemming|samtyck|samtykk|souhlas|súhlas|zgod[aęyą]|hozzájárul|consimț|согласи|згод[аиу]",
+    RegexOption.IGNORE_CASE,
+)
 private const val CONSENT_COOKIES = 3
 
 /** As much of the feed's text as says what the article is about. */
@@ -719,12 +723,32 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
     if (part != null) page.body().html(part.outerHtml())
     // Read before extraction, which takes the page apart.
     val inCards = page.select(CARD_LINKS).joinToString("\n") { it.text() }
+    val strip = pictureStrip(page)
     val article = Readability4JExtended(url, page).parse()
     // Of a page with next to nothing on it the whole document is taken, the browser tab's title included.
     article.articleContent?.select("title")?.remove()
+    article.articleContent?.select(KEPT_BOX)?.forEach { it.tagName("div") }
     article.articleContent?.let(::dropSecondCopies)
+    article.articleContent?.let { content ->
+        if (strip != null && content.select("img").size < STRIP_PICTURES && content.text().length < STRIP_TEXT) content.appendChild(strip)
+    }
     return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null)
 }
+
+/**
+ * The pictures of a page that is a drawn story: those set straight below one
+ * another in one box, none of them a link. Extraction goes by words, so of a
+ * comic of thirty pictures The Oatmeal's reader got the one line above it
+ * (Szept 1182). Used only when next to nothing else came off the page.
+ */
+private fun pictureStrip(page: org.jsoup.nodes.Document): org.jsoup.nodes.Element? =
+    page.select("p, div, section").asSequence()
+        .map { box -> box to box.children().count { it.tagName() == "img" && it.attr("src").isNotBlank() } }
+        .filter { it.second >= STRIP_PICTURES }
+        .maxByOrNull { it.second }?.first?.clone()
+
+private const val STRIP_PICTURES = 3
+private const val STRIP_TEXT = 200
 
 /**
  * Takes out a block that says word for word what an earlier one said.

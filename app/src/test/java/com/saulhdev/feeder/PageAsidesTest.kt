@@ -2,6 +2,7 @@ package com.saulhdev.feeder
 
 import com.saulhdev.feeder.data.db.models.authorName
 import com.saulhdev.feeder.utils.stripPageChrome
+import net.dankito.readability4j.extended.Readability4JExtended
 import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,11 +77,38 @@ class PageAsidesTest {
 
     @Test
     fun `a photo in a button or with a clutter's name stays, an icon's button doesn't matter`() {
-        val body = left("<main>$story<figure class=\"share\"><button class=\"x\"><div class=\"popup\" id=\"img\"><picture><img class=\"img-share\" src=\"https://example.org/a.jpg\"></picture></div></button>" +
+        val body = left("<main>$story<figure class=\"share\"><button class=\"x\"><div class=\"popup\" id=\"img\"><picture><img class=\"img-share\" src=\"https://example.org/a.jpg\"></picture></div><span>view larger image</span></button>" +
             "<figcaption>A house.</figcaption></figure><figure><img src=\"https://example.org/b.jpg\"><button id=\"full\">View in full screen</button></figure><button id=\"b\"><img src=\"https://example.org/icon.png\"></button></main>")
         val figure = body.selectFirst("figure")!!
+        assertEquals("A house.", figure.text())
         assertTrue(figure.select("button, .share, .popup, .img-share").isEmpty() && figure.selectFirst("img[src]") != null)
         assertTrue(body.selectFirst("button#b img") != null && body.selectFirst("figure button#full") != null)
+    }
+
+    // Built as the pages are that lost theirs: ESA, The Reporter, VnExpress, Love and Olive Oil (Szept 1182).
+    private fun read(html: String) =
+        Readability4JExtended("https://example.org/a", Jsoup.parse("<html><body>$html</body></html>", "https://example.org/a").also(::stripPageChrome))
+            .parse().articleContent!!
+
+    private val photo = { n: Int -> "<figure><div><div><div><div><img src=\"https://example.org/$n.jpg\"></div></div></div></div><figcaption>Photo $n</figcaption></figure>" }
+
+    @Test
+    fun `a photo keeps the boxes it stands in, a gallery all of its photos`() {
+        val read = read("<main><div class=\"text\">$story<div class=\"media\"><div class=\"image image--has-modal\" role=\"button\" tabindex=\"0\">${photo(1)}</div></div>$story" +
+            "<div class=\"gallery\"><div>${photo(2)}</div><div>${photo(3)}</div><div>${photo(4)}</div><nav>1 of 3</nav></div>" +
+            "<figure><a href=\"javascript:;\"><img src=\"https://example.org/5.jpg\"></a></figure>$story</div></main>")
+        assertEquals(listOf(1, 2, 3, 4, 5).map { "https://example.org/$it.jpg" }, read.select("img").map { it.attr("src") })
+    }
+
+    @Test
+    fun `a part of the story with photos and a list of links stays, another article's card doesn't`() {
+        val links = "<ol>" + (1..8).joinToString("") { "<li><a href=\"/r$it\">Recipe number $it, with pistachio</a></li>" } + "</ol>"
+        val group = "<div class=\"wp-block-group\"><div><h2>Your favourites</h2><p>These were the recipes that most people made this year, and pistachio won by a mile.</p>" +
+            "${photo(1)}$links${photo(2)}$links</div></div>"
+        val card = "<div class=\"card\"><a href=\"/other\">${photo(9)}</a><a href=\"/other\">Read this one as well</a></div>"
+        val read = read("<main><div class=\"post-content\">$story$group$story$card</div></main>")
+        assertTrue(read.text(), "pistachio won by a mile" in read.text() && "Recipe number 8" in read.text())
+        assertEquals(listOf("https://example.org/1.jpg", "https://example.org/2.jpg"), read.select("img").map { it.attr("src") })
     }
 
     @Test

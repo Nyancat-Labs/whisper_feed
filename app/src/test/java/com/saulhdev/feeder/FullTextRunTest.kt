@@ -227,6 +227,24 @@ class FullTextRunTest : WithSites() {
         assertTrue(blobFullFile("a4", context.filesDir).isFile)
     }
 
+    // iDNES asks in Czech and never says "cookie"; The Oatmeal's comics are pictures alone (Szept 1182).
+    @Test
+    fun `a request for consent in another language is no article, and a comic keeps its pictures`() {
+        articles(2)
+        writeBlob("a1", context.filesDir, "<p>Sydney celebrated the new year with fireworks above the harbour bridge tonight.</p>")
+        writeBlob("a2", context.filesDir, "<p>Who did it?</p>")
+        val asks = "<html><head><title>Sydney celebrates the new year with fireworks</title></head><body><div>" +
+                "<p>${"V\u00e1\u0161 souhlas m\u016f\u017eete kdykoliv odvolat, bez reklamy a bez placen\u00ed. ".repeat(40)}</p></div></body></html>"
+        val strip = (1..12).joinToString("<br>") { "<img src=\"https://example.org/comic/$it.png\" alt=\"\">" }
+        val comic = "<html><head><title>The therapist is dead</title></head><body><div class=\"ghost\"><img src=\"https://example.org/small.png\"><h1>The therapist is dead</h1>" +
+                "<p>Can you figure out who did it, before the last page?</p></div><div><div><p>$strip</p></div></div></body></html>"
+        val pages = mapOf(1L to asks, 2L to comic)
+        sites { Answer(200, pages.getValue(it.source), mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertFalse(blobFullFile("a1", context.filesDir).isFile)
+        assertTrue(stored("a2"), (1..12).all { "comic/$it.png" in stored("a2") })
+    }
+
     // Every article of Finance Magnates was there twice (Szept 1158).
     @Test
     fun `an article the page carries once for a phone and once for a wide screen is stored once`() {

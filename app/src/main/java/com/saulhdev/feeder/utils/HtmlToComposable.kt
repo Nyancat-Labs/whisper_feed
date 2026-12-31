@@ -848,8 +848,8 @@ internal fun storedArticle(id: String, filesDir: File, full: Boolean, ready: (In
  * blank stand-in for `src`, often a one-line `data:` SVG, and the real
  * address in an attribute of their own that a script swaps in: IEEE
  * Spectrum's `data-runner-src`, SoraNews24's `data-sco-src`, the commoner
- * `data-src` and `data-lazy-src`. No script runs here, so the reader drew the
- * stand-in, which is nothing. Any `data-…src` holding an address takes the
+ * `data-src` and `data-lazy-src`, DirtFish's `nitro-lazy-src`. No script runs
+ * here, so the reader drew the stand-in, which is nothing. Any `data-…src` holding an address takes the
  * place of a `src` that is missing or `data:`, and `data-…srcset` of a
  * missing `srcset`. A picture with a real `src` is left as it is.
  */
@@ -944,8 +944,8 @@ internal fun restoreCredits(body: Element) {
 }
 
 private val LAZY_POSTER = Regex("""data-[\w-]*poster""", RegexOption.IGNORE_CASE)
-private val LAZY_SRC = Regex("""data-[\w-]*src""", RegexOption.IGNORE_CASE)
-private val LAZY_SRCSET = Regex("""data-[\w-]*srcset""", RegexOption.IGNORE_CASE)
+private val LAZY_SRC = Regex("""(?:data-[\w-]*|[\w-]*lazy-)src""", RegexOption.IGNORE_CASE)
+private val LAZY_SRCSET = Regex("""(?:data-[\w-]*|[\w-]*lazy-)srcset""", RegexOption.IGNORE_CASE)
 
 private fun isAddress(value: String): Boolean {
     val v = value.trim()

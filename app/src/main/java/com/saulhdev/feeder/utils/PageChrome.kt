@@ -146,16 +146,93 @@ private const val STORY_CHARS = 500
  * button outside a figure is left alone: that is an icon.
  */
 internal fun keepPictures(body: Element) {
+    // A link that only runs a script is made plain text by the extraction, the photo in it with it (VnExpress).
+    body.select("a[href^=javascript:]:has(img)").forEach { it.tagName("span").removeAttr("href") }
+    // Asked of each box once: a page of a hundred photos would have the same ones read a hundred times.
+    val onlyPhotos = java.util.IdentityHashMap<Element, Boolean>()
     body.select("figure img").forEach { img ->
         val figure = img.closest("figure") ?: return@forEach
         // One by one: an Element is also a list of all it holds, so "+ figure" would add those.
         generateSequence(img) { if (it === figure) null else it.parent() }.forEach { element ->
-            if (element.tagName() == "button") element.tagName("div")
+            if (element.tagName() == "button") unbutton(element)
             if (element.attr("role") == "button") element.removeAttr("role")
             if (CLUTTER_NAME.containsMatchIn(element.className() + " " + element.id())) element.removeAttr("class").removeAttr("id")
         }
+        if (!isPartOfLink(img)) keepAround(img, figure, body) { onlyPhotos.getOrPut(it) { holdsOnlyPhotos(it) } }
+    }
+    keepSections(body)
+}
+
+/**
+ * Keeps a part of the story that is set in a box of its own, with a paragraph
+ * and a photo in it. WordPress calls that a group; with a list of links under
+ * the photo, all three went (Love and Olive Oil, Szept 1182). Only inside what
+ * the page names as its article's text.
+ */
+private fun keepSections(body: Element) {
+    body.select("[class]").filter { ARTICLE_BODY_CLASS.containsMatchIn(it.className()) }.forEach { story ->
+        story.select("div:has(figure img):has(p)")
+            .filter { box ->
+                box !== story && box.select("figure img").any { !isPartOfLink(it) } &&
+                    box.select("p").any { it.text().length - it.select("a").text().length >= STORY_LINE_CHARS }
+            }
+            .forEach { it.tagName(KEPT_BOX) }
     }
 }
+
+/**
+ * Keeps what stands around a photo: every box from the photo out to the last
+ * one that holds nothing but photos and their captions.
+ *
+ * Readability weighs each `div` and throws out one with little text and a few
+ * pictures, or a link or two. That is what a gallery is, and the box ESA, Love
+ * and Olive Oil or The Reporter put around a single photo; it only looks three
+ * levels up for a figure (Szept 1182). See KEPT_BOX.
+ */
+private fun keepAround(img: Element, figure: Element, body: Element, onlyPhotos: (Element) -> Boolean) {
+    generateSequence(img.parent()) { it.parent() }
+        .takeWhile { it !== body && it.tagName() !in NEVER_STRIPPED && (it === figure || figure in it.parents() || onlyPhotos(it)) }
+        .toList()
+        .forEach { box ->
+            if (box.tagName() == "button") unbutton(box)
+            if (box.tagName() == "div") box.tagName(KEPT_BOX)
+            if (box.attr("role") == "button") box.removeAttr("role")
+            if (CLUTTER_NAME.containsMatchIn(box.className() + " " + box.id())) box.removeAttr("class").removeAttr("id")
+        }
+}
+
+/** Makes a box of a button around a photo, without what it said of itself: "view larger image" (Yonhap). */
+private fun unbutton(button: Element) {
+    button.tagName("div")
+    button.textNodes().forEach { it.remove() }
+    button.children().filter { it.tagName() !in PHOTO_PARTS && it.selectFirst("img, picture, figcaption") == null }.forEach { it.remove() }
+}
+
+private val PHOTO_PARTS = setOf("img", "picture", "source", "noscript", "figcaption")
+
+/** Whether [box] says nothing outside the figures in it, or no more than "1 of 12". */
+private fun holdsOnlyPhotos(box: Element): Boolean {
+    val figures = box.select("figure").filter { it.parents().none { p -> p.tagName() == "figure" && box in p.parents() } }
+    return figures.isNotEmpty() && box.text().length <= figures.sumOf { it.text().length + 1 } + COUNTER_CHARS
+}
+
+private const val COUNTER_CHARS = 10
+
+/**
+ * What a box to be kept is called during the extraction. Readability neither
+ * weighs this one nor counts it when it looks for the article, as it does a
+ * `section`: with that, Dagens Nyheter lost its introduction. A `div` again
+ * afterwards; see extractArticle.
+ */
+internal const val KEPT_BOX = "center"
+
+/** A picture that leads to another page belongs to that page: it is a card, not a photo of this story. */
+private fun isPartOfLink(img: Element): Boolean {
+    val href = img.closest("a[href]")?.attr("href")?.trim() ?: return false
+    return !href.startsWith("#") && !href.startsWith("javascript:") && !PICTURE_FILE.containsMatchIn(href)
+}
+
+private val PICTURE_FILE = Regex("""(?i)\.(?:jpe?g|png|webp|gif|avif)(?:$|[?#/])""")
 
 /** The names Readability counts against an element, and those of what enlarges a photo. */
 private val CLUTTER_NAME = Regex(
@@ -276,10 +353,13 @@ internal fun keepOnlyTheArticle(document: Document) {
  * `#success-hint` and `#success-hint-header`, and "Removed from bookmarks" in
  * `#popover-content-…`. "Hint" only in an id, the
  * page's own name for a part of itself: a tutorial may well style a tip
- * inside its article with a "hint" class. See namesItselfByline.
+ * inside its article with a "hint" class. What "has-modal" opens one and is
+ * none: ESA's photos are "image--has-modal". See namesItselfByline.
  */
 internal fun namesItselfPopup(element: Element): Boolean =
-    (element.className() + " " + element.id()).lowercase().split(NON_WORD).any { it in POPUP_WORDS } ||
+    (element.className() + " " + element.id()).lowercase().split(NON_WORD).let { words ->
+        words.indices.any { words[it] in POPUP_WORDS && words.getOrNull(it - 1) != "has" }
+    } ||
         element.id().lowercase().split(NON_WORD).any { it == "hint" }
 
 private val POPUP_WORDS = setOf("modal", "popover")
