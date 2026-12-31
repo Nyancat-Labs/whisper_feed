@@ -717,8 +717,7 @@ private fun shareOf(about: Set<String>, text: String): Int {
 /**
  * What was taken off a page. [isCards]: it is the site's other articles.
  * [saysArticle]: the page calls itself one. [about]: its title and
- * description. [isMarked]: it is the part marked as the article. [isPaid]:
- * the page tells search engines that it can't be read for free.
+ * description. [isMarked]: it is the part marked as the article.
  */
 private class Extraction(
     val article: net.dankito.readability4j.Article,
@@ -726,7 +725,6 @@ private class Extraction(
     val saysArticle: Boolean,
     val about: String,
     val isMarked: Boolean,
-    val isPaid: Boolean,
 ) {
     val text: String = article.articleContent?.text().orEmpty().trim()
 
@@ -746,9 +744,7 @@ private class Extraction(
  * stripPageChrome. In the page's own encoding; see pageDocument.
  */
 private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, marked: Set<String>? = null, named: Boolean = false): Extraction {
-    val page = pageDocument(fetched, url)
-    val isPaid = page.select("script[type=application/ld+json]").any { NOT_FREE.containsMatchIn(it.data()) }
-    stripPageChrome(page)
+    val page = pageDocument(fetched, url).also(::stripPageChrome)
     val saysArticle = page.selectFirst("meta[property=og:type][content=article]") != null
     val about = page.title() + " " +
             page.select("meta[property=og:title], meta[property=og:description], meta[name=description]")
@@ -772,10 +768,8 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
     article.articleContent?.let { content ->
         if (strip != null && content.select("img").size < STRIP_PICTURES && content.text().length < STRIP_TEXT) content.appendChild(strip)
     }
-    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null, isPaid)
+    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null)
 }
-
-private val NOT_FREE = Regex(""""isAccessibleForFree"\s*:\s*"?false""", RegexOption.IGNORE_CASE)
 
 /**
  * The pictures of a page that is a drawn story: those set straight below one
