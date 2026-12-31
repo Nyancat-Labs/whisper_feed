@@ -34,6 +34,12 @@ and Google Play builds on two other devices.
   - Code set as a table with line numbers is shown as code.
   - "After newsletter promotion", "Loading comments…", "View 8 comments", a player's "/0:30".
   - Compared over the 893 stored articles. A rule for a "By" on its own took the word out of a sentence and a code sample as well, and was dropped.
+- Round 4, 50 articles more: no crash, all opened. Fixed for the next build:
+  - A comic was cut to 16:9 on top, and xkcd lost its last line. An article that is one picture, with 200 characters of text at most, keeps it in the text, where it's drawn whole; the line a browser shows when the mouse rests on it goes under it. Saturday Morning Breakfast Cereal's tall ones too. A short teaser with a photo now has it under the headline as well.
+  - Buttons ("Shop Now", "SEE 0 MORE") go, but not one inside a sentence or around a picture.
+  - What a page writes twice, for wide and for narrow windows, stands there once.
+  - "Image creditsLibrary of Congress": a label is set apart from its text.
+  - Left: a reader poll at Polygon shown as text, and an advert inside an article at WERD, as those sites' own.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

@@ -53,6 +53,19 @@ class PageAsidesTest {
     }
 
     @Test
+    fun `what only a wide window shows goes when it stands there twice`() {
+        val body = left("<main>$story<div class=\"hidden md:flex\">$10 at a shop</div><div class=\"md:hidden\">$10 at a shop</div>" +
+            "<div class=\"hidden md:block\">Only here.</div></main>")
+        assertEquals(1, body.text().split("$10 at a shop").size - 1)
+        assertTrue("Only here." in body.text())
+    }
+
+    @Test
+    fun `a label is set apart from its text`() {
+        assertTrue("Image credits The library" in left("<main>$story<p><span class=\"x__label\">Image credits</span><span class=\"x__text\">The library</span></p></main>").text())
+    }
+
+    @Test
     fun `an author's line holds names only`() {
         assertEquals("Jane Roe | Editor", authorName("Jane Roe &#124; Editor"))
         assertEquals("Jane Roe", authorName("jane@example.org (Jane Roe); Jane Roe"))

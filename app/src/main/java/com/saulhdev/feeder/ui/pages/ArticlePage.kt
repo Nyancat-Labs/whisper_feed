@@ -355,7 +355,8 @@ fun ArticlePage(
                 val list = rememberLazyListState()
                 val atTop = remember { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0 }
                 val article = text?.body
-                val picture = cardPicture ?: article?.leadImage
+                // None on top when it is the article itself, as a comic is.
+                val picture = if (article != null) article.leadImage else cardPicture
                 LazyColumn(
                     state = list,
                     modifier = Modifier

@@ -76,6 +76,8 @@ fun stripPageChrome(document: Document) {
     val body = document.body()
     dropPlayerFallback(body)
     dropUnseenText(body)
+    dropWideCopies(body)
+    separateLabels(body)
     numberedCodeToPre(body)
     val pageText = body.text().length
     body.select("[class], [id], [data-nosnippet]")
@@ -279,6 +281,30 @@ private fun dropUnseenText(body: Element) {
         val hidden = element.hasAttr("hidden") && element.attr("hidden").lowercase() != "until-found" &&
             !STREAMED_PART.matches(element.id()) && element.text().length <= pageText * MAX_BYLINE_SHARE
         if (forReadersOnly || hidden) element.remove()
+    }
+}
+
+/**
+ * What only a wide window shows, when the same words stand in the page once
+ * more for a narrow one: Lifehacker's prices came twice (Szept 1167).
+ */
+internal fun dropWideCopies(body: Element) {
+    body.select("[class~=(?:^|\\s)hidden(?:\\s|$)]").forEach { element ->
+        if (element.parent() == null || element.classNames().none { WIDE_ONLY.matches(it) }) return@forEach
+        if (element.selectFirst("img, picture, video, iframe") != null) return@forEach
+        val words = element.text()
+        if (words.isBlank() || words.length > SCREEN_READER_CHARS) return@forEach
+        if (body.text().split(words).size > 2) element.remove()
+    }
+}
+
+private val WIDE_ONLY = Regex("""(?:sm|md|lg|xl|2xl):(?:block|flex|grid|table|inline|inline-block|inline-flex)""")
+
+/** A space after a label that only the page's style sets apart: "Image creditsLibrary of Congress". */
+private fun separateLabels(body: Element) {
+    body.select("span[class*=label] + span").forEach { text ->
+        val label = text.previousElementSibling() ?: return@forEach
+        if (text.previousSibling() === label && label.text().isNotBlank()) label.after(TextNode(" "))
     }
 }
 

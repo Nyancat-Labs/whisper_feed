@@ -613,11 +613,14 @@ fun readerBody(
     restoreCredits(body)
     dropRelatedBlocks(body, baseUrl)
     dropTeasersAtTheEnd(body, baseUrl)
+    dropButtons(body)
+    dropWideCopies(body)
     dropFurnitureLines(body)
     dropEmptySlots(body)
     stripRepeatedTitle(body, articleTitle)
     stripBylineNoise(body, author)
     val card = usableImageUrl(leadImageUrl?.trim())
+    if (keepAsTheArticle(body, card, articleTitle)) return ReaderBody(null, body)
     if (card != null) {
         openingImage(body)?.let(::removePicture)
         dropCopiesOf(body, card)
@@ -630,6 +633,41 @@ fun readerBody(
     if (lead != null) dropStrayCredits(body)
     return ReaderBody(lead, body)
 }
+
+/**
+ * Whether the one picture in [body] is the article, a comic with a line of
+ * text at most. It then stays in the text, where a picture is drawn whole: on
+ * top it is cut to the shape of a photograph, and xkcd lost its last line
+ * (Szept 1167). What a browser shows when the mouse rests on it, xkcd's second
+ * joke, goes under it.
+ */
+internal fun keepAsTheArticle(body: Element, card: String?, articleTitle: String?): Boolean {
+    val picture = body.select("img").singleOrNull()?.takeIf { it.closest("table") == null } ?: return false
+    if (body.text().length > COMIC_TEXT_CHARS || body.selectFirst("video, iframe, audio") != null) return false
+    if (usableImageUrl(picture.attr("abs:src")) == null) return false
+    if (card != null && imageIdentity(card) != imageIdentity(picture.attr("abs:src"))) return false
+    val words = picture.attr("title").trim()
+    // Not a file's name, "IMG 1234".
+    if (words.length >= HOVER_CHARS && ' ' in words && words != articleTitle?.trim() && words !in body.text()) {
+        (picture.closest("picture, a") ?: picture).after(Element("p").text(words))
+    }
+    return true
+}
+
+private const val COMIC_TEXT_CHARS = 200
+private const val HOVER_CHARS = 20
+
+/**
+ * Takes out buttons, which do nothing here: "Shop Now", "SEE 0 MORE". One in
+ * the middle of a sentence is a word of it, and one around a picture shows it.
+ */
+internal fun dropButtons(body: Element) {
+    body.select("button")
+        .filter { it.text().length <= BUTTON_CHARS && it.selectFirst("img, picture, video") == null && it.parent()?.ownText().isNullOrBlank() }
+        .forEach { it.remove() }
+}
+
+private const val BUTTON_CHARS = 40
 
 /**
  * Takes out pictures there is only an SVG of, as the cards do (see
