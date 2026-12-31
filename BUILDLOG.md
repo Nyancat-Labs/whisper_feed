@@ -77,6 +77,7 @@ and Google Play builds on two other devices.
 - Also: a part of a story with photos and a list of links stays (Love and Olive Oil), an address waiting in `nitro-lazy-src` is used, a comic of pictures alone keeps them (The Oatmeal), and iDNES's request for consent, which never says "cookie", is no article.
 - Compared before and after on 1,921 stored articles: 26 have more pictures, none fewer, and one lost a caption.
 - Four podcasts of the library are larger than the 10 MB the app accepts (Tim Ferriss, Software Defined Talk, Clark Howard, So Money). For the clean-up of the library.
+- Preview 3c4767a (31 December): 2,221 tests, 0 failed. Held until the first batch of the library walk on the test phone is in, in case that adds something to fix.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
