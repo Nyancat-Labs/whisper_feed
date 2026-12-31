@@ -41,7 +41,7 @@ search with a result; Read later; Settings and each page under it; About.
 
 V2. Dark theme: the feed in two layouts, the reader, Sources, Settings, Add source.
 
-V3. German, then Japanese (`rig Lang`): the feed, the reader, Sources, Settings and
+V3. German, then Ukrainian (`rig Lang`): the feed, the reader, Sources, Settings and
 its Sync and Account pages. German has the longest words. Then the language as noted.
 
 V4. Font size 1.3 (`rig FontScale`): the same screens as V3, in English. Then 1.0.
