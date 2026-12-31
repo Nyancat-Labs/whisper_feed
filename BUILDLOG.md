@@ -70,6 +70,7 @@ and Google Play builds on two other devices.
 - Preview 8cd0f68 (31 December), in place of 8d6a781: 2,217 tests, 0 failed.
 - 8cd0f68 on the test phone: passed. The short articles stay after a second opening, six empty ones filled in again (one opened offline first), three synced ones read the same offline, five ordinary ones whole. The owner's check on the Pixel 10 is next.
 - 8cd0f68 passed the owner's five steps on the Pixel 10. The final 1.0.9 files are built from the commit of this line; those of 30 December are out of date.
+- The final 1.0.9 file (commit b3959caf) on the test phone: installed over the file of 30 December with all data kept, every screen right in light, dark, German, Ukrainian, large text and landscape, security scan as before. Not repeated: the update from 1.0.8, which passed with the file of 30 December; nothing about stored data changed since.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
