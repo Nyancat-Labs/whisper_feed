@@ -78,6 +78,10 @@ and Google Play builds on two other devices.
 - Compared before and after on 1,921 stored articles: 26 have more pictures, none fewer, and one lost a caption.
 - Four podcasts of the library are larger than the 10 MB the app accepts (Tim Ferriss, Software Defined Talk, Clark Howard, So Money). For the clean-up of the library.
 - Preview 3c4767a (31 December): 2,221 tests, 0 failed. Held until the first batch of the library walk on the test phone is in, in case that adds something to fix.
+- First batch of the library on the test phone (219 articles of 285 feeds, no crash) found pages where something else stood in the article's place. Fixed: ANSA's seventy teasers, joined into one text by the rule meant for articles split around adverts; offers to subscribe (Business News, Der Spiegel); a podcast's page about the show instead of the episode; The Onion's headlines; a script's record above the text (Amar Ujala).
+- And pictures that are none: one-pixel counters as lead picture (The Conversation), a newsletter's or a button's picture (Prague Morning, Reforma), an icon as wide as the screen (Interaksyon). BikeEXIF and Ilta-Sanomat had a larger photo on offer, its size named in the address's path.
+- Taking out all that a page hides was tried and given up: NZ Herald hides its own paragraphs that way.
+- 3c4767a is not sent out; the next build replaces it.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

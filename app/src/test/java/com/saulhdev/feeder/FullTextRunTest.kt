@@ -245,6 +245,45 @@ class FullTextRunTest : WithSites() {
         assertTrue(stored("a2"), (1..12).all { "comic/$it.png" in stored("a2") })
     }
 
+    // Business News shows who has no subscription a teaser and its questions and answers; a news page whose
+    // longest part is links has its story in the part it names so (Szept 1182).
+    @Test
+    fun `questions about a subscription are no article, and lists of links give way to the named text`() {
+        articles(2)
+        writeBlob("a1", context.filesDir, "<p>A disability services provider comes out on top after risky play.</p>")
+        writeBlob("a2", context.filesDir, "<p>The harbour bridge closes in January.</p>")
+        val sells = "<html><head><title>Workpower pushes for purpose</title></head><body><div>" +
+                "<p>${"Yes. Corporate subscriptions are available for teams, and you can cancel your subscription at any time. ".repeat(30)}</p></div></body></html>"
+        val links = (1..40).joinToString("") { "<p><a href=\"/n$it\">The harbour bridge closes in January, says report number $it, and so do others</a></p>" }
+        val news = "<html><head><title>The harbour bridge closes in January</title></head><body><div><div>$links</div></div>" +
+                "<div><div class=\"article-body\"><p>The harbour bridge closes for repairs in January.</p><p>${"Ferries run instead, the city said. ".repeat(8)}</p></div></div></body></html>"
+        val pages = mapOf(1L to sells, 2L to news)
+        sites { Answer(200, pages.getValue(it.source), mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertFalse(blobFullFile("a1", context.filesDir).isFile)
+        assertTrue(stored("a2"), "Ferries run instead" in stored("a2") && "report number" !in stored("a2"))
+    }
+
+    // Every episode of Sawbones links to the show's page, which is about the show; Der Spiegel offers its
+    // subscription in the article's place (Szept 1182).
+    @Test
+    fun `neither a show's page nor an offer takes the place of the feed's text`() {
+        articles(2)
+        val episode = "Doctor Sydnee talks about the most common Christmas injuries, hospital visits and precautions, " +
+                "so that nobody swallows ornaments, burns fingers roasting chestnuts or tumbles from ladders hanging lights this winter season."
+        writeBlob("a1", context.filesDir, "<p>$episode</p>")
+        writeBlob("a2", context.filesDir, "<p>Gebrochene Knochen hielten ihn kaum vom Eis fern.</p>")
+        val show = "<html><head><title>Sawbones: a marital tour of misguided medicine</title><meta property=\"og:type\" content=\"article\"></head><body><div>" +
+                "<p>${"Sawbones is a marital tour of misguided medicine, a podcast by a couple. ".repeat(20)}</p></div></body></html>"
+        val offer = "<html><head><title>Otto Schneitberger ist tot: Er war Mister DEG</title></head><body><div>" +
+                "<p>${"Sie haben bereits ein Digital-Abo? Laufzeit zwölf Wochen, jederzeit online kündigen. ".repeat(25)}</p></div></body></html>"
+        val pages = mapOf(1L to show, 2L to offer)
+        sites { Answer(200, pages.getValue(it.source), mapOf("Content-Type" to "text/html; charset=utf-8")) }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { worker().doWork() })
+        assertFalse(blobFullFile("a1", context.filesDir).isFile)
+        assertFalse(blobFullFile("a2", context.filesDir).isFile)
+    }
+
     // Every article of Finance Magnates was there twice (Szept 1158).
     @Test
     fun `an article the page carries once for a phone and once for a wide screen is stored once`() {

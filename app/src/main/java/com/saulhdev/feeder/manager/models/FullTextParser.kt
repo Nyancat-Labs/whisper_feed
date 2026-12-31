@@ -4,6 +4,7 @@ import com.saulhdev.feeder.utils.ReadingTime
 import com.saulhdev.feeder.data.db.dao.FeedArticleDao
 import org.koin.java.KoinJavaComponent
 import com.saulhdev.feeder.utils.KEPT_BOX
+import com.saulhdev.feeder.utils.dropRecords
 import com.saulhdev.feeder.utils.stripPageChrome
 import android.content.Context
 import android.util.Log
@@ -605,6 +606,17 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
         }
     }
 
+    // Lists of links, which repeat the headline among them: the part named as the
+    // article's text instead (ANSA, Szept 1182).
+    if (read.isLinks) {
+        val named = extractArticle(fetched, url, cards = !cards, marked = about, named = true)
+        if (named.isMarked && !named.isLinks && named.text.length >= STORY_CHARS) {
+            read = named
+            share = shareOf(about, named.text)
+            how = "page, its named article text"
+        }
+    }
+
     // A page that yields less than the feed already gave is not the
     // article: an aggregator's page (Techmeme's is a list of links) came
     // back as its timestamp alone, and replaced the feed's own paragraph
@@ -620,10 +632,14 @@ internal fun readPage(fetched: Page, url: String, feedHtml: String): PageRead {
     ) || cards && chars == 0
     // A menu, or "JavaScript is disabled": short, and about something else entirely.
     // Not after the cards went: what is left may be one free paragraph in words of its own.
-    // Or a page that asks for consent first, which runs to thousands of characters about cookies.
+    // Or a page that asks for consent or a subscription, which runs to thousands of characters about that.
     val unrelated = !cards && (share < UNRELATED && chars < UNRELATED_CHARS ||
             share < WRONG_PART && CONSENT.findAll(read.text).take(CONSENT_COOKIES).count() == CONSENT_COOKIES)
-    if (thin || unrelated) {
+    // The show's page, which every episode of a podcast links to: it matches its own description, and says nothing the
+    // feed does (Sawbones). Of a feed text shorter than that, too few words to say so.
+    val otherPage = feedText.length >= STORY_CHARS &&
+            shareOf(aboutWords(feedText.take(ABOUT_CHARS)), read.text) < OTHER_PAGE
+    if (thin || unrelated || otherPage) {
         val reason = if (thin) "less than the feed" else "about something else"
         return PageRead(
             article, null,
@@ -646,16 +662,30 @@ internal fun isScriptAddress(url: String): Boolean =
 /** Below this share of the words a page describes itself with, its text is looked for elsewhere on it, in per cent. */
 private const val WRONG_PART = 25
 
+/** The names pages give the text of their article. */
+private const val NAMED_TEXT =
+    "[itemprop=articleBody], .article-body, .article__body, .article-content, .entry-content, .post-content, .post-body, .story-body"
+
+/** A story of some length; less could be a caption or a teaser. */
+private const val STORY_CHARS = 200
+
 /** What the part marked as the article must have of them, to be taken instead. */
 private const val RIGHT_PART = 50
 
 /** Below this, a text shorter than [UNRELATED_CHARS] is not shown at all: long ones are left, a list or a diary may share few words. */
 private const val UNRELATED = 10
+private const val OTHER_PAGE = 15
 private const val UNRELATED_CHARS = 1_500
 
-/** What a page asking for consent repeats: the first word is the same in most languages, iDNES only says the second. */
+/**
+ * What a page asking for consent repeats: the first word is the same in most
+ * languages, iDNES only says its own. And one that sells its subscription:
+ * Business News answers questions about it, at length, below its teaser, and
+ * Der Spiegel has its offers in the article's place.
+ */
 private val CONSENT = Regex(
-    "cookie|consent|consenso|einwillig|zustimm|toestemming|samtyck|samtykk|souhlas|súhlas|zgod[aęyą]|hozzájárul|consimț|согласи|згод[аиу]",
+    "cookie|consent|consenso|einwillig|zustimm|toestemming|samtyck|samtykk|souhlas|súhlas|zgod[aęyą]|hozzájárul|consimț|согласи|згод[аиу]|" +
+        "subscri|suscri|abonn|\\babos?\\b|abbona|assinatura|prenumer|subskry|předplat",
     RegexOption.IGNORE_CASE,
 )
 private const val CONSENT_COOKIES = 3
@@ -687,7 +717,8 @@ private fun shareOf(about: Set<String>, text: String): Int {
 /**
  * What was taken off a page. [isCards]: it is the site's other articles.
  * [saysArticle]: the page calls itself one. [about]: its title and
- * description. [isMarked]: it is the part marked as the article.
+ * description. [isMarked]: it is the part marked as the article. [isPaid]:
+ * the page tells search engines that it can't be read for free.
  */
 private class Extraction(
     val article: net.dankito.readability4j.Article,
@@ -695,29 +726,37 @@ private class Extraction(
     val saysArticle: Boolean,
     val about: String,
     val isMarked: Boolean,
+    val isPaid: Boolean,
 ) {
     val text: String = article.articleContent?.text().orEmpty().trim()
+
+    /** Whether more than half of the text is links. */
+    val isLinks: Boolean =
+        article.articleContent?.select("a[href]")?.sumOf { it.text().length }.let { (it ?: 0) * 2 > text.length }
 }
 
 /**
  * The article on a page, without the cards that link to others when [cards]
  * is false, and with [marked] only from its article or main element: the
- * longest that has half of those words.
+ * longest that has half of those words; [named], only from the part whose
+ * name says that it is the article's text.
  *
  * Cleaned as a document first: the byline blocks and asides are only
  * recognisable by their class names, which extraction discards. See
  * stripPageChrome. In the page's own encoding; see pageDocument.
  */
-private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, marked: Set<String>? = null): Extraction {
-    val page = pageDocument(fetched, url).also(::stripPageChrome)
+private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, marked: Set<String>? = null, named: Boolean = false): Extraction {
+    val page = pageDocument(fetched, url)
+    val isPaid = page.select("script[type=application/ld+json]").any { NOT_FREE.containsMatchIn(it.data()) }
+    stripPageChrome(page)
     val saysArticle = page.selectFirst("meta[property=og:type][content=article]") != null
     val about = page.title() + " " +
             page.select("meta[property=og:title], meta[property=og:description], meta[name=description]")
                 .joinToString(" ") { it.attr("content") }
     if (!cards) page.select(CARD_LINKS).remove()
     val part = marked?.let { words ->
-        page.select("article, main")
-            .filter { shareOf(words, it.text()) >= RIGHT_PART }
+        page.select(if (named) NAMED_TEXT else "article, main")
+            .filter { named || shareOf(words, it.text()) >= RIGHT_PART }
             .maxByOrNull { part -> part.select("p").sumOf { it.text().length } }
     }
     if (part != null) page.body().html(part.outerHtml())
@@ -728,12 +767,15 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
     // Of a page with next to nothing on it the whole document is taken, the browser tab's title included.
     article.articleContent?.select("title")?.remove()
     article.articleContent?.select(KEPT_BOX)?.forEach { it.tagName("div") }
+    article.articleContent?.let(::dropRecords)
     article.articleContent?.let(::dropSecondCopies)
     article.articleContent?.let { content ->
         if (strip != null && content.select("img").size < STRIP_PICTURES && content.text().length < STRIP_TEXT) content.appendChild(strip)
     }
-    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null)
+    return Extraction(article, isMostlyCards(article.articleContent, inCards), saysArticle, about, part != null, isPaid)
 }
+
+private val NOT_FREE = Regex(""""isAccessibleForFree"\s*:\s*"?false""", RegexOption.IGNORE_CASE)
 
 /**
  * The pictures of a page that is a drawn story: those set straight below one

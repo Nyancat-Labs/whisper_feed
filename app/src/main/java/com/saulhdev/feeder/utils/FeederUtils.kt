@@ -314,9 +314,17 @@ fun relativeLinkIntoAbsoluteOrThrow(base: URL, link: String): URL = try {
 
 private val regexImgSrc = """img.*?src=(["'])((?!data).*?)\1""".toRegex(RegexOption.DOT_MATCHES_ALL)
 
+/** A picture that counts readers says it is one pixel wide or high: Golem, The Conversation (Szept 1182). */
+private val ONE_PIXEL = Regex("""\s(?:width|height)=["']?[01](?:px)?["'\s/]""", RegexOption.IGNORE_CASE)
+
+private fun usableOrRelative(link: String) = !link.startsWith("http", ignoreCase = true) || usableImageUrl(link) != null || isSvgAddress(link)
+
 fun naiveFindImageLink(text: String?): String? =
     if (text != null) {
-        val imgLink = regexImgSrc.findAll(text).map { it.groupValues[2] }.firstOrNull { !isEmojiAddress(it) }
+        val imgLink = regexImgSrc.findAll(text)
+            .filter { !ONE_PIXEL.containsMatchIn(it.value + text.substring(it.range.last + 1).substringBefore('>')) }
+            .map { it.groupValues[2] }
+            .firstOrNull { !isEmojiAddress(it) && !isDesignAddress(it) && usableOrRelative(it) }
         if (imgLink?.contains("twitter_icon", ignoreCase = true) == true) {
             null
         } else {

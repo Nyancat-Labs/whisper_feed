@@ -42,6 +42,25 @@ class SplitArticleTest {
         assertEquals(2, document.select("div.card").size)
     }
 
+    // ANSA's cards, each with an "article-content" of its own (Szept 1182).
+    @Test
+    fun `the teasers of other articles go`() {
+        val cards = (1..30).joinToString("") { "<article><div class=\"article-content\"><h2><a href=\"/n$it\">Another story of the day, number $it, with a headline of some length</a></h2></div></article>" }
+        val document = Jsoup.parse("<html><body><main><section>$cards</section><div class=\"article-body\">${paragraphs("Story", 4)}</div></main></body></html>", "https://example.org/a")
+        stripPageChrome(document)
+        assertEquals(0, document.select("div.article-content").size)
+        val text = Readability4JExtended("https://example.org/a", document).parse().textContent.orEmpty()
+        assertTrue(text, "Story paragraph 4" in text && "Another story" !in text)
+    }
+
+    @Test
+    fun `the entries of a live page are its text, and stay`() {
+        val entries = (1..5).joinToString("") { "<article><div class=\"post-content\">${paragraphs("Entry $it", 2)}</div></article>" }
+        val document = Jsoup.parse("<html><body><main>$entries</main></body></html>", "https://example.org/a")
+        stripPageChrome(document)
+        (1..5).forEach { assertTrue("Entry $it paragraph 2" in document.text()) }
+    }
+
     @Test
     fun `a body block inside another is not moved`() {
         val document = Jsoup.parse(

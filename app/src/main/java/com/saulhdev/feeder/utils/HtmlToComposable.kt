@@ -724,6 +724,8 @@ fun readerBody(
     restoreLazyImages(body)
     offerLargerPictures(body)
     dropSvgPictures(body, baseUrl)
+    dropDesignPictures(body)
+    dropRecords(body)
     restoreEmoji(body)
     restoreCredits(body)
     dropRelatedBlocks(body, baseUrl)
@@ -874,13 +876,40 @@ internal fun restoreLazyImages(body: Element) {
 }
 
 /**
+ * Takes out the pictures that are none of the article's: one pixel that counts
+ * its readers (Golem, whose empty box stayed), one of the site's design, and an
+ * icon that says it is one (Interaksyon's speech bubble, drawn as wide as the
+ * screen; Szept 1182).
+ */
+internal fun dropDesignPictures(body: Element) {
+    body.select("img").filter { img ->
+        val sizes = listOf("width", "height").mapNotNull { img.attr(it).trim().removeSuffix("px").toFloatOrNull() }
+        val src = srcOf(img)
+        sizes.any { it <= 1f } && sizes.none { it >= MIN_STATED_PX } || isDesignAddress(src) ||
+            ICON_FOLDER.containsMatchIn(src) && sizes.isNotEmpty() && sizes.all { it <= ICON_PX }
+    }.forEach { takeOut(it.closest("picture") ?: it) } // Not its figure: CryptoSlate signs its charts with one.
+}
+
+/** Takes out the record of an article that a script reads, which Amar Ujala sets above its text (Szept 1182). Code in an article stays. */
+internal fun dropRecords(body: Element) {
+    body.select("span, div, p").filter { RECORD.matches(it.ownText().trim()) && it.closest("pre, code") == null }.forEach { it.remove() }
+}
+
+private val RECORD = Regex("""\{"\w+":.{80,}\}""", RegexOption.DOT_MATCHES_ALL)
+
+private val ICON_FOLDER = Regex("(?i)/icons?/")
+private const val ICON_PX = 64f
+
+/**
  * Offers a picture the sizes that only its `<picture>` names.
  *
  * The Guardian's `img` holds the small file, 445 pixels wide, and the larger
  * ones stand in the `source`s beside it: its photos came out soft and narrower
  * than the text (Szept 1167). Only the same file at another size, for a
  * `source` may hold another cut of the picture, or one for dark pages; and any
- * of them when the `img` has no address at all.
+ * of them when the `img` has no address at all. The size may stand in the
+ * address's path as well: `_300x200_crop` at BikeEXIF, `normal/468.jpg` at
+ * Ilta-Sanomat (Szept 1182).
  */
 internal fun offerLargerPictures(body: Element) {
     body.select("picture").forEach { picture ->
@@ -891,13 +920,13 @@ internal fun offerLargerPictures(body: Element) {
             // Not every phone can draw an AVIF.
             .filter { "avif" !in it.attr("type").lowercase() }
             .flatMap { srcSetCandidates(it.attr("srcset")) }
-            .filter { (url, _) -> !url.startsWith("data:") && (waiting || url.substringBefore('?') == src.substringBefore('?')) }
+            .filter { (url, _) -> !url.startsWith("data:") && (waiting || url.substringBefore('?') == src.substringBefore('?') || isResized(src, url)) }
             .mapNotNull { (url, size) ->
                 val wide = size?.takeIf { it.endsWith("w", ignoreCase = true) }?.let { sizeIn(it) }?.toInt() ?: widthInAddress(url)
                 wide?.let { url to it }
             }
             .distinctBy { it.second }
-        val own = if (waiting) 0 else widthInAddress(src) ?: return@forEach
+        val own = if (waiting) 0 else widthInAddress(src) ?: widthInPath(src) ?: return@forEach
         if (offered.none { it.second > own }) return@forEach
         val all = if (waiting) offered else listOf(src to own) + offered
         img.attr("srcset", all.joinToString(", ") { (url, wide) -> "$url ${wide}w" })
@@ -909,6 +938,27 @@ private fun widthInAddress(url: String): Int? {
     val width = ASKED_WIDTH.find(url)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 } ?: return null
     return width * (ASKED_DENSITY.find(url)?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(1, 4) ?: 1)
 }
+
+/** The width in a path that says it, as `_300x200_` or as the file's whole name, `468.jpg`. */
+private fun widthInPath(url: String): Int? {
+    val path = url.substringBefore('?')
+    return (SIZE_IN_PATH.find(path) ?: WIDTH_AS_NAME.find(path))?.groupValues?.get(1)?.toIntOrNull()
+}
+
+/** Whether two addresses differ in nothing but the size and the format their path names, the shape being the same. */
+private fun isResized(a: String, b: String): Boolean {
+    if (widthInPath(a) == null || widthInPath(b) == null) return false
+    fun plain(url: String) = url.substringBefore('?').replace(FORMATS, "").replace(SIZE_IN_PATH, "").replace(QUALITY, "").let {
+        if (SIZE_IN_PATH.containsMatchIn(url)) it else it.substringBeforeLast('/')
+    }
+    fun shape(url: String) = SIZE_IN_PATH.find(url)?.let { it.groupValues[1].toFloat() / it.groupValues[2].toFloat().coerceAtLeast(1f) } ?: 0f
+    return plain(a) == plain(b) && abs(shape(a) - shape(b)) < 0.02f
+}
+
+private val SIZE_IN_PATH = Regex("""(?<=[/_-])(\d{2,4})x(\d{2,4})(?=[/_.-])""")
+private val WIDTH_AS_NAME = Regex("""/(\d{2,4})(?:\.\w+)+$""")
+private val FORMATS = Regex("""(?i)(?:\.(?:jpe?g|png|webp|avif))+$""")
+private val QUALITY = Regex("""_\d{1,3}_""")
 
 private val ASKED_WIDTH = Regex("""[?&](?:width|imwidth|w)=(\d{1,5})(?=&|$)""")
 private val ASKED_DENSITY = Regex("""[?&]dpr=(\d)(?=&|$)""")
@@ -1175,6 +1225,7 @@ internal fun dropFurnitureLines(body: Element) {
 private val FURNITURE = Regex(
     """(?i)(?:[·|]|advertisements?(?:\W+(?:scroll|continue)\b[\p{L} ]{0,30}\.?)?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
         """you may also like|recommended for you|most popular|add (?:us )?as a preferred source on google|""" +
+        """press enter or click to view image in full size|you have reached your maximum number of saved items\.?|""" +
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
         """(?:skip past|after) newsletter promotion|loading(?: \p{L}+)?(?:…|\.\.\.)|view \d+ comments?|/ ?\d{1,2}:\d{2}|0:00|""" +
         """listen to (?:this )?(?:article|story)|\[\[\w{1,20}]] ?\p{L}{0,12}|""" +
@@ -1184,7 +1235,7 @@ private val FURNITURE = Regex(
 private val SKIP_PAST = Regex("""(?i)skip (?:past|over|to) .{1,60}""")
 private const val SAID_TWICE_CHARS = 4
 
-private val CONSENT_NOTE = Regex("""(?i)we need your (?:consent|permission) to load this .{0,400}""")
+private val CONSENT_NOTE = Regex("""(?i)(?:we need your (?:consent|permission) to load this .{0,400}|to see this content,? please enable [\p{L} ]{0,30}cookies\.?)""")
 
 /**
  * Takes out every picture in [body] that is [picture] at some other address or size.

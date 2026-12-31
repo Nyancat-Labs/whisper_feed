@@ -559,13 +559,16 @@ data class HourCount(val hour: String, val seen: Int, val opened: Int)
  */
 internal fun authorName(raw: String?): String? {
     val name = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    val names = Parser.unescapeEntities(name, false).split(';')
+    // A link around the name (Business News), or an address behind it: "Jane Roe <jane@example.org>".
+    val names = Parser.unescapeEntities(name, false).replace(IN_ANGLES, " ").replace(Regex("\\s+"), " ").split(';')
         .map { it.trim() }
         .map { RSS_AUTHOR.matchEntire(it)?.groupValues?.get(1)?.trim()?.takeIf(String::isNotEmpty) ?: it }
         .filter { it.isNotEmpty() && !COPYRIGHT.matches(it) }
         .distinct()
     return names.joinToString(", ").ifEmpty { name }
 }
+
+private val IN_ANGLES = Regex("<[^<>]*>")
 
 private val COPYRIGHT = Regex("""(?i)(?:\(c\)|©|copyright)\s*\d{4}""")
 

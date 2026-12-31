@@ -94,7 +94,21 @@ fun isBrowsable(url: String): Boolean = schemeOf(url).let { it == "http" || it =
  * all that is read, and nothing is allocated.
  */
 fun usableImageUrl(url: String?): String? =
-    url?.takeIf { isFetchableImageUrl(it) && !isSvgAddress(it) }
+    url?.takeIf { isFetchableImageUrl(it) && !isSvgAddress(it) && !isCounterAddress(it) }
+
+/** A picture of one pixel that counts readers. The Conversation's stood on top of its articles (Szept 1182). */
+private fun isCounterAddress(url: String): Boolean =
+    url.endsWith("/count.gif", ignoreCase = true) || url.contains("/count.gif?", ignoreCase = true)
+
+/**
+ * A picture that belongs to the site's design and not to an article: one of
+ * its WordPress theme (Prague Morning's newsletter, in every feed text), one
+ * kept with its style sheets (the button on Reforma's photos), or what turns while a page loads (Amar Ujala).
+ */
+internal fun isDesignAddress(url: String): Boolean = DESIGN_ADDRESS.containsMatchIn(url)
+
+private val DESIGN_ADDRESS =
+    Regex("""/wp-content/themes/|/css/[^?]*\.(?:png|gif)|/(?:throbber|spinner|loader|loading|ajax-loader)[-_.][^/?]*$|/(?:throbber|spinner|loader|loading)[-_.][^/?]*\?""", RegexOption.IGNORE_CASE)
 
 /**
  * An address whose path ends in .svg or .svgz, query and fragment aside.

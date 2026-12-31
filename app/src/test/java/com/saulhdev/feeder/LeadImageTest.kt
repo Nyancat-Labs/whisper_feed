@@ -115,6 +115,21 @@ class LeadImageTest {
         assertEquals("https://example.org/emoji-movie.jpg", naiveFindImageLink("<img src=\"https://example.org/emoji-movie.jpg\">"))
     }
 
+    /** The Conversation, Golem and Prague Morning (Szept 1182). */
+    @Test
+    fun `neither a counter nor the site's design is the card's picture`() {
+        val photo = "<img src=\"https://example.org/a.jpg\" width=\"1024\" height=\"10\">"
+        for (other in listOf(
+            "<img src=\"https://counter.example.org/content/1/count.gif\" alt=\"x\" width=\"1\" height=\"1\">",
+            "<img src=\"https://cpx.example.org/cpx.php?class=17\" width=\"1\" height=\"1\"/>",
+            "<img src=\"https://example.org/wp-content/themes/x/newsletter.png\" width=\"180\">",
+        )) {
+            assertEquals("https://example.org/a.jpg", naiveFindImageLink("<p>$other Words</p>$photo"))
+            assertEquals(null, naiveFindImageLink("<p>$other Words</p>"))
+        }
+        assertEquals("one already stored", null, com.saulhdev.feeder.utils.usableImageUrl("https://counter.example.org/content/1/count.gif"))
+    }
+
     @Test
     fun `identity drops the scheme, the query and the fragment`() {
         assertEquals(

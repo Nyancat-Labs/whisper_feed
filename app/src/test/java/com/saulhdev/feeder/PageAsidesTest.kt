@@ -11,6 +11,33 @@ import org.junit.Test
 
 /** What the reader walk found in pages and bylines (Szept 1167). */
 class PageAsidesTest {
+    // Szept 1182: Golem's counter, Interaksyon's bubble, CryptoSlate's chart, Amar Ujala's record.
+    @Test
+    fun `pictures of the site and a script's record go, the chart around a logo stays`() {
+        val body = org.jsoup.Jsoup.parse(
+            "<p>Story.</p><img src=\"https://x.org/c.php\" width=\"1\" height=\"1\"><img src=\"https://x.org/assets/icons/bubble.png\" height=\"24\">" +
+                "<figure><img src=\"https://x.org/wp-content/themes/x/logo.jpg\"><p>Open interest fell 7%</p></figure><img src=\"https://x.org/icons/of-the-century.jpg\" width=\"900\">" +
+                "<span>{\"_id\":\"6b36\",\"slug\":\"${"a".repeat(90)}\"}</span><pre><span>{\"_id\":\"6b36\",\"slug\":\"${"a".repeat(90)}\"}</span></pre>",
+        ).body()
+        com.saulhdev.feeder.utils.dropDesignPictures(body)
+        com.saulhdev.feeder.utils.dropRecords(body)
+        assertEquals(listOf("https://x.org/icons/of-the-century.jpg"), body.select("img").map { it.attr("src") })
+        assertTrue("Open interest fell 7%" in body.text())
+        assertEquals("only the code", 1, body.select("span").size)
+    }
+
+    // The Onion's headlines, Reforma's hidden cross; a hidden paragraph is NZ Herald's own text (Szept 1182).
+    @Test
+    fun `lists of other posts and hidden drawings go, hidden words stay`() {
+        val page = org.jsoup.Jsoup.parse(
+            "<meta property=\"og:image\" content=\"https://x.org/w1200/card.png\"><img style=\"display: none;\" src=\"/s2048/card.png\"><div class=\"wp-block-query\"><ul><li><h3>Another headline</h3></li></ul></div><img style=\"display:none;\" src=\"/btn.png\">" +
+                "<img style=\"display:none\" src=\"/photo.jpg\"><p style=\"display:none\">By Thursday she was home.</p>" +
+                "<div class=\"wp-block-query\"><div class=\"wp-block-post-content\"><p>A whole post.</p></div></div>",
+        )
+        com.saulhdev.feeder.utils.stripPageChrome(page)
+        assertEquals(listOf("/s2048/card.png", "/photo.jpg"), page.select("img").map { it.attr("src") })
+        assertEquals("By Thursday she was home. A whole post.", page.body().text())
+    }
     private val story = "<p>${"The story goes on and on for a good while. ".repeat(30)}</p>"
 
     private fun left(html: String) = Jsoup.parse(html, "https://example.org/a").also(::stripPageChrome).body()
@@ -132,5 +159,7 @@ class PageAsidesTest {
         assertEquals("Jane Roe, The Example Post", authorName("Jane Roe; (c) 2026; The Example Post"))
         assertEquals("Jane Roe, John Doe", authorName(" Jane Roe, John Doe "))
         assertEquals("staff@example.org", authorName("staff@example.org"))
+        assertEquals("Example News", authorName("&lt;a href=&quot;//example&quot; hreflang=&quot;en&quot;&gt;Example News&lt;/a&gt;"))
+        assertEquals("Jane Roe", authorName("Jane Roe <jane@example.org>"))
     }
 }

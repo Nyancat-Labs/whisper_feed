@@ -34,6 +34,17 @@ class LargerPictureTest {
         assertEquals("/k.jpg 9w", srcset("<picture><source srcset=\"/a.jpg 800w\"><img src=\"/a.jpg\" srcset=\"/k.jpg 9w\"></picture>"))
     }
 
+    // BikeEXIF and Ilta-Sanomat (Szept 1182).
+    @Test
+    fun `a size in the address's path counts too`() {
+        assertEquals("/_300x200_crop_60_line/a-1.jpg?v=1 300w, /_576x384_crop_60_line/a-1.jpg.webp?v=2 576w, /_1200x800_crop_82_line/a-1.jpg?v=3 1200w",
+            srcset("<picture><source srcset=\"/_576x384_crop_60_line/a-1.jpg.webp?v=2 576w, /_1200x800_crop_82_line/a-1.jpg?v=3 1200w\"><img src=\"/_300x200_crop_60_line/a-1.jpg?v=1\"></picture>"))
+        assertEquals("/k/normal/468.jpg 468w, /k/normal/978.webp 978w",
+            srcset("<picture><source srcset=\"/k/normal/978.webp 978w\"><img src=\"/k/normal/468.jpg\"></picture>"))
+        assertEquals("another shape", "", srcset("<picture><source srcset=\"/_600x600_crop/a.jpg 600w\"><img src=\"/_300x200_crop/a.jpg\"></picture>"))
+        assertEquals("another photo", "", srcset("<picture><source srcset=\"/_600x400_crop/b.jpg 600w\"><img src=\"/_300x200_crop/a.jpg\"></picture>"))
+    }
+
     @Test
     fun `a picture with no address of its own takes them`() = assertEquals(
         "/s.jpg 560w, /m.jpg 920w",

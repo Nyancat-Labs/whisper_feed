@@ -76,7 +76,9 @@ fun stripPageChrome(document: Document) {
 
     val body = document.body()
     dropPlayerFallback(body)
+    dropPostLists(body)
     dropUnseenText(body)
+    dropHiddenDrawings(body)
     dropClosedParts(body)
     dropWideCopies(body)
     separateLabels(body)
@@ -283,12 +285,23 @@ internal fun imagesFromNoscript(document: Document) {
  * the rest: one opened on "…the company said" with the eight paragraphs
  * saying which company gone. Blocks carrying the same article-body class,
  * none inside another, are joined into the first, in page order.
+ *
+ * Not the teasers of other articles: ANSA calls the text of each of its seventy
+ * "article-content", and joined they outweighed the story (Szept 1182). Three
+ * or more of one name, each in an `<article>` of its own, are teasers when a
+ * block of another name, outside them, says more than any of them; they go.
  */
 internal fun joinSplitArticle(document: Document) {
-    document.body().select("[class]")
-        .filter { ARTICLE_BODY_CLASS.containsMatchIn(it.className()) }
-        .groupBy { it.className() }
-        .values
+    val blocks = document.body().select("[class]").filter { ARTICLE_BODY_CLASS.containsMatchIn(it.className()) }
+    val groups = blocks.groupBy { it.className() }.values
+    val teasers = groups.filter { group ->
+        val articles = group.mapNotNull { it.closest("article") }.distinct()
+        if (articles.size < MIN_TEASERS || articles.size < group.size) return@filter false
+        val longest = group.maxOf { it.text().length }
+        blocks.any { other -> other !in group && other.text().length > longest && other.parents().none { it in articles } && group.none { other in it.parents() } }
+    }
+    teasers.flatten().forEach { it.remove() }
+    (groups - teasers.toSet())
         .forEach { parts ->
             val outermost = parts.filter { part -> part.parents().none { it in parts } }
             if (outermost.size < 2) return@forEach
@@ -299,6 +312,8 @@ internal fun joinSplitArticle(document: Document) {
             }
         }
 }
+
+private const val MIN_TEASERS = 3
 
 private val ARTICLE_BODY_CLASS = Regex(
     """(?:^|\s)(?:post-content|post-body|article-body|article-content|article__body|entry-content|story-body)(?:\s|$)""",
@@ -421,6 +436,42 @@ private fun dropUnseenText(body: Element) {
             !STREAMED_PART.matches(element.id()) && element.text().length <= pageText * MAX_BYLINE_SHARE
         if (forReadersOnly || hidden) element.remove()
     }
+}
+
+/**
+ * The drawings a page hides in the element itself: a loading picture (Amar
+ * Ujala), the cross that closes an enlarged photo, which became Reforma's lead
+ * picture (Szept 1182).
+ *
+ * No words, whatever they are: a "read more" may open them, NZ Herald
+ * hides its paragraphs so, and the extraction chose another part of the page
+ * without them. Nor a photo, which a script may show once it has loaded.
+ */
+private fun dropHiddenDrawings(body: Element) {
+    val own = body.ownerDocument()?.selectFirst("meta[property=og:image]")?.attr("content").orEmpty().substringAfterLast('/')
+    body.select("[style]").filter { HIDDEN_STYLE.containsMatchIn(it.attr("style")) }.forEach { element ->
+        if (element.parent() == null || element.tagName() in NEVER_STRIPPED) return@forEach
+        val pictures = if (element.tagName() == "img") listOf(element) else element.select("img, picture, video, iframe")
+        if (!element.hasText() && pictures.isNotEmpty() && pictures.all { it.tagName() == "img" && isDrawing(it, own) }) element.remove()
+    }
+}
+
+/** A drawing, not a photo that waits for its script, nor the picture the page gives as its [own], which Google's blog hides in the text. */
+private fun isDrawing(img: Element, own: String): Boolean {
+    if (own.isNotEmpty() && img.attr("src").endsWith("/$own")) return false
+    val src = img.attr("src").substringBefore('?').lowercase()
+    return (src.endsWith(".png") || src.endsWith(".gif") || src.endsWith(".svg")) && img.attributes().none { it.key.startsWith("data-") }
+}
+
+private val HIDDEN_STYLE = Regex("""(?i)(?:^|;)\s*display\s*:\s*none""")
+
+/**
+ * WordPress's own list of other posts, a block with a name of its own. The
+ * Onion runs its headlines past the top of every article in one, and they
+ * came first (Szept 1182). One that holds an article's text is a page of articles.
+ */
+private fun dropPostLists(body: Element) {
+    body.select(".wp-block-query").filter { it.selectFirst(".wp-block-post-content") == null }.forEach { it.remove() }
 }
 
 /**
