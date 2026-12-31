@@ -71,7 +71,14 @@ Light and dark, the largest reader text, and landscape: 5 each.
 A crash or lost data is reported at once, not at the end of the round.
 
 The build stays as it is during the walk. All faults are fixed together in the next
-build, which then walks the same lists again and one new round of 50.
+build, which is then walked like this (changed on 31 December):
+
+1. The marked articles of the earlier rounds, for what is put right as an article
+   is shown: pictures, comics, buttons, bylines, advert lines.
+2. Two rounds of 50 articles that reached the phone after the new build was
+   installed, first from the sources that had faults, the rest at random. What is
+   put right as a page is fetched (newsletter boxes, hidden text, a player's words,
+   code) shows only there: an article fetched before keeps the text it has.
 
 ## The end
 `adb logcat -d -b crash` has nothing from Whisper. `rig PhoneNormal`.
