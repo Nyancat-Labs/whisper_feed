@@ -33,6 +33,8 @@ large a picture is drawn or what stands beside it (Szept 1166).
   screen dump, one screen down, to the end or 8 screens. Pictures get 5 s to arrive.
 
 ## What the script looks for (every article)
+The script is docs/adb/reader_walk.py. Its lists, results and pictures stay on the rig.
+
 1. A picture narrower than 90 % of the text's column. Small icons and previews are
    allowed: each is listed with its size, and looked at.
 2. A picture whose size changes between two looks 5 s apart.
