@@ -1124,7 +1124,7 @@ internal fun dropFurnitureLines(body: Element) {
 }
 
 private val FURNITURE = Regex(
-    """(?i)(?:advertisements?(?:\W+(?:scroll|continue)\b[\p{L} ]{0,30}\.?)?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
+    """(?i)(?:[·|]|advertisements?(?:\W+(?:scroll|continue)\b[\p{L} ]{0,30}\.?)?|sponsored(?: content)?|related (?:articles|stories|content)|""" +
         """you may also like|recommended for you|most popular|add (?:us )?as a preferred source on google|""" +
         """subscriber-only newsletter|sign up to (?:our |the )?newsletters?|sign up to [\p{L}'’ ]{1,30}|""" +
         """(?:skip past|after) newsletter promotion|loading(?: \p{L}+)?(?:…|\.\.\.)|view \d+ comments?|/ ?\d{1,2}:\d{2}|0:00|""" +

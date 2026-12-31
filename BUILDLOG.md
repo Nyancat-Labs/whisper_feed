@@ -53,6 +53,11 @@ and Google Play builds on two other devices.
   - "Advertisement. Scroll to continue reading.", with its full stop.
   - Compared over the 893 stored articles: 105 changed, each by such lines only.
 - Preview 49357e2 (31 December): 2,212 tests, 0 failed. It walks the marked articles, Block C and 50 newly fetched ones.
+- 49357e2 on the test phone: marked articles and Block C passed, no crash. The 50 new ones showed two old faults that stop a release, found by looking for captions without a photo:
+  - Photos inside an article missing, only the caption left (Irish Independent, Travel + Leisure; in the stored pages also the Daily Mail, The Age, Brisbane Times, La Nacion, Helsingin Sanomat, Ilta-Sanomat). The extraction throws out every button, and a photo that can be enlarged often stands in one; it also throws out what is named like clutter ("img-share"). From a photo up to its figure nothing is a button or has such a name any more.
+  - A quiz shown instead of the article (Collider): it was longer than the story. A quiz goes before the extraction, known by its many choices; a page that is mostly a quiz keeps it.
+  - Compared over the 893 stored articles: about 40 photos back in 14 articles, none lost. The first two tries lost photos at the Guardian and a whole CBR article, and were narrowed.
+  - Only newly fetched articles gain from it: a stored one keeps its text.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 

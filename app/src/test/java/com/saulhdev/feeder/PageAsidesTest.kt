@@ -75,6 +75,29 @@ class PageAsidesTest {
     }
 
     @Test
+    fun `a photo in a button or with a clutter's name stays, an icon's button doesn't matter`() {
+        val body = left("<main>$story<figure class=\"share\"><button class=\"x\"><div class=\"popup\" id=\"img\"><picture><img class=\"img-share\" src=\"https://example.org/a.jpg\"></picture></div></button>" +
+            "<figcaption>A house.</figcaption></figure><figure><img src=\"https://example.org/b.jpg\"><button id=\"full\">View in full screen</button></figure><button id=\"b\"><img src=\"https://example.org/icon.png\"></button></main>")
+        val figure = body.selectFirst("figure")!!
+        assertTrue(figure.select("button, .share, .popup, .img-share").isEmpty() && figure.selectFirst("img[src]") != null)
+        assertTrue(body.selectFirst("button#b img") != null && body.selectFirst("figure button#full") != null)
+    }
+
+    @Test
+    fun `a quiz within a story goes, a page that is a quiz keeps it`() {
+        fun ask(n: Int) = "<h3>Question $n?</h3>" + (1..4).joinToString("") { "<input type=\"radio\" name=\"q$n\"><label>Answer $it</label>" }
+        val quiz = "<div class=\"cq\"><b>Which one are you?</b>${ask(1)}${ask(2)}${ask(3)}</div>"
+        val text = "<p>${"A story of some length, told in words. ".repeat(20)}</p>"
+        val body = left("<main>$text$quiz<p>The end.</p></main>")
+        assertFalse("Which one" in body.text() || "Answer" in body.text())
+        assertTrue("The end." in body.text())
+        assertTrue("Which one" in left("<main><p>Take it.</p>$quiz</main>").text())
+        val poll = { n: Int -> "<div>" + (1..5).joinToString("") { "<input type=\"radio\" name=\"p$n\">" } + "</div>" }
+        assertTrue("told in words" in left("<main><p>${"The page's foot. ".repeat(40)}</p><div>$text$text${poll(1)}$text${poll(2)}</div></main>").text())
+        assertTrue("Yes" in left("<main>$text<form><input type=\"radio\" name=\"a\">Yes<input type=\"radio\" name=\"a\">No</form></main>").text())
+    }
+
+    @Test
     fun `an author's line holds names only`() {
         assertEquals("Jane Roe | Editor", authorName("Jane Roe &#124; Editor"))
         assertEquals("Jane Roe", authorName("jane@example.org (Jane Roe); Jane Roe"))

@@ -68,6 +68,7 @@ import org.jsoup.nodes.TextNode
  */
 fun stripPageChrome(document: Document) {
     document.select("aside").remove()
+    dropQuizzes(document.body())
     imagesFromNoscript(document)
     joinSplitArticle(document)
     keepOnlyTheArticle(document)
@@ -94,6 +95,7 @@ fun stripPageChrome(document: Document) {
             val share = if (pageText == 0) 0.0 else element.text().length.toDouble() / pageText
             if (share <= MAX_BYLINE_SHARE) element.remove()
         }
+    keepPictures(body)
 
     // Words inside a sentence are part of it, whatever their wrapper is called.
     // Readability drops elements named like clutter ("popup", "share",
@@ -105,6 +107,62 @@ fun stripPageChrome(document: Document) {
         .filter { inline -> inline.parents().any { it.tagName() in TEXT_BLOCKS } }
         .forEach { it.removeAttr("class").removeAttr("id") }
 }
+
+/**
+ * Takes out a quiz, before the page is searched for its article.
+ *
+ * Collider puts one in the middle of a story, longer than the story itself, so
+ * the quiz was taken for the article and nothing else was left (Szept 1174).
+ * Known by its answers: eight or more choices, to more than one question. What
+ * holds most of the page's writing is no quiz, but an article with one or two
+ * in it (CBR); so a page that is a quiz and little else keeps it.
+ */
+internal fun dropQuizzes(body: Element) {
+    val quizzes = body.select("input[type=radio]").mapNotNull { choice ->
+        choice.parents().firstOrNull { around ->
+            val choices = around.select("input[type=radio]")
+            choices.size >= QUIZ_CHOICES && choices.map { it.attr("name") }.distinct().size > 1
+        }
+    }.distinct()
+    val all = body.select("p").sumOf { it.text().length }
+    quizzes.filter { quiz -> quizzes.none { it !== quiz && quiz in it.parents() } }.forEach { quiz ->
+        if (quiz.parent() == null || quiz === body || quiz.selectFirst("h1, [itemprop=articleBody]") != null) return@forEach
+        val within = quiz.select("p").sumOf { it.text().length }
+        if (all - within >= STORY_CHARS && all - within > within) quiz.remove()
+    }
+}
+
+private const val QUIZ_CHOICES = 8
+private const val STORY_CHARS = 500
+
+/**
+ * Keeps the photos of a story through the extraction.
+ *
+ * Readability throws out every button, and what is named like clutter. The
+ * photos of The Age and Helsingin Sanomat stand in a button that enlarges them,
+ * the Daily Mail's are called "img-share": their captions came through without
+ * them (Szept 1174). So from a photo up to its figure nothing is a button any
+ * more or has such a name; other names stay, as extraction goes by them too. A
+ * button outside a figure is left alone: that is an icon.
+ */
+internal fun keepPictures(body: Element) {
+    body.select("figure img").forEach { img ->
+        val figure = img.closest("figure") ?: return@forEach
+        // One by one: an Element is also a list of all it holds, so "+ figure" would add those.
+        generateSequence(img) { if (it === figure) null else it.parent() }.forEach { element ->
+            if (element.tagName() == "button") element.tagName("div")
+            if (element.attr("role") == "button") element.removeAttr("role")
+            if (CLUTTER_NAME.containsMatchIn(element.className() + " " + element.id())) element.removeAttr("class").removeAttr("id")
+        }
+    }
+}
+
+/** The names Readability counts against an element, and those of what enlarges a photo. */
+private val CLUTTER_NAME = Regex(
+    "(?i)banner|breadcrumb|combx|com-|comment|community|contact|cover-wrap|disqus|extra|foot|header|hid|legends|masthead|media|menu|meta|" +
+        "outbrain|pager|pagination|popup|promo|related|remark|replies|rss|scroll|share|sharing|shopping|shoutbox|sidebar|skyscraper|social|" +
+        "sponsor|supplemental|tags|tool|widget|button|carousel|enlarge|expand|gallery|lightbox|modal|overlay|placeholder|slide|zoom"
+)
 
 /**
  * Brings out pictures a page offers only inside `<noscript>`.
