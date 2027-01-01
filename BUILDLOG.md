@@ -89,6 +89,7 @@ and Google Play builds on two other devices.
 - Love and Lemons' 25 dishes went as "cards for other articles": such a row must now be shorter than the text above it. DR's short news, eleven articles in full on one page: the one with the page's title. A feed that links to its site's front page (Hidden Brain) keeps its own text. Boxes to sign up by email go, with the notice of a subscription plug-in.
 - Canberra Times hides its text for subscribers; the feed's line is right there.
 - 5ad4f75 is replaced by the next build.
+- Preview 0644094 (1 January): 2,238 tests, 0 failed. Held until the third batch is in, in case that adds something to fix.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
