@@ -94,6 +94,7 @@ and Google Play builds on two other devices.
 - Express, Dublin Live, Irish Mirror and ESPN answer with an empty page that tests for a browser; the feed's text stays.
 - Preview eeea6fe (1 January): 2,241 tests, 0 failed. For the test phone: the reported pages of batches 2 and 3 again, then the owner's short check.
 - eeea6fe on the test phone: 44 articles, every one whole, no crash. An older fault came up: UOL sends 89 of 114 entries without a title, and each card had an empty gap for its headline (The Daily Star and Enterprise too). Such an entry now takes the start of its own text as headline.
+- Preview 463f249 (1 January): 2,241 tests, 0 failed. For the test phone (UOL, Enterprise), then the owner's short check.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
