@@ -16,6 +16,7 @@ and Google Play builds on two other devices.
 - The owner's choice: a new search opens the keyboard at once, as before.
 - Tested: four new tests; those for turning and for scrolling in the feed and in Data sources fail on the code before. Not tested: on a phone.
 - Build 863d160: 2,255 tests, 0 failed. The retest is docs/ADB_PLAN_863d160.md.
+- On the test phone: R1 to R9 passed, no crash. A keyboard that is up survives every fold and turn, one that is away stays away. Seen there with 43,000 articles: closing a search shows its results for 5 to 6 seconds more (Szept 1176).
 
 ## 1 January 2027 - Four faults from the last round, fixed (Szept 1192)
 - The round on the test phone with 463f249: no crash, nothing saved lost, four faults. All four are fixed in a new build, so the testing of 463f249 ends here.
