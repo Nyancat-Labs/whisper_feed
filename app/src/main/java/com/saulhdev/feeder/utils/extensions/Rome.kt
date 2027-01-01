@@ -121,15 +121,22 @@ fun SyndEntry.asItem(baseUrl: URL, feedAuthor: Author? = null): Item {
 }
 
 /**
- * The title, unless it is only a picture's file name ("!IMG20261020165835.jpg",
- * "PXL_20261101_101500.jpg"): then the start of the post's own text, if it
- * has any (sheet 45).
+ * The title, unless there is none or it is only a picture's file name
+ * ("!IMG20261020165835.jpg", "PXL_20261101_101500.jpg"): then the start of the
+ * post's own text, if it has any (sheet 45). UOL sends three of its four
+ * entries with a sentence and no title (Szept 1186).
  */
 internal fun headline(title: String, text: String): String {
-    if (!looksLikeFileName(title)) return title
-    val firstLine = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: return title
-    return if (firstLine.length <= MAX_HEADLINE) firstLine else firstLine.take(MAX_HEADLINE - 1).trimEnd() + "…"
+    if (title.isNotBlank() && !looksLikeFileName(title)) return title
+    val firstLine = text.lineSequence().map { it.trim() }
+        .firstOrNull { it.isNotEmpty() && !WORDPRESS_FOOT.matches(it) } ?: return title
+    if (firstLine.length <= MAX_HEADLINE) return firstLine
+    // At the end of a word, where the writing has spaces.
+    val words = firstLine.take(MAX_HEADLINE).substringBeforeLast(' ', "")
+    return (if (words.length > MAX_HEADLINE / 2) words else firstLine.take(MAX_HEADLINE - 1)).trimEnd() + "…"
 }
+
+private val WORDPRESS_FOOT = Regex("The post .*appeared first on .*")
 
 private const val MAX_HEADLINE = 120
 

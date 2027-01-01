@@ -130,6 +130,11 @@ class Batch5Test {
         assertEquals("Headlights at night", headline("!IMG20261020165835.jpg", "\n Headlights at night\nmore"))
         assertEquals("with no text, the title stays", "IMG_1234.jpg", headline("IMG_1234.jpg", ""))
         assertEquals("Ordinary title", headline("Ordinary title", "Body"))
+        // UOL's entries without a title (Szept 1186).
+        assertEquals("2027 já chegou na Europa", headline("", " 2027 já chegou na Europa \n"))
+        assertEquals("no text either", "", headline("", "The post  appeared first on Example."))
+        assertEquals("cut at a word", "${"word ".repeat(23)}word…", headline(" ", "word ".repeat(60)))
+        assertEquals("no spaces to cut at", "字".repeat(119) + "…", headline("", "字".repeat(300)))
     }
 
     private fun entry(xml: String) = SyndFeedInput().build(StringReader(xml)).entries.single()

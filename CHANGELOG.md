@@ -39,6 +39,8 @@ Unreleased
   pictures. Counts for articles fetched from now on.
 - The reader no longer loses part of an article on sites that set its paragraphs in
   separate boxes, the BBC among them. Counts for articles fetched from now on.
+- An article whose feed sends no headline shows the start of its text as one,
+  where the card and the reader had an empty gap.
 - The reader no longer shows a site's other headlines, its offer to subscribe or a
   podcast's own page in the article's place, and an article's picture is no
   longer a counter, a button or a newsletter banner.
