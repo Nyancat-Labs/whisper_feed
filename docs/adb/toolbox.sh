@@ -78,9 +78,17 @@ FoldWide()   { adb shell wm size 2208x1840; adb shell wm density 420; }   # inne
 FoldReset()  { adb shell wm size reset; adb shell wm density reset; adb shell wm size; adb shell wm density; }
 
 # Android closing the app in the background to free memory: the task and its saved state
-# stay, unlike with force-stop. Says whether the process really went.
+# stay, unlike with force-stop. Says whether the process really went. Not by way of Home:
+# a launcher in front holds Whisper's page, and Android then never closes it. Android's
+# Settings goes in front instead, and a running sync is waited for (3 minutes at most).
 KillInBack() {
-  local a b; a=$(adb shell pidof $P | tr -d '\r'); Home; sleep 5
+  local a b i; a=$(adb shell pidof $P | tr -d '\r')
+  adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1; sleep 5
+  for i in $(seq 18); do
+    adb shell dumpsys activity services $P | grep -q 'ServiceRecord.*SystemForegroundService' || break
+    [ "$i" = 1 ] && echo "a sync is running: waiting"
+    sleep 10
+  done
   adb shell am kill $P; sleep 2; b=$(adb shell pidof $P | tr -d '\r')
   [ -n "$a" ] && [ "$a" != "$b" ] && echo "gone (was $a, now ${b:-none})" || { echo "NOT killed (was ${a:-none}, now ${b:-none})"; return 1; }
 }
