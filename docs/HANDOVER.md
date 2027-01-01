@@ -4,69 +4,43 @@ For a new Claude Code session picking up from the first one (late September to
 17 October 2026). The repository is the record; this note covers what isn't
 obvious from it.
 
-## Where we are (4 December 2026)
+## Where we are (1 January 2027)
 
 Start here after a /clear. CLAUDE.md has the working rules; this is state.
 
-**Right now (27 December, 20:40).** f3adc07 (card 1112, docs/ADB_PLAN_f3adc07.md)
-is the 1.0.9 candidate and replaces 71a05cc, whose round found no fault in it,
-and 9eca2db, which nobody tested. New in it: an address can be shared to Whisper
-(983, GitHub #40; the owner wanted it in 1.0.9, even with a delay).
-Also new: four small faults mended (1101) and a rare crash that Neo Feed's
-issues led to (1103); see BUILDLOG. The test phone's five jobs run from this
-evening until the afternoon of 28 December, then Block W by hand (1070). The
-owner has T1 to T5. The late sync that Android stopped (1098) isn't understood:
-seen once, made up for a second later, not on the Pixel; Blocks N and M look at
-it. The release is 1037, after this round. #41 is answered; #43 was closed by
-its reporter, an automated tool, and Block W checks what it said (1096).
-#42: the empty space is in Mosaic, reproduced on the computer, above the wide
-articles (1081, BUILDLOG 27 December); fixed on main.
-The owner, 27 December: 1.0.9 goes out on the weekend of 2 January and takes
-only fixes until then; the week is also for 1.1.0's pictures (1033), no code.
-For 1.1.0, all after the release: concept pictures are drawn, on a private
-canvas linked in Szept 1077; the widget is decided (1031 and ROADMAP); the test
-phone and the owner's tablet photograph every page before and after (1078).
+**1 January 2027: 1.0.9 is finished, tested and waiting to be published.**
+- Release commit **0189cc97**, which gets the tag v1.0.9. Its app code is that of preview
+  863d160, passed by the owner (five steps) and the test phone (nine). 2,255 tests, 0 failed.
+- The owner publishes on launch day, probably Sunday 3 January (Szept 1139 has every step,
+  the commit and the checksums). The owner asked for the files to be held until then, the
+  Play file too: send them when the owner writes "send the 1.0.9 files".
+- The files are in the cloud session's `out/release-1.0.9/` (gitignored): APK, AAB, notes,
+  listing, release text, SHA256SUMS. If they are gone, build 0189cc97 again with the release
+  key (`:app:bundleRelease :app:assembleRelease` after all tests), and put the new checksums
+  in 1139 and in the release text. Sets made earlier under the same names (the folders
+  `release-1.0.9-replaced*`) are never to be published.
+- **Push nothing to main until 1.0.9 is out**, so the release commit stays on top. The
+  session branch is ahead of main by documents only. Another release day means another date
+  in CHANGELOG and README, so new files.
+- After "1.0.9 published": check the tag (0189cc97) and the file's checksum on GitHub, then
+  the replies for the owner to post in the browser and the other items in Szept that wait
+  for 1.0.9, Play's Data safety form (913) among them. Then merge the branch's documents.
+- Left for after 1.0.9: the small things on 1176 (73 points), the library's silent feeds
+  (1183), the cause of GitHub #40's endless spinner, never reproduced (981).
+- Clean-up of old test files (1198): group A on the test rig was approved for now; the rest,
+  old previews here included, when 1.0.9 is out and the next build is being tested.
+- 1.1.0 comes next. The redesign is paused (owner). Agreed so far: docs/EXPRESSIVE.md,
+  "Settings pages"; next is the list of items on Appearance (1124), then Fetching. Decided:
+  the widget (1031), folding phones (1193), every page photographed before and after (1078).
 
-**28 December, 20:00:** 831e4e7 (card 1127, docs/ADB_PLAN_831e4e7.md) replaces
-f3adc07 as the candidate. f3adc07's round had passed, but the owner then found a
-real fault: a tap could open the article left open before, after Android had
-closed Whisper (1126). With it went three small ones (1117, 1118, 1119). The
-round is shorter, as only these changed: T1 to T4 for the owner, three rig jobs
-from tonight, then Block W by hand (1070). Then the release (1037).
+How 1.0.9 got here, build by build, is in BUILDLOG.
 
-**29 December, 23:30.** 939988a (card 1134) passed its whole round,
-the owner's day of use included. 1.0.9 is built from it plus one fix, for plain
-http behind a proxy, which the outside scan led to (1049): commit 6d5d1c80 on
-main, version code 10, 2,156 tests, 0 failed, F-Droid's two scans clean. A first
-set of files, from 2a802110, is replaced: don't publish those. Nothing is
-published. Next, in order: (1) the home-server session scans the new APK and
-checks sign-in and a sync with it on the test phone (1049); (2) the owner
-publishes (1139), planned for the evening of 3 January, the date the changelog and README carry;
-the GitHub tag v1.0.9 goes on 6d5d1c80, not on main's tip; (3) after "1.0.9
-published": check the tag and the file, then the replies and follow-ups that wait
-for it in Szept, and Play's Data safety form (913).
-
-**30 December, start here instead.** The files of 6d5d1c80 are not published
-either: the test phone found that a source you add wasn't fetched by itself
-(1142), and the owner wants every known bug gone first. Fixed with 1143 in
-605f6a13 and 4b345c7d; preview 4b345c7 is the new candidate, a short round: three steps for
-the owner and one rig job (docs/ADB_PLAN_4b345c7.md). After it: new release files
-from that code, a scan of the new APK, then 1139 with the new commit and
-checksums. The points above on what follows the release still hold.
-**30 December, later:** 4b345c7 passed on both phones, but the owner then found a
-paywalled page read as the site's podcasts (1147) and wants it in 1.0.9. bd8eebc
-fixed half of it, the test phone found two more (1152, 1153), and a check over 300 feeds a general one (1154); 02a3a8f
-is the candidate now (docs/ADB_PLAN_02a3a8f.md), only the reader is tested; the rest
-as above.
-The redesign is paused (owner). Agreed so far for 1.1.0: docs/EXPRESSIVE.md,
-"Settings pages"; next is the list of items on Appearance (1124), then Fetching.
-
-**Devices and builds (26 December 2026).** Update this table with every new build.
+**Devices and builds (1 January 2027).** Update this table with every new build.
 
 | Device | Build | Next |
 |---|---|---|
-| Owner's Pixel 10 | 4b345c7 since 30 December, passed; before it 939988a, T1 to T3 passed | nothing: 02a3a8f passed on 30 December |
-| Test phone (home server, ADB) | 4b345c7 since 30 December, passed; before it 939988a, its job and Block W passed; beside it the release app of 6d5d1c80, signed out | nothing: the final 1.0.9 file passed its visual check and the update from 1.0.8 on 30 December |
+| Owner's Pixel 10 | 863d160 since 1 January, passed | nothing until 1.0.9 is out |
+| Test phone (home server, ADB) | 863d160 since 1 January, passed | its clean-up after the long tests, then signed in again; no rig jobs before that |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the

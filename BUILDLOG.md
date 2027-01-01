@@ -12,6 +12,8 @@ and Google Play builds on two other devices.
 - The owner passed all five steps on 863d160 on the Pixel 10, the test phone its nine. The app code of this commit is that of 863d160; only docs changed since.
 - The owner moved the release to Sunday evening, 3 January; the changelog and README carry that date. The files wait here until then.
 - The final files are made from this commit, and it gets the tag v1.0.9. Files made earlier under the same name are not to be used.
+- Made from 0189cc97: 2,255 tests, 0 failed; signed with the release key, the same 11 permissions, the commit inside the files checked. The owner holds them back until launch day, without an early check on Play's internal track. Until then nothing goes to main.
+- Old test files (Szept 1198): the test rig's folder had grown to 17 GB of pictures and database copies. The owner approved removing the finished rounds up to 29 December there; the rest follows after the release. To keep: results, logs and lists of sources.
 
 ## 1 January 2027 - The keyboard over the search results (Szept 1139)
 - The owner passed all six steps on a4fbda7 on the Pixel 10, the test phone its eight, and the release files were being made. Then the owner saw the keyboard come up over the results when the phone is turned, and stay there while they scroll. Both are older than this build; fixed before 1.0.9, so the release files of commit 0a9d3f36 were stopped and a new build gets a short retest.
