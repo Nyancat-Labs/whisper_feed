@@ -17,6 +17,8 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalResources
 import android.net.Uri
 import android.widget.Toast
@@ -274,7 +276,11 @@ private fun FolderRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
-            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = folder.name },
+            )
             Spacer(Modifier.width(4.dp))
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
@@ -318,7 +324,11 @@ private fun FeedRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
-            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = feed.title },
+            )
             Spacer(Modifier.width(4.dp))
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(

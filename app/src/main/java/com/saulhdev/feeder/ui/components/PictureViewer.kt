@@ -18,6 +18,8 @@
 
 package com.saulhdev.feeder.ui.components
 
+import java.io.File
+import androidx.compose.runtime.saveable.listSaver
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -81,7 +83,27 @@ import kotlin.math.abs
  * for a saved article), what it shows for TalkBack, and the link it sat in,
  * if any.
  */
-data class PictureRequest(val model: Any, val description: String? = null, val link: String? = null)
+data class PictureRequest(val model: Any, val description: String? = null, val link: String? = null) {
+    companion object {
+        /** So a turn or a fold leaves the picture open (Szept 1192). */
+        val Saver = listSaver<PictureRequest?, Any?>(
+            save = { request ->
+                when (val model = request?.model) {
+                    is File -> listOf(true, model.path, request.description, request.link)
+                    is String -> listOf(false, model, request.description, request.link)
+                    else -> emptyList()
+                }
+            },
+            restore = { (isFile, model, description, link) ->
+                PictureRequest(
+                    if (isFile == true) File(model as String) else model as String,
+                    description as String?,
+                    link as String?,
+                )
+            },
+        )
+    }
+}
 
 /**
  * Opens [PictureViewer] from anywhere in the reader. Null where there is no

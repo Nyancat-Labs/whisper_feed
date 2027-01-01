@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -73,7 +74,7 @@ fun BlockedWordsPage(
     val navController = LocalNavController.current
     val focusManager = LocalFocusManager.current
     val words by prefs.blockedWords.get().collectAsState(initial = emptySet())
-    var newWord by remember { mutableStateOf("") }
+    var newWord by rememberSaveable { mutableStateOf("") }
 
     fun save(updated: Set<String>) {
         // Only what was added has anything to clean up: taking a word off the

@@ -584,7 +584,7 @@ private fun CategoryPicker(
     chosen: String?,
     onChoose: (String) -> Unit,
 ) {
-    var typed by remember { mutableStateOf("") }
+    var typed by rememberSaveable { mutableStateOf("") }
     val named = remember(allTags) { allTags.filter { it.isNotBlank() }.sorted() }
 
     Spacer(Modifier.height(4.dp))

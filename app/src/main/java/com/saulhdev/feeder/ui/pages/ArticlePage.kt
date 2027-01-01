@@ -322,7 +322,7 @@ fun ArticlePage(
         }
     ) { paddingValues ->
       // The picture tapped, full screen. See PictureViewer.
-      var viewing by remember { mutableStateOf<PictureRequest?>(null) }
+      var viewing by rememberSaveable(stateSaver = PictureRequest.Saver) { mutableStateOf<PictureRequest?>(null) }
       viewing?.let { request ->
           PictureViewer(request, onOpenLink = context::launchView, onDismiss = { viewing = null })
       }
@@ -386,7 +386,9 @@ fun ArticlePage(
                                 // Edge to edge, so as wide as the window from a
                                 // server that sizes on request (Szept 934).
                                 model = sizedImageUrl(picture, LocalWindowInfo.current.containerSize.width),
-                                contentDescription = null,
+                                // Tapped, so it needs a name of its own; a
+                                // feed gives the picture none.
+                                contentDescription = title,
                                 placeholder = painterResource(placeholder),
                                 error = painterResource(placeholder),
                                 onError = { if (neverComes(it.result.throwable)) neverCame = picture },

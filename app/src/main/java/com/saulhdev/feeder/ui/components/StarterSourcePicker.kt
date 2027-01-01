@@ -17,6 +17,8 @@
  */
 package com.saulhdev.feeder.ui.components
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -96,7 +98,11 @@ private fun StarterSourceRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         ) {
-            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = source.title },
+            )
             Spacer(Modifier.width(4.dp))
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(

@@ -8,6 +8,16 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 1 January 2027 - Four faults from the last round, fixed (Szept 1192)
+- The round on the test phone with 463f249: no crash, nothing saved lost, four faults. All four are fixed in a new build, so the testing of 463f249 ends here.
+- Search after Android closed the app in the background: the page came back with an empty box. What was typed is now saved with the page (KeepTyped), in the search for a source as well.
+- Filter sheet: choices not yet applied went back to the old ones on a fold or a turn. They now wait for Apply. The same for a blocked word, a category's new name, the categories picked for several sources or a new one, and the place for the weather. Not for the account's password, on purpose: that is never written down.
+- A picture opened full screen closed on a fold. It stays open now, back at its own size.
+- Arabic and other right-to-left text: headlines and summaries on the cards were laid out from left to right, and a reader's text that opened with one English line was so as a whole. Each paragraph now follows its own first letter (asWritten). An Arabic paragraph that itself begins with an English word still goes from left to right.
+- For a screen reader: the source switches and the tick boxes of the library, the first sources and the bookmark import say whose they are; the picture at the top of an article has the headline for a name; the source's mark and category on a card are left out, as its name does the same.
+- Tested: nine new tests (LastRound109Test), each failing on the code before. The first try at the one for Arabic cards passed on the old code: for a test, Compose makes a plain text's layout anew without the screen's direction. It now looks at what the card itself asks for; how it looks is for the phone. Not tested: on a phone.
+- Left for later: small touch areas (Save on a card 36 dp wide, the source's name in List with pictures 16 dp high).
+
 ## 1 January 2027 - A last round of tests that had been missing (Szept 1190)
 - Why: the owner asked which tests were missed. Against Google's quality guidelines there was no record of: coming back after Android closes the app, folding or split screens, articles from right to left, words for a screen reader page by page, and older Android.
 - What: docs/ADB_PLAN_last-round-109.md for the test phone, and helpers for it: FoldClosed, FoldOpen, FoldWide, FoldReset, KillInBack, LabelCheck. The automatic tests also run once as Android 8 and as Android 16, now the most used version. No change to the app.

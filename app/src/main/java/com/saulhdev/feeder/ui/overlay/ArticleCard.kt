@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.overlay
 
+import com.saulhdev.feeder.ui.components.asWritten
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -350,13 +351,13 @@ fun ArticleCard(
                 // headline stood out as a mistake once it sat below the
                 // picture rather than on it; the taller picture says "lead"
                 // on its own.
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.asWritten(),
                 // Medium rather than bold: at a headline's size the weight
                 // closed the letters up, and a two-line title read as a block.
                 // The size and the summary below still set it apart.
                 fontWeight = FontWeight.SemiBold,
                 color = headlineColor(),
-                modifier = Modifier.padding(
+                modifier = Modifier.fillMaxWidth().padding(
                     top = if (coverage != null || item.pinned) 6.dp else 0.dp
                 ),
             )
@@ -365,11 +366,11 @@ fun ArticleCard(
             if (showSummary && summary.isNotBlank()) {
                 Text(
                     text = summary,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.asWritten(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 )
             }
 
@@ -438,7 +439,8 @@ fun ArticleCompactRow(
                 }
                 Text(
                     text = item.contentTitle,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.asWritten(),
+                    modifier = Modifier.fillMaxWidth(),
                     fontWeight = FontWeight.SemiBold,
                     color = headlineColor(),
                     maxLines = 3,
@@ -543,7 +545,8 @@ fun ArticleTextRow(
                 }
                 Text(
                     text = item.contentTitle,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.asWritten(),
+                    modifier = Modifier.fillMaxWidth(),
                     fontWeight = FontWeight.SemiBold,
                     color = headlineColor(),
                     maxLines = 2,
@@ -702,8 +705,9 @@ fun ArticleMosaicTile(
             }
             Text(
                 text = item.contentTitle,
-                style = if (large) MaterialTheme.typography.titleMedium
-                else MaterialTheme.typography.titleSmall,
+                style = (if (large) MaterialTheme.typography.titleMedium
+                else MaterialTheme.typography.titleSmall).asWritten(),
+                modifier = Modifier.fillMaxWidth(),
                 fontWeight = FontWeight.SemiBold,
                 color = headlineColor(),
                 maxLines = when (size) {
@@ -720,7 +724,8 @@ fun ArticleMosaicTile(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = summary,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.asWritten(),
+                        modifier = Modifier.fillMaxWidth(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -904,7 +909,8 @@ internal fun ArticleMeta(
     Layout(
         modifier = modifier,
         content = {
-            Box(identity.clearAndSetSemantics { }) {
+            // Cleared from the outside, tap and all: the name beside it says it.
+            Box(Modifier.clearAndSetSemantics { }.then(identity)) {
                 SourceMark(
                     iconUrl = iconUrl,
                     sourceName = source,
@@ -918,7 +924,7 @@ internal fun ArticleMeta(
                 color = color,
                 maxLines = 1,
                 softWrap = false,
-                modifier = identity.clearAndSetSemantics { },
+                modifier = Modifier.clearAndSetSemantics { }.then(identity),
             )
             Text(
                 text = name,

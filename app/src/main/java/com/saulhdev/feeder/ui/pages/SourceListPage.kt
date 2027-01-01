@@ -18,6 +18,8 @@
 
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.saulhdev.feeder.ui.components.KeepTyped
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
 import com.saulhdev.feeder.ui.components.rememberDetailVisit
 import com.saulhdev.feeder.ui.components.GroupedMenu
@@ -208,6 +210,7 @@ fun SourceListPage(
     val recentlyDeleted by viewModel.recentlyDeleted.collectAsState()
     val recentlyDeletedMany by viewModel.recentlyDeletedMany.collectAsState()
     val selection by viewModel.selection.collectAsState()
+    KeepTyped({ viewModel.query.value }, viewModel::setQuery)
     val query by viewModel.query.collectAsState()
     val category by viewModel.category.collectAsState()
     val duplicatesOnly by viewModel.duplicatesOnly.collectAsState()
@@ -218,7 +221,7 @@ fun SourceListPage(
     val articlesCleared by viewModel.articlesCleared.collectAsState()
     val sort by viewModel.sort.collectAsState()
     val ascending by viewModel.ascending.collectAsState()
-    var tagAction by remember { mutableStateOf<TagAction?>(null) }
+    var tagAction by rememberSaveable { mutableStateOf<TagAction?>(null) }
 
     // Both bulk lists come from the same ordering the screen draws, so
     // "select all" and "everything between these two" mean what they look
@@ -1193,8 +1196,8 @@ private fun TagPickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (Set<String>) -> Unit,
 ) {
-    var picked by remember { mutableStateOf(emptySet<String>()) }
-    var typed by remember { mutableStateOf("") }
+    var picked by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var typed by rememberSaveable { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,

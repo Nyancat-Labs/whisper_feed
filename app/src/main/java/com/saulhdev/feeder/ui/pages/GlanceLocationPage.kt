@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -75,7 +76,7 @@ fun GlanceLocationPage(
     val navController = LocalNavController.current
     val scope = rememberCoroutineScope()
 
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<GlancePlace>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     val current by prefs.glancePlaceName.asState()

@@ -17,6 +17,7 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -77,7 +78,7 @@ fun CategoryListPage(
     viewModel: SourceListViewModel = koinNeoViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    var renaming by remember { mutableStateOf<String?>(null) }
+    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     val deletedTag by viewModel.deletedTag.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -147,7 +148,7 @@ fun CategoryListPage(
     }
 
     renaming?.let { from ->
-        var text by remember(from) { mutableStateOf(from) }
+        var text by rememberSaveable(from) { mutableStateOf(from) }
         AlertDialog(
             onDismissRequest = { renaming = null },
             title = { Text(stringResource(R.string.category_rename)) },

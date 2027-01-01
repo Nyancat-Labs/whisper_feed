@@ -1,5 +1,9 @@
 package com.saulhdev.feeder.ui.pages
 
+import com.saulhdev.feeder.ui.components.asWritten
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.icons.phosphor.ThumbsDown
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +81,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.koin.compose.koinInject
 import com.saulhdev.feeder.data.content.asState
 
+/** Not a listSaver: that keeps nothing of an empty list, and everything switched on came back as it was before. */
+private val stagedSaver = Saver<SnapshotStateList<String>, ArrayList<String>>({ ArrayList(it) }, { it.toMutableStateList() })
+
 @OptIn(
     ExperimentalCoroutinesApi::class,
     ExperimentalLayoutApi::class
@@ -105,22 +112,23 @@ fun SortFilterSheet(
     val readVisibility by prefs.readVisibility.asState()
     // Staged until Apply, like everything else in this sheet. A control that
     // acts the moment it is touched, sitting above an Apply button, leaves the
-    // reader unsure which of the two did the work.
-    var showReadOption by remember(readVisibility) {
+    // reader unsure which of the two did the work. Staged through a turn or a
+    // fold too, which threw the choices away (Szept 1192).
+    var showReadOption by rememberSaveable(readVisibility) {
         mutableStateOf(readVisibility != READ_HIDE)
     }
 
-    var sortOption by remember(state.sortFilter.sort) {
+    var sortOption by rememberSaveable(state.sortFilter.sort) {
         mutableStateOf(state.sortFilter.sort)
     }
-    var sortAscOption by remember(state.sortFilter.sortAsc) {
+    var sortAscOption by rememberSaveable(state.sortFilter.sortAsc) {
         mutableStateOf(state.sortFilter.sortAsc)
     }
-    val sourcesOption = remember(state.sortFilter.sourcesFilter) {
+    val sourcesOption = rememberSaveable(state.sortFilter.sourcesFilter, saver = stagedSaver) {
         mutableStateListOf(*state.sortFilter.sourcesFilter.toTypedArray())
     }
 
-    val tagsOption = remember(state.sortFilter.tagsFilter) {
+    val tagsOption = rememberSaveable(state.sortFilter.tagsFilter, saver = stagedSaver) {
         mutableStateListOf(*state.sortFilter.tagsFilter.toTypedArray())
     }
 
@@ -362,7 +370,7 @@ internal fun DismissedRow(item: FeedItem, onBringBack: (FeedItem) -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.contentTitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.asWritten(),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

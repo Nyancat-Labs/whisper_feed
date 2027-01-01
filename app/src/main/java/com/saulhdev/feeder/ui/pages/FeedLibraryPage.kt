@@ -17,6 +17,8 @@
  */
 package com.saulhdev.feeder.ui.pages
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
 import androidx.compose.ui.platform.LocalResources
 import androidx.activity.compose.BackHandler
@@ -261,7 +263,11 @@ private fun FeedRow(feed: LibraryFeed, checked: Boolean, onToggle: () -> Unit) {
                     )
                 }
             }
-            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = feed.title },
+            )
         }
     }
 }

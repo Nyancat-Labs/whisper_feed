@@ -81,7 +81,7 @@ class CardReadabilityTest {
         assertTrue(cards.contains("Modifier.fillMaxWidth().leadPicture(windowHeight)"))
         assertFalse("the lead's headline is the same size as the rest", cards.contains("if (lead) MaterialTheme.typography.titleLarge"))
         val card = cards.substring(cards.indexOf("fun ArticleCard("), cards.indexOf("fun ArticleCompactRow("))
-        assertTrue(card.contains("style = MaterialTheme.typography.titleMedium,"))
+        assertTrue(card.contains("style = MaterialTheme.typography.titleMedium.asWritten(),"))
     }
 
     @Test

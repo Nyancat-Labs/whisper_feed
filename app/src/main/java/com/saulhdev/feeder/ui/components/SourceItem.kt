@@ -18,6 +18,8 @@
 
 package com.saulhdev.feeder.ui.components
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
@@ -191,7 +193,11 @@ fun SourceItem(
         },
         trailingContent = {
             if (selectionMode) {
-                Checkbox(checked = selected, onCheckedChange = { onLongClick(source) })
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onLongClick(source) },
+                    modifier = Modifier.semantics { contentDescription = source.title },
+                )
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onPin != null) {
@@ -233,6 +239,8 @@ fun SourceItem(
                     }
                     Switch(
                         checked = isEnabled,
+                        // "On, switch" alone doesn't say of what.
+                        modifier = Modifier.semantics { contentDescription = source.title },
                         colors = SwitchDefaults.colors(uncheckedBorderColor = Color.Transparent),
                         onCheckedChange = {
                             enable(!isEnabled)

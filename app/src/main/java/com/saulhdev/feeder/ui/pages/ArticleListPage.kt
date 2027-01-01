@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.ui.pages
 
+import com.saulhdev.feeder.ui.components.KeepTyped
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.BuildConfig
 import com.saulhdev.feeder.ui.components.WHATS_NEW_FOR
@@ -241,6 +242,7 @@ fun ArticleListPage(
     // The value it has at once: a moment in the usual layout first counted as
     // a change of container, and moved the feed.
     val layout by prefs.feedLayout.asState()
+    KeepTyped({ viewModel.searchQuery.value }, viewModel::setSearchQuery)
     val searchQuery by viewModel.searchQuery.collectAsState()
     val focusedSource by viewModel.focusedSource.collectAsState()
     val focusAnchor by viewModel.focusAnchor.collectAsState()

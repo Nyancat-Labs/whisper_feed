@@ -18,6 +18,7 @@
 
 package com.saulhdev.feeder.utils
 
+import com.saulhdev.feeder.ui.components.asWritten
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import coil.network.HttpException
@@ -1510,7 +1511,7 @@ private fun Blocks.formatText(
                 val linked = remember(paragraph) { withLinks(paragraph) { openLink(it) } }
                 Text(
                     text = linked,
-                    style = style(),
+                    style = style().asWritten(),
                     modifier = Modifier.width(dimens.maxContentWidth)
                 )
             }
