@@ -125,7 +125,7 @@ class SourceFilterTest {
         // The mark, the category and the name each carry the identity's
         // tap (the byline is laid out by hand since review 43); the age does
         // not.
-        assertTrue("the mark left the target", card.contains("Box(identity.clearAndSetSemantics { }) {\n                SourceMark("))
+        assertTrue("the mark left the target", card.contains("Box(Modifier.clearAndSetSemantics { }.then(identity)) {\n                SourceMark("))
         assertTrue("the source name left the target", Regex("""text = name,[\s\S]{0,160}modifier = identity,""").containsMatchIn(card))
         assertTrue(
             "the age was pulled into the target",

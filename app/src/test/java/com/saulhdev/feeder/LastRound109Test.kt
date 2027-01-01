@@ -5,6 +5,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -226,5 +232,17 @@ class LastRound109Test : WithFeed() {
                 node.config.getOrNull(SemanticsProperties.EditableText) == null
         }
         assertEquals(emptyList<String>(), nameless.map { "${it.boundsInRoot} ${it.config}" })
+    }
+
+    /** Left out for a screen reader, not for a finger. */
+    @Test
+    fun `a touch on the source's mark still opens the source`() {
+        sixty()
+        show { ArticleListPage() }
+        wait("the feed") { 1 in rows() }
+        val name = compose.onAllNodesWithText("Source 8").onFirst().fetchSemanticsNode().boundsInRoot
+        val mark = Offset(name.left - with(compose.density) { 14.dp.toPx() }, name.center.y)
+        compose.onRoot().performTouchInput { click(mark) }
+        wait("the source's") { rows() == ofSameSource(1) }
     }
 }
