@@ -27,7 +27,7 @@ Start here after a /clear. CLAUDE.md has the working rules; this is state.
   for 1.0.9, Play's Data safety form (913) among them. Then merge the branch's documents.
 - Left for after 1.0.9: the small things on 1176 (73 points), the library's silent feeds
   (1183), the cause of GitHub #40's endless spinner, never reproduced (981).
-- Clean-up of old test files (1198): group A on the test rig was approved for now; the rest,
+- Clean-up of old test files (1198): group A on the test rig is deleted; the rest,
   old previews here included, when 1.0.9 is out and the next build is being tested.
 - 1.1.0 comes next. The redesign is paused (owner). Agreed so far: docs/EXPRESSIVE.md,
   "Settings pages"; next is the list of items on Appearance (1124), then Fetching. Decided:
@@ -40,7 +40,7 @@ How 1.0.9 got here, build by build, is in BUILDLOG.
 | Device | Build | Next |
 |---|---|---|
 | Owner's Pixel 10 | 863d160 since 1 January, passed | nothing until 1.0.9 is out |
-| Test phone (home server, ADB) | 863d160 since 1 January, passed | its clean-up after the long tests, then signed in again; no rig jobs before that |
+| Test phone (home server, ADB) | 863d160 since 1 January, passed | cleaned up and signed in again on 1 January; rig jobs can run |
 | Owner's other two devices | 1.0.8 from Google Play | The tablet answers to the rig (1079): pictures for 1.1.0 (1078), after the release. Nothing for 1.0.9 (the launcher page's header, 974, checked on one of them with 4d1f31f: right) |
 
 Rule: only builds from main go on the owner's Pixel; branch builds only on the
