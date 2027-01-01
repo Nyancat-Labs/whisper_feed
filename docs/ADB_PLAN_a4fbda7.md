@@ -1,12 +1,12 @@
-# Device test plan: preview e2f13a5 (ADB run)
+# Device test plan: preview a4fbda7 (ADB run)
 
 For the test rig (docs/ADB_TESTING.md). Read the runbook first, then this file. Output to
-the rig's `run/<date>-e2f13a5` folder, never inside the repo. Test phone only.
+the rig's `run/<date>-a4fbda7` folder, never inside the repo. Test phone only.
 
 It replaces 463f249. Changed since: what the last round found (docs/ADB_PLAN_last-round-109.md).
 Install over 463f249, no wipe, nothing uninstalled. About 25 min, run by hand, signed out.
 
-R1. Hash as on the card, installed over the last one. Expect: About ends in e2f13a5, the
+R1. Hash as on the card, installed over the last one. Expect: About ends in a4fbda7, the
 sources and saved articles all there, no crash.
 
 R2. Search with a word and results, `rig KillInBack`, open Whisper from the recent apps.
