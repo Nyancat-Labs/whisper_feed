@@ -11,6 +11,7 @@ and Google Play builds on two other devices.
 ## 1 January 2027 - A last round of tests that had been missing (Szept 1190)
 - Why: the owner asked which tests were missed. Against Google's quality guidelines there was no record of: coming back after Android closes the app, folding or split screens, articles from right to left, words for a screen reader page by page, and older Android.
 - What: docs/ADB_PLAN_last-round-109.md for the test phone, and helpers for it: FoldClosed, FoldOpen, FoldWide, FoldReset, KillInBack, LabelCheck. The automatic tests also run once as Android 8 and as Android 16, now the most used version. No change to the app.
+- Result of the automatic tests on 463f249: as Android 16, 2,241 tests, 0 failed. As Android 8.0, 16 failed: 15 because the test itself needs a newer Android, one a small difference (8.0 and 8.1, many columns on a wide screen: back from a source, the feed stands about two rows higher). Left for after 1.0.9 (Szept 1176, 67).
 - Tested: the helpers' syntax and the label check on a made-up screen. Not tested: on the phone.
 - Undo: revert the commit.
 
