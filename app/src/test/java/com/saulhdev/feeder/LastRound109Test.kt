@@ -77,6 +77,76 @@ class LastRound109Test : WithFeed() {
         wait("the one again") { rows() == listOf(40) }
     }
 
+    /** The field took the focus, and with it the keyboard, each time the phone was turned. */
+    @Test
+    fun `a turn brings no keyboard over the results, and typing goes on at the end`() {
+        // A phone in the hand; Robolectric starts as if a keyboard with keys were in use.
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        sixty()
+        val model = get<ArticleListViewModel>()
+        show { ArticleListPage(viewModel = model) }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.action_search)
+        fun focused() = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused)
+        fun cursor() = compose.onNode(hasSetTextAction()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.TextSelectionRange)
+        assertEquals("a new search is ready to type in", true, focused())
+        val word = words[40].substringBefore(' ')
+        type(word)
+        wait("the one") { rows() == listOf(40) }
+        turn("w900dp-h400dp-land-xhdpi")
+        assertEquals(word, field())
+        assertEquals("the keyboard stays away", false, focused())
+        assertEquals("the cursor is behind the word", androidx.compose.ui.text.TextRange(word.length), cursor())
+        compose.onNode(hasSetTextAction()).performClick()
+        compose.waitForIdle()
+        assertEquals("a tap in the box brings it", true, focused())
+    }
+
+    /** The keyboard stayed over half of the results while they were looked through. */
+    @Test
+    fun `scrolling the results puts the keyboard away until the box is tapped`() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        sixty()
+        val model = get<ArticleListViewModel>()
+        show { ArticleListPage(viewModel = model) }
+        wait("the feed") { 1 in rows() }
+        tapIcon(R.string.action_search)
+        type("a")
+        wait("results") { rows().size > 2 }
+        assertTrue("new results leave the keyboard alone", typing())
+        compose.onRoot().performTouchInput { down(center); moveBy(Offset(0f, -60f)); moveBy(Offset(0f, -200f)); up() }
+        compose.waitForIdle()
+        assertEquals("the keyboard is away", false, typing())
+        assertEquals("the word stays", "a", field())
+        compose.onNode(hasSetTextAction()).performClick()
+        compose.waitForIdle()
+        assertTrue("a tap in the box brings it", typing())
+    }
+
+    @Test
+    fun `the same in the list of sources`() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        sixty()
+        show { SourceListPage(viewModel = get<SourceListViewModel>()) }
+        wait("the field") { searchOpen() }
+        compose.onNode(hasSetTextAction()).performClick()
+        type("Source")
+        assertTrue("typing", typing())
+        compose.onRoot().performTouchInput { down(center); moveBy(Offset(0f, -60f)); moveBy(Offset(0f, -40f)); up() }
+        compose.waitForIdle()
+        assertEquals("the keyboard is away", false, typing())
+    }
+
+    /** Only what is typed while the phone is turned keeps its keyboard. */
+    @Test
+    fun `a keyboard that is up comes back after a turn`() {
+        val scope = androidx.compose.runtime.saveable.SaverScope { true }
+        fun after(wanted: Boolean, up: Boolean) = with(com.saulhdev.feeder.ui.components.SearchFocus.Saver) {
+            restore(scope.save(com.saulhdev.feeder.ui.components.SearchFocus(wanted).apply { keyboardUp = up })!!)!!.wanted
+        }
+        assertEquals(listOf(true, true, false), listOf(after(true, false), after(false, true), after(false, false)))
+    }
+
     @Test
     fun `and so is what was typed to find a source`() {
         sixty()

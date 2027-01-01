@@ -57,6 +57,9 @@ Unreleased
 - A search is still there after Android has closed Whisper in the background,
   and choices in the filter sheet wait for Apply when the phone is turned or
   unfolded. A picture opened full screen stays open then, too.
+- In a search, the keyboard goes away when you scroll the results and comes back
+  when you tap the box. Turning the phone no longer brings it up, and typing on
+  goes on at the end of the word.
 - Arabic, Hebrew and other text written from right to left starts at the right,
   on the cards and in the reader.
 - Screen readers hear which source a switch or tick box belongs to, and the

@@ -28,6 +28,6 @@ class FocusOnTapTest {
     @Test
     fun `the press is seen before the field asks for focus, and letting go closes the gate`() {
         assertTrue(gate.contains("pass = PointerEventPass.Initial"))
-        assertTrue(gate.contains(".onFocusChanged { if (!it.isFocused) pressed = false }"))
+        assertTrue(gate.contains("if (focused && !it.isFocused) pressed = false"))
     }
 }

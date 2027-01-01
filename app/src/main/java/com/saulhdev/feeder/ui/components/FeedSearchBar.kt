@@ -44,7 +44,17 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.saulhdev.feeder.R
 import com.saulhdev.feeder.ui.icons.Phosphor
 import com.saulhdev.feeder.ui.icons.phosphor.ArrowLeft
@@ -56,15 +66,28 @@ import com.saulhdev.feeder.ui.icons.phosphor.X
  *
  * It is drawn anew on the way back from a source or an article found with it,
  * and took the keyboard again, over the results and with one more Back to
- * press (Szept 1047). Kept by the page, which stays while the field goes.
+ * press (Szept 1047). Kept by the page, which stays while the field goes, and
+ * through a turn or a fold: there it came up again over the results as well
+ * (owner, 1 January 2027). A keyboard that is up at that moment does come
+ * back, as the reader is typing.
  */
-class SearchFocus {
-    internal var wanted = true
+class SearchFocus(internal var wanted: Boolean = true) {
+    internal var keyboardUp = false
+
+    companion object {
+        val Saver = Saver<SearchFocus, Boolean>(
+            save = { it.wanted || it.keyboardUp },
+            restore = { SearchFocus(it) },
+        )
+    }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun rememberSearchFocus(searching: Boolean): SearchFocus {
-    val focus = remember { SearchFocus() }
+    val focus = rememberSaveable(saver = SearchFocus.Saver) { SearchFocus() }
+    val keyboardUp = WindowInsets.isImeVisible
+    SideEffect { focus.keyboardUp = searching && keyboardUp }
     LaunchedEffect(searching) { if (!searching) focus.wanted = true }
     return focus
 }
@@ -92,6 +115,15 @@ fun FeedSearchBar(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+
+    // The text belongs to the caller, the cursor to this field. Given the text
+    // alone, a field drawn anew puts the cursor in front of it, and typing on
+    // went there too. Otherwise this does what the field does for a plain text.
+    var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
+    var told by remember(query) { mutableStateOf(query) }
+
+    // Drawn anew, a page gives the focus to its first field unasked.
+    val atOnce = remember { focus.wanted }
 
     // Opening a search field and then having to tap it is a wasted step.
     LaunchedEffect(Unit) {
@@ -126,11 +158,17 @@ fun FeedSearchBar(
             )
         }
         TextField(
-            value = query,
-            onValueChange = onQueryChange,
+            value = field.copy(text = query),
+            onValueChange = {
+                field = it
+                val changed = told != it.text
+                told = it.text
+                if (changed) onQueryChange(it.text)
+            },
             singleLine = true,
             modifier = Modifier
                 .weight(1f)
+                .focusOnlyWhenTapped(atOnce)
                 .focusRequester(focusRequester),
             placeholder = { Text(stringResource(R.string.search_articles)) },
             colors = TextFieldDefaults.colors(

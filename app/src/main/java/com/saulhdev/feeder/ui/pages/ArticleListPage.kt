@@ -19,6 +19,7 @@
 package com.saulhdev.feeder.ui.pages
 
 import com.saulhdev.feeder.ui.components.KeepTyped
+import com.saulhdev.feeder.ui.components.letGoOfKeyboardOnScroll
 import com.saulhdev.feeder.data.repository.ArticleRepository
 import com.saulhdev.feeder.BuildConfig
 import com.saulhdev.feeder.ui.components.WHATS_NEW_FOR
@@ -540,7 +541,9 @@ fun ArticleListPage(
                     },
                 ) {
                     Scaffold(
-                        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                        modifier = Modifier
+                            .letGoOfKeyboardOnScroll()
+                            .nestedScroll(scrollBehavior.nestedScrollConnection),
                         containerColor = Color.Transparent,
                         topBar = {
                             if (focusedSource != null) SourceFilterBar(

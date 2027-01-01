@@ -8,10 +8,13 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
-## 1 January 2027 - 1.0.9, the release commit (Szept 1139)
-- The owner passed all six steps on a4fbda7 on the Pixel 10, the test phone its eight. The app code of this commit is that of a4fbda7; only texts changed: the changelog got the fixes of the last round.
-- The final files are made from this commit, and it gets the tag v1.0.9. Files made earlier under the same name are not to be used.
-- Seen in the owner's pictures, older than this build and left for after 1.0.9 (Szept 1176): after a turn, or back from an article, the cursor stands in front of the search word, so typing on goes in front of it.
+## 1 January 2027 - The keyboard over the search results (Szept 1139)
+- The owner passed all six steps on a4fbda7 on the Pixel 10, the test phone its eight, and the release files were being made. Then the owner saw the keyboard come up over the results when the phone is turned, and stay there while they scroll. Both are older than this build; fixed before 1.0.9, so the release files of commit 0a9d3f36 were stopped and a new build gets a short retest.
+- Turning: the page forgot that the search had already had its keyboard, and Compose gives the first field of a page drawn anew the focus anyway. The page now remembers it through a turn, and the field takes the focus only for a new search or a tap, as Data sources has done for long. A keyboard that is up during the turn stays up.
+- Scrolling with a finger lets go of the field: in the feed, on the launcher page and in Data sources.
+- The cursor stood in front of the word after a turn or back from an article, so typing on went there. It is at the end now.
+- The owner's choice: a new search opens the keyboard at once, as before.
+- Tested: four new tests; those for turning and for scrolling in the feed and in Data sources fail on the code before. Not tested: on a phone.
 
 ## 1 January 2027 - Four faults from the last round, fixed (Szept 1192)
 - The round on the test phone with 463f249: no crash, nothing saved lost, four faults. All four are fixed in a new build, so the testing of 463f249 ends here.

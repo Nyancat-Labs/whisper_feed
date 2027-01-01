@@ -20,6 +20,7 @@ package com.saulhdev.feeder.ui.pages
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.saulhdev.feeder.ui.components.KeepTyped
+import com.saulhdev.feeder.ui.components.letGoOfKeyboardOnScroll
 import com.saulhdev.feeder.ui.components.FeedSnackbarHost
 import com.saulhdev.feeder.ui.components.rememberDetailVisit
 import com.saulhdev.feeder.ui.components.GroupedMenu
@@ -576,7 +577,8 @@ fun SourceListPage(
                 ) { paddingValues ->
                     LazyColumn(
                         modifier = Modifier
-                            .fillMaxSize(),
+                            .fillMaxSize()
+                            .letGoOfKeyboardOnScroll(),
                         contentPadding = PaddingValues(
                             start = 16.dp,
                             end = 16.dp,

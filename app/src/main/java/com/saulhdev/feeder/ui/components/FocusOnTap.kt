@@ -32,6 +32,11 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 
 /**
@@ -49,14 +54,18 @@ import androidx.compose.ui.platform.LocalInputModeManager
  * lets go. Two ways in stay open regardless: TalkBack, which focuses a field
  * by a double tap that is not a touch on the field, and a hardware keyboard,
  * whose Tab key is the only way there is.
+ *
+ * With [atOnce] it may have the focus from the start, until it lets go: for
+ * a page that asks for it itself, as a new search does.
  */
-fun Modifier.focusOnlyWhenTapped(): Modifier = composed {
+fun Modifier.focusOnlyWhenTapped(atOnce: Boolean = false): Modifier = composed {
     val context = LocalContext.current
     val inputMode = LocalInputModeManager.current
     val talkBack = remember {
         context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
     }
-    var pressed by remember { mutableStateOf(false) }
+    var pressed by remember { mutableStateOf(atOnce) }
+    var focused by remember { mutableStateOf(false) }
     this
         // Initial pass, so the press is seen before the field's own tap
         // handling asks for focus on the release.
@@ -69,5 +78,29 @@ fun Modifier.focusOnlyWhenTapped(): Modifier = composed {
         .focusProperties {
             canFocus = pressed || talkBack || inputMode.inputMode == InputMode.Keyboard
         }
-        .onFocusChanged { if (!it.isFocused) pressed = false }
+        // Letting go, not the "no focus" every field is told when first drawn.
+        .onFocusChanged {
+            if (focused && !it.isFocused) pressed = false
+            focused = it.isFocused
+        }
+}
+
+/**
+ * Lets go of a text field, and so of the keyboard, once a finger scrolls what
+ * is under it: the keyboard stayed over half of the results while they were
+ * looked through (owner, 1 January 2027). A list the app moves by itself, as
+ * it does when new results arrive, doesn't count.
+ */
+fun Modifier.letGoOfKeyboardOnScroll(): Modifier = composed {
+    val focus = LocalFocusManager.current
+    nestedScroll(
+        remember(focus) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (source == NestedScrollSource.UserInput && available.y != 0f) focus.clearFocus()
+                    return Offset.Zero
+                }
+            }
+        },
+    )
 }
