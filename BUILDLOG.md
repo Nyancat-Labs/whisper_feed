@@ -15,6 +15,7 @@ and Google Play builds on two other devices.
 - The cursor stood in front of the word after a turn or back from an article, so typing on went there. It is at the end now.
 - The owner's choice: a new search opens the keyboard at once, as before.
 - Tested: four new tests; those for turning and for scrolling in the feed and in Data sources fail on the code before. Not tested: on a phone.
+- Build 863d160: 2,255 tests, 0 failed. The retest is docs/ADB_PLAN_863d160.md.
 
 ## 1 January 2027 - Four faults from the last round, fixed (Szept 1192)
 - The round on the test phone with 463f249: no crash, nothing saved lost, four faults. All four are fixed in a new build, so the testing of 463f249 ends here.
