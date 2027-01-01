@@ -17,6 +17,7 @@ and Google Play builds on two other devices.
 - For a screen reader: the source switches and the tick boxes of the library, the first sources and the bookmark import say whose they are; the picture at the top of an article has the headline for a name; the source's mark and category on a card are left out, as its name does the same.
 - Tested: ten new tests (LastRound109Test), nine of them failing on the code before; the tenth touches the source's mark on a card, which still opens the source. The first try at the one for Arabic cards passed on the old code: for a test, Compose makes a plain text's layout anew without the screen's direction. It now looks at what the card itself asks for; how it looks is for the phone. Not tested: on a phone.
 - Build a4fbda7: 2,251 tests, 0 failed. It replaces 463f249; the test phone's retest is docs/ADB_PLAN_a4fbda7.md.
+- On the test phone: R1 to R8 passed, no crash; the four faults are gone. The feed of GitHub #40 (2.7 MB) was found every time in 4 to 6 seconds, so the endless spinner of 1.0.8 is still not reproduced. Three small things, all older than this build, went to Szept 1176.
 - Left for later: small touch areas (Save on a card 36 dp wide, the source's name in List with pictures 16 dp high).
 
 ## 1 January 2027 - A last round of tests that had been missing (Szept 1190)
