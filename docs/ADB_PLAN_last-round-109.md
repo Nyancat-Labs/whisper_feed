@@ -76,7 +76,8 @@ R2. Their cards in two layouts of the feed. Expect: headlines from right to left
 and age readable, nothing on top of other text.
 R3. An article with an English name or number inside an Arabic line. Expect: the number
 and the name read the right way round.
-Delete the two feeds afterwards, only these two.
+Delete the two feeds afterwards, only those this job added: BBC Urdu is in the library as
+well, and may be on the phone already.
 
 ## Block A - words for a screen reader
 No screen reader is needed. `rig LabelCheck` lists what can be tapped but has no words to
