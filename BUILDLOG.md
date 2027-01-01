@@ -16,6 +16,7 @@ and Google Play builds on two other devices.
 - Arabic and other right-to-left text: headlines and summaries on the cards were laid out from left to right, and a reader's text that opened with one English line was so as a whole. Each paragraph now follows its own first letter (asWritten). An Arabic paragraph that itself begins with an English word still goes from left to right.
 - For a screen reader: the source switches and the tick boxes of the library, the first sources and the bookmark import say whose they are; the picture at the top of an article has the headline for a name; the source's mark and category on a card are left out, as its name does the same.
 - Tested: ten new tests (LastRound109Test), nine of them failing on the code before; the tenth touches the source's mark on a card, which still opens the source. The first try at the one for Arabic cards passed on the old code: for a test, Compose makes a plain text's layout anew without the screen's direction. It now looks at what the card itself asks for; how it looks is for the phone. Not tested: on a phone.
+- Build a4fbda7: 2,251 tests, 0 failed. It replaces 463f249; the test phone's retest is docs/ADB_PLAN_a4fbda7.md.
 - Left for later: small touch areas (Save on a card 36 dp wide, the source's name in List with pictures 16 dp high).
 
 ## 1 January 2027 - A last round of tests that had been missing (Szept 1190)
