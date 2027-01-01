@@ -92,6 +92,7 @@ and Google Play builds on two other devices.
 - Preview 0644094 (1 January): 2,238 tests, 0 failed. Not sent out: the third batch added the following.
 - Third batch (234 articles, no crash), the whole stored text compared with the site's own paragraphs. BBC Sport had the same fault as BBC News. A page that gave all but two paragraphs is now read again too (PopSugar, a long essay's footnotes, NRK). A long paragraph said twice stays once (Malaysiakini, Relay FM). Sentences in boxes of their own get a space (Helsingin Sanomat). A feed's text escaped once too often no longer shows its tags (Arutz Sheva).
 - Express, Dublin Live, Irish Mirror and ESPN answer with an empty page that tests for a browser; the feed's text stays.
+- Preview eeea6fe (1 January): 2,241 tests, 0 failed. For the test phone: the reported pages of batches 2 and 3 again, then the owner's short check.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
