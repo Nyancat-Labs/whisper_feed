@@ -54,6 +54,13 @@ Unreleased
 - Turning the phone keeps the feed at the same part of the article, not at the
   top of it.
 - That also holds when the phone is turned with an article open in the reader.
+- A search is still there after Android has closed Whisper in the background,
+  and choices in the filter sheet wait for Apply when the phone is turned or
+  unfolded. A picture opened full screen stays open then, too.
+- Arabic, Hebrew and other text written from right to left starts at the right,
+  on the cards and in the reader.
+- Screen readers hear which source a switch or tick box belongs to, and the
+  picture at the top of an article has a name.
 - "Set location" above the feed opens the Location page, not the front page of
   Settings.
 - A feed with nothing in it stays on "Feeds that stopped working" until it has

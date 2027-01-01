@@ -8,6 +8,11 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 1 January 2027 - 1.0.9, the release commit (Szept 1139)
+- The owner passed all six steps on a4fbda7 on the Pixel 10, the test phone its eight. The app code of this commit is that of a4fbda7; only texts changed: the changelog got the fixes of the last round.
+- The final files are made from this commit, and it gets the tag v1.0.9. Files made earlier under the same name are not to be used.
+- Seen in the owner's pictures, older than this build and left for after 1.0.9 (Szept 1176): after a turn, or back from an article, the cursor stands in front of the search word, so typing on goes in front of it.
+
 ## 1 January 2027 - Four faults from the last round, fixed (Szept 1192)
 - The round on the test phone with 463f249: no crash, nothing saved lost, four faults. All four are fixed in a new build, so the testing of 463f249 ends here.
 - Search after Android closed the app in the background: the page came back with an empty box. What was typed is now saved with the page (KeepTyped), in the search for a source as well.
