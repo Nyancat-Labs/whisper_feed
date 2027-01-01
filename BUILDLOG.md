@@ -8,6 +8,10 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 1 January 2027 - 1.0.9, the release commit (Szept 1139)
+- The owner passed all five steps on 863d160 on the Pixel 10, the test phone its nine. The app code of this commit is that of 863d160; only docs changed since.
+- The final files are made from this commit, and it gets the tag v1.0.9. Files made earlier under the same name are not to be used.
+
 ## 1 January 2027 - The keyboard over the search results (Szept 1139)
 - The owner passed all six steps on a4fbda7 on the Pixel 10, the test phone its eight, and the release files were being made. Then the owner saw the keyboard come up over the results when the phone is turned, and stay there while they scroll. Both are older than this build; fixed before 1.0.9, so the release files of commit 0a9d3f36 were stopped and a new build gets a short retest.
 - Turning: the page forgot that the search had already had its keyboard, and Compose gives the first field of a page drawn anew the focus anyway. The page now remembers it through a turn, and the field takes the focus only for a new search or a tap, as Data sources has done for long. A keyboard that is up during the turn stays up.
