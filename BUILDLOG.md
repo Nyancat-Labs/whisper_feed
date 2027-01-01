@@ -8,6 +8,12 @@ in [`ROADMAP.md`](ROADMAP.md).
 release key, so each installs over the last with data kept) on a Pixel 10,
 and Google Play builds on two other devices.
 
+## 1 January 2027 - A last round of tests that had been missing (Szept 1190)
+- Why: the owner asked which tests were missed. Against Google's quality guidelines there was no record of: coming back after Android closes the app, folding or split screens, articles from right to left, words for a screen reader page by page, and older Android.
+- What: docs/ADB_PLAN_last-round-109.md for the test phone, and helpers for it: FoldClosed, FoldOpen, FoldWide, FoldReset, KillInBack, LabelCheck. The automatic tests also run once as Android 8 and as Android 16, now the most used version. No change to the app.
+- Tested: the helpers' syntax and the label check on a made-up screen. Not tested: on the phone.
+- Undo: revert the commit.
+
 ## 30 December 2026 - The reader walk, and a first look at the text (Szept 1167)
 - The owner asked for a long run on the test phone before 1.0.9: random articles of their own sources and the phone's, pictures and text checked by a script and by eye (docs/ADB_PLAN_reader-walk.md). It walks preview 7f35d19 (2174 tests, 0 failed), which stays as it is meanwhile.
 - First the text alone, here: the newest three articles of 127 sources, 357 in all. General faults, fixed for the build after 7f35d19:

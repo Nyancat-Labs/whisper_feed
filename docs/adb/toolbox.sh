@@ -69,6 +69,27 @@ Restart()   { adb shell am force-stop $P; OpenApp; }                      # afte
 Landscape() { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 1; }
 Portrait()  { adb shell settings put system accelerometer_rotation 0; adb shell wm user-rotation lock 0; }
 
+# A folding phone, imitated by another screen size (1 January 2027). A change of size
+# is what folding does to an app: Android builds the screen anew. The hinge itself and
+# the half-open postures can't be imitated. Always end with FoldReset.
+FoldClosed() { adb shell wm size 1080x2424; adb shell wm density 420; }   # outer screen, 411 dp wide
+FoldOpen()   { adb shell wm size 2076x2152; adb shell wm density 390; }   # inner screen, nearly square, 852 dp wide
+FoldWide()   { adb shell wm size 2208x1840; adb shell wm density 420; }   # inner screen, 4:3, 841 dp wide
+FoldReset()  { adb shell wm size reset; adb shell wm density reset; adb shell wm size; adb shell wm density; }
+
+# Android closing the app in the background to free memory: the task and its saved state
+# stay, unlike with force-stop. Says whether the process really went.
+KillInBack() {
+  local a b; a=$(adb shell pidof $P | tr -d '\r'); Home; sleep 5
+  adb shell am kill $P; sleep 2; b=$(adb shell pidof $P | tr -d '\r')
+  [ -n "$a" ] && [ "$a" != "$b" ] && echo "gone (was $a, now ${b:-none})" || { echo "NOT killed (was ${a:-none}, now ${b:-none})"; return 1; }
+}
+# Everything on the screen that can be tapped: has it words for a screen reader, is it 48 dp?
+LabelCheck() {
+  local d; d=$(adb shell wm density | tr -d '\r' | tail -1 | grep -o '[0-9]*$')
+  _dump && _ui labels ui.xml "$d"
+}
+
 # Do Not Disturb and Stay awake for the run, and back afterwards.
 # PhoneQuiet notes the phone's own values first, in phone-before.env in the run
 # folder (each rig call is a new shell, so shell variables were lost: Szept 870);

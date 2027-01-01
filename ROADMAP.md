@@ -496,6 +496,12 @@ which is private; here they are "a user". Item numbers are the sheet's.
   unfolds (tests in batch 3); the reader off the hinge in 1.1.0; keyboard,
   pointer and hover for laptops ("Googlebook") already in the brief for
   1.1.0. Check against Google's criteria once published.
+  The owner, 1 January 2027: be ahead of the curve here. Steps: folding and
+  unfolding imitated on the test phone before 1.0.9 (ADB_PLAN_last-round-109);
+  in 1.1.0 the article on one side of the hinge and the feed on the other
+  (book posture), nothing to tap on the hinge, half-open on a table (picture
+  above, text below) only if it reads better; tried on Google's foldable
+  emulators, nearly square and 4:3, and on a real one.
 
 **The project**
 
