@@ -10,6 +10,7 @@ and Google Play builds on two other devices.
 
 ## 1 January 2027 - 1.0.9, the release commit (Szept 1139)
 - The owner passed all five steps on 863d160 on the Pixel 10, the test phone its nine. The app code of this commit is that of 863d160; only docs changed since.
+- The owner moved the release to Sunday evening, 3 January; the changelog and README carry that date. The files wait here until then.
 - The final files are made from this commit, and it gets the tag v1.0.9. Files made earlier under the same name are not to be used.
 
 ## 1 January 2027 - The keyboard over the search results (Szept 1139)

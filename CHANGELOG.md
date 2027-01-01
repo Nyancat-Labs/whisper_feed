@@ -9,7 +9,7 @@ Whisper's. See [`ATTRIBUTION.md`](ATTRIBUTION.md).
 Unreleased
 ----------
 
-1.0.9 - 2 January 2027
+1.0.9 - 3 January 2027
 ----------------------
 
 - Whisper is in Android's Share menu: share a site's or a feed's address from

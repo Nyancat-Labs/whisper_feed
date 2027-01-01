@@ -36,7 +36,7 @@ it whenever you like.
 
 ## What's new
 
-**Version 1.0.9, released 2 January 2027**, on Google Play, F-Droid and
+**Version 1.0.9, released 3 January 2027**, on Google Play, F-Droid and
 GitHub.
 
 **What's new in 1.0.9:**

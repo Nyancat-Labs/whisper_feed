@@ -41,7 +41,7 @@ main, version code 10, 2,156 tests, 0 failed, F-Droid's two scans clean. A first
 set of files, from 2a802110, is replaced: don't publish those. Nothing is
 published. Next, in order: (1) the home-server session scans the new APK and
 checks sign-in and a sync with it on the test phone (1049); (2) the owner
-publishes (1139), planned for 2 January, the date the changelog and README carry;
+publishes (1139), planned for the evening of 3 January, the date the changelog and README carry;
 the GitHub tag v1.0.9 goes on 6d5d1c80, not on main's tip; (3) after "1.0.9
 published": check the tag and the file, then the replies and follow-ups that wait
 for it in Szept, and Play's Data safety form (913).
