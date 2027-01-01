@@ -62,9 +62,17 @@ object MarkdownLite {
         return MARKS.any { it.containsMatchIn(text) }
     }
 
-    /** [content] as HTML if it is Markdown, otherwise unchanged. */
-    fun htmlIfMarkdown(content: String?): String? =
-        if (isMarkdown(content)) toHtml(content!!) else content
+    /** [content] as HTML if it is Markdown or HTML escaped once too often, otherwise unchanged. */
+    fun htmlIfMarkdown(content: String?): String? = when {
+        isMarkdown(content) -> toHtml(content!!)
+        // Arutz Sheva's flashes read "<p>A Lebanese security official told <em>…" (Szept 1182).
+        content != null && '<' !in content && ESCAPED_PARAGRAPH.containsMatchIn(content) ->
+            org.jsoup.parser.Parser.unescapeEntities(content, false)
+        else -> content
+    }
+
+    /** A whole text that opens with an escaped paragraph and closes one: no sentence about HTML does. */
+    private val ESCAPED_PARAGRAPH = Regex("(?s)^\\s*&lt;(?:p|div)(?:\\s.*?)?&gt;.*&lt;/(?:p|div)&gt;\\s*$")
 
     fun toHtml(markdown: String): String {
         val lines = markdown.replace(BR, "\n").replace("\r\n", "\n").split('\n')

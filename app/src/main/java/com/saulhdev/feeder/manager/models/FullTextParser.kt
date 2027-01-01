@@ -750,9 +750,9 @@ private class Extraction(
 ) {
     val text: String = article.articleContent?.text().orEmpty().trim()
 
-    /** Whether paragraphs of the page's [story] were left behind, many of them or its first two; see storyParagraphs. */
+    /** Whether paragraphs of the page's [story] were left behind; see storyParagraphs. */
     val missesParagraphs: Boolean = story.filter { it.take(PARAGRAPH_START) !in text }.let { left ->
-        left.size >= 2 && (left.sumOf { it.length } * 100 >= story.sumOf { it.length } * LEFT_BEHIND || left.take(2) == story.take(2))
+        left.size >= 2
     }
 
     /** Whether more than half of the text is links. */
@@ -796,6 +796,7 @@ private fun extractArticle(fetched: Page, url: String, cards: Boolean = true, ma
     article.articleContent?.select(KEPT_BOX)?.forEach { it.tagName("div") }
     article.articleContent?.let(::dropRecords)
     article.articleContent?.let(::dropSecondCopies)
+    article.articleContent?.let(::spaceSentences)
     article.articleContent?.let { content ->
         if (strip != null && content.select("img").size < STRIP_PICTURES && content.text().length < STRIP_TEXT) content.appendChild(strip)
     }
@@ -886,8 +887,6 @@ private const val PARAGRAPH_CHARS = 80
 private const val PARAGRAPH_START = 50
 private const val STORY_PARAGRAPHS = 3
 
-/** From this much of the story, in per cent, the page is read again. */
-private const val LEFT_BEHIND = 15
 private val NOT_STORY = setOf("a", "nav", "footer", "aside", "figure", "blockquote", "form")
 private val OPENED = setOf("div", "section", "center", "span", "header")
 private val HIDDEN = Regex("(?i)display\\s*:\\s*none")
@@ -916,6 +915,8 @@ private const val STRIP_TEXT = 200
  * screen, and hide one of them by style, which extraction doesn't see: every
  * article of Finance Magnates was there twice in the reader (Szept 1158). Only
  * long blocks: a short one may well be repeated on purpose, as a refrain is.
+ * So goes a long paragraph said before: Malaysiakini opens with its first two
+ * in a box of their own (Szept 1182).
  */
 internal fun dropSecondCopies(content: org.jsoup.nodes.Element) {
     val seen = mutableMapOf<String, org.jsoup.nodes.Element>()
@@ -927,10 +928,30 @@ internal fun dropSecondCopies(content: org.jsoup.nodes.Element) {
         // A block with one child says the same as that child, and is no copy of it.
         if (first !== block && block.parents().none { it === first }) block.remove()
     }
+    val said = mutableSetOf<String>()
+    content.select("p").forEach { p ->
+        val text = p.text()
+        if (text.length >= COPIED_PARAGRAPH && p.selectFirst("img") == null && !said.add(text)) p.remove()
+    }
 }
 
+/**
+ * Puts a space between two sentences in boxes of their own within one
+ * paragraph, which the site sets below each other by style: Helsingin Sanomat
+ * read "surmaa.56-vuotiaan" (Szept 1182).
+ */
+internal fun spaceSentences(content: org.jsoup.nodes.Element) =
+    content.select("span + span").forEach { next ->
+        val before = next.previousSibling() as? org.jsoup.nodes.Element ?: return@forEach
+        if (SENTENCE_END.containsMatchIn(before.wholeText()) && SENTENCE_START.containsMatchIn(next.wholeText())) next.before(org.jsoup.nodes.TextNode(" "))
+    }
+
+private val SENTENCE_END = Regex("[\\p{Ll}\\d)][.!?][\"”’»]?$")
+private val SENTENCE_START = Regex("^[\"“”‘«–]?[\\p{Lu}\\d]")
+
 /** From this length, the same words twice are a copy. */
-private const val COPY_CHARS = 500
+private const val COPY_CHARS = 200
+private const val COPIED_PARAGRAPH = 120
 
 /** A link around a heading, a paragraph or a figure: a card for another article. See isMostlyCards. */
 private const val CARD_LINKS = "a:has(p, h1, h2, h3, h4, h5, h6, div, figure)"

@@ -372,4 +372,31 @@ class FullTextRunTest : WithSites() {
         assertFalse(com.saulhdev.feeder.manager.models.isFrontPage("https://example.org/?p=12"))
         assertFalse(com.saulhdev.feeder.manager.models.isFrontPage("https://example.org/a"))
     }
+
+    // Malaysiakini's first two, and PopSugar's two gifts (Szept 1182).
+    @Test
+    fun `a long paragraph said before goes, two lost in the middle come back`() {
+        val long = "<p>$words, which took far longer than anybody in the town had thought when the work on it began.</p>"
+        val content = org.jsoup.Jsoup.parseBodyFragment("<div>$long<p>Yes.</p></div><div>$long<p>Yes.</p><p>More.</p></div>").body()
+        com.saulhdev.feeder.manager.models.dropSecondCopies(content)
+        assertEquals(1, content.text().split("which took far longer").size - 1)
+        assertEquals(3, content.text().split("Yes.").size)
+        fun gift(n: Int) = "<div class=\"slide\"><div class=\"body\"><p><a href=\"/$n\">Gift number $n with a name</a></p><p>Gift $n: $words, so they say.</p></div></div>"
+        val text = storedOf("<main><div><h1>The bridge of Exampleton opens again in the spring</h1>${(1..20).joinToString("") { gift(it) }}</div></main>").orEmpty()
+        (1..20).forEach { assertTrue("$it", "Gift $it: " in text) }
+    }
+
+    @Test
+    fun `sentences in boxes of their own have a space between them`() {
+        val content = org.jsoup.Jsoup.parseBodyFragment("<p><span>Poliisi tutkii surmaa.</span><span>56-vuotiaan miehen.</span><span>Teon syy</span><span>tä ei tiedetä. A.</span><span>b</span></p>").body()
+        com.saulhdev.feeder.manager.models.spaceSentences(content)
+        assertEquals("Poliisi tutkii surmaa. 56-vuotiaan miehen. Teon syytä ei tiedetä. A.b", content.text())
+    }
+
+    @Test
+    fun `a feed's text escaped once too often is no code`() {
+        val html = com.saulhdev.feeder.utils.MarkdownLite::htmlIfMarkdown
+        assertEquals("<p>He told <em>Al Example</em> so.</p>", html("&lt;p&gt;He told &lt;em&gt;Al Example&lt;/em&gt; so.&lt;/p&gt;"))
+        listOf("Use &lt;p&gt; for a paragraph.", "<p>Write &lt;p&gt;text&lt;/p&gt;</p>", "&lt;p&gt; opens one").forEach { assertEquals(it, html(it)) }
+    }
 }

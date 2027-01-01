@@ -89,7 +89,9 @@ and Google Play builds on two other devices.
 - Love and Lemons' 25 dishes went as "cards for other articles": such a row must now be shorter than the text above it. DR's short news, eleven articles in full on one page: the one with the page's title. A feed that links to its site's front page (Hidden Brain) keeps its own text. Boxes to sign up by email go, with the notice of a subscription plug-in.
 - Canberra Times hides its text for subscribers; the feed's line is right there.
 - 5ad4f75 is replaced by the next build.
-- Preview 0644094 (1 January): 2,238 tests, 0 failed. Held until the third batch is in, in case that adds something to fix.
+- Preview 0644094 (1 January): 2,238 tests, 0 failed. Not sent out: the third batch added the following.
+- Third batch (234 articles, no crash), the whole stored text compared with the site's own paragraphs. BBC Sport had the same fault as BBC News. A page that gave all but two paragraphs is now read again too (PopSugar, a long essay's footnotes, NRK). A long paragraph said twice stays once (Malaysiakini, Relay FM). Sentences in boxes of their own get a space (Helsingin Sanomat). A feed's text escaped once too often no longer shows its tags (Arutz Sheva).
+- Express, Dublin Live, Irish Mirror and ESPN answer with an empty page that tests for a browser; the feed's text stays.
 - Left: a page that is mainly a video doesn't say so when the player comes from a script (Aeon). An idea, not a fault: the reader shows all the text there is.
 - Compared over the same 357, before the date was added: only those 21 changed.
 
