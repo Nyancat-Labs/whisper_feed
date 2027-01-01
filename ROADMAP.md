@@ -525,7 +525,8 @@ which is private; here they are "a user". Item numbers are the sheet's.
   The owner's personal account (defsix) has one too, to be filled in at the
   weekend; whether Whisper links to it as well is the owner's call. Batch 4
   renamed About's button to 'Chip in on Ko-fi' (item 38); a Sponsors button
-  joins it once Nyancat Labs' profile is approved.
+  joins it once Nyancat Labs' profile is approved. Live since 1 January 2027; the
+  button is a question for 1.1.0.
 
 **Ways of working**
 
